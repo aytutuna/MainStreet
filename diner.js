@@ -240,7 +240,7 @@ AREAS.grill = {
     [SIGN, board('Grill menu', 'board.d_grill', gx + 3.4, BOT + 0.05, 1.1, 0.95), lights([[gx + 0.5, AIS], [gx + 2.1, AIS]]),
       put('Kitchen mats', 'SM_Mat_AntiFatigue_01', gx + 1.6, AIS, 's', { spots: 0 }), gGold],
     [wall('Wall clock', 'WallClock_Kitchen_01', -3.5, 0.32), wall('First aid box', 'FirstAid_Box_Wall_01', -4.7, 0.64), wall('Wall menu board', 'Menu_Board_Wall_01', -5.62, 0.57),
-      put('Kitchen mats', 'SM_Mat_AntiFatigue_01', gx + 3.0, AIS, 's', { spots: 0 })],
+      put('Anti-fatigue mats', 'SM_Mat_AntiFatigue_01', gx + 3.0, AIS, 's', { spots: 0 })],
     [staff('Grill cook', gx + 2.65, AIS, 'n'), HELP]
   ])
 };
