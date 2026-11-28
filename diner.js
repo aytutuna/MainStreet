@@ -343,7 +343,7 @@ var so0 = strip('s', BACK, 0, [
   ['Root beer keg', 'SM_Keg_Half_01', { s: 0 }],
   ['Under bar fridge', 'SM_Undercounter_Fridge_10', { s: 0 }]
 ], { span: [sx + 0.15, 9.35] });
-so0.splice(5, 0, up(nm('Back bar shelves'), hang('SM_BackBar_Shelves_20', (sx + 9.35) / 2, BACK + 0.1, 0, 0.75)));
+so0.splice(5, 0, up(nm('Back bar shelves'), hang('SM_BackBar_Shelves_20', 7.685, BACK + 0.1, 0, 0.48, 0.75)));
 var so1 = strip('s', ISL, 0, [
   ['Soda fountain', 'SM_Bar_Section_10', { top: [['SM_SodaFountain_01']] }],
   ['Fountain counter', 'SM_Bar_Section_20'],
