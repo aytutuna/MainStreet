@@ -277,7 +277,7 @@ pz0[0] = pz1[0];
 pz1[0] = t1;
 AREAS.pizza = {
   cx: (KX[1] + KX[2]) / 2, cz: -8.4, vacant: [KX[1], KX[2], BACK, BOT], sign: [(KX[1] + KX[2]) / 2, BOT - 0.05, 1.9],
-  floor: [floor(KX[1], KX[2], BACK, BOT, 'quarry')],
+  floor: [floor(KX[1], KX[2], BACK, BOT, 'quarrybw')],
   ups: compose([
     pz0,
     pz1,
@@ -321,7 +321,7 @@ fr0[0] = fr1[0];
 fr1[0] = t2;
 AREAS.fry = {
   cx: (KX[2] + KX[3]) / 2, cz: -8.4, vacant: [KX[2], KX[3], BACK, BOT], sign: [(KX[2] + KX[3]) / 2, BOT - 0.05, 1.9],
-  floor: [floor(KX[2], KX[3], BACK, BOT, 'quarry')],
+  floor: [floor(KX[2], KX[3], BACK, BOT, 'quarryslate')],
   ups: compose([
     fr0,
     fr1,
@@ -363,7 +363,7 @@ so0[0] = so1[0];
 so1[0] = t4;
 AREAS.soda = {
   cx: (KX[3] + KX[4]) / 2, cz: -8.4, vacant: [KX[3], KX[4], BACK, BOT], sign: [(KX[3] + KX[4]) / 2, BOT - 0.05, 1.9],
-  floor: [floor(KX[3], KX[4], BACK, BOT, 'quarry')],
+  floor: [floor(KX[3], KX[4], BACK, BOT, 'checker')],
   ups: compose([
     so0,
     so1,
@@ -409,7 +409,7 @@ var sd2 = [topOf(sd0[1], 'Lettuce tray', 'pw/ProduceTray_Lettuce_01', -0.22, 0, 
   topOf(sd0[3], 'Pasta bowls', 'pw/SM_Bowl_Pasta_01', -0.15, 0), topOf(sd0[3], 'Salad plates', 'pw/SM_Plate_Salad_01', 0.15, 0)];
 AREAS.salad = {
   cx: -8.2, cz: -8.4, vacant: [-9.85, KX[0], BACK, BOT], sign: [-8.2, BOT - 0.05, 1.9],
-  floor: [floor(-9.85, KX[0], BACK, BOT, 'quarry')],
+  floor: [floor(-9.85, KX[0], BACK, BOT, 'greentile')],
   ups: compose([
     sd0,
     sd1,
@@ -451,7 +451,7 @@ cf2.push(up(nm('Table candles'), hang('SM_TableTent_Candle_01', -8.55, -4.9, 0, 
   up(nm('Napkin dispensers'), hang('SM_NapkinDispenser_01', -8.55, -3.7, 0, 0.375, 1), hang('SM_NapkinDispenser_01', -7.7, -3.7, 0, 0.375, 1)));
 AREAS.coffee = {
   cx: -8.2, cz: -5.0, vacant: [-9.85, KX[0], BOT, -3.0], sign: [-8.2, -3.1, 1.9],
-  floor: [floor(-9.85, KX[0], BOT, -3.0, 'redtile')],
+  floor: [floor(-9.85, KX[0], BOT, -3.0, 'boards')],
   ups: compose([
     cf0,
     cf1,
@@ -535,7 +535,7 @@ tkg0[0] = tk2[0];
 tk2[0] = t3;
 AREAS.takeout = {
   cx: 8.2, cz: -2.8, vacant: [KX[3] + 0.55, KX[4], -4.9, -0.5], sign: [8.2, -0.75, 1.9],
-  floor: [floor(KX[3] + 0.55, KX[4], -4.9, -0.5, 'redtile')],
+  floor: [floor(KX[3] + 0.55, KX[4], -4.9, -0.5, 'amber')],
   ups: compose([
     tkg0,
     tk1,
