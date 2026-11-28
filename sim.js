@@ -1970,23 +1970,25 @@ function validate(o) {
   var hd = o.hold || {};
   s.hold = { dev: typeof hd.dev === 'string' ? hd.dev : '', at: num(hd.at, 0) };
   var ad = o.ads || {};
-  s.ads = { d: Math.floor(num(ad.d, -1)), n: {}, pt: num(ad.pt, 0), ap: num(ad.ap, 0), li: num(ad.li, 0), sd: num(ad.sd, 0), on: ad.on || num(ad.pt, 0) >= AD_START ? 1 : 0 };
+  s.ads = { d: Math.floor(num(ad.d, -1)), n: {}, pt: num(ad.pt, 0), ap: num(ad.ap, 0), li: num(ad.li, 0), sd: num(ad.sd, 0), on: 'on' in ad ? (ad.on ? 1 : 0) : (num(ad.pt, 0) >= AD_START ? 1 : 0) };
   for (var k in AD_CAP) s.ads.n[k] = Math.min(AD_CAP[k], Math.floor(num(ad.n && ad.n[k], 0)));
-  // a game from before the chain starts again; what was paid for stays
-  if (o.v < SAVE_V) {
+  // a game from before the chain, or a save with no stores, starts again; what was paid for stays. It follows any copy of
+  // a game with progress, so it keeps nothing of the old game's sync state
+  if (o.v < SAVE_V || !Array.isArray(o.cs) || !o.cs.length) {
     var f = fresh();
     f.gems = s.gems;
     f.iap = s.iap;
     f.cl = s.cl;
     f.cl.fly = null;
+    f.cl.base = '';
+    f.cl.bap = 0;
     f.er = s.er;
     f.hold = s.hold;
     f.ads = s.ads;
-    f.ads.pt = f.ads.on = 0;
+    f.ads.pt = f.ads.on = f.ads.ap = 0;
     f.cl.sig = cloudSig(f);
     return f;
   }
-  if (!Array.isArray(o.cs) || !o.cs.length) return null;
   var list = o.cs.slice(0, MAX_STORES);
   var cur = Math.min(list.length - 1, Math.floor(num(o.cur, 0)));
   s.cs = list.map(function (e, i) {
@@ -2077,6 +2079,11 @@ function validate(o) {
     readAch(r.ac, split ? list[i] && list[i].ac : i === 0 && o.ac, true);
   });
   readAch(s.ac, o.ac, false);
+  // a chain save from before each store kept its own looks and achievements was signed another way
+  if (!split) {
+    if (s.cl.sig && cloudSigBefore(o) === s.cl.sig) s.cl.sig = cloudSig(s);
+    if (s.cl.fly && cloudSigBefore(o) === s.cl.fly.sig) s.cl.fly.sig = cloudSig(s);
+  }
   var mi = o.mi;
   if (mi && isFinite(mi.d) && Array.isArray(mi.m) && mi.m.length === 3) {
     var ms = mi.m.map(function (m) {
@@ -2208,6 +2215,12 @@ function cloudSig(o) {
   var rg = o.rg && [o.rg.o, o.rg.days, o.rg.gifts, o.rg.combo];
   var mi = o.mi && [o.mi.b, o.mi.m.map(function (m) { return m.c; })];
   return JSON.stringify([o.gems, o.rep, o.cur, o.cs && o.cs.map(function (r) { return [r.t, r.m, r.c, r.b, r.pl, r.pi, r.ms, r.lk, r.ac]; }), o.goal, o.gn, o.gd, o.ac, o.pk, o.iap, o.ads && o.ads.n, rg, mi, o.day && o.day.n]);
+}
+
+function cloudSigBefore(o) {
+  var rg = o.rg && [o.rg.o, o.rg.days, o.rg.gifts, o.rg.combo];
+  var mi = o.mi && [o.mi.b, o.mi.m.map(function (m) { return m.c; })];
+  return JSON.stringify([o.gems, o.rep, o.cur, o.cs && o.cs.map(function (r) { return [r.t, r.m, r.c, r.b, r.pl, r.pi, r.ms]; }), o.goal, o.gn, o.gd, o.lk, o.ac, o.pk, o.iap, o.ads && o.ads.n, rg, mi, o.day && o.day.n]);
 }
 
 // a deal that is still open and that the other side's ledger does not show as used up (by that very tap, not by another
@@ -2423,6 +2436,7 @@ function reset() {
   S = fresh();
   S.iap = iap;
   S.ads = ads;
+  S.ads.on = S.ads.pt = 0;
   // stamps from before the erase stay known, so a late read of the erased game's copy is not taken back
   S.cl.old = cl.old.concat(cl.base ? [cl.base] : []).slice(-8);
   S.cl.seen = cl.seen;

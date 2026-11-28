@@ -236,7 +236,10 @@ for (const [v, dir, want] of [[11.65, 1, '12'], [11.4, -1, '11'], [1236, -1, '1.
   const loadAds = pt => {
     run('S = fresh()');
     run('S.ads.pt = ' + pt);
-    store[key] = run('saved()');
+    const raw = JSON.parse(run('saved()'));
+    // a save from before the field existed
+    if (pt >= 180 && pt < 1000) delete raw.ads.on;
+    store[key] = JSON.stringify(raw);
     run('S = fresh()');
     run('load()');
     return run('adsOpen()');
@@ -246,6 +249,24 @@ for (const [v, dir, want] of [[11.65, 1, '12'], [11.4, -1, '11'], [1236, -1, '1.
   if (run('adsOpen()')) fail('ads started on play time alone');
   if (loadAds(100)) fail('a game with 100 seconds of play and no star had its ads started');
   if (!loadAds(200)) fail('a game that had played past the old start lost its ads');
+  // this build's own save keeps its answer: 200 seconds and no star stay closed through any number of loads
+  if (loadAds(1000)) fail('a save of this build with 1000 seconds and no star opened its ads on load');
+  {
+    run('S = fresh()');
+    run('S.ads.pt = 200');
+    store[key] = run('saved()');
+    run('S = fresh()');
+    run('load()');
+    store[key] = run('saved()');
+    run('S = fresh()');
+    run('load()');
+    if (run('adsOpen()')) fail('a save of this build with no star opened its ads on a second load');
+    const copy = JSON.stringify(JSON.parse(run('saved()')));
+    run('S = fresh()');
+    run('S.ads.pt = 200');
+    run('meet(S, validate(' + copy + '), false)');
+    if (run('S.ads.on')) fail('a copy of this build with no star opened the ads of another');
+  }
   run('S = fresh()');
   run('starGems("super", "produce", 0)');
   if (!run('adsOpen()')) fail('the first star did not start the ads');
@@ -284,6 +305,71 @@ for (const [v, dir, want] of [[11.65, 1, '12'], [11.4, -1, '11'], [1236, -1, '1.
   if (run('S.gems') !== 600 || run('S.cash') !== cash) fail('an older copy paid ' + (run('S.gems') - 100) + ' gems, not the one pack it brought');
   run('takeCloud(' + JSON.stringify(copy) + ', "s9")');
   if (run('S.gems') !== 600) fail('an older copy paid a purchase twice');
+}
+
+// a save the chain build made before looks and achievements moved into each store is signed the old way; it is not an edit
+{
+  const mine = () => JSON.parse(run('saved()'));
+  run('S = fresh()');
+  run('S.gems = 40');
+  const o = mine();
+  delete o.cs[0].lk;
+  delete o.cs[0].ac;
+  o.lk = { on: 'classic', own: {}, top: 0 };
+  o.ac = { o: {}, m: {} };
+  o.cl.sig = run('cloudSigBefore(' + JSON.stringify(o) + ')');
+  store[key] = JSON.stringify(o);
+  run('S = fresh()');
+  run('load()');
+  if (run('cloudSig(S)') !== run('S.cl.sig')) fail('an unchanged save from before the move of looks read as edited');
+  // an edited one stays edited
+  o.gems = 41;
+  store[key] = JSON.stringify(o);
+  run('S = fresh()');
+  run('load()');
+  if (run('cloudSig(S)') === run('S.cl.sig')) fail('an edited save from before the move read as unchanged');
+}
+
+// a game made new from a save before the chain follows a chain game that has progress, whatever it played before
+{
+  const old = JSON.parse(fs.readFileSync(fixture, 'utf8').trim());
+  old.ads = { ...old.ads, ap: 5000 };
+  old.cl = { base: 'x:1', sig: 'y', bap: 4000, old: ['o1'], seen: { q: 1 }, force: 0, fly: null };
+  store[key] = JSON.stringify(old);
+  run('S = fresh()');
+  run('load()');
+  if (run('S.ads.ap') || run('S.cl.bap') || run('S.cl.base') || run('S.cl.old.join()') !== 'o1') fail('a converted game kept the sync state of the old one');
+  run('S.ts = 1');
+  const other = run('(function () { var keep = S; S = fresh(); openStore(TY.diner); S.ads.ap = 30; S.ts = 5; var r = saved(); S = keep; return r; })()');
+  if (!run('takeCloud(' + JSON.stringify(other) + ', "z:2")') || run('S.cs.length') !== 2) fail('a converted game kept itself against a chain game with progress');
+}
+
+// a chain save with no stores keeps gems and purchases
+{
+  const o = JSON.parse(first);
+  o.gems = 321;
+  o.iap = { ...o.iap, noads: 1, noadsTx: 'T9' };
+  o.cs = [];
+  store[key] = JSON.stringify(o);
+  run('S = fresh()');
+  run('load()');
+  if (run('S.gems') !== 321 || run('S.iap.noadsTx') !== 'T9' || run('S.cs.length') !== 1) fail('a save with no stores lost its gems or purchases');
+  delete o.cs;
+  store[key] = JSON.stringify(o);
+  run('S = fresh()');
+  run('load()');
+  if (run('S.gems') !== 321) fail('a save with no store list lost its gems');
+}
+
+// erasing closes the ads until the new game's first star and keeps the daily caps
+{
+  run('S = fresh()');
+  run('S.ads.on = 1; S.ads.pt = 500; S.ads.n.gems = 2');
+  run('reset()');
+  if (run('S.ads.on') || run('S.ads.pt') || run('adsOpen()')) fail('an erase left the ads open');
+  if (run('S.ads.n.gems') !== 2) fail('an erase cleared the daily ad caps');
+  run('starGems("super", "produce", 0)');
+  if (!run('adsOpen()')) fail('the ads did not open at the first star after an erase');
 }
 
 // looks and achievements belong to each store; the ones about the whole chain are earned once
