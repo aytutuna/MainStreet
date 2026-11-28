@@ -520,9 +520,63 @@ AREAS.takeout = {
   ])
 };
 
+// The patio: a paved terrace in the front corner by the takeout window, on the sidewalk and the front row of the lot. Its fence
+// runs along the lot and the lane and leaves the sidewalk end open
+var PT = [3.9, 9.7, -0.1, 3.3];
+function blk(x0, x1, z0, z1, y0, y1, c) {
+  return { box: [x0, x1, z0, z1, y0, y1], c: c, flat: 1 };
+}
+// a fence from one point to another, a post at every unit and a panel between, ending on posts
+function fence(x0, z0, x1, z1) {
+  var n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0)));
+  var out = [];
+  for (var i = 0; i <= n; i++) {
+    var x = x0 + (x1 - x0) * i / n;
+    var z = z0 + (z1 - z0) * i / n;
+    out.push(blk(x - 0.06, x + 0.06, z - 0.06, z + 0.06, 0, 0.95, 0x4a5d50));
+    if (i < n) {
+      var mx = x0 + (x1 - x0) * (i + 0.5) / n;
+      var mz = z0 + (z1 - z0) * (i + 0.5) / n;
+      var hl = (Math.hypot(x1 - x0, z1 - z0) / n) / 2 - 0.08;
+      out.push(x1 !== x0 ? blk(mx - hl, mx + hl, mz - 0.025, mz + 0.025, 0.12, 0.82, 0x6d9a74) : blk(mx - 0.025, mx + 0.025, mz - hl, mz + hl, 0.12, 0.82, 0x6d9a74));
+    }
+  }
+  return out;
+}
+var PX = [4.9, 6.1, 7.3, 8.5];
+function tables(z) {
+  return PX.reduce(function (a, x) {
+    return a.concat([pw('Table_Cafe_Round_01', x, z, 's', { spots: 0 }), pw('Chair_Metal_Cafe_01', x, z - 0.42, 's', { spots: 0 }), pw('Chair_Metal_Cafe_01', x, z + 0.42, 'n', { spots: 0 })]);
+  }, []);
+}
+// a parasol on a pole that rises from the table
+function umbrellas(z) {
+  return PX.reduce(function (a, x, i) {
+    var c = i % 2 ? 0xf3ead6 : 0xd3302c;
+    return a.concat([blk(x - 0.02, x + 0.02, z - 0.02, z + 0.02, 0.375, 1.25, 0xcfd4dc), blk(x - 0.48, x + 0.48, z - 0.48, z + 0.48, 1.25, 1.32, c), blk(x - 0.26, x + 0.26, z - 0.26, z + 0.26, 1.32, 1.38, c)]);
+  }, []);
+}
+function heater(x, z) {
+  return pw('SM_Patio_Heater_01', x, z, 's', { spots: 0 });
+}
+
 // The annex rooms: the walk-in cooler and the staff room are places, built a piece at a time; the dish room and the dry
 // store beside them are there from the first day
 var WING = {
+  patio: {
+    rect: PT,
+    visit: [],
+    ups: [
+      pack(nm('The patio terrace'), { patch: rbox(PT[0], PT[1], PT[2], PT[3], 0.3), finish: 0xd9c3a0 }, fence(PT[0] + 0.06, PT[3] - 0.06, PT[1] - 0.06, PT[3] - 0.06), fence(PT[1] - 0.06, PT[2] + 0.06, PT[1] - 0.06, PT[3] - 0.06), fence(PT[0] + 0.06, 1.7, PT[0] + 0.06, PT[3] - 0.06),
+        KIT.tx('board.patio', 4.35, 1.35, 0.8, 0.95)),
+      pack(nm('Patio tables and chairs'), tables(0.5)),
+      pack(nm('Umbrellas'), umbrellas(0.5)),
+      pack(nm('A second row of tables'), tables(2.1)),
+      pack(nm('More umbrellas and heaters'), umbrellas(2.1), heater(5.5, 1.3), heater(7.9, 1.3)),
+      pack(nm('Planters and lamps'), [4.5, 6.0, 7.5, 9.0].map(function (x) { return pw('Planter_Tall_01', x, 3.05, 's', { spots: 0 }); }),
+        { lamp: 'roads/light-square', x: 4.0, z: 3.2, r: Math.PI }, { lamp: 'roads/light-square', x: 9.6, z: 3.2, r: Math.PI })
+    ]
+  },
   rest: {
     rect: [-2.8, -0.2, -14.5, -11.0],
     visit: [],
@@ -588,7 +642,8 @@ var SHELL = {
   // the rooms are in the annex behind the back wall, so nobody walks in from the floor
   wingDoor: { out: [0, -10.55], in: [0, -11.4] },
   spots: { lot: [0, 6.8], taxi: [0, 10], dock: [3.85, -12.5] },
-  tags: { hall: [0, 1.3, -1.0], lot: [-4, 0.8, 6.8], taxi: [0, 1.2, 10.2], dock: [3.85, 1.0, -12.5] },
+  tags: { hall: [0, 1.3, -1.0], lot: [-4, 0.8, 6.8], taxi: [0, 1.2, 10.2], dock: [3.85, 1.0, -12.5], patio: [6.8, 0.6, 3.7] },
+  patio: PT,
   garden: { rect: [10.2, 11.2, -5.0, -0.2], gate: 10.7, till: [10.25, -3.0], lane: 10.3 },
   truckX: 13.1,
   bounds: [-26, 32, -32, 14], zoom: [8, 150], fit: 34, turn: Math.PI / 4,
@@ -619,8 +674,8 @@ var DECOR = {
       pw('SM_HandTruck_01', 1.2, -15.3, 0.5, { spots: 0 })]
   ),
   out: cat(
-    [{ m: 'furn/bench', x: -5.5, z: 0.7, r: Math.PI, k: 1.5 }, { m: 'furn/bench', x: 5.5, z: 0.7, r: Math.PI, k: 1.5 },
-      pw('Planter_Tall_01', -2.8, 0.75, 's', { spots: 0 }), pw('Planter_Tall_01', 2.8, 0.75, 's', { spots: 0 }), pw('SM_TrashCan_Steel_01', 7.0, 0.75, 's', { spots: 0 }),
+    [{ m: 'furn/bench', x: -5.5, z: 0.7, r: Math.PI, k: 1.5 },
+      pw('Planter_Tall_01', -2.8, 0.75, 's', { spots: 0 }), pw('Planter_Tall_01', 2.8, 0.75, 's', { spots: 0 }), pw('SM_TrashCan_Steel_01', 3.4, 0.75, 's', { spots: 0 }),
       pw('SM_Sign_AFrame_Blank_01', -8.5, 0.6, 's', { spots: 0 }),
       { text: 'sign.diner_big', x: 16.6, z: -5.0, r: 0, y: 2.6, w: 3.6, h: 1.4, post: true }],
     // the bin corner of the yard, fenced on three sides

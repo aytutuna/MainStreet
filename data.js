@@ -151,6 +151,8 @@ var PLACES = [
   { id: 'garden', name: tl('place.garden'), ic: 'shop/display-flowers', after: 'kitchen', cost: [2e10, 2e12, 2e14, 2e16],
     next: [tl('place.garden.next.0'), tl('place.garden.next.1'), tl('place.garden.next.2'), tl('place.garden.next.3')],
     it: [tl('place.garden.it.0')], of: '0000' },
+  { id: 'patio', name: tl('dplace.patio'), ic: 'shop/display-flowers', after: 'coffee', cost: geo(1e7, 7, 6),
+    next: [0, 1, 2, 3, 4, 5].map(function (n) { return tl('dplace.patio.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('dplace.patio.it.' + n); }), of: '012120' },
   { id: 'serv', name: tl('place.serv'), ic: 'shop/service-desk', after: 'pantry', cost: geo(2e6, 6.2, 9),
     next: [tl('place.serv.next.0'), tl('place.serv.next.1'), tl('place.serv.next.2'), tl('place.serv.next.3'), tl('place.serv.next.4'), tl('place.serv.next.5'), tl('place.serv.next.6'),
       tl('place.serv.next.7'), tl('place.serv.next.8')],
@@ -178,11 +180,11 @@ PLACES.forEach(function (p) { PL[p.id] = p; });
 // typeTexts in sim.js): the levels and prices of a place are the same in every type. The last entry is a stand-in that
 // builds like the supercenter, for the checks that need two stores with the same departments
 var TYPES = [
-  { id: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }), mul: 1, cost: 7 },
+  { id: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 7 },
   {
     id: 'diner', mul: 10, cost: 100, sign: ['sign.diner', 'sign.diner_big'],
     depts: ['grill', 'fry', 'soda', 'pizza', 'coffee', 'salad', 'takeout', 'dining'],
-    places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
+    places: ['lot', 'hall', 'dock', 'garden', 'patio', 'rest', 'lounge'],
     pl: {
       lot: { name: tl('place.lot'), after: 'fry', next: [tl('dplace.lot.next.0'), tl('place.lot.next.1'), tl('place.lot.next.2'), tl('place.lot.next.3')], it: [tl('place.lot.it.0')] },
       hall: { name: tl('dplace.hall'), after: 'grill', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('dplace.hall.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('dplace.hall.it.' + n); }) },
@@ -205,7 +207,7 @@ var TYPES = [
       lounge: { name: tl('hplace.lounge'), after: 'storage', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('hplace.lounge.next.' + n); }), it: [0, 1, 2, 3].map(function (n) { return tl('hplace.lounge.it.' + n); }) }
     }
   },
-  { id: 'test', test: true, plan: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }), mul: 1, cost: 1 }
+  { id: 'test', test: true, plan: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 1 }
 ];
 var TY = {};
 TYPES.forEach(function (t) { TY[t.id] = t; });

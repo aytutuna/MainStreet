@@ -28,6 +28,7 @@ var DRAW = 0.0025;
 var PER_LOT = 0.035;
 var PER_TAXI = 0.02;
 var PER_GARDEN = 0.015;
+var PER_PATIO = 0.01;
 var GARDEN_IN = 0.025;
 // each Customer Service level brings this much more of every kind of shopper
 var SERV = 0.04;
@@ -390,7 +391,7 @@ function started() {
 function flow() {
   var p = S.pl;
   var m = 1 + SERV * p.serv;
-  return { walk: (WALK0 + PER_DEPT * opened() + DRAW * drawLv() + PER_GARDEN * p.garden) * m, car: PER_LOT * p.lot * m, taxi: PER_TAXI * p.taxi * m, garden: GARDEN_IN * p.garden };
+  return { walk: (WALK0 + PER_DEPT * opened() + DRAW * drawLv() + PER_GARDEN * p.garden + PER_PATIO * p.patio) * m, car: PER_LOT * p.lot * m, taxi: PER_TAXI * p.taxi * m, garden: GARDEN_IN * p.garden };
 }
 
 function inRate() {
