@@ -159,12 +159,12 @@ function board(name, text, x, z, w, y) {
 function hang(ref, x, z, r, y, k) {
   return { m: ref.indexOf('/') > 0 ? ref : 'pw/' + ref, x: x, z: z, r: r || 0, k: k || 1, y: y, flat: 1 };
 }
-// a run of exhaust hoods along the back wall from x0 to x1, about a metre of canopy each
+// a run of exhaust hoods along the back wall from x0 to x1, a metre of canopy each at the same size in every kitchen
 function hoods(name, x0, x1) {
   var n = Math.max(1, Math.round(x1 - x0));
   var w = (x1 - x0) / n;
   var list = [nm(name)];
-  for (var i = 0; i < n; i++) list.push(hang('SM_Hood_Canopy_20', x0 + w * (i + 0.5), BACK + 0.15, 0, 1.0, w));
+  for (var i = 0; i < n; i++) list.push(hang('SM_Hood_Canopy_20', x0 + w * (i + 0.5), BACK + 0.15, 0, 1.0, 0.98));
   return up.apply(null, list);
 }
 // something hung on the back wall just above the equipment standing against it; the wall is 0.95 high
@@ -209,7 +209,7 @@ var gl0 = strip('s', BACK, 0, [
   ['Stock pot range', 'SM_StockPotRange_05', { s: 0 }],
   ['Tilting skillet', 'SM_Skillet_Tilting_10', { s: 0 }]
 ], { span: [gx + 0.05, KX[1] - 0.6] });
-gl0.splice(5, 0, hoods('Exhaust hood', gx + 0.05, KX[1] - 0.6));
+gl0.splice(5, 0, hoods('Exhaust hood', gx + 0.1, KX[1] - 0.1));
 var gl1 = strip('s', ISL, 0, [
   ['Pass table', 'SM_WorkTable_15', { top: [['SM_PassShelf_HeatLamp_15']] }],
   ['Burger plates', 'SM_WorkTable_10', { on: [['pw/SM_Plate_Burger_01', -0.11, 0], ['pw/SM_Plate_Burger_01', 0.11, 0]] }],
@@ -300,7 +300,7 @@ var fr0 = strip('s', BACK, fx + 0.14, [
   ['Double oven', 'SM_Oven_Convection_Double_10', { s: 0 }],
   ['Combi oven', 'SM_Oven_Combi_075', { s: 0 }]
 ]);
-fr0.splice(5, 0, hoods('Fry hood', fx + 0.14, fx + 2.55));
+fr0.splice(5, 0, hoods('Fry hood', fx, fx + 3.0));
 var fr1 = strip('s', ISL, 0, [
   ['Pan table', 'SM_WorkTable_15', { on: [['pw/SM_HotelPan_Full_01', -0.2, 0], ['pw/SM_HotelPan_Full_01', 0.2, 0]] }],
   ['Sauce pots', 'SM_WorkTable_15', { on: [['pw/SM_SaucePot_Com_01', -0.15, 0], ['pw/SM_StockPot_Large_01', 0.15, 0]] }],
