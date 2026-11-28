@@ -451,7 +451,7 @@ cf2.push(up(nm('Table candles'), hang('SM_TableTent_Candle_01', -8.55, -4.9, 0, 
   up(nm('Napkin dispensers'), hang('SM_NapkinDispenser_01', -8.55, -3.7, 0, 0.375, 1), hang('SM_NapkinDispenser_01', -7.7, -3.7, 0, 0.375, 1)));
 AREAS.coffee = {
   cx: -8.2, cz: -5.0, vacant: [-9.85, KX[0], BOT, -3.0], sign: [-8.2, -3.1, 1.9],
-  floor: [floor(-9.85, KX[0], BOT, -3.0, 'boards')],
+  floor: [floor(-9.85, KX[0], BOT, -3.0, 'cream')],
   ups: compose([
     cf0,
     cf1,
