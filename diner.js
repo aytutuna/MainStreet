@@ -284,7 +284,7 @@ AREAS.pizza = {
     pz2,
     [SIGN, board('Pizza menu', 'board.d_pizza', px + 0.9, BOT + 0.05, 1.1, 0.95), lights([[px + 1.9, AIS], [px + 2.7, AIS]]),
       up(nm('Oven lights'), hang('SM_Light_Heat_Bulb_Cord_01', px + 0.7, AIS - 0.2, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', px + 1.7, AIS - 0.2, 0, 1.2)), pGold],
-    [wall('Wall clock', 'WallClock_Kitchen_01', 1.115, 0.7), wall('Time clock', 'TimeClock_Wall_01', 0.88, 0.36), wall('Wall menu board', 'Menu_Board_Wall_01', 1.58, 0.58),
+    [wall('Wall clock', 'WallClock_Kitchen_01', 1.08, 0.7), wall('Time clock', 'TimeClock_Wall_01', 0.88, 0.36), wall('Wall menu board', 'Menu_Board_Wall_01', 1.58, 0.58),
       put('Kitchen mats', 'SM_Mat_AntiFatigue_01', px + 2.5, AIS, 's', { spots: 0 })],
     [staff('Pizza maker', px + 2.0, AIS, 'n'), HELP]
   ])
@@ -344,7 +344,7 @@ var so0 = strip('s', BACK, 0, [
   ['Root beer keg', 'SM_Keg_Half_01', { s: 0 }],
   ['Under bar fridge', 'SM_Undercounter_Fridge_10', { s: 0 }]
 ], { span: [sx + 0.15, 9.35] });
-so0.splice(5, 0, up(nm('Back bar shelves'), hang('SM_BackBar_Shelves_20', 7.685, BACK + 0.1, 0, 0.48, 0.75)));
+so0.splice(5, 0, up(nm('Back bar shelves'), hang('SM_BackBar_Shelves_20', 7.685, BACK + 0.1, 0, 0.45, 0.75)));
 var so1 = strip('s', ISL, 0, [
   ['Soda fountain', 'SM_Bar_Section_10', { top: [['SM_SodaFountain_01']] }],
   ['Fountain counter', 'SM_Bar_Section_20'],
