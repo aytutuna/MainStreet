@@ -602,8 +602,8 @@ var WING = {
       pack(nm('Umbrellas'), umbrellas(0.5)),
       pack(nm('A second row of tables'), tables(2.1)),
       pack(nm('More umbrellas and heaters'), umbrellas(2.1), heater(5.5, 1.3), heater(7.9, 1.3)),
-      pack(nm('Planters and lamps'), [4.5, 6.0, 7.5, 9.0].map(function (x) { return pw('Planter_Tall_01', x, 3.05, 's', { spots: 0 }); }),
-        { lamp: 'roads/light-square', x: 4.0, z: 3.2, r: Math.PI }, { lamp: 'roads/light-square', x: 9.6, z: 3.2, r: Math.PI })
+      pack(nm('Planters and lamps'), [[5.0, 1.3], [6.7, 1.3], [9.15, 1.3], [4.2, 0.3]].map(function (p) { return pw('Planter_Tall_01', p[0], p[1], 's', { spots: 0 }); }),
+        { lamp: 'roads/light-square', x: 3.78, z: 3.42, r: Math.PI }, { lamp: 'roads/light-square', x: 9.82, z: 3.42, r: Math.PI })
     ]
   },
   rest: {

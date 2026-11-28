@@ -151,7 +151,7 @@ var PLACES = [
   { id: 'garden', name: tl('place.garden'), ic: 'shop/display-flowers', after: 'kitchen', cost: [2e10, 2e12, 2e14, 2e16],
     next: [tl('place.garden.next.0'), tl('place.garden.next.1'), tl('place.garden.next.2'), tl('place.garden.next.3')],
     it: [tl('place.garden.it.0')], of: '0000' },
-  { id: 'patio', name: tl('dplace.patio'), ic: 'shop/display-flowers', after: 'coffee', cost: geo(1e7, 7, 6),
+  { id: 'patio', name: tl('dplace.patio'), ic: 'surv/tent-canvas', after: 'coffee', cost: geo(1e7, 7, 6),
     next: [0, 1, 2, 3, 4, 5].map(function (n) { return tl('dplace.patio.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('dplace.patio.it.' + n); }), of: '012120' },
   { id: 'serv', name: tl('place.serv'), ic: 'shop/service-desk', after: 'pantry', cost: geo(2e6, 6.2, 9),
     next: [tl('place.serv.next.0'), tl('place.serv.next.1'), tl('place.serv.next.2'), tl('place.serv.next.3'), tl('place.serv.next.4'), tl('place.serv.next.5'), tl('place.serv.next.6'),
