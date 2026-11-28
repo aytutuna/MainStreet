@@ -307,27 +307,25 @@ for (const [v, dir, want] of [[11.65, 1, '12'], [11.4, -1, '11'], [1236, -1, '1.
   if (run('S.gems') !== 600) fail('an older copy paid a purchase twice');
 }
 
-// a save the chain build made before looks and achievements moved into each store is signed the old way; it is not an edit
+// saves the chain build wrote before looks and achievements moved into each store, made by that build's own saved(): one,
+// two and three stores, each with and without a put in flight. They were signed another way and are not edits
 {
-  const mine = () => JSON.parse(run('saved()'));
-  run('S = fresh()');
-  run('S.gems = 40');
-  const o = mine();
-  delete o.cs[0].lk;
-  delete o.cs[0].ac;
-  o.lk = { on: 'classic', own: {}, top: 0 };
-  o.ac = { o: {}, m: {} };
-  o.cl.sig = run('cloudSigBefore(' + JSON.stringify(o) + ')');
-  store[key] = JSON.stringify(o);
-  run('S = fresh()');
-  run('load()');
-  if (run('cloudSig(S)') !== run('S.cl.sig')) fail('an unchanged save from before the move of looks read as edited');
-  // an edited one stays edited
-  o.gems = 41;
-  store[key] = JSON.stringify(o);
-  run('S = fresh()');
-  run('load()');
-  if (run('cloudSig(S)') === run('S.cl.sig')) fail('an edited save from before the move read as unchanged');
+  const old = JSON.parse(fs.readFileSync(path.join(sample, 'save-chain-before-looks.json'), 'utf8'));
+  for (const name in old) {
+    const o = old[name];
+    now = o.ts;
+    store[key] = JSON.stringify(o);
+    run('S = fresh()');
+    run('load()');
+    const sig = run('cloudSig(S)');
+    if (sig !== run('S.cl.sig')) fail('an unchanged save from before the move of looks read as edited (' + name + ')');
+    if (o.cl.fly && sig !== run('S.cl.fly.sig')) fail('the put in flight of a save from before the move of looks was not re-signed (' + name + ')');
+    o.gems += 1;
+    store[key] = JSON.stringify(o);
+    run('S = fresh()');
+    run('load()');
+    if (run('cloudSig(S)') === run('S.cl.sig')) fail('an edited save from before the move read as unchanged (' + name + ')');
+  }
 }
 
 // a game made new from a save before the chain follows a chain game that has progress, whatever it played before

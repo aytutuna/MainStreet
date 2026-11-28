@@ -2079,11 +2079,6 @@ function validate(o) {
     readAch(r.ac, split ? list[i] && list[i].ac : i === 0 && o.ac, true);
   });
   readAch(s.ac, o.ac, false);
-  // a chain save from before each store kept its own looks and achievements was signed another way
-  if (!split) {
-    if (s.cl.sig && cloudSigBefore(o) === s.cl.sig) s.cl.sig = cloudSig(s);
-    if (s.cl.fly && cloudSigBefore(o) === s.cl.fly.sig) s.cl.fly.sig = cloudSig(s);
-  }
   var mi = o.mi;
   if (mi && isFinite(mi.d) && Array.isArray(mi.m) && mi.m.length === 3) {
     var ms = mi.m.map(function (m) {
@@ -2097,6 +2092,13 @@ function validate(o) {
       return r;
     });
     if (ms.indexOf(null) < 0) s.mi = { d: Math.floor(mi.d), m: ms, b: mi.b ? 1 : 0 };
+  }
+  // a chain save from before each store kept its own looks and achievements was signed another way: over the game as it
+  // was in memory, with the chain's looks and achievements
+  if (!split) {
+    var was = cloudSigBefore(Object.assign({}, s, { lk: o.lk, ac: o.ac }));
+    if (s.cl.sig && was === s.cl.sig) s.cl.sig = cloudSig(s);
+    if (s.cl.fly && was === s.cl.fly.sig) s.cl.fly.sig = cloudSig(s);
   }
   return s;
 }
