@@ -143,7 +143,7 @@ if (!near(priced, run("pieceCost('produce', 0)") * 3, 1e-9)) fail('the store pri
 
 // a save round trip holds every store, the one on screen at the top
 twoStores();
-run("S.cs.push({ t: 'test', m: 2, c: 3, b: { produce: atLevel('produce', 12) }, ms: { produce: 1 }, pl: {}, pi: {} }); noPlaces(S.cs[2]); view(2)");
+run("S.cs.push({ t: 'test', m: 2, c: 3, b: { produce: atLevel('produce', 12) }, ms: { produce: 1 }, pl: {}, pi: {} }); noPlaces(S.cs[2]); ownStuff(S.cs[2]); view(2)");
 run('S.cs[1].c = 1.5');
 run('save()');
 const first = store[key];
@@ -180,7 +180,7 @@ if (run('cloudSig(S)') === sigLoaded) fail('a change in a store off screen did n
 // a full chain of the largest size stays far under the iCloud limit
 run('reset()');
 run('fillStore()');
-for (let i = 1; i < run('MAX_STORES'); i++) run("S.cs.push({ t: 'test', m: 1, c: 1, b: JSON.parse(JSON.stringify(S.b)), ms: JSON.parse(JSON.stringify(S.ms)), pl: JSON.parse(JSON.stringify(S.pl)), pi: JSON.parse(JSON.stringify(S.pi)) })");
+for (let i = 1; i < run('MAX_STORES'); i++) run("S.cs.push({ t: 'test', m: 1, c: 1, b: JSON.parse(JSON.stringify(S.b)), ms: JSON.parse(JSON.stringify(S.ms)), pl: JSON.parse(JSON.stringify(S.pl)), pi: JSON.parse(JSON.stringify(S.pi)), lk: JSON.parse(JSON.stringify(S.cs[0].lk)), ac: JSON.parse(JSON.stringify(S.cs[0].ac)) })");
 if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + run('saved().length') + ' bytes');
 
 // a v11 save from before the chain starts a new game that keeps its gems, purchases, ledger and claim
@@ -207,7 +207,7 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   if (got.iap.noads !== 1 || got.iap.noadsTx !== 'T1' || got.iap.noadsUser !== 'U1' || got.iap.noadsAt !== 5) fail('the v11 save lost Skip ads');
   same(got.hold, o.hold, 'the claim');
   same(got.cl.old, ['o1'], 'the cloud stamps');
-  if (got.rep !== 0 || Object.keys(got.pk).length || got.lk.on !== 'classic' || got.cash !== run('START_CASH')) fail('the v11 save carried progress over');
+  if (got.rep !== 0 || Object.keys(got.pk).length || got.cs[0].lk.on !== 'classic' || got.cash !== run('START_CASH')) fail('the v11 save carried progress over');
   same(Object.keys(got.b), ['produce'], 'only the first department of a new game');
   if (run('S.cl.sig') !== run('cloudSig(S)')) fail('a game started from a v11 save reads as edited');
   if (!aliased()) fail('the new game is not the one on screen');

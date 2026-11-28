@@ -286,5 +286,72 @@ for (const [v, dir, want] of [[11.65, 1, '12'], [11.4, -1, '11'], [1236, -1, '1.
   if (run('S.gems') !== 600) fail('an older copy paid a purchase twice');
 }
 
+// looks and achievements belong to each store; the ones about the whole chain are earned once
+{
+  const two = () => {
+    run('reset()');
+    run('openStore(TY.diner)');
+    run('S.gems = 1000');
+  };
+  two();
+  run("setLook('fresh')");
+  run('view(0)');
+  if (run("here().lk.on") !== 'classic' || run("lookState('fresh')") !== 'use') fail('a look put on in one store changed another');
+  run("S.ac.o.dep2 = 1");
+  if (run("lookState('neon')") !== 'buy') fail('a look that needs a chain achievement stayed shut');
+  run("setLook('neon')");
+  if (run('S.gems') !== 880 || run("lookState('neon')") !== 'on') fail('a look was not bought');
+  run('view(1)');
+  if (run("lookState('neon')") !== 'buy' || run("here().lk.on") !== 'fresh') fail('a look bought in one store was owned by another');
+  run("here().ac.o.all2 = 0");
+  if (run("lookState('gold')") !== 'lock') fail('a look that needs a store achievement opened without it');
+
+  // a store earns its own, off screen too, and is paid for each
+  two();
+  run('S.cs[0].run = 2e7');
+  run('S.gems = 0');
+  const got = run('achieve().map(function (a) { return a.id; })');
+  if (got.join() !== 'all1' || run('S.gems') !== 5) fail('the store off screen earned ' + got.join() + ' for ' + run('S.gems') + ' gems');
+  if (run('achDone(ACH.all1)') || run('atStore(0, function () { return achDone(ACH.all1); })') !== true) fail('an achievement went to the wrong store');
+  run('S.run = 2e7');
+  run('S.gems = 0');
+  if (run('achieve().map(function (a) { return a.id; })').join() !== 'all1' || run('S.gems') !== 5) fail('the second store did not earn its own copy');
+  if (run('achieve().length')) fail('a store earned an achievement twice');
+  // the chain's own are earned once
+  run('S.rg.gifts = 30');
+  run('S.gems = 0');
+  if (run('achieve().map(function (a) { return a.id; })').join() !== 'gift1' || run('S.gems') !== 5) fail('a chain achievement did not pay once');
+  run('view(0)');
+  if (!run('achDone(ACH.gift1)') || run('achieve().length')) fail('a chain achievement was not the whole chain\'s');
+  // the sales of the gold ones count in the store that earned them
+  run('S.cs[0].ac.o.srv3 = 1');
+  if (run('achMul()') <= 1 || run('atStore(1, achMul)') !== 1) fail('the sales of a gold achievement did not stay with its store');
+
+  // both go through a save
+  run('S.gems = 500; S.ac.o.dep2 = 1');
+  run('view(0)');
+  run("setLook('neon')");
+  run('view(1)');
+  run("setLook('fresh')");
+  store[key] = run('saved()');
+  run('S = fresh()');
+  run('load()');
+  if (!run('achDone(ACH.gift1)') || !run('S.cs[0].ac.o.all1') || !run('S.cs[1].ac.o.all1') || run('S.cs[1].lk.on') !== 'fresh' || !run('S.cs[0].lk.own.neon') || run('S.cs[1].lk.own.neon')) fail('the looks and achievements of the stores did not come back');
+  if (run('cloudSig(S)') === run('(function () { var c = JSON.parse(saved()); c.cs[1].lk.on = "classic"; return cloudSig(c); })()')) fail('a look in use is not part of what a copy differs by');
+
+  // a chain save from before: the looks bought go to every store, the achievements of a store to store one
+  const o = JSON.parse(run('saved()'));
+  for (const e of o.cs) { delete e.lk; delete e.ac; }
+  o.lk = { on: 'rustic', own: { seaside: 1 }, top: 3 };
+  o.ac = { o: { all1: 1, srv1: 1, gift1: 1 }, m: { dep: 5, star: 2 } };
+  store[key] = JSON.stringify(o);
+  run('S = fresh()');
+  run('load()');
+  const lk = [0, 1].map(i => run('S.cs[' + i + '].lk.on + "," + !!S.cs[' + i + '].lk.own.seaside')).join(' ');
+  if (lk !== 'rustic,true rustic,true') fail('the looks of an older chain save were ' + lk);
+  const ac = [0, 1].map(i => run('Object.keys(S.cs[' + i + '].ac.o).join()') + '/' + run('S.cs[' + i + '].ac.m.star || 0')).join(' ');
+  if (ac !== 'srv1,all1/2 /0' || Object.keys(run('S.ac.o')).join() !== 'gift1' || run('S.ac.m.dep') !== 5) fail('the achievements of an older chain save were ' + ac);
+}
+
 if (failed) process.exit(1);
 console.log('sim ok: earned ' + Math.round(earned) + ', ' + Object.keys(sampleSave.b).length + ' departments in the sample');

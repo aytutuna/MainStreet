@@ -1536,7 +1536,7 @@ var STATS = [
   ['stats.regulars', function () { return tl('common.x_of_y', { a: regOwned(), b: REGS.length }); }],
   ['stats.achievements', function () {
     var n = 0;
-    ACHS.forEach(function (a) { if (S.ac.o[a.id]) n++; });
+    ACHS.forEach(function (a) { if (achDone(a)) n++; });
     return tl('common.x_of_y', { a: n, b: ACHS.length });
   }]
 ];
@@ -2167,10 +2167,10 @@ function checkAch() {
 
 function paintAch() {
   var n = 0;
-  ACHS.forEach(function (a) { if (S.ac.o[a.id]) n++; });
+  ACHS.forEach(function (a) { if (achDone(a)) n++; });
   $('ach-txt').textContent = tl('ach.intro', { a: n, b: ACHS.length, now: Math.round((achMul() - 1) * 100), max: Math.round(ACH_CAP * 100) });
   $('ach-list').innerHTML = ACHS.map(function (a) {
-    var done = S.ac.o[a.id];
+    var done = achDone(a);
     var t = ACH_TIER[a.t];
     var v = Math.min(a.n, achVal(a));
     return '<div class="offer ach t' + a.t + (done ? '' : ' lock') + '"><u class="badge"><img src="assets/ui_star.png" alt=""></u><div><b>' + a.name + ' <i>' + t.name + '</i></b>' +

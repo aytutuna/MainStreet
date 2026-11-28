@@ -372,6 +372,8 @@ var ACHS = [
   { id: 'pk2', t: 1, k: 'pkmax', n: 1, name: tl('ach.pk2.name'), text: tl('ach.pk2.text') },
   { id: 'pk3', t: 2, k: 'pkmax', n: 4, name: tl('ach.pk3.name'), text: tl('ach.pk3.text') }
 ];
+var ACH = {};
+ACHS.forEach(function (a) { ACH[a.id] = a; });
 var ACH_TIER = [{ name: tl('ach.tier.bronze'), gems: 5 }, { name: tl('ach.tier.silver'), gems: 15 }, { name: tl('ach.tier.gold'), gems: 40, sales: 0.01 }];
 var ACH_CAP = 0.1;
 
