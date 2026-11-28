@@ -1698,6 +1698,10 @@ LANG['hu'] = {
   'piece.dn_a_second_row_of_tables': 'A second row of tables',
   'piece.dn_more_umbrellas_and_heaters': 'More umbrellas and heaters',
   'piece.dn_planters_and_lamps': 'Planters and lamps',
+  'piece.dn_wall_clock': 'Wall clock',
+  'piece.dn_wall_menu_board': 'Wall menu board',
+  'piece.dn_first_aid_box': 'First aid box',
+  'piece.dn_time_clock': 'Time clock',
   // Main Street Hardware and Auto, the third store type of the chain. Same rules as the Diner's words above.
   'dept.hand': 'Hand Tools',
   'dept.paint': 'Paint & Supplies',

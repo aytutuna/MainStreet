@@ -2317,6 +2317,8 @@ function vacantSite(s) {
   var panel = flat(0xe4e7ef);
   var postC = flat(0x8d93a6);
   var edges = [[r[0], r[2], r[1], r[2], 0], [r[0], r[3], r[1], r[3], 0], [r[0], r[2], r[0], r[3], 1], [r[1], r[2], r[1], r[3], 1]];
+  // an open hall has no hoarding between its departments, only the name painted on the floor
+  if (PLAN.openHall) edges = [];
   edges.forEach(function (e) {
     var len = Math.hypot(e[2] - e[0], e[3] - e[1]);
     var n = Math.floor(len / 0.8);
