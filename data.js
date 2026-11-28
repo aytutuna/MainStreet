@@ -313,7 +313,7 @@ var AD_GEMS = 3;
 var RECOVER = 3 * 86400;
 // Ask to Buy requests lapse after a day
 var ASK_WAIT = 86400;
-// seconds of play before the ads, and with them the consent and tracking prompts, start
+// a game that had played this many seconds before the first-star rule keeps its ads
 var AD_START = 180;
 
 // How a store can look: a multiplying tint for the floors, the walls and the steel trim, the colours of the sign over the
@@ -372,6 +372,8 @@ var ACHS = [
   { id: 'pk2', t: 1, k: 'pkmax', n: 1, name: tl('ach.pk2.name'), text: tl('ach.pk2.text') },
   { id: 'pk3', t: 2, k: 'pkmax', n: 4, name: tl('ach.pk3.name'), text: tl('ach.pk3.text') }
 ];
+var ACH = {};
+ACHS.forEach(function (a) { ACH[a.id] = a; });
 var ACH_TIER = [{ name: tl('ach.tier.bronze'), gems: 5 }, { name: tl('ach.tier.silver'), gems: 15 }, { name: tl('ach.tier.gold'), gems: 40, sales: 0.01 }];
 var ACH_CAP = 0.1;
 

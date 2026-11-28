@@ -143,7 +143,7 @@ if (!near(priced, run("pieceCost('produce', 0)") * 3, 1e-9)) fail('the store pri
 
 // a save round trip holds every store, the one on screen at the top
 twoStores();
-run("S.cs.push({ t: 'test', m: 2, c: 3, b: { produce: atLevel('produce', 12) }, ms: { produce: 1 }, pl: {}, pi: {} }); noPlaces(S.cs[2]); view(2)");
+run("S.cs.push({ t: 'test', m: 2, c: 3, b: { produce: atLevel('produce', 12) }, ms: { produce: 1 }, pl: {}, pi: {} }); noPlaces(S.cs[2]); ownStuff(S.cs[2]); view(2)");
 run('S.cs[1].c = 1.5');
 run('save()');
 const first = store[key];
@@ -180,10 +180,10 @@ if (run('cloudSig(S)') === sigLoaded) fail('a change in a store off screen did n
 // a full chain of the largest size stays far under the iCloud limit
 run('reset()');
 run('fillStore()');
-for (let i = 1; i < run('MAX_STORES'); i++) run("S.cs.push({ t: 'test', m: 1, c: 1, b: JSON.parse(JSON.stringify(S.b)), ms: JSON.parse(JSON.stringify(S.ms)), pl: JSON.parse(JSON.stringify(S.pl)), pi: JSON.parse(JSON.stringify(S.pi)) })");
+for (let i = 1; i < run('MAX_STORES'); i++) run("S.cs.push({ t: 'test', m: 1, c: 1, b: JSON.parse(JSON.stringify(S.b)), ms: JSON.parse(JSON.stringify(S.ms)), pl: JSON.parse(JSON.stringify(S.pl)), pi: JSON.parse(JSON.stringify(S.pi)), lk: JSON.parse(JSON.stringify(S.cs[0].lk)), ac: JSON.parse(JSON.stringify(S.cs[0].ac)) })");
 if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + run('saved().length') + ' bytes');
 
-// a v11 save from before the chain becomes store one of the chain: gems, purchases, ledger, claim and settings stay
+// a v11 save from before the chain starts a new game that keeps its gems, purchases, ledger and claim
 {
   const o = JSON.parse(JSON.stringify(fixture));
   o.gems = 777;
@@ -194,68 +194,23 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   o.cl = { base: 'b:1', sig: 'x', bap: 4, old: ['o1'], seen: { d2: 's' }, force: 0, fly: null };
   o.lk = { on: 'fresh', own: { fresh: 1 } };
   o.pk = { sales: 1 };
-  // a department past the type's ten is not built any more
-  o.b.clothes = { l: 5, it: [2, 1, 1, 1, 0, 0] };
   store[key] = JSON.stringify(o);
   run('S = fresh()');
   run('load()');
   const got = JSON.parse(run('saved()'));
   const same = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) fail('the v11 save lost ' + what); };
   if (got.v !== 12 || got.cs.length !== 1 || got.cs[0].t !== 'super' || got.cur !== 0) fail('the v11 save is not one supercenter');
-  if (got.gems !== 777 || got.rep !== 12) fail('the v11 save lost gems or reputation');
+  if (got.gems !== 777) fail('the v11 save lost its gems');
   same(got.iap.tx, ['A', 'B'], 'the transaction list');
   same(got.iap.paid, o.iap.paid, 'the paid ledger');
   same(got.iap.rf, ['R'], 'the refund list');
   if (got.iap.noads !== 1 || got.iap.noadsTx !== 'T1' || got.iap.noadsUser !== 'U1' || got.iap.noadsAt !== 5) fail('the v11 save lost Skip ads');
   same(got.hold, o.hold, 'the claim');
   same(got.cl.old, ['o1'], 'the cloud stamps');
-  same(got.lk.on, o.lk.on, 'the look in use');
-  same(got.lk.own, o.lk.own, 'the looks owned');
-  if (got.lk.top !== 4) fail('the v11 save lost the store number its looks need');
-  same(got.pk, o.pk, 'the perks');
-  same(got.goal, o.goal, 'the goals');
-  if (got.b.clothes) fail('the v11 save kept a department the supercenter does not have');
-  same(Object.keys(got.b), Object.keys(o.b).filter(k => k !== 'clothes'), 'a department of the supercenter');
-  if (!near(run('here().m'), run('TYPES[0].mul') * Math.pow(1.45, 3), 1e-9) || !near(run('here().c'), run('TYPES[0].cost') * Math.pow(1.35, 2), 1e-9)) fail('a store moved to three times keeps neither its income nor its prices');
-  if (run('S.cash') !== o.cash) fail('the v11 save lost its cash');
-  if (!aliased()) fail('the migrated store is not the one on screen');
-  // and a v11 save made before any move is the supercenter at its type's income and prices
-  o.store = 1;
-  store[key] = JSON.stringify(o);
-  run('S = fresh()');
-  run('load()');
-  if (run('here().m') !== run('TYPES[0].mul') || run('here().c') !== run('TYPES[0].cost')) fail('a first store got a factor');
-}
-
-// a look bought at store 5 stays usable, and so do the free ones of the stores before it
-{
-  const o = JSON.parse(JSON.stringify(fixture));
-  o.store = 5;
-  o.lk = { on: 'rustic', own: { seaside: 1 } };
-  store[key] = JSON.stringify(o);
-  run('S = fresh()');
-  run('load()');
-  const st = ['classic', 'fresh', 'rustic', 'seaside'].map(id => run("lookState('" + id + "')")).join();
-  if (st !== 'use,use,on,use') fail('looks of a v11 save at store 5 read ' + st);
-  if (run("lookState('neon')") !== 'lock') fail('a look that needs an achievement is open');
-  run("S.lk.on = 'classic'");
-  if (run("setLook('seaside')") !== true) fail('a look the player paid for could not be put on');
-}
-
-// a v11 save nobody changed since its last sync keeps the signature, so a copy from another device is still taken
-{
-  const o = JSON.parse(JSON.stringify(fixture));
-  ctx.__raw = o;
-  o.cl = { base: 'b:1', sig: run('cloudSig11(__raw)'), bap: 0, old: [], seen: {}, force: 0, fly: null };
-  store[key] = JSON.stringify(o);
-  run('S = fresh()');
-  run('load()');
-  if (run('S.cl.sig') !== run('cloudSig(S)')) fail('an unchanged v11 save reads as edited');
-  o.gems += 1;
-  store[key] = JSON.stringify(o);
-  run('S = fresh()');
-  run('load()');
-  if (run('S.cl.sig') === run('cloudSig(S)')) fail('a changed v11 save reads as unchanged');
+  if (got.rep !== 0 || Object.keys(got.pk).length || got.cs[0].lk.on !== 'classic' || got.cash !== run('START_CASH')) fail('the v11 save carried progress over');
+  same(Object.keys(got.b), ['produce'], 'only the first department of a new game');
+  if (run('S.cl.sig') !== run('cloudSig(S)')) fail('a game started from a v11 save reads as edited');
+  if (!aliased()) fail('the new game is not the one on screen');
 }
 
 // the goal list never waits on a department no type builds
@@ -275,15 +230,6 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   }
   if (run('S.goal.length') || top !== last) fail('the goal list stopped at ' + top + ' of ' + last);
   if (claimed >= run('GOALS.length')) fail('no goal was passed over');
-  // a v11 save that holds one of those goals moves on
-  const o = JSON.parse(JSON.stringify(fixture));
-  const dead = run("GOALS.findIndex(function (g) { return g.to === 'clothes'; })");
-  o.goal = [dead, dead + 1, dead + 2];
-  o.gn = dead + 3;
-  store[key] = JSON.stringify(o);
-  run('S = fresh()');
-  run('load()');
-  if (run('S.goal.some(function (i) { return !reach(GOALS[i]); })') || run('S.goal.length') !== 3) fail('a saved goal nothing can finish stayed');
 }
 
 // the department and star achievements count every store
@@ -399,21 +345,18 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   if (run('S.gems') !== 321 || run('nStores()') !== 2 || run('S.cs[0].t') !== 'super') fail('a store with a bad type or stars dropped the game');
 }
 
-// a done goal for a department nothing builds is paid at migration, and an in-flight put keeps the signature
+// a done goal for a department nothing builds is paid when the save loads
 {
-  const o = JSON.parse(JSON.stringify(fixture));
-  ctx.__raw = o;
+  run('reset()');
+  const o = JSON.parse(run('saved()'));
   const dead = run("GOALS.findIndex(function (g) { return g.to === 'clothes'; })");
   o.goal = [dead, dead + 1, dead + 2];
   o.gn = dead + 3;
   o.gd = { [dead]: 1 };
-  o.cl = { base: 'b:1', sig: run('cloudSig11(__raw)'), bap: 0, old: [], seen: {}, force: 0, fly: null };
-  o.cl.fly = { stamp: 's:1', sig: o.cl.sig, ap: 0, force: 0 };
   store[key] = JSON.stringify(o);
   run('S = fresh()');
   run('load()');
   if (run('S.gems') !== o.gems + run('GOALS[' + dead + '].g')) fail('the done goal for a removed department was not paid');
-  if (run('S.cl.fly.sig') !== run('cloudSig(S)')) fail('the in-flight put kept the old signature');
 }
 
 // the warp is there right after a store opens and pays an hour of the chain, counting only this store's share in its run
@@ -447,7 +390,7 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   if (!near(run('S.run'), c2, 0.01)) fail('the away pay of the store on screen did not reach its run');
 }
 
-// the share of the pending pay the store on screen made is saved, kept for a v11 save, and spent by a claim
+// the share of the pending pay the store on screen made is saved and spent by a claim
 {
   twoStores();
   run('S.pend = 1000; S.pr = 250');
@@ -462,12 +405,6 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   run('S = fresh()');
   run('load()');
   if (run('S.pr') !== run('S.pend')) fail('a save with no share did not count all of its pay as the one store');
-  const v = JSON.parse(JSON.stringify(fixture));
-  v.pend = 500;
-  store[key] = JSON.stringify(v);
-  run('S = fresh()');
-  run('load()');
-  if (run('S.pr') !== run('S.pend')) fail('a v11 save did not keep its whole pending pay as the one store');
   run('S.pend = 1000; S.pr = 250; S.run = 0');
   run('claimAway()');
   if (run('S.pr') !== 0 || run('S.pend') !== 0 || !near(run('S.run'), 250, 1e-9)) fail('a claim did not spend the share (run ' + run('S.run') + ')');
@@ -555,10 +492,11 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   run('S = fresh()');
   run('load()');
   if (JSON.stringify(run('S.sg')) !== JSON.stringify(o.sg)) fail('the star record was not kept');
-  const v = JSON.parse(JSON.stringify(fixture));
-  v.gems = 40;
-  v.b.produce = atLvl(v, 'produce', 12);
-  delete v.ms;
+  run('reset()');
+  run('S.gems = 40');
+  run("S.b.produce = atLevel('produce', 12); S.ms.produce = 1");
+  const v = JSON.parse(run('saved()'));
+  delete v.sg;
   store[key] = JSON.stringify(v);
   run('S = fresh()');
   run('load()');
@@ -618,13 +556,14 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   run('S = fresh()');
   run('load()');
   if (run('S.cs[0].sr') !== 9) fail('the run of a store was not saved');
-  // a save from before it gives its run to the store on screen
-  const v = JSON.parse(JSON.stringify(fixture));
+  // a save from before every store kept its own run gives it to the newest store
+  const v = JSON.parse(run('saved()'));
+  v.cs.forEach(e => { delete e.run; delete e.sr; });
   v.run = 1234;
   store[key] = JSON.stringify(v);
   run('S = fresh()');
   run('load()');
-  if (run('S.run') !== 1234) fail('a migrated save lost its run');
+  if (run('S.cs[S.cs.length - 1].run') !== 1234) fail('an older chain save lost its run');
 }
 
 // a rush that follows the view is measured against the store it ends in

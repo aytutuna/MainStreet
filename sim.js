@@ -1,5 +1,5 @@
-// the chain builds keep their own save and cloud slot, so a build from main never meets a v12 save; the first run takes
-// the game of mainstreet.v11 and leaves it as it is. P4.9 goes back to the plain names
+// the chain builds keep their own save and cloud slot, so a build from main never meets a v12 save; the first run starts a
+// new game with the gems and purchases of mainstreet.v11 and leaves that save as it is. P4.9 goes back to the plain names
 var SLOT = 'chain';
 var KEY = 'mainstreet.chain';
 var FROM_KEY = 'mainstreet.chain.from';
@@ -126,12 +126,13 @@ var S = fresh();
 
 function fresh() {
   var s = { v: SAVE_V, cash: START_CASH, gems: 0, rep: 0, pk: {}, run: 0, all: 0, sg: {}, pend: 0, pr: 0, ps: 0, x2: 0, call: 0, vt: rnd(VIP.first), b: {}, ms: {},
-    st: { srv: 0, lost: 0, sr: 0, t: 0 }, goal: [0, 1, 2], gn: 3, gd: {}, day: { n: 0, d: -1, t: 0 }, tz: { o: zone(), at: clock() }, mi: { d: -1, m: [], b: 0 }, rg: { o: {}, days: 0, gifts: 0, combo: 0 }, lk: { on: 'classic', own: {}, top: 0 }, ac: { o: {}, m: {} },
-    ask: 0, clk: START_H * CLOCK / 24, iap: { noads: 0, x2: 0, starter: 0, noadsTx: '', x2Tx: '', noadsUser: '', x2User: '', noadsAt: 0, x2At: 0, wait: {}, tx: [], rf: [], paid: [] }, cl: { base: '', sig: '', bap: 0, old: [], seen: {}, force: 0, fly: null }, er: 0, ads: { d: -1, n: {}, pt: 0, ap: 0, li: 0, sd: 0 }, hold: { dev: '', at: 0 }, ot: 0, ru: null, intro: {}, ts: clock() };
+    st: { srv: 0, lost: 0, sr: 0, t: 0 }, goal: [0, 1, 2], gn: 3, gd: {}, day: { n: 0, d: -1, t: 0 }, tz: { o: zone(), at: clock() }, mi: { d: -1, m: [], b: 0 }, rg: { o: {}, days: 0, gifts: 0, combo: 0 }, ac: { o: {}, m: {} },
+    ask: 0, clk: START_H * CLOCK / 24, iap: { noads: 0, x2: 0, starter: 0, noadsTx: '', x2Tx: '', noadsUser: '', x2User: '', noadsAt: 0, x2At: 0, wait: {}, tx: [], rf: [], paid: [] }, cl: { base: '', sig: '', bap: 0, old: [], seen: {}, force: 0, fly: null }, er: 0, ads: { d: -1, n: {}, pt: 0, ap: 0, li: 0, sd: 0, on: 0 }, hold: { dev: '', at: 0 }, ot: 0, ru: null, intro: {}, ts: clock() };
   noPlaces(s);
   s.b.produce = atLevel('produce', 1);
   // the stores of the chain. The one on screen is cs[cur] and S.b, S.pl, S.pi and S.ms are its own objects
   s.cs = [{ t: TYPES[0].id, m: TYPES[0].mul, c: TYPES[0].cost, run: 0, sr: 0, b: s.b, pl: s.pl, pi: s.pi, ms: s.ms }];
+  ownStuff(s.cs[0]);
   s.cur = 0;
   return s;
 }
@@ -152,6 +153,12 @@ function kind() {
 // whether the store on screen is built with this department
 function built(id) {
   return kind().di[id] !== undefined;
+}
+
+// what a store keeps for itself: the looks it owns and wears, the achievements it earned
+function ownStuff(r) {
+  r.lk = { on: 'classic', own: {} };
+  r.ac = { o: {}, m: {} };
 }
 
 // a store with no places: S.pl is each place's total level, S.pi the level of each of its items
@@ -1156,11 +1163,13 @@ function chainSum(f) {
   return v;
 }
 
-// what each achievement counts; the best so far is kept
+// what each achievement counts; the best so far is kept. The ones in ACH_HERE are counted and earned by each store for
+// itself; the rest are the player's, counted over the whole chain and earned once
 var ACHM = { dep: 18, rate: 54, star: 3 };
+var ACH_HERE = { srv: 1, all: 1, star: 1 };
 var ACHV = {
-  srv: function () { return S.st.srv; },
-  all: function () { return S.all; },
+  srv: function () { return S.st.sr; },
+  all: function () { return S.run; },
   store: function () { return nStores(); },
   dep: function () { return chainSum(opened); },
   rate: function () { return chainSum(rating); },
@@ -1173,37 +1182,54 @@ var ACHV = {
   pkmax: function () { return PERKS.filter(function (p) { return S.pk[p.id] >= p.cost.length; }).length; }
 };
 
-function achVal(a) {
-  var v = ACHV[a.k]();
-  return a.k in ACHM ? Math.max(S.ac.m[a.k] || 0, v) : v;
+// where the store on screen keeps what it earned of kind k: its own record, or the chain's
+function achBook(k) {
+  return k in ACH_HERE ? here().ac : S.ac;
 }
 
-// sales the gold achievements add, never more than ACH_CAP
+function achDone(a) {
+  return !!achBook(a.k).o[a.id];
+}
+
+function achVal(a) {
+  var v = ACHV[a.k]();
+  return a.k in ACHM ? Math.max(achBook(a.k).m[a.k] || 0, v) : v;
+}
+
+// sales the gold achievements of this store and of the chain add, never more than ACH_CAP
 function achMul() {
   var v = 0;
-  ACHS.forEach(function (a) { if (S.ac.o[a.id]) v += ACH_TIER[a.t].sales || 0; });
+  ACHS.forEach(function (a) { if (achDone(a)) v += ACH_TIER[a.t].sales || 0; });
   return 1 + Math.min(ACH_CAP, v);
 }
 
-// the achievements reached since the last check, now earned and paid
-function achieve() {
-  var got = [];
-  for (var k in ACHM) S.ac.m[k] = Math.min(ACHM[k], achVal({ k: k }));
+// the achievements of one kind of record reached since the last check, now earned and paid; here picks the store's own
+function achieveKinds(here, got) {
+  for (var k in ACHM) if ((k in ACH_HERE) === here) achBook(k).m[k] = Math.min(ACHM[k], achVal({ k: k }));
   ACHS.forEach(function (a) {
-    if (S.ac.o[a.id] || achVal(a) < a.n) return;
-    S.ac.o[a.id] = 1;
+    if ((a.k in ACH_HERE) !== here || achDone(a) || achVal(a) < a.n) return;
+    achBook(a.k).o[a.id] = 1;
     S.gems += ACH_TIER[a.t].gems;
     got.push(a);
   });
+}
+
+// every store earns its own, off screen ones too, and the chain its own
+function achieve() {
+  var got = [];
+  for (var i = 0; i < nStores(); i++) atStore(i, function () { achieveKinds(true, got); });
+  achieveKinds(false, got);
   return got;
 }
 
-// a look can be used once its store or achievement is reached and, if it has a price, bought
+// a store's looks are its own: one is open to it once the chain has reached the store number or the store has the
+// achievement, and costs its gems again in the next store
 function lookState(id) {
   var l = LK[id];
-  if (S.lk.on === id) return 'on';
-  if (S.lk.own[id]) return 'use';
-  if (l.store ? Math.max(nStores(), S.lk.top) < l.store : l.ach && !S.ac.o[l.ach]) return 'lock';
+  var lk = here().lk;
+  if (lk.on === id) return 'on';
+  if (lk.own[id]) return 'use';
+  if (l.store ? nStores() < l.store : l.ach && !achDone(ACH[l.ach])) return 'lock';
   return l.gems ? 'buy' : 'use';
 }
 
@@ -1212,9 +1238,9 @@ function setLook(id) {
   if (st === 'buy') {
     if (S.gems < LK[id].gems) return false;
     S.gems -= LK[id].gems;
-    S.lk.own[id] = 1;
+    here().lk.own[id] = 1;
   } else if (st !== 'use') return false;
-  S.lk.on = id;
+  here().lk.on = id;
   return true;
 }
 
@@ -1433,40 +1459,20 @@ function gPl(id, n, t, gems) {
 function gIt(id, j, n, t, gems) {
   return goTo(gl(t, gems, n, function () { return S.cs[homeIndex(id)].pi[id][j] || 0; }), id, j);
 }
-// a goal added with the stockroom
-function nw(g) {
-  g.nw = true;
-  return g;
-}
 var GOALS = [
-  gServe(10, 3), gLv('produce', 10, 3), gLv('bakery', 1, 4), gIt('hall', 0, 1, tl('goal.lane', { n: 2 }), 5), nw(gIt('dock', 0, 1, tl('goal.stocker'), 4)),
+  gServe(10, 3), gLv('produce', 10, 3), gLv('bakery', 1, 4), gIt('hall', 0, 1, tl('goal.lane', { n: 2 }), 5), gIt('dock', 0, 1, tl('goal.stocker'), 4),
   gPl('lot', 1, tl('goal.parking'), 4),
   gServe(100, 3), gLv('bakery', 10, 4), gEarn(1000, 3), gLv('dairy', 1, 5), gLv('produce', 20, 5, 15), gLv('meat', 1, 6),
   gEarn(1e5, 5), gLv('bakery', 20, 6), gServe(500, 5), gLv('frozen', 1, 8), gLv('dairy', 20, 8, 30), gPl('taxi', 1, tl('goal.taxi'), 8),
-  gIt('hall', 1, 1, tl('goal.self'), 10), nw(gPl('dock', 3, tl('goal.stockroom_level', { n: 3 }), 10)), gEarn(1e7, 8), gLv('pantry', 1, 10), gLv('produce', 30, 12), gLv('snacks', 1, 10),
+  gIt('hall', 1, 1, tl('goal.self'), 10), gPl('dock', 3, tl('goal.stockroom_level', { n: 3 }), 10), gEarn(1e7, 8), gLv('pantry', 1, 10), gLv('produce', 30, 12), gLv('snacks', 1, 10),
   gPl('lot', 3, tl('goal.parking_level', { n: 3 }), 10), gLv('toys', 1, 12), gServe(2000, 10), gEarn(1e9, 10, 30), gLv('tech', 1, 15),
   gIt('hall', 0, 2, tl('goal.lane', { n: 3 }), 15), gLv('kitchen', 1, 20), gEarn(1e11, 15), gLv('kitchen', 20, 15, 30), gLv('toys', 25, 15),
   goTo(gl(tl('goal.move'), 30, 1, function () { return nStores() - 1; }), 'sell'), gServe(10000, 20), gEarn(1e13, 20, 60), gLv('clothes', 1, 25),
   gPl('garden', 1, tl('goal.garden'), 25), gLv('home', 1, 30), gLv('office', 1, 30), gPl('hall', 10, tl('goal.checkouts_level', { n: 10 }), 30),
-  nw(gPl('dock', 10, tl('goal.stockroom_level', { n: 10 }), 30)),
+  gPl('dock', 10, tl('goal.stockroom_level', { n: 10 }), 30),
   gLv('pets', 1, 35), gEarn(1e15, 25), gLv('sports', 1, 35), gServe(50000, 30), gLv('tools', 1, 40), gLv('auto', 1, 40),
   goTo(gl(tl('goal.store', { n: 3 }), 40, 2, function () { return nStores() - 1; }), 'sell'), gLv('seasonal', 1, 50), gEarn(1e21, 30)
 ];
-
-// a v8 save's goal numbers, moved to where those goals are now; the new ones before them are passed over
-function v8Goals(o) {
-  var at = [];
-  GOALS.forEach(function (g, i) { if (!g.nw) at.push(i); });
-  function to(i) {
-    return i >= 0 && i < at.length ? at[i] : -1;
-  }
-  if (Array.isArray(o.goal)) o.goal = o.goal.map(to);
-  var gd = {};
-  if (o.gd) for (var k in o.gd) gd[to(+k)] = 1;
-  o.gd = gd;
-  var n = Math.floor(num(o.gn, 3));
-  o.gn = n < at.length ? at[n] : GOALS.length;
-}
 
 function goals() {
   return S.goal.map(function (i) {
@@ -1603,11 +1609,20 @@ function starGems(type, id, i) {
   return STAR_GEMS[i];
 }
 
+// the ads, with their consent and tracking prompts, start with the first star ever earned; a game that already had them
+// running keeps them
+function adsOpen() {
+  if (S.ads.on) return true;
+  for (var k in S.sg) if (S.sg[k] > 0) return true;
+  return false;
+}
+
 // a new store of the chain, shown at once. It shares the wallet; the old store keeps what it has built
 function openStore(t) {
   if (nStores() >= MAX_STORES) return false;
   var r = { t: t.id, m: t.mul, c: t.cost, run: 0, sr: 0, b: startBiz(t), ms: {}, pl: {}, pi: {} };
   noPlaces(r);
+  ownStuff(r);
   // stars the start already has pay their gems, as if earned
   for (var id in r.b) {
     for (var i = 0; i < starsAt(r.b[id].l); i++) {
@@ -1848,6 +1863,11 @@ function keep(raw) {
   } catch (e) {}
 }
 
+// a save of this version with no stores in it is read as a new game
+function noStores(j) {
+  return j.v === SAVE_V && !(Array.isArray(j.cs) && j.cs.length);
+}
+
 function waits(w) {
   var r = {};
   if (w && typeof w === 'object') for (var k in w) if (typeof w[k] === 'number' && w[k] > 0) r[k] = w[k];
@@ -1858,24 +1878,16 @@ function num(v, d) {
   return isFinite(v) && v >= 0 ? +v : d;
 }
 
-// the pieces a level meant before v10
-function oldPieces(l) {
-  var at = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25, 50, 100, 200, 300, 400];
-  var n = 0;
-  while (n < at.length && l >= at[n]) n++;
-  return n;
-}
-
-// one store's places, departments and stars as a save of version v holds them, in src; t is its type
-function readStore(src, v, t) {
+// one store's places, departments and stars as a save holds them, in src; t is its type
+function readStore(src, t) {
   var r = { t: t.id, m: t.mul, c: t.cost, run: Math.max(0, num(src.run, 0)), sr: Math.max(0, num(src.sr, 0)), b: {}, ms: {}, pl: {}, pi: {} };
   noPlaces(r);
+  ownStuff(r);
   var pl = src.pl && typeof src.pl === 'object' ? src.pl : {};
   PLACES.forEach(function (p) {
     var l = Math.min(p.cost.length, Math.floor(num(pl[p.id], 0)));
     var it = atPlace(p.id, l);
-    // v11 keeps the level of each item; the first l pieces are what the older saves had
-    var at = v >= 11 && src.pi && src.pi[p.id];
+    var at = src.pi && src.pi[p.id];
     if (Array.isArray(at) && at.length === p.items.length) {
       var had = at.reduce(function (a, c) { return a + Math.floor(num(c, 0)); }, 0);
       it = p.items.map(function (x, j) { return Math.min(x.at.length, Math.floor(num(at[j], 0))); });
@@ -1892,13 +1904,9 @@ function readStore(src, v, t) {
   BIZ.forEach(function (z) {
     var e = src.b && src.b[z.id];
     if (!e || !(e.l >= 1) || t.di[z.id] === undefined) return;
-    var l = Math.floor(e.l);
-    // before v10 a department went to level 400 and showed 21 pieces on the way; it keeps its share of them
-    if (v < 10) l = Math.max(1, Math.round(oldPieces(l) * UPS / 21));
-    l = Math.min(UPS, l);
+    var l = Math.min(UPS, Math.floor(e.l));
     var b = atLevel(z.id, l);
-    // v11 keeps the level of each item; the first l pieces are what the older saves had
-    if (v >= 11 && Array.isArray(e.it) && e.it.length === z.items.length) {
+    if (Array.isArray(e.it) && e.it.length === z.items.length) {
       var it = z.items.map(function (x, j) { return Math.min(x.at.length, Math.floor(num(e.it[j], 0))); });
       var sum = it.reduce(function (a, c) { return a + c; }, 0);
       var all = e.it.reduce(function (a, c) { return a + Math.floor(num(c, 0)); }, 0);
@@ -1907,9 +1915,16 @@ function readStore(src, v, t) {
       else if (sum >= 1) b = { l: sum, it: it };
     }
     r.b[z.id] = b;
-    r.ms[z.id] = v >= 11 && src.ms && typeof src.ms === 'object' && z.id in src.ms ? Math.min(STAR_AT.length, Math.floor(num(src.ms[z.id], 0))) : starsAt(b.l);
+    r.ms[z.id] = src.ms && typeof src.ms === 'object' && z.id in src.ms ? Math.min(STAR_AT.length, Math.floor(num(src.ms[z.id], 0))) : starsAt(b.l);
   });
   return r;
+}
+
+// the achievements of src that are the store's own (here) or the chain's, into the record dst
+function readAch(dst, src, here) {
+  if (!src || typeof src !== 'object') return;
+  ACHS.forEach(function (a) { if ((a.k in ACH_HERE) === here && src.o && src.o[a.id]) dst.o[a.id] = 1; });
+  for (var m in ACHM) if ((m in ACH_HERE) === here) dst.m[m] = Math.min(ACHM[m], Math.floor(num(src.m && src.m[m], 0)));
 }
 
 // copies what it knows by id; anything unknown is dropped and anything missing starts over
@@ -1959,23 +1974,33 @@ function validate(o) {
   s.er = num(o.er, 0);
   var hd = o.hold || {};
   s.hold = { dev: typeof hd.dev === 'string' ? hd.dev : '', at: num(hd.at, 0) };
-  var ad = o.ads || {};
-  s.ads = { d: Math.floor(num(ad.d, -1)), n: {}, pt: num(ad.pt, 0), ap: num(ad.ap, 0), li: num(ad.li, 0), sd: num(ad.sd, 0) };
+  var ad = o.ads && typeof o.ads === 'object' ? o.ads : {};
+  s.ads = { d: Math.floor(num(ad.d, -1)), n: {}, pt: num(ad.pt, 0), ap: num(ad.ap, 0), li: num(ad.li, 0), sd: num(ad.sd, 0), on: 'on' in ad ? (ad.on ? 1 : 0) : (num(ad.pt, 0) >= AD_START ? 1 : 0) };
   for (var k in AD_CAP) s.ads.n[k] = Math.min(AD_CAP[k], Math.floor(num(ad.n && ad.n[k], 0)));
-  var list = o.v >= 12 && Array.isArray(o.cs) && o.cs.length ? o.cs.slice(0, MAX_STORES) : null;
-  var cur = list ? Math.min(list.length - 1, Math.floor(num(o.cur, 0))) : 0;
-  // a store from before the chain was the one with the store number's income and prices
-  var n = Math.min(1000, Math.max(1, Math.floor(num(o.store, 0)) || 1 + Math.floor(num(o.st && o.st.sales, 0))));
-  s.cs = (list || [null]).map(function (e, i) {
+  // a game from before the chain, or a save with no stores, starts again; what was paid for stays. It follows any copy of
+  // a game with progress, so it keeps nothing of the old game's sync state
+  if (o.v < SAVE_V || !Array.isArray(o.cs) || !o.cs.length) {
+    var f = fresh();
+    f.gems = s.gems;
+    f.iap = s.iap;
+    f.cl = s.cl;
+    f.cl.fly = null;
+    f.cl.base = '';
+    f.cl.bap = 0;
+    f.er = s.er;
+    f.hold = s.hold;
+    f.ads = s.ads;
+    f.ads.pt = f.ads.on = f.ads.ap = 0;
+    f.cl.sig = cloudSig(f);
+    return f;
+  }
+  var list = o.cs.slice(0, MAX_STORES);
+  var cur = Math.min(list.length - 1, Math.floor(num(o.cur, 0)));
+  s.cs = list.map(function (e, i) {
     var t = e && typeof e.t === 'string' && TY.hasOwnProperty(e.t) ? TY[e.t] : TYPES[0];
-    var r = readStore(i === cur ? o : e || {}, o.v, t);
-    if (e) {
-      r.m = num(e.m, t.mul);
-      r.c = num(e.c, t.cost);
-    } else {
-      r.m = TYPES[0].mul * Math.pow(1.45, n - 1);
-      r.c = TYPES[0].cost * Math.pow(1.35, Math.max(0, n - 2));
-    }
+    var r = readStore(i === cur ? o : e || {}, t);
+    r.m = num(e && e.m, t.mul);
+    r.c = num(e && e.c, t.cost);
     return r;
   });
   // the stars earned for good: what a save holds, and the stars every store has now, which were paid when they were earned
@@ -2004,20 +2029,14 @@ function validate(o) {
     s.st.t = num(o.st.t, 0);
   }
   // a save from before each store kept its own run had one run, the newest store's
-  if (list && !list.some(function (e) { return e && ('run' in e || 'sr' in e); }) && cur !== s.cs.length - 1) {
+  if (!list.some(function (e) { return e && ('run' in e || 'sr' in e); }) && cur !== s.cs.length - 1) {
     var lastR = s.cs[s.cs.length - 1];
     lastR.run = s.run;
     lastR.sr = s.st.sr;
     s.run = 0;
     s.st.sr = 0;
   }
-  // the goal list was rewritten with the tills, so a v7 save starts it again; a v8 one had no stockroom goals
-  if (o.v === 8) v8Goals(o);
-  var gn = o.v === 7 ? 3 : Math.min(GOALS.length, Math.floor(num(o.gn, 3)));
-  if (o.v === 7) {
-    o.goal = [0, 1, 2];
-    o.gd = null;
-  }
+  var gn = Math.min(GOALS.length, Math.floor(num(o.gn, 3)));
   // a goal for a department no store builds that was done but not claimed is paid now, since it can not be claimed later
   if (Array.isArray(o.goal)) {
     o.goal.forEach(function (i) {
@@ -2053,17 +2072,18 @@ function validate(o) {
     s.rg.gifts = Math.floor(num(o.rg.gifts, 0));
     s.rg.combo = Math.floor(num(o.rg.combo, 0));
   }
-  if (o.lk && typeof o.lk === 'object') {
-    LOOKS.forEach(function (l) { if (o.lk.own && o.lk.own[l.id]) s.lk.own[l.id] = 1; });
-    if (typeof o.lk.on === 'string' && LK.hasOwnProperty(o.lk.on)) s.lk.on = o.lk.on;
-    s.lk.top = Math.min(MAX_STORES, Math.max(0, Math.floor(num(o.lk.top, 0))));
-  }
-  // the store number a save from before the chain had reached still unlocks the looks that asked for it
-  if (!list) s.lk.top = Math.max(s.lk.top, Math.min(MAX_STORES, n));
-  if (o.ac && typeof o.ac === 'object') {
-    ACHS.forEach(function (a) { if (o.ac.o && o.ac.o[a.id]) s.ac.o[a.id] = 1; });
-    for (var m in ACHM) s.ac.m[m] = Math.min(ACHM[m], Math.floor(num(o.ac.m && o.ac.m[m], 0)));
-  }
+  // looks and achievements are each store's own. A chain save from before that has the chain's: every store gets the
+  // looks that were bought, store one the achievements that were earned in a store
+  var split = list.some(function (e) { return e && e.lk; });
+  s.cs.forEach(function (r, i) {
+    var lk = split ? list[i] && list[i].lk : o.lk;
+    if (lk && typeof lk === 'object') {
+      LOOKS.forEach(function (l) { if (lk.own && lk.own[l.id]) r.lk.own[l.id] = 1; });
+      if (typeof lk.on === 'string' && LK.hasOwnProperty(lk.on)) r.lk.on = lk.on;
+    }
+    readAch(r.ac, split ? list[i] && list[i].ac : i === 0 && o.ac, true);
+  });
+  readAch(s.ac, o.ac, false);
   var mi = o.mi;
   if (mi && isFinite(mi.d) && Array.isArray(mi.m) && mi.m.length === 3) {
     var ms = mi.m.map(function (m) {
@@ -2078,12 +2098,12 @@ function validate(o) {
     });
     if (ms.indexOf(null) < 0) s.mi = { d: Math.floor(mi.d), m: ms, b: mi.b ? 1 : 0 };
   }
-  // a v11 game nobody has changed since its last sync keeps counting as unchanged under the new signature
-  if (o.v < 12 && s.cl.sig) {
-    try {
-      if (cloudSig11(o) === s.cl.sig) s.cl.sig = cloudSig(s);
-      if (s.cl.fly && cloudSig11(o) === s.cl.fly.sig) s.cl.fly.sig = cloudSig(s);
-    } catch (e) {}
+  // a chain save from before each store kept its own looks and achievements was signed another way: over the game as it
+  // was in memory, with the chain's looks and achievements
+  if (!split) {
+    var was = cloudSigBefore(Object.assign({}, s, { lk: o.lk, ac: o.ac }));
+    if (s.cl.sig && was === s.cl.sig) s.cl.sig = cloudSig(s);
+    if (s.cl.fly && was === s.cl.fly.sig) s.cl.fly.sig = cloudSig(s);
   }
   return s;
 }
@@ -2129,7 +2149,7 @@ function load() {
     try {
       o = j ? validate(j) : null;
     } catch (e) {}
-    if (raw && !o && !blocked) keep(raw);
+    if (raw && (!o || (j && noStores(j))) && !blocked) keep(raw);
     // a new game is made now, so its start comes from the server time
     if (!o && !mall) S = fresh();
     if (o) {
@@ -2201,14 +2221,13 @@ var cloudTook = false;
 function cloudSig(o) {
   var rg = o.rg && [o.rg.o, o.rg.days, o.rg.gifts, o.rg.combo];
   var mi = o.mi && [o.mi.b, o.mi.m.map(function (m) { return m.c; })];
-  return JSON.stringify([o.gems, o.rep, o.cur, o.cs && o.cs.map(function (r) { return [r.t, r.m, r.c, r.b, r.pl, r.pi, r.ms]; }), o.goal, o.gn, o.gd, o.lk, o.ac, o.pk, o.iap, o.ads && o.ads.n, rg, mi, o.day && o.day.n]);
+  return JSON.stringify([o.gems, o.rep, o.cur, o.cs && o.cs.map(function (r) { return [r.t, r.m, r.c, r.b, r.pl, r.pi, r.ms, r.lk, r.ac]; }), o.goal, o.gn, o.gd, o.ac, o.pk, o.iap, o.ads && o.ads.n, rg, mi, o.day && o.day.n]);
 }
 
-// what build 33 hashed for a save from before the chain, so an unchanged one is not taken for an edited one
-function cloudSig11(o) {
+function cloudSigBefore(o) {
   var rg = o.rg && [o.rg.o, o.rg.days, o.rg.gifts, o.rg.combo];
   var mi = o.mi && [o.mi.b, o.mi.m.map(function (m) { return m.c; })];
-  return JSON.stringify([o.gems, o.rep, o.store, o.b, o.pl, o.pi, o.ms, o.goal, o.gn, o.gd, o.lk, o.ac, o.pk, o.iap, o.ads && o.ads.n, rg, mi, o.day && o.day.n]);
+  return JSON.stringify([o.gems, o.rep, o.cur, o.cs && o.cs.map(function (r) { return [r.t, r.m, r.c, r.b, r.pl, r.pi, r.ms]; }), o.goal, o.gn, o.gd, o.lk, o.ac, o.pk, o.iap, o.ads && o.ads.n, rg, mi, o.day && o.day.n]);
 }
 
 // a deal that is still open and that the other side's ledger does not show as used up (by that very tap, not by another
@@ -2305,8 +2324,12 @@ function meet(k, l, lMine) {
     c.d = a.d;
     c.n = a.n;
   }
-  c.pt = Math.max(c.pt, a.pt);
-  c.ap = Math.max(c.ap, a.ap);
+  // what l played before the erase that made k is not k's: it brings no ad start and no play time
+  if (l.er >= k.er) {
+    c.pt = Math.max(c.pt, a.pt);
+    c.on = c.on || a.on;
+    c.ap = Math.max(c.ap, a.ap);
+  }
   k.er = Math.max(k.er, l.er);
   // a started starter window is not restarted
   c.sd = c.sd && a.sd ? Math.min(c.sd, a.sd) : c.sd || a.sd;
@@ -2352,6 +2375,8 @@ function takeCloud(raw, stamp, current) {
     o = validate(j);
   } catch (e) {}
   if (!o) return false;
+  // an older game is not played on: only what it was paid for comes in, once
+  if (j.v < SAVE_V || noStores(j)) return payOnly(o);
   stamp = stamp || '';
   var c = S.cl;
   // written before this game was erased, or by a claim from before it: it cannot bring the erased game back
@@ -2407,7 +2432,7 @@ function saved() {
   var c = S.cash;
   if (FREE !== null) S.cash = FREE;
   // the store on screen is saved at the top, like the single store of the saves before the chain
-  var cs = S.cs.map(function (r, i) { return i === S.cur ? { t: r.t, m: r.m, c: r.c } : r; });
+  var cs = S.cs.map(function (r, i) { return i === S.cur ? { t: r.t, m: r.m, c: r.c, lk: r.lk, ac: r.ac } : r; });
   var ru = rush ? { kind: rush.kind, left: rush.left, len: rush.len, got: rush.got, base: rush.base || 0, ir: incRate } : null;
   var out = JSON.stringify(Object.assign({}, S, { cs: cs, ru: ru }));
   S.cash = c;
@@ -2421,6 +2446,7 @@ function reset() {
   S = fresh();
   S.iap = iap;
   S.ads = ads;
+  S.ads.on = S.ads.pt = 0;
   // stamps from before the erase stay known, so a late read of the erased game's copy is not taken back
   S.cl.old = cl.old.concat(cl.base ? [cl.base] : []).slice(-8);
   S.cl.seen = cl.seen;

@@ -610,7 +610,7 @@ function refunds(ev) {
     S.iap[id + 'At'] = 0;
     if (id === 'noads') {
       adOn = false;
-      if (S.ads.pt >= AD_START) adBegin();
+      if (adsOpen()) adBegin();
     }
   });
 }
@@ -791,7 +791,7 @@ function shopStart() {
   askProducts();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) askAgain(); });
   if (S.iap.noads) post({ cmd: 'adStop' });
-  if (S.ads.pt >= AD_START) adBegin();
+  if (adsOpen()) adBegin();
   $('b-shop').hidden = false;
   // play time counts only while the game is in front, and active play only with a touch in the last minute
   document.addEventListener('pointerdown', function () { lastTouch = performance.now(); }, true);
@@ -803,10 +803,10 @@ function playTick() {
   if (document.hidden || timeHeld || cloudHeld()) return;
   if (performance.now() - lastTouch < 60000) S.ads.ap++;
   S.ads.pt++;
-  if (S.ads.pt >= AD_START) adBegin();
+  if (adsOpen()) adBegin();
 }
 
-// the consent form and the tracking prompt wait until the player has had a few minutes with the game
+// the consent form and the tracking prompt wait until the player has earned a first star
 function adBegin() {
   if (adOn || S.iap.noads) return;
   adOn = true;
@@ -926,7 +926,7 @@ function adLeft(k) {
 }
 
 function canWatch(k) {
-  return native() && adLeft(k) > 0 && (S.iap.noads || adOk.reward);
+  return native() && adsOpen() && adLeft(k) > 0 && (S.iap.noads || adOk.reward);
 }
 
 // with Skip ads the reward comes straight away
@@ -1023,10 +1023,10 @@ function paintAds() {
 
 // side buttons on the main screen, at most three: the starter pack, the deal, free gems and double income, in that order
 function updateDeals() {
-  var on = native() && loaded && S.ads.pt >= AD_START;
+  var on = native() && loaded && adsOpen();
   var dl = on ? dealNow() : null;
   var want = [on && !S.iap.starter && !!priceOf(product('starter1')) && starterLeft(false) >= 0, !!dl, canWatch('gems'),
-    S.x2 <= 0 && (canWatch('x2') || S.gems >= X2_COST)];
+    on && S.x2 <= 0 && (canWatch('x2') || S.gems >= X2_COST)];
   var cap = innerHeight < 700 ? 2 : 3;
   var n = 0;
   ['start', 'deal', 'gems', 'x2'].forEach(function (k, i) {

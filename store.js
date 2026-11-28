@@ -2454,7 +2454,7 @@ function laneSign(n) {
 // alone makes them glow at night
 function paintDoor(g, name, glow) {
   var W = 768, H = 164;
-  var sg = LK[S.lk.on].sign;
+  var sg = LK[here().lk.on].sign;
   g.fillStyle = glow ? '#000' : '#262b3b';
   g.fillRect(0, 0, W, H);
   rr(g, 12, 12, W - 24, H - 24, 34);
@@ -3141,10 +3141,10 @@ function paintOpen(on) {
 function paintPylon() {
   if (pylon.own) return;
   var big = order.filter(has).length >= Math.min(8, Math.ceil(kind().depts.length * 0.75));
-  var key = (big ? 'b' : 's') + S.cur + S.lk.on + kind().id;
+  var key = (big ? 'b' : 's') + S.cur + here().lk.on + kind().id;
   if (pylon.big === key) return;
   pylon.big = key;
-  var pl = LK[S.lk.on].pylon;
+  var pl = LK[here().lk.on].pylon;
   var x = pylon.c.getContext('2d');
   var n = S.cur > 0;
   x.fillStyle = '#2a2e3f';
@@ -5144,8 +5144,8 @@ function tintGroup(g, hex) {
 }
 
 function applyLook() {
-  if (curLook === S.lk.on) return;
-  curLook = S.lk.on;
+  if (curLook === here().lk.on) return;
+  curLook = here().lk.on;
   var l = LK[curLook];
   // Classic wears the store type's own walls; any other look tints them
   var tint = PLAN.tint || {};
