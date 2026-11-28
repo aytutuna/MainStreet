@@ -1863,6 +1863,11 @@ function keep(raw) {
   } catch (e) {}
 }
 
+// a save of this version with no stores in it is read as a new game
+function noStores(j) {
+  return j.v === SAVE_V && !(Array.isArray(j.cs) && j.cs.length);
+}
+
 function waits(w) {
   var r = {};
   if (w && typeof w === 'object') for (var k in w) if (typeof w[k] === 'number' && w[k] > 0) r[k] = w[k];
@@ -1969,7 +1974,7 @@ function validate(o) {
   s.er = num(o.er, 0);
   var hd = o.hold || {};
   s.hold = { dev: typeof hd.dev === 'string' ? hd.dev : '', at: num(hd.at, 0) };
-  var ad = o.ads || {};
+  var ad = o.ads && typeof o.ads === 'object' ? o.ads : {};
   s.ads = { d: Math.floor(num(ad.d, -1)), n: {}, pt: num(ad.pt, 0), ap: num(ad.ap, 0), li: num(ad.li, 0), sd: num(ad.sd, 0), on: 'on' in ad ? (ad.on ? 1 : 0) : (num(ad.pt, 0) >= AD_START ? 1 : 0) };
   for (var k in AD_CAP) s.ads.n[k] = Math.min(AD_CAP[k], Math.floor(num(ad.n && ad.n[k], 0)));
   // a game from before the chain, or a save with no stores, starts again; what was paid for stays. It follows any copy of
@@ -2144,7 +2149,7 @@ function load() {
     try {
       o = j ? validate(j) : null;
     } catch (e) {}
-    if (raw && !o && !blocked) keep(raw);
+    if (raw && (!o || (j && noStores(j))) && !blocked) keep(raw);
     // a new game is made now, so its start comes from the server time
     if (!o && !mall) S = fresh();
     if (o) {
@@ -2368,7 +2373,7 @@ function takeCloud(raw, stamp, current) {
   } catch (e) {}
   if (!o) return false;
   // an older game is not played on: only what it was paid for comes in, once
-  if (j.v < SAVE_V) return payOnly(o);
+  if (j.v < SAVE_V || noStores(j)) return payOnly(o);
   stamp = stamp || '';
   var c = S.cl;
   // written before this game was erased, or by a claim from before it: it cannot bring the erased game back

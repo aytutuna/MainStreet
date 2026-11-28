@@ -437,5 +437,38 @@ for (const [v, dir, want] of [[11.65, 1, '12'], [11.4, -1, '11'], [1236, -1, '1.
   if (ac !== 'srv1,all1/2 /0' || Object.keys(run('S.ac.o')).join() !== 'gift1' || run('S.ac.m.dep') !== 5) fail('the achievements of an older chain save were ' + ac);
 }
 
+// a v12 save with a missing or empty store list is read as a new game, and the damaged text is kept first
+{
+  const o = JSON.parse(first);
+  o.gems = 77;
+  for (const bad of [[], undefined]) {
+    delete store[key + '.bak'];
+    if (bad) o.cs = bad; else delete o.cs;
+    const text = JSON.stringify(o);
+    store[key] = text;
+    run('S = fresh()');
+    run('load()');
+    if (store[key + '.bak'] !== text) fail('a save with no stores was read as a new game without a backup');
+  }
+  run('S = fresh()');
+  const before = run('S.gems');
+  delete store[key + '.bak'];
+  const kept = run('takeCloud(' + JSON.stringify(JSON.stringify({ ...o, cs: [], gems: 5000 })) + ', "n:1")');
+  if (kept || run('S.gems') !== before) fail('a copy with no stores replaced the game or paid its gems');
+}
+
+// a save whose ad record is a number or a string is read as having none
+{
+  const o = JSON.parse(first);
+  o.gems = 77;
+  for (const v of [5, 'x', true]) {
+    o.ads = v;
+    store[key] = JSON.stringify(o);
+    run('S = fresh()');
+    run('load()');
+    if (run('S.gems') !== 77 || run('S.ads.on') !== 0) fail('a save with ads ' + JSON.stringify(v) + ' did not load');
+  }
+}
+
 if (failed) process.exit(1);
 console.log('sim ok: earned ' + Math.round(earned) + ', ' + Object.keys(sampleSave.b).length + ' departments in the sample');
