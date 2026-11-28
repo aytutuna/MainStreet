@@ -121,7 +121,7 @@ function simulate(name, cfg) {
     return X.AD_CAP[k] - (P.adUsed[k] || 0);
   }
   const useAd = k => { P.adUsed[k] = (P.adUsed[k] || 0) + 1; P.adN++; };
-  const adsOn = () => cfg.ads && X.S.ads.pt >= X.AD_START;
+  const adsOn = () => cfg.ads && X.adsOpen();
 
   function front(dt) {
     now += dt * 1000;

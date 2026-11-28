@@ -127,7 +127,7 @@ var S = fresh();
 function fresh() {
   var s = { v: SAVE_V, cash: START_CASH, gems: 0, rep: 0, pk: {}, run: 0, all: 0, sg: {}, pend: 0, pr: 0, ps: 0, x2: 0, call: 0, vt: rnd(VIP.first), b: {}, ms: {},
     st: { srv: 0, lost: 0, sr: 0, t: 0 }, goal: [0, 1, 2], gn: 3, gd: {}, day: { n: 0, d: -1, t: 0 }, tz: { o: zone(), at: clock() }, mi: { d: -1, m: [], b: 0 }, rg: { o: {}, days: 0, gifts: 0, combo: 0 }, lk: { on: 'classic', own: {}, top: 0 }, ac: { o: {}, m: {} },
-    ask: 0, clk: START_H * CLOCK / 24, iap: { noads: 0, x2: 0, starter: 0, noadsTx: '', x2Tx: '', noadsUser: '', x2User: '', noadsAt: 0, x2At: 0, wait: {}, tx: [], rf: [], paid: [] }, cl: { base: '', sig: '', bap: 0, old: [], seen: {}, force: 0, fly: null }, er: 0, ads: { d: -1, n: {}, pt: 0, ap: 0, li: 0, sd: 0 }, hold: { dev: '', at: 0 }, ot: 0, ru: null, intro: {}, ts: clock() };
+    ask: 0, clk: START_H * CLOCK / 24, iap: { noads: 0, x2: 0, starter: 0, noadsTx: '', x2Tx: '', noadsUser: '', x2User: '', noadsAt: 0, x2At: 0, wait: {}, tx: [], rf: [], paid: [] }, cl: { base: '', sig: '', bap: 0, old: [], seen: {}, force: 0, fly: null }, er: 0, ads: { d: -1, n: {}, pt: 0, ap: 0, li: 0, sd: 0, on: 0 }, hold: { dev: '', at: 0 }, ot: 0, ru: null, intro: {}, ts: clock() };
   noPlaces(s);
   s.b.produce = atLevel('produce', 1);
   // the stores of the chain. The one on screen is cs[cur] and S.b, S.pl, S.pi and S.ms are its own objects
@@ -1603,6 +1603,14 @@ function starGems(type, id, i) {
   return STAR_GEMS[i];
 }
 
+// the ads, with their consent and tracking prompts, start with the first star ever earned; a game that already had them
+// running keeps them
+function adsOpen() {
+  if (S.ads.on) return true;
+  for (var k in S.sg) if (S.sg[k] > 0) return true;
+  return false;
+}
+
 // a new store of the chain, shown at once. It shares the wallet; the old store keeps what it has built
 function openStore(t) {
   if (nStores() >= MAX_STORES) return false;
@@ -1960,7 +1968,7 @@ function validate(o) {
   var hd = o.hold || {};
   s.hold = { dev: typeof hd.dev === 'string' ? hd.dev : '', at: num(hd.at, 0) };
   var ad = o.ads || {};
-  s.ads = { d: Math.floor(num(ad.d, -1)), n: {}, pt: num(ad.pt, 0), ap: num(ad.ap, 0), li: num(ad.li, 0), sd: num(ad.sd, 0) };
+  s.ads = { d: Math.floor(num(ad.d, -1)), n: {}, pt: num(ad.pt, 0), ap: num(ad.ap, 0), li: num(ad.li, 0), sd: num(ad.sd, 0), on: ad.on || num(ad.pt, 0) >= AD_START ? 1 : 0 };
   for (var k in AD_CAP) s.ads.n[k] = Math.min(AD_CAP[k], Math.floor(num(ad.n && ad.n[k], 0)));
   var list = o.v >= 12 && Array.isArray(o.cs) && o.cs.length ? o.cs.slice(0, MAX_STORES) : null;
   var cur = list ? Math.min(list.length - 1, Math.floor(num(o.cur, 0))) : 0;
@@ -2306,6 +2314,7 @@ function meet(k, l, lMine) {
     c.n = a.n;
   }
   c.pt = Math.max(c.pt, a.pt);
+  c.on = c.on || a.on;
   c.ap = Math.max(c.ap, a.ap);
   k.er = Math.max(k.er, l.er);
   // a started starter window is not restarted

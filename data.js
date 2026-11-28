@@ -313,7 +313,7 @@ var AD_GEMS = 3;
 var RECOVER = 3 * 86400;
 // Ask to Buy requests lapse after a day
 var ASK_WAIT = 86400;
-// seconds of play before the ads, and with them the consent and tracking prompts, start
+// a game that had played this many seconds before the first-star rule keeps its ads
 var AD_START = 180;
 
 // How a store can look: a multiplying tint for the floors, the walls and the steel trim, the colours of the sign over the

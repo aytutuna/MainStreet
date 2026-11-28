@@ -230,5 +230,25 @@ for (const [v, dir, want] of [[11.65, 1, '12'], [11.4, -1, '11'], [1236, -1, '1.
   if (got3 !== want) fail('short(' + v + ', ' + dir + ') gave ' + got3 + ', not ' + want);
 }
 
+// the ads, their consent and the side buttons start with the first star, not with minutes of play; a game that had them keeps them
+{
+  const loadAds = pt => {
+    run('S = fresh()');
+    run('S.ads.pt = ' + pt);
+    store[key] = run('saved()');
+    run('S = fresh()');
+    run('load()');
+    return run('adsOpen()');
+  };
+  run('S = fresh()');
+  run('S.ads.pt = 9999');
+  if (run('adsOpen()')) fail('ads started on play time alone');
+  if (loadAds(100)) fail('a game with 100 seconds of play and no star had its ads started');
+  if (!loadAds(200)) fail('a game that had played past the old start lost its ads');
+  run('S = fresh()');
+  run('starGems("super", "produce", 0)');
+  if (!run('adsOpen()')) fail('the first star did not start the ads');
+}
+
 if (failed) process.exit(1);
 console.log('sim ok: earned ' + Math.round(earned) + ', ' + Object.keys(got.b).length + ' departments in the sample');
