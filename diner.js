@@ -167,9 +167,9 @@ function hoods(name, x0, x1) {
   for (var i = 0; i < n; i++) list.push(hang('SM_Hood_Canopy_20', x0 + w * (i + 0.5), BACK + 0.15, 0, 1.0, w));
   return up.apply(null, list);
 }
-// something fixed to the back wall above the line, clear of the hoods
-function wall(name, ref, x) {
-  return put(name, ref, x, BACK + 0.04, 's', { spots: 0, y: 1.45 });
+// something hung on the back wall just above the equipment standing against it; the wall is 0.95 high
+function wall(name, ref, x, y) {
+  return put(name, ref, x, BACK + 0.04, 's', { spots: 0, y: y });
 }
 // the show piece of a department stands in its island row, where shoppers can see it: it comes out of the row's list
 function golden(list, i) {
@@ -239,7 +239,7 @@ AREAS.grill = {
     gl2,
     [SIGN, board('Grill menu', 'board.d_grill', gx + 3.4, BOT + 0.05, 1.1, 0.95), lights([[gx + 0.5, AIS], [gx + 2.1, AIS]]),
       put('Kitchen mats', 'SM_Mat_AntiFatigue_01', gx + 1.6, AIS, 's', { spots: 0 }), gGold],
-    [wall('Wall clock', 'WallClock_Kitchen_01', gx + 1.0), wall('First aid box', 'FirstAid_Box_Wall_01', gx + 1.9), wall('Wall menu board', 'Menu_Board_Wall_01', gx + 2.9),
+    [wall('Wall clock', 'WallClock_Kitchen_01', -3.5, 0.32), wall('First aid box', 'FirstAid_Box_Wall_01', -4.7, 0.64), wall('Wall menu board', 'Menu_Board_Wall_01', -5.62, 0.57),
       put('Kitchen mats', 'SM_Mat_AntiFatigue_01', gx + 3.0, AIS, 's', { spots: 0 })],
     [staff('Grill cook', gx + 2.65, AIS, 'n'), HELP]
   ])
@@ -284,7 +284,7 @@ AREAS.pizza = {
     pz2,
     [SIGN, board('Pizza menu', 'board.d_pizza', px + 0.9, BOT + 0.05, 1.1, 0.95), lights([[px + 1.9, AIS], [px + 2.7, AIS]]),
       up(nm('Oven lights'), hang('SM_Light_Heat_Bulb_Cord_01', px + 0.7, AIS - 0.3, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', px + 1.7, AIS - 0.3, 0, 1.2)), pGold],
-    [wall('Wall clock', 'WallClock_Kitchen_01', px + 3.6), wall('Time clock', 'TimeClock_Wall_01', px + 3.2), wall('Wall menu board', 'Menu_Board_Wall_01', px + 2.4),
+    [wall('Wall clock', 'WallClock_Kitchen_01', -0.05, 0.7), wall('Time clock', 'TimeClock_Wall_01', 0.88, 0.36), wall('Wall menu board', 'Menu_Board_Wall_01', 1.58, 0.58),
       put('Kitchen mats', 'SM_Mat_AntiFatigue_01', px + 2.5, AIS, 's', { spots: 0 })],
     [staff('Pizza maker', px + 2.0, AIS, 'n'), HELP]
   ])
@@ -328,7 +328,7 @@ AREAS.fry = {
     fr2,
     [SIGN, board('Fry menu', 'board.d_fry', fx + 3.3, BOT + 0.05, 1.1, 0.95), lights([[fx + 1.0, AIS], [fx + 2.6, AIS]]),
       up(nm('Heat lamps'), hang('SM_Light_Heat_Bulb_Cord_01', fx + 1.5, AIS - 0.2, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', fx + 2.1, AIS - 0.2, 0, 1.2)), fGold],
-    [wall('Wall clock', 'WallClock_Kitchen_01', fx + 1.2), wall('First aid box', 'FirstAid_Box_Wall_01', fx + 2.2), wall('Wall menu board', 'Menu_Board_Wall_01', fx + 3.2),
+    [wall('Wall clock', 'WallClock_Kitchen_01', 3.04, 0.75), wall('First aid box', 'FirstAid_Box_Wall_01', 3.42, 0.75), wall('Wall menu board', 'Menu_Board_Wall_01', 2.52, 0.6),
       put('Fry mat', 'SM_Mat_AntiFatigue_01', fx + 2.4, AIS, 's', { spots: 0 })],
     [staff('Fry cook', fx + 3.1, AIS, 'n'), HELP]
   ])
@@ -416,7 +416,7 @@ AREAS.salad = {
     sd2,
     [SIGN, board('Salad menu', 'board.d_salad', -6.75, BOT + 0.05, 1.1, 0.95), lights([[-9.0, -8.6], [-7.6, -8.6]]),
       put('Entrance mat', 'SM_Mat_Entrance_01', -8.0, -9.2, 's', { spots: 0 }), sGold2],
-    [wall('Wall clock', 'WallClock_Kitchen_01', -9.2), wall('Time clock', 'TimeClock_Wall_01', -7.6), wall('Wall menu board', 'Menu_Board_Wall_01', -8.4),
+    [wall('Wall clock', 'WallClock_Kitchen_01', -8.15, 0.58), wall('Time clock', 'TimeClock_Wall_01', -9.0, 0.74), wall('Wall menu board', 'Menu_Board_Wall_01', -7.0, 0.56),
       put('Kitchen mats', 'SM_Mat_AntiFatigue_01', -7.2, -9.25, 's', { spots: 0 })],
     [staff('Salad maker', -7.6, -9.25, 'n'), HELP]
   ])
