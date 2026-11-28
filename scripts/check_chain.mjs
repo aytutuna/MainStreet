@@ -622,9 +622,9 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
     if (!run("avail('" + depts[i] + "')")) fail(depts[i] + ' did not open after ' + depts[i - 1]);
     if (!run("buy('" + depts[i] + "', 0)")) fail(depts[i] + ' could not be bought');
   }
-  // its places: the six it has, in its own words; a taxi it has no use for stays shut
+  // its places: the seven it has, in its own words; a taxi it has no use for stays shut
   const pd = run('Object.keys(kind().pd).sort()');
-  if (pd.join() !== 'dock,garden,hall,lot,lounge,rest') fail('the diner has the places ' + pd.join());
+  if (pd.join() !== 'dock,garden,hall,lot,lounge,patio,rest') fail('the diner has the places ' + pd.join());
   if (run('PL.hall.name') !== 'Counter' || run("PL.lot.after") !== 'fry' || run("PL.rest.name") !== 'Walk-in Cooler' || run('PL.hall.items.length') !== 3) fail('a place is not worded as the diner words it');
   run('S.cash = 1e30');
   if (run("placeCost('taxi')") !== 0 || run("buyPlace('taxi', 0)") !== null) fail('a taxi stand could be bought in the diner');

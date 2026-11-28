@@ -93,13 +93,19 @@ function strip(face, line, from, list, d) {
   var f = FACE[face];
   var vert = f[0] !== 0;
   var at = from;
-  return list.map(function (e) {
+  var spread = 0;
+  if (d.span) {
+    var tot = list.reduce(function (a, e) { return a + SZ[e[1].replace(/%.*/, '')][0] * PW * ((e[2] || {}).n || 1); }, 0);
+    at = d.span[0];
+    spread = Math.max(0, (d.span[1] - d.span[0] - tot) / Math.max(1, list.length - 1));
+  }
+  return list.map(function (e, i) {
     var o = e[2] || {};
-    var s = SZ[e[1]];
+    var s = SZ[e[1].replace(/%.*/, '')];
     if (!s) throw new Error('no size for ' + e[1]);
     var w = s[0] * PW * (o.n || 1);
     var dp = s[1] * PW;
-    at += o.gap || 0;
+    at += (o.gap || 0) + (d.span && i ? spread : 0);
     var mid = at + w / 2;
     at += w;
     var back = d.mid ? 0 : dp / 2;
@@ -153,6 +159,23 @@ function board(name, text, x, z, w, y) {
 function hang(ref, x, z, r, y, k) {
   return { m: ref.indexOf('/') > 0 ? ref : 'pw/' + ref, x: x, z: z, r: r || 0, k: k || 1, y: y, flat: 1 };
 }
+// a run of n exhaust hoods along the back wall from x0, 1.2 m of canopy each at the same size in every kitchen; they cover
+// the cooking line only, so the wall fixtures beside it stay in view
+function hoods(name, x0, n) {
+  var list = [nm(name)];
+  for (var i = 0; i < n; i++) list.push(hang('SM_Hood_Canopy_20', x0 + (i + 0.5) * 1.2, BACK + 0.15, 0, 1.0, 1.19));
+  return up.apply(null, list);
+}
+// something hung on the back wall just above the equipment standing against it; the wall is 0.95 high
+function wall(name, ref, x, y) {
+  return put(name, ref, x, BACK + 0.04, 's', { spots: 0, y: y });
+}
+// the show piece of a department stands in its island row, where shoppers can see it: it comes out of the row's list
+function golden(list, i) {
+  var g = list.splice(i, 1)[0];
+  g.piece.unshift({ sign: 'gold' });
+  return g;
+}
 function floor(x0, x1, z0, z1, finish) {
   return { poly: rbox(x0, x1, z0, z1, 0.5), finish: finish };
 }
@@ -177,22 +200,24 @@ var BOT = -7.1;
 
 // Grill: a line of ranges along the back wall under its hood, a pass table in front of it, steam and prep at its east end
 var gx = KX[0];
-var gl0 = strip('s', BACK, gx + 0.25, [
+var gl0 = strip('s', BACK, 0, [
   ['Charbroiler', 'SM_Charbroiler_075', { s: 0 }],
   ['Flat top griddle', 'SM_Griddle_FlatTop_10', { s: 0 }],
   ['Six burner range', 'SM_Range_Com_6Burner_10', { s: 0 }],
   ['Four burner range', 'SM_Range_Com_4Burner_Griddle_10', { s: 0 }],
   ['Stock pot range', 'SM_StockPotRange_05', { s: 0 }],
   ['Tilting skillet', 'SM_Skillet_Tilting_10', { s: 0 }]
-]);
-gl0.splice(5, 0, up(nm('Exhaust hood'), hang('SM_Hood_Canopy_20', gx + 0.75, BACK + 0.15, 0, 1.0), hang('SM_Hood_Canopy_20', gx + 1.75, BACK + 0.15, 0, 1.0), hang('SM_Hood_EndPanel_01', gx + 2.28, BACK + 0.15, 0, 1.0)));
-var gl1 = strip('s', ISL, gx + 0.2, [
+], { span: [gx + 0.05, KX[1] - 0.6] });
+gl0.splice(5, 0, hoods('Exhaust hood', gx + 0.05, 3));
+var gl1 = strip('s', ISL, 0, [
   ['Pass table', 'SM_WorkTable_15', { top: [['SM_PassShelf_HeatLamp_15']] }],
-  ['Burger plates', 'SM_WorkTable_15', { on: [['pw/SM_Plate_Burger_01', -0.2, 0], ['pw/SM_Plate_Burger_01', 0.2, 0]] }],
-  ['Steak plates', 'SM_WorkTable_15', { on: [['pw/SM_Plate_Steak_01', -0.2, 0], ['pw/SM_Cloche_01', 0.2, 0]] }],
+  ['Burger plates', 'SM_WorkTable_10', { on: [['pw/SM_Plate_Burger_01', -0.11, 0], ['pw/SM_Plate_Burger_01', 0.11, 0]] }],
+  ['Golden grill', 'SM_WorkTable_10', { on: [['pw/SM_Plate_Burger_01' + GOLD, 0, 0, 2]] }],
+  ['Steak plates', 'SM_WorkTable_10', { on: [['pw/SM_Plate_Steak_01', -0.11, 0], ['pw/SM_Cloche_01', 0.12, 0]] }],
   ['Order rail', 'SM_WorkTable_10', { on: [['pw/OrderPrinter_01', 0, 0]] }],
   ['Cutting boards', 'SM_WorkTable_10', { on: [['pw/SM_CuttingBoard_Com_01', -0.12, 0], ['pw/SM_KnifeSet_Com_01', 0.17, 0.02]] }]
-], { mid: true });
+], { mid: true, span: [gx + 0.25, KX[1] - 0.6] });
+var gGold = golden(gl1, 2);
 var gl2 = strip('k', KX[1] - 0.15, BACK + 0.1, [
   ['Steam table', 'SM_SteamTable_15', { s: 0 }],
   ['Bun oven', 'Oven_Convection_10', { s: 0 }],
@@ -212,38 +237,40 @@ AREAS.grill = {
     gl1,
     gl2,
     [SIGN, board('Grill menu', 'board.d_grill', gx + 3.4, BOT + 0.05, 1.1, 0.95), lights([[gx + 0.5, AIS], [gx + 2.1, AIS]]),
-      put('Kitchen mats', 'SM_Mat_AntiFatigue_01', gx + 1.6, AIS, 's', { spots: 0 }),
-      up(nm('Golden grill'), { sign: 'gold' }, pw('SM_WorkTable_10', gx + 0.5, AIS, 's', { spots: 0 }), hang('SM_Plate_Burger_01' + GOLD, gx + 0.5, AIS, 0, 0.46, 2))],
-    [put('Mop sink', 'SM_ServiceSink_Floor_01', gx + 1.0, AIS, 's', { spots: 0 }), put('Sanitizer bucket', 'SM_SanitizerBucket_01', gx + 1.35, AIS, 's', { spots: 0 }),
-      put('Waste bin', 'SM_TrashCan_Round_Dolly_01', gx + 1.9, AIS, 's', { spots: 0 }), put('Wet floor sign', 'WetFloorSign_01', gx + 2.2, AIS, 's', { spots: 0 })],
+      put('Kitchen mats', 'SM_Mat_AntiFatigue_01', gx + 1.6, AIS, 's', { spots: 0 }), gGold],
+    [wall('Wall clock', 'WallClock_Kitchen_01', -2.46, 0.56), wall('First aid box', 'FirstAid_Box_Wall_01', -2.24, 0.56),
+      up(nm('Wall menu board'), hang('Menu_Board_Wall_01', -2.33, BACK + 0.04, 0, 0.74, 0.55)),
+      put('Anti-fatigue mats', 'SM_Mat_AntiFatigue_01', gx + 3.0, AIS, 's', { spots: 0 })],
     [staff('Grill cook', gx + 2.65, AIS, 'n'), HELP]
   ])
 };
 
-// Pizza ovens: deck ovens under a hood along the back wall, a prep island in front, dough stores at the east end
+// Pizza ovens: deck ovens under a hood along the back wall, a prep island in front, dough stores behind the island
 var px = KX[1];
-var pz0 = strip('s', BACK, px + 0.05, [
+var pz0 = strip('s', BACK, 0, [
   ['Pizza deck oven', 'SM_Oven_PizzaDeck_15', { s: 0 }],
   ['Second deck oven', 'SM_Oven_PizzaDeck_15', { s: 0 }],
   ['Dough mixer', 'SM_Mixer_Floor_01', { s: 0 }],
   ['Sheet pan rack', 'SM_SheetPanRack_01', { s: 0 }],
   ['Flour sacks', 'SM_Sack_Stack_01', { s: 0 }],
   ['Dough bench', 'SM_WorkTable_Backsplash_15', { s: 0, on: [['pw/SM_CuttingBoard_Com_01', 0, 0]] }]
-]);
-pz0.splice(5, 0, up(nm('Oven hood'), hang('SM_Hood_Canopy_20', px + 0.55, BACK + 0.15, 0, 1.0), hang('SM_Hood_Canopy_20', px + 1.55, BACK + 0.15, 0, 1.0)));
-var pz1 = strip('s', ISL, px + 0.1, [
+], { span: [px + 0.05, KX[2] - 0.05] });
+pz0.splice(5, 0, hoods('Oven hood', px + 0.05, 2));
+var pz1 = strip('s', ISL, 0, [
   ['Pizza prep table', 'SM_PrepTable_Pizza_20', { on: [['pw/SM_Pizza_Whole_01', -0.25, 0], ['pw/SM_Pizza_Whole_01', 0.25, 0]] }],
-  ['Peel and pizzas', 'SM_WorkTable_15', { on: [['pw/SM_Pizza_Peel_01', -0.12, 0, 0.5], ['pw/SM_Pizza_Whole_01', 0.2, 0]] }],
+  ['Peel and pizzas', 'SM_WorkTable_10', { on: [['pw/SM_Pizza_Peel_01', -0.1, 0, 0.5], ['pw/SM_Pizza_Whole_01', 0.1, 0]] }],
+  ['Golden pizza', 'SM_WorkTable_10', { on: [['pw/SM_Pizza_Whole_01' + GOLD, 0, 0, 1.6]] }],
   ['Toppings table', 'SM_PrepTable_Sandwich_15', { on: [['pw/SM_FoodTub_Square_01', -0.25, 0], ['pw/SM_FoodTub_Square_01', 0, 0], ['pw/SM_FoodTub_Square_01', 0.25, 0]] }],
-  ['Boxed pizzas', 'SM_WorkTable_15', { on: [['pw/SM_Pizza_Box_Stack_01', -0.2, 0], ['pw/SM_Pizza_Box_Stack_01', 0.2, 0]] }],
+  ['Boxed pizzas', 'SM_WorkTable_10', { on: [['pw/SM_Pizza_Box_Stack_01', -0.1, 0], ['pw/SM_Pizza_Box_Stack_01', 0.1, 0]] }],
   ['Cutting table', 'SM_WorkTable_10', { on: [['pw/SM_CuttingBoard_Com_01', 0, 0]] }]
-], { mid: true });
-var pz2 = strip('s', AIS, px + 0.1, [
+], { mid: true, span: [px + 0.05, KX[2] - 0.3] });
+var pGold = golden(pz1, 2);
+var pz2 = strip('n', ISL - 0.25, px + 0.1, [
   ['Dough cooler', 'SM_ReachIn_1Door_075', { s: 0 }],
   ['Cheese bin', 'SM_IngredientBin_01', { s: 0 }],
   ['Sauce bin', 'SM_IngredientBin_01', { s: 0 }],
   ['Can shelving', 'SM_Shelving_Wire_Loaded_12', { s: 0 }]
-], { mid: true });
+]);
 pz2.push(topOf(pz2[1], 'Tomato cans', 'pw/SM_Can_No10_01', 0, 0, 1, 0.36), topOf(pz2[2], 'Flour bags', 'pw/Bag_Flour_01', 0, 0, 1, 0.36), topOf(pz2[2], 'Olive oil', 'pw/OilBottle_01', 0.06, 0, 1, 0.36));
 var t1 = pz0[0];
 pz0[0] = pz1[0];
@@ -256,10 +283,9 @@ AREAS.pizza = {
     pz1,
     pz2,
     [SIGN, board('Pizza menu', 'board.d_pizza', px + 0.9, BOT + 0.05, 1.1, 0.95), lights([[px + 1.9, AIS], [px + 2.7, AIS]]),
-      up(nm('Oven lights'), hang('SM_Light_Heat_Bulb_Cord_01', px + 0.7, AIS - 0.3, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', px + 1.7, AIS - 0.3, 0, 1.2)),
-      up(nm('Golden pizza'), { sign: 'gold' }, pw('SM_WorkTable_10', px + 1.75, AIS, 's', { spots: 0 }), hang('SM_Pizza_Whole_01' + GOLD, px + 1.75, AIS, 0, 0.46, 2))],
-    [put('Sheet pan stack', 'SM_SheetPan_Stack_01', px + 2.3, AIS, 's', { spots: 0 }), put('Mop sink', 'SM_ServiceSink_Floor_01', px + 2.7, AIS, 's', { spots: 0 }),
-      put('Waste bin', 'SM_TrashCan_Round_Dolly_01', px + 3.05, AIS, 's', { spots: 0 }), put('Kitchen mats', 'SM_Mat_AntiFatigue_01', px + 2.5, AIS, 's', { spots: 0 })],
+      up(nm('Oven lights'), hang('SM_Light_Heat_Bulb_Cord_01', px + 0.7, AIS - 0.2, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', px + 1.7, AIS - 0.2, 0, 1.2)), pGold],
+    [wall('Wall clock', 'WallClock_Kitchen_01', 1.08, 0.7), wall('Time clock', 'TimeClock_Wall_01', 0.88, 0.36), wall('Wall menu board', 'Menu_Board_Wall_01', 1.58, 0.58),
+      put('Kitchen mats', 'SM_Mat_AntiFatigue_01', px + 2.5, AIS, 's', { spots: 0 })],
     [staff('Pizza maker', px + 2.0, AIS, 'n'), HELP]
   ])
 };
@@ -274,14 +300,16 @@ var fr0 = strip('s', BACK, fx + 0.14, [
   ['Double oven', 'SM_Oven_Convection_Double_10', { s: 0 }],
   ['Combi oven', 'SM_Oven_Combi_075', { s: 0 }]
 ]);
-fr0.splice(5, 0, up(nm('Fry hood'), hang('SM_Hood_Canopy_20', fx + 0.64, BACK + 0.15, 0, 1.0), hang('SM_Hood_Canopy_20', fx + 1.64, BACK + 0.15, 0, 1.0)));
-var fr1 = strip('s', ISL, fx + 0.55, [
-  ['Pan table', 'SM_WorkTable_20', { on: [['pw/SM_HotelPan_Full_01', -0.25, 0], ['pw/SM_HotelPan_Full_01', 0.25, 0]] }],
+fr0.splice(5, 0, hoods('Fry hood', fx + 0.14, 2));
+var fr1 = strip('s', ISL, 0, [
+  ['Pan table', 'SM_WorkTable_15', { on: [['pw/SM_HotelPan_Full_01', -0.2, 0], ['pw/SM_HotelPan_Full_01', 0.2, 0]] }],
   ['Sauce pots', 'SM_WorkTable_15', { on: [['pw/SM_SaucePot_Com_01', -0.15, 0], ['pw/SM_StockPot_Large_01', 0.15, 0]] }],
   ['Chip rack', 'SM_SheetPanRack_01'],
-  ['Dredge table', 'SM_WorkTable_15', { on: [['pw/SM_Shakers_Dredge_01', -0.2, 0], ['pw/SM_HotelPan_Perforated_01', 0.15, 0]] }],
+  ['Golden fryer', 'SM_Fryer_Double_10' + GOLD],
+  ['Dredge table', 'SM_WorkTable_10', { on: [['pw/SM_Shakers_Dredge_01', -0.12, 0], ['pw/SM_HotelPan_Perforated_01', 0.12, 0]] }],
   ['Wok station', 'SM_WorkTable_10', { on: [['pw/SM_Wok_01', 0, 0]] }]
-], { mid: true });
+], { mid: true, span: [fx + 0.4, KX[3] - 0.3] });
+var fGold = golden(fr1, 3);
 var fr2 = strip('s', BACK, fx + 2.64, [
   ['Chef base', 'SM_ChefBase_Drawers_15', { s: 0 }],
   ['Back table', 'SM_WorkTable_Backsplash_15', { s: 0 }]
@@ -299,32 +327,33 @@ AREAS.fry = {
     fr1,
     fr2,
     [SIGN, board('Fry menu', 'board.d_fry', fx + 3.3, BOT + 0.05, 1.1, 0.95), lights([[fx + 1.0, AIS], [fx + 2.6, AIS]]),
-      up(nm('Heat lamps'), hang('SM_Light_Heat_Bulb_Cord_01', fx + 1.5, AIS - 0.2, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', fx + 2.1, AIS - 0.2, 0, 1.2)),
-      up(nm('Golden fryer'), { sign: 'gold' }, pw('SM_Fryer_Double_10' + GOLD, fx + 0.95, AIS, 's', { spots: 0 }), hang('SM_Hood_Canopy_10', fx + 0.95, AIS - 0.1, 0, 1.0))],
-    [put('Oil jugs', 'SM_OilJug_Fryer_01', fx + 1.45, AIS, 's', { spots: 0, n: 3 }), put('Used oil caddy', 'SM_UsedOil_Caddy_01', fx + 1.95, AIS, 's', { spots: 0 }),
-      put('Fry mat', 'SM_Mat_AntiFatigue_01', fx + 2.4, AIS, 's', { spots: 0 }), put('Sanitizer bucket', 'SM_SanitizerBucket_01', fx + 2.7, AIS, 's', { spots: 0 })],
+      up(nm('Heat lamps'), hang('SM_Light_Heat_Bulb_Cord_01', fx + 1.5, AIS - 0.2, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', fx + 2.1, AIS - 0.2, 0, 1.2)), fGold],
+    [wall('Wall clock', 'WallClock_Kitchen_01', 5.57, 0.72), wall('First aid box', 'FirstAid_Box_Wall_01', 5.96, 0.76), wall('Wall menu board', 'Menu_Board_Wall_01', 4.95, 0.52),
+      put('Fry mat', 'SM_Mat_AntiFatigue_01', fx + 2.4, AIS, 's', { spots: 0 })],
     [staff('Fry cook', fx + 3.1, AIS, 'n'), HELP]
   ])
 };
 
 // Soda fountain: syrups and taps along the back wall, a counter with stools in front of it
 var sx = KX[3];
-var so0 = strip('s', BACK, sx + 0.15, [
+var so0 = strip('s', BACK, 0, [
   ['Syrup rack', 'SM_BagInBox_Rack_01', { s: 0 }],
   ['Ice machine', 'SM_IceMachine_Bin_01', { s: 0 }],
   ['Back bar cooler', 'SM_BackBar_Cooler_15', { s: 0 }],
   ['Root beer tap', 'SM_Kegerator_01', { s: 0 }],
   ['Root beer keg', 'SM_Keg_Half_01', { s: 0 }],
   ['Under bar fridge', 'SM_Undercounter_Fridge_10', { s: 0 }]
-]);
-so0.splice(5, 0, up(nm('Back bar shelves'), hang('SM_BackBar_Shelves_20', sx + 1.65, BACK + 0.1, 0, 0.75)));
-var so1 = strip('s', ISL, sx + 0.15, [
+], { span: [sx + 0.15, 9.35] });
+so0.splice(5, 0, up(nm('Back bar shelves'), hang('SM_BackBar_Shelves_20', 7.685, BACK + 0.1, 0, 0.45, 0.75)));
+var so1 = strip('s', ISL, 0, [
   ['Soda fountain', 'SM_Bar_Section_10', { top: [['SM_SodaFountain_01']] }],
   ['Fountain counter', 'SM_Bar_Section_20'],
+  ['Golden shake', 'SM_Bar_Section_10', { on: [['pw/SM_SodaFountain_01' + GOLD, 0, 0, 1]] }],
   ['Root beer taps', 'SM_Bar_Section_10', { top: [['SM_DraftTower_3Tap_01']] }],
   ['Ice bin', 'SM_IceBin_Bar_075'],
-  ['Napkin counter', 'SM_Bar_Section_10', { top: [['SM_NapkinDispenser_01']] }]
-], { mid: true });
+  ['Napkin counter', 'SM_Bar_Corner_01', { top: [['SM_NapkinDispenser_01']] }]
+], { mid: true, span: [sx + 0.25, 9.65] });
+var sGold = golden(so1, 2);
 var so2 = strip('s', -7.35, sx + 0.2, ['First stool', 'Second stool', 'Third stool', 'Fourth stool', 'Fifth stool', 'Sixth stool', 'Seventh stool'].map(function (n) {
   return [n, 'SM_BarStool_Diner_01', { s: 0, gap: 0.18 }];
 }), { mid: true });
@@ -340,8 +369,7 @@ AREAS.soda = {
     so1,
     so2,
     [SIGN, board('Soda menu', 'board.d_soda', sx + 3.4, BOT + 0.05, 1.1, 0.95), lights([[sx + 0.6, AIS], [sx + 2.3, AIS]]),
-      up(nm('Neon lamps'), hang('SM_Light_Pendant_Diner_01', sx + 0.9, ISL, 0, 1.2), hang('SM_Light_Pendant_Diner_01', sx + 2.3, ISL, 0, 1.2)),
-      up(nm('Golden shake'), { sign: 'gold' }, pw('SM_Bar_Section_20', sx + 2.9, AIS, 's', { spots: 0 }), hang('SM_SodaFountain_01' + GOLD, sx + 2.65, AIS, 0, 0.55), hang('SM_SodaFountain_01' + GOLD, sx + 3.15, AIS, 0, 0.55))],
+      up(nm('Neon lamps'), hang('SM_Light_Pendant_Diner_01', sx + 0.9, ISL, 0, 1.2), hang('SM_Light_Pendant_Diner_01', sx + 2.3, ISL, 0, 1.2)), sGold],
     [topOf(so1[1], 'Pint glasses', 'pw/SM_BeerGlass_Pint_01', -0.3, 0, 1.4), topOf(so1[1], 'Shaker set', 'pw/SM_Shaker_Set_01', 0.3, 0), topOf(so1[3], 'Pitcher', 'pw/SM_Pitcher_Beer_01', 0, 0),
       topOf(so1[1], 'Ice bucket', 'pw/SM_IceBucket_01', 0, 0)],
     [staff('Soda jerk', sx + 1.4, AIS, 's'), HELP]
@@ -349,25 +377,27 @@ AREAS.soda = {
 };
 
 // Salad and sandwich counter, the back half of the west bay: the salad bar and prep tables along the back wall, coolers and
-// a second salad bar in front of them, the storage coolers in the aisle between
-var sd0 = strip('s', BACK, -9.25, [
+// a second salad bar in front of them, the storage coolers behind the island
+var sd0 = strip('s', BACK, 0, [
   ['Salad bar', 'SM_SaladBar_15', { s: 1 }],
   ['Sandwich prep table', 'SM_PrepTable_Sandwich_15'],
   ['Chef base', 'SM_ChefBase_Drawers_15'],
   ['Prep drawers', 'SM_WorkTable_Drawers_15']
-], { s: 0 });
-var sdi = strip('s', ISL, -9.45, [
+], { s: 0, span: [-9.35, KX[0] - 0.05] });
+var sdi = strip('s', ISL, 0, [
   ['Glass door cooler', 'SM_ReachIn_Glass_075'],
   ['Second salad bar', 'SM_SaladBar_15'],
-  ['Open air cooler', 'SM_ReachIn_Open_075']
-], { mid: true });
-var sda = strip('s', AIS, -9.75, [
+  ['Open air cooler', 'SM_ReachIn_Open_075'],
+  ['Golden salad', 'SM_WorkTable_10', { on: [['pw/SM_Plate_Salad_01' + GOLD, 0, 0, 2]] }]
+], { mid: true, span: [-9.35, KX[0] - 0.4] });
+var sGold2 = golden(sdi, 3);
+var sda = strip('n', ISL - 0.4, -9.75, [
   ['Door cooler', 'SM_ReachIn_1Door_075'],
   ['Two door cooler', 'SM_ReachIn_2Door_15'],
   ['Under counter cooler', 'SM_Undercounter_Fridge_10'],
   ['Wire shelving', 'SM_Shelving_Wire_Chrome_12'],
   ['Back table', 'SM_WorkTable_Backsplash_15']
-], { mid: true, s: 0 });
+], { s: 0 });
 sd0 = sd0.concat([sda[3], sdi[1], sda[4]]);
 var sd1 = [sdi[0], sda[0], sda[1], sdi[2], sda[2]];
 // the first piece bought is the glass door cooler, which has a front a shopper can stand at
@@ -385,11 +415,10 @@ AREAS.salad = {
     sd1,
     sd2,
     [SIGN, board('Salad menu', 'board.d_salad', -6.75, BOT + 0.05, 1.1, 0.95), lights([[-9.0, -8.6], [-7.6, -8.6]]),
-      put('Entrance mat', 'SM_Mat_Entrance_01', -8.0, -8.6, 's', { spots: 0 }),
-      up(nm('Golden salad'), { sign: 'gold' }, pw('SM_WorkTable_10', -7.45, -8.2, 's', { spots: 0 }), hang('SM_Plate_Salad_01' + GOLD, -7.45, -8.2, 0, 0.46, 2))],
-    [put('Planter', 'Planter_Tall_01', -6.7, -8.2, 's', { spots: 0 }), put('Second planter', 'Planter_Tall_01', -6.4, -8.2, 's', { spots: 0 }), put('Hand sink', 'SM_ServiceSink_Floor_01', -7.0, -8.2, 's', { spots: 0 }),
-      put('Wet floor sign', 'WetFloorSign_01', -6.45, -8.65, 's', { spots: 0 })],
-    [staff('Salad maker', -7.6, -8.7, 'n'), HELP]
+      put('Entrance mat', 'SM_Mat_Entrance_01', -8.0, -9.2, 's', { spots: 0 }), sGold2],
+    [wall('Wall clock', 'WallClock_Kitchen_01', -8.15, 0.58), wall('Time clock', 'TimeClock_Wall_01', -9.0, 0.74), wall('Wall menu board', 'Menu_Board_Wall_01', -7.0, 0.56),
+      put('Kitchen mats', 'SM_Mat_AntiFatigue_01', -7.2, -9.25, 's', { spots: 0 })],
+    [staff('Salad maker', -7.6, -9.25, 'n'), HELP]
   ])
 };
 
@@ -422,7 +451,7 @@ cf2.push(up(nm('Table candles'), hang('SM_TableTent_Candle_01', -8.55, -4.9, 0, 
   up(nm('Napkin dispensers'), hang('SM_NapkinDispenser_01', -8.55, -3.7, 0, 0.375, 1), hang('SM_NapkinDispenser_01', -7.7, -3.7, 0, 0.375, 1)));
 AREAS.coffee = {
   cx: -8.2, cz: -5.0, vacant: [-9.85, KX[0], BOT, -3.0], sign: [-8.2, -3.1, 1.9],
-  floor: [floor(-9.85, KX[0], BOT, -3.0, 'boards')],
+  floor: [floor(-9.85, KX[0], BOT, -3.0, 'cream')],
   ups: compose([
     cf0,
     cf1,
@@ -520,9 +549,63 @@ AREAS.takeout = {
   ])
 };
 
+// The patio: a paved terrace in the front corner by the takeout window, on the sidewalk and the front row of the lot. Its fence
+// runs along the lot and the lane and leaves the sidewalk end open
+var PT = [3.9, 9.7, -0.1, 3.3];
+function blk(x0, x1, z0, z1, y0, y1, c) {
+  return { box: [x0, x1, z0, z1, y0, y1], c: c, flat: 1 };
+}
+// a fence from one point to another, a post at every unit and a panel between, ending on posts
+function fence(x0, z0, x1, z1) {
+  var n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0)));
+  var out = [];
+  for (var i = 0; i <= n; i++) {
+    var x = x0 + (x1 - x0) * i / n;
+    var z = z0 + (z1 - z0) * i / n;
+    out.push(blk(x - 0.06, x + 0.06, z - 0.06, z + 0.06, 0, 0.95, 0x4a5d50));
+    if (i < n) {
+      var mx = x0 + (x1 - x0) * (i + 0.5) / n;
+      var mz = z0 + (z1 - z0) * (i + 0.5) / n;
+      var hl = (Math.hypot(x1 - x0, z1 - z0) / n) / 2 - 0.08;
+      out.push(x1 !== x0 ? blk(mx - hl, mx + hl, mz - 0.025, mz + 0.025, 0.12, 0.82, 0x6d9a74) : blk(mx - 0.025, mx + 0.025, mz - hl, mz + hl, 0.12, 0.82, 0x6d9a74));
+    }
+  }
+  return out;
+}
+var PX = [4.9, 6.1, 7.3, 8.5];
+function tables(z) {
+  return PX.reduce(function (a, x) {
+    return a.concat([pw('Table_Cafe_Round_01', x, z, 's', { spots: 0 }), pw('Chair_Metal_Cafe_01', x, z - 0.42, 's', { spots: 0 }), pw('Chair_Metal_Cafe_01', x, z + 0.42, 'n', { spots: 0 })]);
+  }, []);
+}
+// a parasol on a pole that rises from the table
+function umbrellas(z) {
+  return PX.reduce(function (a, x, i) {
+    var c = i % 2 ? 0xf3ead6 : 0xd3302c;
+    return a.concat([blk(x - 0.02, x + 0.02, z - 0.02, z + 0.02, 0.375, 1.25, 0xcfd4dc), blk(x - 0.48, x + 0.48, z - 0.48, z + 0.48, 1.25, 1.32, c), blk(x - 0.26, x + 0.26, z - 0.26, z + 0.26, 1.32, 1.38, c)]);
+  }, []);
+}
+function heater(x, z) {
+  return pw('SM_Patio_Heater_01', x, z, 's', { spots: 0 });
+}
+
 // The annex rooms: the walk-in cooler and the staff room are places, built a piece at a time; the dish room and the dry
 // store beside them are there from the first day
 var WING = {
+  patio: {
+    rect: PT,
+    visit: [],
+    ups: [
+      pack(nm('The patio terrace'), { patch: rbox(PT[0], PT[1], PT[2], PT[3], 0.3), finish: 0xd9c3a0 }, fence(PT[0] + 0.06, PT[3] - 0.06, PT[1] - 0.06, PT[3] - 0.06), fence(PT[1] - 0.06, PT[2] + 0.06, PT[1] - 0.06, PT[3] - 0.06), fence(PT[0] + 0.06, 1.7, PT[0] + 0.06, PT[3] - 0.06),
+        KIT.tx('board.patio', 4.35, 1.35, 0.8, 0.95)),
+      pack(nm('Patio tables and chairs'), tables(0.5)),
+      pack(nm('Umbrellas'), umbrellas(0.5)),
+      pack(nm('A second row of tables'), tables(2.1)),
+      pack(nm('More umbrellas and heaters'), umbrellas(2.1), heater(5.5, 1.3), heater(7.9, 1.3)),
+      pack(nm('Planters and lamps'), [[5.0, 1.3], [6.7, 1.3], [9.15, 1.3], [4.2, 0.3]].map(function (p) { return pw('Planter_Tall_01', p[0], p[1], 's', { spots: 0 }); }),
+        { lamp: 'roads/light-square', x: 3.78, z: 3.42, r: Math.PI }, { lamp: 'roads/light-square', x: 9.82, z: 3.42, r: Math.PI })
+    ]
+  },
   rest: {
     rect: [-2.8, -0.2, -14.5, -11.0],
     visit: [],
@@ -588,7 +671,8 @@ var SHELL = {
   // the rooms are in the annex behind the back wall, so nobody walks in from the floor
   wingDoor: { out: [0, -10.55], in: [0, -11.4] },
   spots: { lot: [0, 6.8], taxi: [0, 10], dock: [3.85, -12.5] },
-  tags: { hall: [0, 1.3, -1.0], lot: [-4, 0.8, 6.8], taxi: [0, 1.2, 10.2], dock: [3.85, 1.0, -12.5] },
+  tags: { hall: [0, 1.3, -1.0], lot: [-4, 0.8, 6.8], taxi: [0, 1.2, 10.2], dock: [3.85, 1.0, -12.5], patio: [6.8, 0.6, 3.7] },
+  patio: PT,
   garden: { rect: [10.2, 11.2, -5.0, -0.2], gate: 10.7, till: [10.25, -3.0], lane: 10.3 },
   truckX: 13.1,
   bounds: [-26, 32, -32, 14], zoom: [8, 150], fit: 34, turn: Math.PI / 4,
@@ -619,8 +703,8 @@ var DECOR = {
       pw('SM_HandTruck_01', 1.2, -15.3, 0.5, { spots: 0 })]
   ),
   out: cat(
-    [{ m: 'furn/bench', x: -5.5, z: 0.7, r: Math.PI, k: 1.5 }, { m: 'furn/bench', x: 5.5, z: 0.7, r: Math.PI, k: 1.5 },
-      pw('Planter_Tall_01', -2.8, 0.75, 's', { spots: 0 }), pw('Planter_Tall_01', 2.8, 0.75, 's', { spots: 0 }), pw('SM_TrashCan_Steel_01', 7.0, 0.75, 's', { spots: 0 }),
+    [{ m: 'furn/bench', x: -5.5, z: 0.7, r: Math.PI, k: 1.5 },
+      pw('Planter_Tall_01', -2.8, 0.75, 's', { spots: 0 }), pw('Planter_Tall_01', 2.8, 0.75, 's', { spots: 0 }), pw('SM_TrashCan_Steel_01', 3.4, 0.75, 's', { spots: 0 }),
       pw('SM_Sign_AFrame_Blank_01', -8.5, 0.6, 's', { spots: 0 }),
       { text: 'sign.diner_big', x: 16.6, z: -5.0, r: 0, y: 2.6, w: 3.6, h: 1.4, post: true }],
     // the bin corner of the yard, fenced on three sides
@@ -663,6 +747,7 @@ export var DINER = Object.assign({}, PLAN, {
   decor: DECOR,
   front: FRONT,
   drive: true,
+  openHall: true,
   plainLanes: true,
   hall: [-10, 10, -10, -0.5],
   stock: [-5, 5, -14.5, -10],

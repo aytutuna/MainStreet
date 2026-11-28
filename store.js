@@ -2317,6 +2317,8 @@ function vacantSite(s) {
   var panel = flat(0xe4e7ef);
   var postC = flat(0x8d93a6);
   var edges = [[r[0], r[2], r[1], r[2], 0], [r[0], r[3], r[1], r[3], 0], [r[0], r[2], r[0], r[3], 1], [r[1], r[2], r[1], r[3], 1]];
+  // an open hall has no hoarding between its departments, only the name painted on the floor
+  if (PLAN.openHall) edges = [];
   edges.forEach(function (e) {
     var len = Math.hypot(e[2] - e[0], e[3] - e[1]);
     var n = Math.floor(len / 0.8);
@@ -3030,7 +3032,7 @@ function finishYard(lv) {
 
 // The east wing: four rooms along the east wall, each a place whose levels add one piece from plan.js. Before a room is
 // bought it holds an opening soon board; its floor and walls are part of the building
-var WING_IDS = ['serv', 'rest', 'lounge', 'head'];
+var WING_IDS = ['serv', 'rest', 'lounge', 'head', 'patio'];
 
 function wingIds() {
   return WING_IDS.filter(function (id) { return PLAN.wing[id]; });
@@ -7618,8 +7620,13 @@ function buildDinerLot() {
   var X1 = SH.lotX[1];
   var z0 = SH.lot[0];
   var z1 = SH.lot[1];
+  // the patio takes the stalls of the front row it stands on
+  var onPatio = function (a, b) { return SH.patio && a < SH.patio[1] + 0.2 && b > SH.patio[0] - 0.2; };
   lv[0].slab(flat(GRAVEL), X0, X1, z0, z1, 0.006, 0.02);
-  [[X0 + 1.5, z0 + 1.4], [X1 - 1.5, z0 + 1.4], [X0 + 2.5, z1 - 1.2], [X1 - 3, z1 - 1.2], [-4, z0 + 2.7], [4, z0 + 2.7]].forEach(function (c) { lv[0].add('roads/construction-cone', c[0], c[1], 0); });
+  [[X0 + 1.5, z0 + 1.4], [X1 - 1.5, z0 + 1.4], [X0 + 2.5, z1 - 1.2], [X1 - 3, z1 - 1.2], [-4, z0 + 2.7], [4, z0 + 2.7]].forEach(function (c) {
+    if (c[1] < 4 && onPatio(c[0], c[0])) return;
+    lv[0].add('roads/construction-cone', c[0], c[1], 0);
+  });
   for (var l = 1; l <= 4; l++) lv[l].slab(flat(ASPHALT), X0, X1, z0, z1, 0.008, 0.02);
   var paint = flat(PAINT);
   var rows = [[z0 + 0.2, z0 + 1.8, -1], [z1 - 1.6, z1, 1]];
@@ -7628,6 +7635,7 @@ function buildDinerLot() {
     if (SH.walks.some(function (w) { return Math.abs(bx - w) < 1.5; })) continue;
     for (var r = 0; r < 2; r++) {
       var rz = rows[r];
+      if (r === 0 && onPatio(bx - 0.5, bx + 0.5)) continue;
       var unlock = Math.abs(bx) < 6 ? 1 + r : 3 + r;
       bays.push({ x: bx, z: (rz[0] + rz[1]) / 2, nose: rz[2], lv: unlock, car: null });
       [bx - 0.5, bx + 0.5].forEach(function (px) {
@@ -7646,6 +7654,7 @@ function buildDinerLot() {
   for (var wl = 0; wl <= 4; wl++) SH.walks.forEach(function (w) { lv[wl].slab(flat(PAVE), w - 1.2, w + 1.2, z0, z1 + 0.6, 0.012, 0.02); });
   // lamps stand on stall lines
   [[1, -8.6, z0 + 0.1], [1, 8.4, z0 + 0.1], [3, -4.6, z1 - 0.1], [3, 4.4, z1 - 0.1], [4, -6.6, z1 - 0.1], [4, 9.4, z1 - 0.1]].forEach(function (p) {
+    if (p[2] < 4 && onPatio(p[1], p[1])) return;
     for (var u = p[0]; u <= 4; u++) lamp(lv[u], 'roads/light-square', p[1], p[2], p[2] < 4 ? Math.PI : 0);
   });
   // a kerbed bed with a hedge along the street edge, open at the walkway and clear of the pylon's posts
