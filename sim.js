@@ -2324,9 +2324,12 @@ function meet(k, l, lMine) {
     c.d = a.d;
     c.n = a.n;
   }
-  c.pt = Math.max(c.pt, a.pt);
-  c.on = c.on || a.on;
-  c.ap = Math.max(c.ap, a.ap);
+  // what l played before the erase that made k is not k's: it brings no ad start and no play time
+  if (l.er >= k.er) {
+    c.pt = Math.max(c.pt, a.pt);
+    c.on = c.on || a.on;
+    c.ap = Math.max(c.ap, a.ap);
+  }
   k.er = Math.max(k.er, l.er);
   // a started starter window is not restarted
   c.sd = c.sd && a.sd ? Math.min(c.sd, a.sd) : c.sd || a.sd;

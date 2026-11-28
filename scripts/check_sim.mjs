@@ -470,5 +470,35 @@ for (const [v, dir, want] of [[11.65, 1, '12'], [11.4, -1, '11'], [1236, -1, '1.
   }
 }
 
+// the ad start and the play time of a game from before an erase do not come back into the erased one
+{
+  const grand = () => {
+    run('S = fresh()');
+    run('S.ads.on = 1; S.ads.pt = 400; S.ads.ap = 900; S.cl.force = 0');
+    return JSON.parse(run('saved()'));
+  };
+  // a pre-erase copy meets the erased game as purchases only
+  const old = grand();
+  run('S = fresh()');
+  run('S.cl.force = 0');
+  now += 5000;
+  run('reset()');
+  const er = run('S.er');
+  old.ts = er - 1000;
+  old.hold.at = er - 1000;
+  run('takeCloud(' + JSON.stringify(JSON.stringify(old)) + ', "p:1")');
+  if (run('S.ads.on') || run('S.ads.pt') || run('adsOpen()')) fail('a copy from before an erase brought its ads back');
+  // device A had the ads open; B erased; A takes B's erased game
+  const a = grand();
+  run('S = fresh()');
+  run('S.cl.force = 0');
+  const erased = JSON.stringify(JSON.parse(run('(function () { var k = S; S.er = 0; S = fresh(); S.cl.force = 0; S.er = ' + (now + 9000) + '; S.ts = ' + (now + 9000) + '; var r = saved(); S = k; return r; })()')));
+  run('S = fresh()');
+  run('S.ads.on = 1; S.ads.pt = 400; S.ads.ap = 900; S.cl.force = 0; S.cl.base = "x:0"; S.cl.sig = cloudSig(S)');
+  now += 20000;
+  if (!run('takeCloud(' + JSON.stringify(erased) + ', "b:9")')) fail('an erased game was not taken');
+  if (run('S.ads.on') || run('S.ads.pt') || run('adsOpen()')) fail('the erased game took the ad start of the one it replaced');
+}
+
 if (failed) process.exit(1);
 console.log('sim ok: earned ' + Math.round(earned) + ', ' + Object.keys(sampleSave.b).length + ' departments in the sample');
