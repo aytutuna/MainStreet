@@ -101,11 +101,12 @@ const sampleSave = JSON.parse(store[key]);
 run('S = fresh()');
 run('load()');
 const got = JSON.parse(run('saved()'));
-if (got.v !== run('SAVE_V') || got.cash !== sampleSave.cash || got.gems !== sampleSave.gems) fail('the v11 sample save did not load as written');
-if (Object.keys(got.b).join() !== Object.keys(sampleSave.b).join()) fail('the v11 sample save lost departments');
+// a game from before the chain starts again with its gems; the rest of what it was is not carried over
+if (got.v !== run('SAVE_V') || got.gems !== sampleSave.gems || got.cash !== run('START_CASH')) fail('the v11 sample save did not become a new game with its gems');
+if (Object.keys(got.b).join() !== 'produce' || got.cs.length !== 1 || got.rep !== 0) fail('the v11 sample save kept store progress');
 
 // a save that cannot be read is kept as a backup before the new game replaces it; a newer one is left alone
-const good = fs.readFileSync(fixture, 'utf8').trim();
+const good = first;
 for (const [name, text] of [['truncated', good.slice(0, good.length >> 1)], ['cash abc', JSON.stringify({ ...JSON.parse(good), cash: 'abc' })]]) {
   delete store[key + '.bak'];
   store[key] = text;
@@ -250,5 +251,40 @@ for (const [v, dir, want] of [[11.65, 1, '12'], [11.4, -1, '11'], [1236, -1, '1.
   if (!run('adsOpen()')) fail('the first star did not start the ads');
 }
 
+// a game from before the chain starts again and keeps its gems and purchases; a chain game is left as it is
+{
+  const paid = (tx, gems) => ({ tx, id: 'gems1', at: 7, gems, x2: 0, rep: 0, deal: 0, ask: 0 });
+  const old = JSON.parse(fs.readFileSync(fixture, 'utf8').trim());
+  old.gems = 500;
+  old.iap = { ...old.iap, noads: 1, noadsTx: 'T1', noadsUser: 'U1', noadsAt: 5, tx: ['A'], rf: ['R'], paid: [paid('A', 80)] };
+  old.hold = { dev: 'd1', at: 99 };
+  store[key] = JSON.stringify(old);
+  run('S = fresh()');
+  run('load()');
+  const n = JSON.parse(run('saved()'));
+  if (n.gems !== 500 || n.iap.noads !== 1 || n.iap.noadsTx !== 'T1' || n.iap.tx.join() !== 'A' || n.iap.rf.join() !== 'R' || n.iap.paid.length !== 1 || n.hold.dev !== 'd1') {
+    fail('a game from before the chain lost its gems or purchases');
+  }
+  if (n.cash !== run('START_CASH') || Object.keys(n.b).join() !== 'produce' || n.cs.length !== 1 || n.rep !== 0 || n.goal.join() !== '0,1,2') fail('a game from before the chain kept its progress');
+
+  // a game made in a chain build is not reset
+  const mine = JSON.parse(first);
+  store[key] = first;
+  run('S = fresh()');
+  run('load()');
+  const again = JSON.parse(run('saved()'));
+  if (again.cash < mine.cash || Object.keys(again.b).join() !== Object.keys(mine.b).join() || again.cs.length !== mine.cs.length) fail('a chain game was reset on load');
+
+  // an older copy that arrives later pays what the game has not paid, once, and does not replace the game
+  run('S = fresh()');
+  run('S.iap.paid = [' + JSON.stringify(paid('A', 80)) + ']; S.iap.tx = ["A"]; S.gems = 100');
+  const cash = run('S.cash');
+  const copy = JSON.stringify({ ...old, gems: 9999, iap: { ...old.iap, tx: ['A', 'B'], paid: [paid('A', 80), paid('B', 500)] } });
+  if (run('takeCloud(' + JSON.stringify(copy) + ', "s8")')) fail('an older copy replaced a game');
+  if (run('S.gems') !== 600 || run('S.cash') !== cash) fail('an older copy paid ' + (run('S.gems') - 100) + ' gems, not the one pack it brought');
+  run('takeCloud(' + JSON.stringify(copy) + ', "s9")');
+  if (run('S.gems') !== 600) fail('an older copy paid a purchase twice');
+}
+
 if (failed) process.exit(1);
-console.log('sim ok: earned ' + Math.round(earned) + ', ' + Object.keys(got.b).length + ' departments in the sample');
+console.log('sim ok: earned ' + Math.round(earned) + ', ' + Object.keys(sampleSave.b).length + ' departments in the sample');
