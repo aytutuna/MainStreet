@@ -1026,7 +1026,7 @@ function updateDeals() {
   var on = native() && loaded && adsOpen();
   var dl = on ? dealNow() : null;
   var want = [on && !S.iap.starter && !!priceOf(product('starter1')) && starterLeft(false) >= 0, !!dl, canWatch('gems'),
-    S.x2 <= 0 && (canWatch('x2') || S.gems >= X2_COST)];
+    on && S.x2 <= 0 && (canWatch('x2') || S.gems >= X2_COST)];
   var cap = innerHeight < 700 ? 2 : 3;
   var n = 0;
   ['start', 'deal', 'gems', 'x2'].forEach(function (k, i) {
