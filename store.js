@@ -5539,8 +5539,7 @@ function trafficStep(dt) {
     truckFor();
     truckT = 60;
   }
-  // the van waits while a car is on the stretch behind the lane mouth, and the cars wait for it there (driveStep)
-  if (truckQ > 0 && !cars.some(function (c) { return c.kind === 'truck' || c.win === 2 && c.o.position.z < -4.5 && c.o.position.x < 14.5; })) {
+  if (truckQ > 0 && !cars.some(function (c) { return c.kind === 'truck'; })) {
     truckQ--;
     // down the service road to the yard, then backing into a dock
     var dx = PLAN.docks[2 + (docked++ & 1)];
@@ -5719,7 +5718,7 @@ var WIN_GAP = 1.8;
 function driveIn(c) {
   var g = SH.garden;
   // a full lane: the sale goes through unseen
-  if (cars.filter(function (e) { return e.win; }).length >= 5) {
+  if (cars.filter(function (e) { return e.win === 1; }).length >= 5) {
     c.v = false;
     return;
   }
@@ -5735,15 +5734,14 @@ function windowTill() {
   return places.hall.tills.filter(function (t) { return t.k === 'garden'; })[0];
 }
 
-// the van and the cars leaving the window share the road behind the lane mouth
-function vanOnRoad(z0, z1) {
-  return cars.some(function (e) { return e.kind === 'truck' && e.o.position.z > z0 && e.o.position.z < z1 && e.o.position.x > 12; });
-}
-
+// after the window the car turns round beside the lane mouth, goes back down the road lane and out onto the street, west
+// like the lot's cars; one still on the street just carries on along it
 function driveOut(c, wait) {
   var o = c.o.position;
+  var out = { x: -STREET, z: LANE_W, lane: -1 };
   c.win = 2;
-  c.path = [{ x: o.x, z: o.z }].concat(SH.garden.drive.out.map(function (a) { return { x: a[0], z: a[1] }; }));
+  if (o.z > SH.curb - 0.3) c.path = [{ x: o.x, z: o.z }, out];
+  else c.path = [{ x: o.x, z: o.z }].concat(SH.garden.drive.out.map(function (a) { return { x: a[0], z: a[1] }; }), [{ x: 11.5, z: LANE_W, lane: -1 }, out]);
   c.i = 1;
   c.wait = wait;
   c.speed = 0;
@@ -5760,27 +5758,34 @@ function driveStep(c, dt) {
     if (!cu.v) driveOut(c, 0);
     else {
       var rank = 0;
-      var first = true;
-      var ahead = function (e) { return e.o.position.z < o.z || e.o.position.z === o.z && e.seq < c.seq; };
+      var joined = true;
       cars.forEach(function (e) {
-        if (e.win !== 1 || !ahead(e)) return;
+        if (e.win !== 1 || !(e.o.position.z < o.z || e.o.position.z === o.z && e.seq < c.seq)) return;
         rank++;
-        if (!e.front) first = false;
+        if (!e.cust.at) joined = false;
       });
-      c.path[c.path.length - 1].z = g.till[1] + WIN_GAP * rank;
-      // only the first car not yet in the sim's line asks to join, so the sim's line and the lane keep the same order
-      if (!c.front && first && o.z < SH.curb - 1) {
+      var at = g.till[1] + WIN_GAP * rank;
+      c.path[c.path.length - 1].z = at;
+      // a car holds a place in the sim's line only from its own place right behind the window, and only once every car
+      // ahead of it is in the line, so the lane and the line keep one order
+      if (!c.front && joined && rank < 2 && o.z - at < 1) {
         c.front = true;
         atFront(cu);
       }
-      if (cu.at && !cu.here && cu.at.q[0] === cu && c.speed === 0 && Math.abs(o.z - g.till[1]) < 0.02) {
-        cu.here = true;
-        act(windowTill().cashier, 'pick-up', 0.2);
+      if (cu.at && !cu.here && c.speed === 0 && Math.abs(o.z - g.till[1]) < 0.02) {
+        // the sim serves the first of its line: if that is another car, the one at the window goes first
+        var q = cu.at.q;
+        if (q[0] !== cu && q[0].car && q[0].car.win === 1) {
+          q.splice(q.indexOf(cu), 1);
+          q.unshift(cu);
+        }
+        if (q[0] === cu) {
+          cu.here = true;
+          act(windowTill().cashier, 'pick-up', 0.2);
+        }
       }
     }
   }
-  // a car leaving waits at the window while the van is on the road it takes
-  if (c.win === 2 && c.wait <= 0 && o.z > -4.5 && vanOnRoad(-12, 6)) c.wait = 0.3;
   // the bag goes from the window to the driver's door and in
   var h = c.hand;
   if (h) {
@@ -7651,19 +7656,15 @@ function buildDiner() {
   b.slab(flat(0xe4dccb), SH.edge, L0, SH.window[0], SH.window[1], 0.004, 0.02);
   b.slab(pave, SH.edge, L0, SH.window[1], SH.lot[0], 0.004, 0.02);
   b.slab(asph, L0, L1, SH.yard - 2, 10.5, 0.008, 0.02);
-  b.slab(asph, L1, 80, -9.6, -7.2, 0.008, 0.02);
+  b.slab(asph, L1, 31, -9.6, -7.2, 0.008, 0.02);
   b.slab(asph, yard[1], L0, SH.yard - 2, SH.yard + 2, 0.008, 0.02);
   // the drive-through lane runs under the canopy beside the wall on asphalt of its own, kerbed off from the road lane
   var dr = SH.garden.drive;
   b.slab(asph, SH.edge + 0.15, dr.curb, -6.5, 10.5, 0.009, 0.02);
   b.slab(flat(0x6b5a45), dr.curb, dr.curb + 0.15, -5.2, 9.8, 0.1, 0.1);
   var paint = flat(PAINT);
-  // edge lines and arrows on the one-way stretch past the window
+  // edge lines on the road lane beside the window
   [L0 + 0.1, L1 - 0.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, x > SH.road ? -7.2 : -9.0, x > SH.road ? 9.4 : -6.5, 0.02, 0.008); });
-  [3.0, -6.5].forEach(function (z) {
-    b.slab(paint, SH.road - 0.04, SH.road + 0.04, z, z + 0.5, 0.02, 0.008);
-    [[0.3, 0.12], [0.2, 0.22], [0.1, 0.32]].forEach(function (h) { b.slab(paint, SH.road - h[0] / 2 - 0.02, SH.road + h[0] / 2 + 0.02, z - h[1], z - h[1] + 0.1, 0.02, 0.008); });
-  });
   // the yard behind: only the truck apron, fenced all round with a gate on the lane side and a bin pen in the corner
   b.slab(conc, yard[0], yard[1], yard[2], SH.sb, 0.006, 0.02);
   PLAN.docks.slice(0, 1).forEach(function (d) {
@@ -7827,7 +7828,7 @@ function buildDrive() {
   var lx = SH.road;
   var paint = flat(PAINT);
   // everything beside the lane stands on its kerb or outside it, the lane itself is clear for the cars
-  var ex = g.drive.curb + 0.3;
+  var ex = g.drive.curb + 0.075;
   // the ordering point is on the driver's side, the west strip between the patio fence and the lane
   var wx = 9.98;
   var kx = 10.08;
@@ -7853,7 +7854,7 @@ function buildDrive() {
   lamp(lv[3], 'roads/light-square', ex, z0 - 0.3, Math.PI);
   // the cars come with the shoppers (driveIn); the level lights the line they stand in
   [4.0, 7.0].forEach(function (z) { lamp(lv[4], 'roads/light-square', ex, z, Math.PI / 2); });
-  lv[4].add('pw/Planter_Tall_01', ex, z0 + 3.0, 0);
+  lv[4].add('pw/Planter_Tall_01', wx, z1 + 5.5, 0);
   var pl = finishPlace('garden', lv);
   pl.add = true;
   var gt = g.till;

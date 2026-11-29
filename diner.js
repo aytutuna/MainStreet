@@ -675,9 +675,9 @@ var SHELL = {
   tags: { hall: [0, 1.3, -1.0], lot: [-4, 0.8, 6.8], taxi: [0, 1.2, 10.2], dock: [3.85, 1.0, -12.5], patio: [6.8, 0.6, 3.7] },
   patio: PT,
   // the drive-through: the canopy over the lane beside the wall, the cars' lane x (driver's side to the window), the curb
-  // that kerbs the lane off from the road, and the way out from the window onto the east road behind the building
+  // that kerbs the lane off from the road, and the way out: round beside the lane mouth, back down the road lane to the street
   garden: { rect: [10.15, 11.37, -5.0, -0.2], gate: 10.7, till: [10.25, -3.0], lane: 10.3,
-    drive: { x: 10.85, curb: 11.45, out: [[10.85, -4.9], [11.5, -6.2], [12.3, -7.3], [13.1, -8.2], [13.8, -8.4], [20, -8.4], [78, -8.4]] } },
+    drive: { x: 10.85, curb: 11.45, out: [[10.85, -4.9], [11.0, -6.6], [11.5, -7.4], [12.1, -6.9], [12.1, -5.6], [12.1, 9.4]] } },
   truckX: 13.1,
   bounds: [-26, 32, -32, 14], zoom: [8, 150], fit: 34, turn: Math.PI / 4,
   light: { target: [0, -8], at: [-19, 23, 9], box: [-30, 30, 32, -30] },
@@ -688,7 +688,7 @@ var SHELL = {
       { r: [-30, 30, -39, -26], tr: ['pine', 'col'], t: 16, b: 0, g: 0, f: 0, k: 0 },
       { r: [-30, -14.5, -26, -7], tr: ['pine', 'oak'], t: 5, b: 0, g: 0, f: 0, k: 0 }
     ],
-    clear: [[13.8, 23, -9, 10.5], [13.6, 80, -10, -6.8], [-17, -12, 4, 10.5]]
+    clear: [[13.8, 23, -9, 10.5], [13.6, 31, -10, -6.8], [-17, -12, 4, 10.5]]
   }
 };
 
