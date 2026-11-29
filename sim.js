@@ -750,8 +750,13 @@ function join(c) {
   return true;
 }
 
+// a window shopper nobody sees leaves the line to a car that is on its way to it
+function unseenWaits(c) {
+  return c.garden && !c.v && typeof View !== 'undefined' && View.winHold && View.winHold();
+}
+
 function atFront(c) {
-  if (c.front || c.done) return;
+  if (c.front || c.done || unseenWaits(c)) return;
   c.front = true;
   c.wait = PATIENCE;
   join(c);
@@ -1000,6 +1005,7 @@ function tick(dt) {
     }
     if (c.at) continue;
     if (c.front) {
+      if (unseenWaits(c)) continue;
       if (join(c)) continue;
       c.wait -= dt;
       if (c.wait <= 0) lose(c);

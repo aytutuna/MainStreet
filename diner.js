@@ -677,7 +677,7 @@ var SHELL = {
   // the drive-through: the canopy over the lane beside the wall, the cars' lane x (driver's side to the window), the curb
   // that kerbs the lane off from the road, and the way out: round beside the lane mouth, back down the road lane to the street
   garden: { rect: [10.15, 11.37, -5.0, -0.2], gate: 10.7, till: [10.25, -3.0], lane: 10.3,
-    drive: { x: 10.85, curb: 11.45, out: [[10.85, -4.9], [11.0, -6.6], [11.5, -7.4], [12.1, -6.9], [12.1, -5.6], [12.1, 9.4]] } },
+    drive: { x: 10.85, curb: 11.45, out: [[10.85, -4.9], [11.0, -6.2], [11.6, -6.9], [12.1, -6.2], [12.1, -5.6], [12.1, 9.4]] } },
   truckX: 13.1,
   bounds: [-26, 32, -32, 14], zoom: [8, 150], fit: 34, turn: Math.PI / 4,
   light: { target: [0, -8], at: [-19, 23, 9], box: [-30, 30, 32, -30] },

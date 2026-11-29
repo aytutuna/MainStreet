@@ -5504,6 +5504,7 @@ function freeBay() {
 
 function trafficStep(dt) {
   trafficT -= dt;
+  winDelay = Math.max(0, winDelay - dt);
   carT -= dt;
   taxiT -= dt;
   truckT -= dt;
@@ -5620,6 +5621,11 @@ function pullOk(c) {
 
 function carStep(c, dt) {
   if (c.parked) return false;
+  // the van gives way at its turn into the street while a car leaving the window is near it
+  if (c.kind === 'truck' && c.o.position.z > 7.5 && cars.some(function (e) { return e.win === 2 && e.o.position.z > 6 && e.o.position.x < 14.5; })) {
+    c.speed = 0;
+    return false;
+  }
   if (c.wait > 0) {
     c.wait -= dt;
     return false;
@@ -5712,8 +5718,13 @@ function carStep(c, dt) {
 // lane behind the cars ahead, stops with its window at the till and leaves by the east road. The sim runs the line; a sale
 // needs the car at the window, and every car takes its place in the lane behind the ones ahead of it
 var winSeq = 0;
-var winAt = 0;
+var winDelay = 0;
 var WIN_GAP = 1.8;
+
+// a car is on its way to a place in the sim's line and has not joined it yet
+function winHold() {
+  return cars.some(function (e) { return e.win === 1 && !e.cust.at && e.rank < 2; });
+}
 
 function driveIn(c) {
   var g = SH.garden;
@@ -5722,11 +5733,11 @@ function driveIn(c) {
     c.v = false;
     return;
   }
-  // shoppers that come in the same moment leave the street one after another, not on top of each other
-  var now = performance.now();
-  winAt = Math.max(winAt + 1400, now);
+  // shoppers that come in the same moment leave the street one after another, on the cars' own clock
+  var delay = winDelay;
+  winDelay += 1.4;
   var p = [{ x: STREET, z: LANE_W }, { x: g.drive.x + 0.6, z: LANE_W, lane: -1 }, { x: g.drive.x, z: SH.curb }, { x: g.drive.x, z: g.till[1], slot: true }];
-  c.car = addCar(CARS[Math.floor(Math.random() * CARS.length)], p, 'window', { lane: -1, cust: c, win: 1, seq: ++winSeq, wait: (winAt - now) / 1000 });
+  c.car = addCar(CARS[Math.floor(Math.random() * CARS.length)], p, 'window', { lane: -1, cust: c, win: 1, seq: ++winSeq, wait: delay, rank: 9 });
 }
 
 // the till of the window on the store on screen; the global one is whichever store type was built last
@@ -5765,10 +5776,12 @@ function driveStep(c, dt) {
         if (!e.cust.at) joined = false;
       });
       var at = g.till[1] + WIN_GAP * rank;
+      c.rank = rank;
       c.path[c.path.length - 1].z = at;
       // a car holds a place in the sim's line only from its own place right behind the window, and only once every car
-      // ahead of it is in the line, so the lane and the line keep one order
-      if (!c.front && joined && rank < 2 && o.z - at < 1) {
+      // ahead of it is in the line and there is room, so the lane and the line keep one order and no car runs out of patience
+      var line = tills.filter(function (t) { return t.k === 'garden'; })[0];
+      if (!c.front && joined && rank < 2 && o.z - at < 1 && line.q.length < 2) {
         c.front = true;
         atFront(cu);
       }
@@ -7664,7 +7677,7 @@ function buildDiner() {
   b.slab(flat(0x6b5a45), dr.curb, dr.curb + 0.15, -5.2, 9.8, 0.1, 0.1);
   var paint = flat(PAINT);
   // edge lines on the road lane beside the window
-  [L0 + 0.1, L1 - 0.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, x > SH.road ? -7.2 : -9.0, x > SH.road ? 9.4 : -6.5, 0.02, 0.008); });
+  [L0 + 0.1, L1 - 0.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, x > SH.road ? -7.2 : -9.0, x > SH.road ? 9.4 : -7.7, 0.02, 0.008); });
   // the yard behind: only the truck apron, fenced all round with a gate on the lane side and a bin pen in the corner
   b.slab(conc, yard[0], yard[1], yard[2], SH.sb, 0.006, 0.02);
   PLAN.docks.slice(0, 1).forEach(function (d) {
@@ -8930,6 +8943,7 @@ window.View = {
   pieceScreen: pieceScreen,
   setBest: function (id) { bestId = id; },
   shopper: shopperEvent,
+  winHold: winHold,
   gift: giftStart,
   giftTaken: giftTaken,
   giftLeaves: giftLeaves,
