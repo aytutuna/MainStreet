@@ -13,6 +13,8 @@ var MAX_STORES = 30;
 var HALL_BOOST = 0.1;
 var X2_COST = 20;
 var AWAY_X2 = 5;
+// the share of the live rate a store earns while the player is away: nobody is there to spend it as it comes in
+var AWAY_SHARE = 0.25;
 var X2_SECS = 1800;
 var WARP_COST = 50;
 var WARP_SECS = 3600;
@@ -1288,8 +1290,8 @@ function away(sec) {
   var cur = S.cur;
   S.cs.forEach(function (r, i) {
     atStore(i, function () {
-      var g = baseRate() * (open + xs) * (S.iap.x2 ? 2 : 1) * (1 + HEAD * S.pl.head);
-      var k = Math.floor((served() + gardenServed()) * open);
+      var g = baseRate() * (open + xs) * (S.iap.x2 ? 2 : 1) * (1 + HEAD * S.pl.head) * AWAY_SHARE;
+      var k = Math.floor((served() + gardenServed()) * open * AWAY_SHARE);
       gain += g;
       n += k;
       if (i === cur) {

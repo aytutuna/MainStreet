@@ -110,14 +110,14 @@ run('S.gems = 100');
 run('openTonight()');
 const gain = run('away(90).gain');
 if (run('S.ot') !== 1 || run('shut()')) fail('a minute and a half away shut tonight again');
-if (!(Math.abs(gain - run('baseRate() * 90 * (1 + HEAD * S.pl.head)')) < 1e-6 * gain) || !(gain > 0)) fail('the paid night was not paid as open: ' + gain);
+if (!(Math.abs(gain - run('baseRate() * 90 * (1 + HEAD * S.pl.head) * AWAY_SHARE')) < 1e-6 * gain) || !(gain > 0)) fail('the paid night was not paid as open: ' + gain);
 // later nights are still out of the pay
 game(23.9);
 play(10);
 run('S.gems = 100');
 run('openTonight()');
 const g2 = run('away(1800).gain');
-if (run('S.ot') !== 0 || !(g2 < run('baseRate() * 1800 * (1 + HEAD * S.pl.head)') * 0.9)) fail('time past the morning was paid whole or kept the skip: ' + g2);
+if (run('S.ot') !== 0 || !(g2 < run('baseRate() * 1800 * (1 + HEAD * S.pl.head) * AWAY_SHARE') * 0.9)) fail('time past the morning was paid whole or kept the skip: ' + g2);
 
 // a gift, a rush and the VIP turn up behind an open card, and none of them runs down until it closes
 game(10);
