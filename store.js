@@ -5767,7 +5767,7 @@ function driveStep(c, dt) {
   if (h) {
     h.t += dt;
     var u = Math.min(1, h.t / 0.8);
-    h.m.position.set(g.till[0] + 0.3 + (o.x - 0.15 - g.till[0] - 0.3) * u, 1.0 - 0.5 * u + Math.sin(u * Math.PI) * 0.15, o.z);
+    h.m.position.set(g.till[0] + 0.12 + (o.x - 0.3 - g.till[0] - 0.12) * u, 0.9 - 0.4 * u + Math.sin(u * Math.PI) * 0.1, o.z);
     if (u >= 1) {
       root.remove(h.m);
       c.hand = null;
@@ -7629,9 +7629,13 @@ function buildDiner() {
   b.slab(asph, L0, L1, SH.yard - 2, 10.5, 0.008, 0.02);
   b.slab(asph, L1, 31, -9.6, -7.2, 0.008, 0.02);
   b.slab(asph, yard[1], L0, SH.yard - 2, SH.yard + 2, 0.008, 0.02);
+  // the drive-through lane runs under the canopy beside the wall on asphalt of its own, kerbed off from the road lane
+  var dr = SH.garden.drive;
+  b.slab(asph, SH.edge + 0.15, dr.curb, -6.5, 10.5, 0.009, 0.02);
+  b.slab(flat(0x6b5a45), dr.curb, dr.curb + 0.15, -5.2, 9.8, 0.1, 0.1);
   var paint = flat(PAINT);
   // edge lines and arrows on the one-way stretch past the window
-  [L0 + 0.1, L1 - 0.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, x > SH.road ? -7.2 : -9.0, 9.4, 0.02, 0.008); });
+  [L0 + 0.1, L1 - 0.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, x > SH.road ? -7.2 : -9.0, x > SH.road ? 9.4 : -5.2, 0.02, 0.008); });
   [3.0, -6.5].forEach(function (z) {
     b.slab(paint, SH.road - 0.04, SH.road + 0.04, z, z + 0.5, 0.02, 0.008);
     [[0.3, 0.12], [0.2, 0.22], [0.1, 0.32]].forEach(function (h) { b.slab(paint, SH.road - h[0] / 2 - 0.02, SH.road + h[0] / 2 + 0.02, z - h[1], z - h[1] + 0.1, 0.02, 0.008); });
@@ -7798,29 +7802,32 @@ function buildDrive() {
   var z1 = g.rect[3];
   var lx = SH.road;
   var paint = flat(PAINT);
-  [[x0 + 0.5, z1 - 0.3], [lx - 1.0, z1 + 1.0], [lx - 1.0, z1 + 2.2]].forEach(function (p) { lv[0].add('roads/construction-cone', p[0], p[1], 0); });
-  lv[1].slab(flat(0xe4dccb), x0, x1, z0, z1, 0.012, 0.02);
-  lv[1].add('pw/SM_Outdoor_Menu_Case_01', x1 - 0.2, z1 + 1.3, 0, 0.35);
-  lv[1].block(flat(0x4a4f57), x1 - 0.24, x1 - 0.16, z1 + 1.26, z1 + 1.34, 0, 0.35);
-  lv[1].block(flat(0x4a4f57), lx - 1.0, lx - 0.94, z1 + 1.2, z1 + 1.26, 0, 0.9);
-  lv[1].slab(paint, lx - 1.1, lx + 1.1, z1 + 0.6, z1 + 0.66, 0.02, 0.008);
+  // everything beside the lane stands on its kerb or outside it, the lane itself is clear for the cars
+  var kx = g.drive.curb + 0.07;
+  var ex = g.drive.curb + 0.3;
+  [[ex, z1 - 0.3], [ex, z1 + 1.0], [ex, z1 + 2.2]].forEach(function (p) { lv[0].add('roads/construction-cone', p[0], p[1], 0); });
+  lv[1].add('pw/SM_Outdoor_Menu_Case_01', ex, z1 + 1.3, 0, 0.35);
+  lv[1].block(flat(0x4a4f57), ex - 0.04, ex + 0.04, z1 + 1.26, z1 + 1.34, 0, 0.35);
+  lv[1].block(flat(0x4a4f57), kx - 0.03, kx + 0.03, z1 + 1.2, z1 + 1.26, 0, 0.9);
+  lv[1].slab(paint, x0, g.drive.curb, z1 + 0.6, z1 + 0.66, 0.02, 0.008);
   var red = flat(0xd3302c);
   var chrome = flat(0xd9dee4);
+  // the roof reaches out from the wall on two posts at the kerb, so the car pulls in under it with nothing between it and the window
   [z0 + 0.5, z1 - 0.5].forEach(function (z) {
     lv[2].block(red, x0 - 0.1, x1 + 0.2, z - 0.07, z + 0.07, 0.96, 1.08);
     lv[2].block(chrome, x0 - 0.1, x1 + 0.2, z - 0.08, z + 0.08, 1.08, 1.12);
   });
-  [x0 - 0.05, x1 + 0.15].forEach(function (x) { lv[2].block(chrome, x - 0.04, x + 0.04, z0 + 0.5, z1 - 0.5, 1.0, 1.04); });
-  [[x0 - 0.05, z0 + 0.55], [x0 - 0.05, z1 - 0.55], [x1 + 0.15, z0 + 0.55], [x1 + 0.15, z1 - 0.55]].forEach(function (p) { lv[2].block(chrome, p[0] - 0.04, p[0] + 0.04, p[1] - 0.04, p[1] + 0.04, 0, 1.0); });
+  lv[2].block(chrome, x1 + 0.15 - 0.04, x1 + 0.15 + 0.04, z0 + 0.5, z1 - 0.5, 1.0, 1.04);
+  [[x1 + 0.15, z0 + 0.55], [x1 + 0.15, z1 - 0.55]].forEach(function (p) { lv[2].block(chrome, p[0] - 0.04, p[0] + 0.04, p[1] - 0.04, p[1] + 0.04, 0, 1.0); });
   [z1 + 4, z1 + 6, z1 + 8].forEach(function (z) {
-    lv[3].slab(paint, lx - 0.04, lx + 0.04, z, z + 0.6, 0.02, 0.008);
-    lv[3].slab(paint, lx - 0.16, lx + 0.16, z - 0.12, z - 0.04, 0.02, 0.008);
+    lv[3].slab(paint, g.drive.x - 0.04, g.drive.x + 0.04, z, z + 0.6, 0.02, 0.008);
+    lv[3].slab(paint, g.drive.x - 0.16, g.drive.x + 0.16, z - 0.12, z - 0.04, 0.02, 0.008);
   });
-  lv[3].block(flat(0x4a4f57), lx - 1.0, lx - 0.94, z1 + 3.6, z1 + 3.66, 0, 0.9);
-  lamp(lv[3], 'roads/light-square', x1 + 0.1, z0 - 0.3, Math.PI);
+  lv[3].block(flat(0x4a4f57), kx - 0.03, kx + 0.03, z1 + 3.6, z1 + 3.66, 0, 0.9);
+  lamp(lv[3], 'roads/light-square', ex, z0 - 0.3, Math.PI);
   // the cars come with the shoppers (driveIn); the level lights the line they stand in
-  [4.0, 7.0].forEach(function (z) { lamp(lv[4], 'roads/light-square', x1 - 0.1, z, -Math.PI / 2); });
-  lv[4].add('pw/Planter_Tall_01', x0 + 0.3, z0 + 0.3, 0);
+  [4.0, 7.0].forEach(function (z) { lamp(lv[4], 'roads/light-square', ex, z, Math.PI / 2); });
+  lv[4].add('pw/Planter_Tall_01', ex, z0 + 3.0, 0);
   var pl = finishPlace('garden', lv);
   pl.add = true;
   var gt = g.till;

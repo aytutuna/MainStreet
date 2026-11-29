@@ -544,7 +544,7 @@ AREAS.takeout = {
     [put('Door mat', 'SM_Mat_Entrance_01', 8.5, -0.95, 's', { spots: 0 }), board('Takeout menu', 'board.d_takeout', 7.75, -1.55, 1.1, 0.95), lights([[9.0, -3.4], [8.0, -3.4]]),
       up(nm('Window lamps'), hang('SM_Light_Heat_Bulb_Cord_01', 9.4, -3.0, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', 9.4, -2.2, 0, 1.2)),
       up(nm('Golden bag'), { sign: 'gold' }, pw('SM_WorkTable_10', 9.0, -2.6, 's', { spots: 0 }), hang('SM_TakeoutBag_01' + GOLD, 9.0, -2.6, 0, 0.46, 2))],
-    [put('Menu case', 'SM_Outdoor_Menu_Case_01', 10.9, 1.6, 'b', { spots: 0 }), put('Takeout planter', 'Planter_Tall_01', 10.9, 3.0, 's', { spots: 0 }),
+    [put('Menu case', 'SM_Outdoor_Menu_Case_01', 9.98, 1.6, 'b', { spots: 0 }), put('Takeout planter', 'Planter_Tall_01', 9.98, 3.0, 's', { spots: 0 }),
       put('Waiting bench', 'DiningBench_01', 7.2, -1.1, 's', { spots: 0 }), put('Takeout planter', 'Planter_Tall_01', 9.55, -0.95, 's', { spots: 0 })],
     [staff('Order clerk', 7.9, -4.7, 's'), HELP]
   ])
@@ -674,9 +674,10 @@ var SHELL = {
   spots: { lot: [0, 6.8], taxi: [0, 10], dock: [3.85, -12.5] },
   tags: { hall: [0, 1.3, -1.0], lot: [-4, 0.8, 6.8], taxi: [0, 1.2, 10.2], dock: [3.85, 1.0, -12.5], patio: [6.8, 0.6, 3.7] },
   patio: PT,
-  // the drive-through cars: lane x, and the way out from the window to the east road behind the building
-  garden: { rect: [10.2, 11.2, -5.0, -0.2], gate: 10.7, till: [10.25, -3.0], lane: 10.3,
-    drive: { x: 12.1, out: [[12.1, -5.8], [12.6, -7.4], [13.6, -8.4], [20, -8.4], [30, -8.4]] } },
+  // the drive-through: the canopy over the lane beside the wall, the cars' lane x (driver's side to the window), the curb
+  // that kerbs the lane off from the road, and the way out from the window onto the east road behind the building
+  garden: { rect: [10.15, 11.37, -5.0, -0.2], gate: 10.7, till: [10.25, -3.0], lane: 10.3,
+    drive: { x: 10.85, curb: 11.45, out: [[10.85, -4.9], [11.5, -6.2], [12.3, -7.3], [13.1, -8.2], [13.8, -8.4], [20, -8.4], [30, -8.4]] } },
   truckX: 13.1,
   bounds: [-26, 32, -32, 14], zoom: [8, 150], fit: 34, turn: Math.PI / 4,
   light: { target: [0, -8], at: [-19, 23, 9], box: [-30, 30, 32, -30] },
