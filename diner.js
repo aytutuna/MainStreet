@@ -11,6 +11,8 @@ var pack = KIT.pack;
 var cat = KIT.cat;
 var SIGN = KIT.SIGN;
 var HELP = KIT.HELP;
+// one floor for the whole hall, kitchens included: the black and white diner checker
+var HALL = 'dinerbw';
 // the show pieces are tinted gold
 var GOLD = '%=gold';
 
@@ -231,7 +233,7 @@ gl0[0] = gl1[0];
 gl1[0] = t0;
 AREAS.grill = {
   cx: (KX[0] + KX[1]) / 2, cz: -8.4, vacant: [KX[0], KX[1], BACK, BOT], sign: [(KX[0] + KX[1]) / 2, BOT - 0.05, 1.9],
-  floor: [floor(KX[0], KX[1], BACK, BOT, 'quarry')],
+  floor: [floor(KX[0], KX[1], BACK, BOT, HALL)],
   ups: compose([
     gl0,
     gl1,
@@ -277,7 +279,7 @@ pz0[0] = pz1[0];
 pz1[0] = t1;
 AREAS.pizza = {
   cx: (KX[1] + KX[2]) / 2, cz: -8.4, vacant: [KX[1], KX[2], BACK, BOT], sign: [(KX[1] + KX[2]) / 2, BOT - 0.05, 1.9],
-  floor: [floor(KX[1], KX[2], BACK, BOT, 'quarrybw')],
+  floor: [floor(KX[1], KX[2], BACK, BOT, HALL)],
   ups: compose([
     pz0,
     pz1,
@@ -321,7 +323,7 @@ fr0[0] = fr1[0];
 fr1[0] = t2;
 AREAS.fry = {
   cx: (KX[2] + KX[3]) / 2, cz: -8.4, vacant: [KX[2], KX[3], BACK, BOT], sign: [(KX[2] + KX[3]) / 2, BOT - 0.05, 1.9],
-  floor: [floor(KX[2], KX[3], BACK, BOT, 'quarryslate')],
+  floor: [floor(KX[2], KX[3], BACK, BOT, HALL)],
   ups: compose([
     fr0,
     fr1,
@@ -363,7 +365,7 @@ so0[0] = so1[0];
 so1[0] = t4;
 AREAS.soda = {
   cx: (KX[3] + KX[4]) / 2, cz: -8.4, vacant: [KX[3], KX[4], BACK, BOT], sign: [(KX[3] + KX[4]) / 2, BOT - 0.05, 1.9],
-  floor: [floor(KX[3], KX[4], BACK, BOT, 'checker')],
+  floor: [floor(KX[3], KX[4], BACK, BOT, HALL)],
   ups: compose([
     so0,
     so1,
@@ -409,7 +411,7 @@ var sd2 = [topOf(sd0[1], 'Lettuce tray', 'pw/ProduceTray_Lettuce_01', -0.22, 0, 
   topOf(sd0[3], 'Pasta bowls', 'pw/SM_Bowl_Pasta_01', -0.15, 0), topOf(sd0[3], 'Salad plates', 'pw/SM_Plate_Salad_01', 0.15, 0)];
 AREAS.salad = {
   cx: -8.2, cz: -8.4, vacant: [-9.85, KX[0], BACK, BOT], sign: [-8.2, BOT - 0.05, 1.9],
-  floor: [floor(-9.85, KX[0], BACK, BOT, 'greentile')],
+  floor: [floor(-9.85, KX[0], BACK, BOT, HALL)],
   ups: compose([
     sd0,
     sd1,
@@ -451,7 +453,7 @@ cf2.push(up(nm('Table candles'), hang('SM_TableTent_Candle_01', -8.55, -4.9, 0, 
   up(nm('Napkin dispensers'), hang('SM_NapkinDispenser_01', -8.55, -3.7, 0, 0.375, 1), hang('SM_NapkinDispenser_01', -7.7, -3.7, 0, 0.375, 1)));
 AREAS.coffee = {
   cx: -8.2, cz: -5.0, vacant: [-9.85, KX[0], BOT, -3.0], sign: [-8.2, -3.1, 1.9],
-  floor: [floor(-9.85, KX[0], BOT, -3.0, 'cream')],
+  floor: [floor(-9.85, KX[0], BOT, -3.0, HALL)],
   ups: compose([
     cf0,
     cf1,
@@ -489,7 +491,7 @@ var dn2 = [chairs('Chairs at row one', 0, 'SM_Chair_Diner_01'), chairs('Chairs a
   put('High chair', 'HighChair_Wood_01', -4.15, -1.0, 'n', { spots: 0 }), put('Second high chair', 'HighChair_Wood_01', -3.85, -1.0, 'n', { spots: 0 })];
 AREAS.dining = {
   cx: -6.0, cz: -1.9, vacant: [-9.85, -2.35, -3.0, -0.5], sign: [-6.0, -0.75, 1.9],
-  floor: [floor(-9.85, -2.35, -3.0, -0.5, 'redtile')],
+  floor: [floor(-9.85, -2.35, -3.0, -0.5, HALL)],
   ups: compose([
     dn0,
     dn1,
@@ -535,7 +537,7 @@ tkg0[0] = tk2[0];
 tk2[0] = t3;
 AREAS.takeout = {
   cx: 8.2, cz: -2.8, vacant: [KX[3] + 0.55, KX[4], -4.9, -0.5], sign: [8.2, -0.75, 1.9],
-  floor: [floor(KX[3] + 0.55, KX[4], -4.9, -0.5, 'amber')],
+  floor: [floor(KX[3] + 0.55, KX[4], -4.9, -0.5, HALL)],
   ups: compose([
     tkg0,
     tk1,
@@ -758,7 +760,7 @@ export var DINER = Object.assign({}, PLAN, {
   tillW: { lane: 1.6, self: 1.1 },
   desk: { x: 8.1, z: -1.0, n: 2 },
   floor: [
-    { r: [-10, 10, -10, -0.5], finish: 'cream' },
+    { r: [-10, 10, -10, -0.5], finish: HALL },
     { r: [-5, 5, -14.5, -10], finish: 0xd5d5d8 }
   ],
   tint: { wall: 0xffe8c8 },
@@ -772,7 +774,7 @@ export var DINER = Object.assign({}, PLAN, {
   deskBoard: 'board.d_pickup',
   deskBoardZ: 0.1,
   wingBoard: 'board.d_kitchen',
-  bankFloor: 0xe9dcc4,
+  bankFloor: HALL,
   carry: { bag: ['pw/SM_TakeoutBag_01*1.4', 0.03], basket: ['pw/SM_TrayStack_01*0.8', 0.07], plant: ['pw/SM_Cup_Paper_Stack_01*1.3', 0.12] },
   models: ['pw/SM_Patio_Heater_01', 'pw/SM_Bar_Section_20', 'pw/SM_Bar_Section_10', 'pw/SM_POS_Terminal_01', 'pw/SM_TrayStack_01', 'pw/SM_TrayStand_Tray_01',
     'pw/SM_ServerStation_01', 'pw/SM_TakeoutBag_01', 'pw/SM_Cup_Paper_Stack_01', 'pw/Table_Cafe_Round_01', 'pw/Chair_Metal_Cafe_01']

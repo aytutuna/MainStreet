@@ -1584,12 +1584,12 @@ function finishMat(f) {
     }
     return VINYL;
   }
-  if (f === 'quarry' || f === 'checker' || f === 'redtile' || f === 'greentile' || f === 'amber' || f === 'cream' || f === 'quarrybw' || f === 'quarryslate') {
+  if (f === 'quarry' || f === 'checker' || f === 'redtile' || f === 'greentile' || f === 'amber' || f === 'cream' || f === 'quarrybw' || f === 'quarryslate' || f === 'dinerbw') {
     if (!ROOMMAT[f]) {
       var tc = document.createElement('canvas');
       tc.width = tc.height = 128;
       var t = tc.getContext('2d');
-      var pair = { quarry: ['#8e4a32', '#7b3d29'], checker: ['#f6efdf', '#6fbdb3'], redtile: ['#f6efdf', '#d4574d'], greentile: ['#f6efdf', '#7db36b'], amber: ['#f6efdf', '#e6b04a'], cream: ['#efe5cf', '#e9dec6'], quarrybw: ['#f1eee6', '#33353b'], quarryslate: ['#8a909c', '#767c88'] }[f];
+      var pair = { quarry: ['#8e4a32', '#7b3d29'], checker: ['#f6efdf', '#6fbdb3'], redtile: ['#f6efdf', '#d4574d'], greentile: ['#f6efdf', '#7db36b'], amber: ['#f6efdf', '#e6b04a'], cream: ['#efe5cf', '#e9dec6'], quarrybw: ['#f1eee6', '#33353b'], quarryslate: ['#8a909c', '#767c88'], dinerbw: ['#f3f0e8', '#25272c'] }[f];
       t.fillStyle = pair[0];
       t.fillRect(0, 0, 128, 128);
       t.fillStyle = pair[1];
