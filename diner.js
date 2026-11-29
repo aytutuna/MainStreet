@@ -674,7 +674,9 @@ var SHELL = {
   spots: { lot: [0, 6.8], taxi: [0, 10], dock: [3.85, -12.5] },
   tags: { hall: [0, 1.3, -1.0], lot: [-4, 0.8, 6.8], taxi: [0, 1.2, 10.2], dock: [3.85, 1.0, -12.5], patio: [6.8, 0.6, 3.7] },
   patio: PT,
-  garden: { rect: [10.2, 11.2, -5.0, -0.2], gate: 10.7, till: [10.25, -3.0], lane: 10.3 },
+  // the drive-through cars: lane x, and the way out from the window to the east road behind the building
+  garden: { rect: [10.2, 11.2, -5.0, -0.2], gate: 10.7, till: [10.25, -3.0], lane: 10.3,
+    drive: { x: 12.1, out: [[12.1, -5.8], [12.6, -7.4], [13.6, -8.4], [20, -8.4], [30, -8.4]] } },
   truckX: 13.1,
   bounds: [-26, 32, -32, 14], zoom: [8, 150], fit: 34, turn: Math.PI / 4,
   light: { target: [0, -8], at: [-19, 23, 9], box: [-30, 30, 32, -30] },
