@@ -63,6 +63,8 @@ function load() {
 const TYPES_N = +val('types', 10);
 const MR = +val('mr', 3);
 const CR = +val('cr', 9);
+// the prices from the fifth type on (the fourth keeps CR, which the check pins); 4.4 puts the active player's tenth store at about 7 days with away pay at a quarter
+const CR2 = +val('cr2', 4.4);
 // the third type costs this much more than the diner (as the built hardware type does); the later ones CR times the one before
 const C3 = +val('c3', 9);
 function standIns(X) {
@@ -71,7 +73,7 @@ function standIns(X) {
     const prev = have[have.length - 1];
     const t = {
       id: 'pace' + n, plan: 'super', depts: X.TYPES[0].depts.slice(), places: X.TYPES[0].places.slice(),
-      mul: prev.mul * MR, cost: prev.cost * (n === 3 ? C3 : CR)
+      mul: prev.mul * MR, cost: prev.cost * (n === 3 ? C3 : n === 4 ? CR : CR2)
     };
     t.di = {}; t.depts.forEach((id, i) => { t.di[id] = i; });
     t.pd = {}; t.places.forEach(id => { t.pd[id] = 1; });
