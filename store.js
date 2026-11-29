@@ -5711,19 +5711,23 @@ function carStep(c, dt) {
 
 // The diner's walk-up window is a drive-through: a shopper for it comes in a car, turns in from the street, waits in the
 // lane behind the cars ahead, stops with its window at the till and leaves by the east road. The sim runs the line; a sale
-// needs the car at the window, and every car takes its place in the lane from its order of arrival
+// needs the car at the window, and every car takes its place in the lane behind the ones ahead of it
 var winSeq = 0;
+var winAt = 0;
 var WIN_GAP = 1.8;
 
 function driveIn(c) {
   var g = SH.garden;
   // a full lane, or the van on the same corner: the sale goes through unseen
-  if (cars.filter(function (e) { return e.win === 1; }).length >= 6 || cars.some(function (e) { return e.kind === 'truck'; })) {
+  if (cars.filter(function (e) { return e.win; }).length >= 5 || cars.some(function (e) { return e.kind === 'truck'; })) {
     c.v = false;
     return;
   }
+  // shoppers that come in the same moment leave the street one after another, not on top of each other
+  var now = performance.now();
+  winAt = Math.max(winAt + 1400, now);
   var p = [{ x: STREET, z: LANE_W }, { x: g.drive.x + 0.6, z: LANE_W, lane: -1 }, { x: g.drive.x, z: SH.curb }, { x: g.drive.x, z: g.till[1], slot: true }];
-  c.car = addCar(CARS[Math.floor(Math.random() * CARS.length)], p, 'window', { lane: -1, cust: c, win: 1, seq: ++winSeq });
+  c.car = addCar(CARS[Math.floor(Math.random() * CARS.length)], p, 'window', { lane: -1, cust: c, win: 1, seq: ++winSeq, wait: (winAt - now) / 1000 });
 }
 
 function driveOut(c, wait) {
@@ -5746,7 +5750,7 @@ function driveStep(c, dt) {
     if (!cu.v) driveOut(c, 0);
     else {
       var rank = 0;
-      cars.forEach(function (e) { if (e.win === 1 && e.seq < c.seq) rank++; });
+      cars.forEach(function (e) { if (e.win === 1 && (e.o.position.z < o.z || e.o.position.z === o.z && e.seq < c.seq)) rank++; });
       c.path[c.path.length - 1].z = g.till[1] + WIN_GAP * rank;
       if (!c.front && o.z < SH.curb - 1) {
         c.front = true;
