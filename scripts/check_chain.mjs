@@ -362,7 +362,7 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
 // the warp is there right after a store opens and pays an hour of the chain, counting only this store's share in its run
 {
   twoStores();
-  run('S.gems = 100');
+  run('S.gems = WARP_COST + 50');
   run('S.run = 0');
   const hour = run('chainRate() * WARP_SECS');
   const got = run('warp()');
