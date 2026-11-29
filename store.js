@@ -7631,7 +7631,7 @@ function buildDiner() {
   b.slab(asph, yard[1], L0, SH.yard - 2, SH.yard + 2, 0.008, 0.02);
   var paint = flat(PAINT);
   // edge lines and arrows on the one-way stretch past the window
-  [L0 + 0.1, L1 - 0.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, -9.0, 9.4, 0.02, 0.008); });
+  [L0 + 0.1, L1 - 0.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, x > SH.road ? -7.2 : -9.0, 9.4, 0.02, 0.008); });
   [3.0, -6.5].forEach(function (z) {
     b.slab(paint, SH.road - 0.04, SH.road + 0.04, z, z + 0.5, 0.02, 0.008);
     [[0.3, 0.12], [0.2, 0.22], [0.1, 0.32]].forEach(function (h) { b.slab(paint, SH.road - h[0] / 2 - 0.02, SH.road + h[0] / 2 + 0.02, z - h[1], z - h[1] + 0.1, 0.02, 0.008); });
@@ -7819,7 +7819,7 @@ function buildDrive() {
   lv[3].block(flat(0x4a4f57), lx - 1.0, lx - 0.94, z1 + 3.6, z1 + 3.66, 0, 0.9);
   lamp(lv[3], 'roads/light-square', x1 + 0.1, z0 - 0.3, Math.PI);
   // the cars come with the shoppers (driveIn); the level lights the line they stand in
-  [4.0, 7.0].forEach(function (z) { lamp(lv[4], 'roads/light-square', x1 - 0.1, z, Math.PI / 2); });
+  [4.0, 7.0].forEach(function (z) { lamp(lv[4], 'roads/light-square', x1 - 0.1, z, -Math.PI / 2); });
   lv[4].add('pw/Planter_Tall_01', x0 + 0.3, z0 + 0.3, 0);
   var pl = finishPlace('garden', lv);
   pl.add = true;
