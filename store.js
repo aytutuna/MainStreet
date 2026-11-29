@@ -5539,8 +5539,8 @@ function trafficStep(dt) {
     truckFor();
     truckT = 60;
   }
-  // the service road and the drive-through lane share the street corner, so the van waits for the line to clear
-  if (truckQ > 0 && !cars.some(function (c) { return c.kind === 'truck' || c.win; })) {
+  // the van waits while a car is on the stretch behind the lane mouth, and the cars wait for it there (driveStep)
+  if (truckQ > 0 && !cars.some(function (c) { return c.kind === 'truck' || c.win === 2 && c.o.position.z < -4.5 && c.o.position.x < 14.5; })) {
     truckQ--;
     // down the service road to the yard, then backing into a dock
     var dx = PLAN.docks[2 + (docked++ & 1)];
@@ -5718,8 +5718,8 @@ var WIN_GAP = 1.8;
 
 function driveIn(c) {
   var g = SH.garden;
-  // a full lane, or the van on the same corner: the sale goes through unseen
-  if (cars.filter(function (e) { return e.win; }).length >= 5 || cars.some(function (e) { return e.kind === 'truck'; })) {
+  // a full lane: the sale goes through unseen
+  if (cars.filter(function (e) { return e.win; }).length >= 5) {
     c.v = false;
     return;
   }
@@ -5728,6 +5728,16 @@ function driveIn(c) {
   winAt = Math.max(winAt + 1400, now);
   var p = [{ x: STREET, z: LANE_W }, { x: g.drive.x + 0.6, z: LANE_W, lane: -1 }, { x: g.drive.x, z: SH.curb }, { x: g.drive.x, z: g.till[1], slot: true }];
   c.car = addCar(CARS[Math.floor(Math.random() * CARS.length)], p, 'window', { lane: -1, cust: c, win: 1, seq: ++winSeq, wait: (winAt - now) / 1000 });
+}
+
+// the till of the window on the store on screen; the global one is whichever store type was built last
+function windowTill() {
+  return places.hall.tills.filter(function (t) { return t.k === 'garden'; })[0];
+}
+
+// the van and the cars leaving the window share the road behind the lane mouth
+function vanOnRoad(z0, z1) {
+  return cars.some(function (e) { return e.kind === 'truck' && e.o.position.z > z0 && e.o.position.z < z1 && e.o.position.x > 12; });
 }
 
 function driveOut(c, wait) {
@@ -5750,18 +5760,27 @@ function driveStep(c, dt) {
     if (!cu.v) driveOut(c, 0);
     else {
       var rank = 0;
-      cars.forEach(function (e) { if (e.win === 1 && (e.o.position.z < o.z || e.o.position.z === o.z && e.seq < c.seq)) rank++; });
+      var first = true;
+      var ahead = function (e) { return e.o.position.z < o.z || e.o.position.z === o.z && e.seq < c.seq; };
+      cars.forEach(function (e) {
+        if (e.win !== 1 || !ahead(e)) return;
+        rank++;
+        if (!e.front) first = false;
+      });
       c.path[c.path.length - 1].z = g.till[1] + WIN_GAP * rank;
-      if (!c.front && o.z < SH.curb - 1) {
+      // only the first car not yet in the sim's line asks to join, so the sim's line and the lane keep the same order
+      if (!c.front && first && o.z < SH.curb - 1) {
         c.front = true;
         atFront(cu);
       }
       if (cu.at && !cu.here && cu.at.q[0] === cu && c.speed === 0 && Math.abs(o.z - g.till[1]) < 0.02) {
         cu.here = true;
-        act(gardenTill.cashier, 'pick-up', 0.2);
+        act(windowTill().cashier, 'pick-up', 0.2);
       }
     }
   }
+  // a car leaving waits at the window while the van is on the road it takes
+  if (c.win === 2 && c.wait <= 0 && o.z > -4.5 && vanOnRoad(-12, 6)) c.wait = 0.3;
   // the bag goes from the window to the driver's door and in
   var h = c.hand;
   if (h) {
@@ -5775,18 +5794,20 @@ function driveStep(c, dt) {
   }
 }
 
-function driveEvent(ev, c) {
+function driveEvent(ev, c, t) {
   var d = c.car;
-  if (d.win !== 1) return null;
+  // the crowd was reset under it: nothing to show
+  if (cars.indexOf(d) < 0 || d.win !== 1) return null;
   if (ev === 'lost') driveOut(d, 0);
   else if (ev === 'paid') {
     var m = mesh(PLAN.carry.bag[0], 0, 0, 0, 0);
     m.traverse(function (o) { o.castShadow = false; });
     root.add(m);
     d.hand = { m: m, t: 0 };
-    act(gardenTill.cashier, 'idle', 0.3);
+    var tt = places.hall.tills[t.i];
+    act(tt.cashier, 'idle', 0.3);
     driveOut(d, 1.1);
-    return payPop(gardenTill);
+    return payPop(tt);
   }
   return null;
 }
@@ -6259,7 +6280,7 @@ function giveUp(p) {
 // what the sim tells the view about its shoppers; for a payment it returns where on screen the till is, if it shows
 function shopperEvent(ev, c, t) {
   if (ev === 'in') return arrive(c);
-  if (c.car) return driveEvent(ev, c);
+  if (c.car) return driveEvent(ev, c, t);
   var p = c.p;
   if (!p || p.cust !== c) return null;
   if (ev === 'till') toTill(p);
@@ -7289,7 +7310,10 @@ function resetCrowd() {
   taxiQ = [];
   says.forEach(function (w) { w.el.remove(); });
   says = [];
-  cars.forEach(function (c) { root.remove(c.o); });
+  cars.forEach(function (c) {
+    root.remove(c.o);
+    if (c.hand) root.remove(c.hand.m);
+  });
   cars = [];
   bays.forEach(function (b) {
     b.car = null;
@@ -7627,7 +7651,7 @@ function buildDiner() {
   b.slab(flat(0xe4dccb), SH.edge, L0, SH.window[0], SH.window[1], 0.004, 0.02);
   b.slab(pave, SH.edge, L0, SH.window[1], SH.lot[0], 0.004, 0.02);
   b.slab(asph, L0, L1, SH.yard - 2, 10.5, 0.008, 0.02);
-  b.slab(asph, L1, 31, -9.6, -7.2, 0.008, 0.02);
+  b.slab(asph, L1, 80, -9.6, -7.2, 0.008, 0.02);
   b.slab(asph, yard[1], L0, SH.yard - 2, SH.yard + 2, 0.008, 0.02);
   // the drive-through lane runs under the canopy beside the wall on asphalt of its own, kerbed off from the road lane
   var dr = SH.garden.drive;
@@ -7635,7 +7659,7 @@ function buildDiner() {
   b.slab(flat(0x6b5a45), dr.curb, dr.curb + 0.15, -5.2, 9.8, 0.1, 0.1);
   var paint = flat(PAINT);
   // edge lines and arrows on the one-way stretch past the window
-  [L0 + 0.1, L1 - 0.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, x > SH.road ? -7.2 : -9.0, x > SH.road ? 9.4 : -5.2, 0.02, 0.008); });
+  [L0 + 0.1, L1 - 0.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, x > SH.road ? -7.2 : -9.0, x > SH.road ? 9.4 : -6.5, 0.02, 0.008); });
   [3.0, -6.5].forEach(function (z) {
     b.slab(paint, SH.road - 0.04, SH.road + 0.04, z, z + 0.5, 0.02, 0.008);
     [[0.3, 0.12], [0.2, 0.22], [0.1, 0.32]].forEach(function (h) { b.slab(paint, SH.road - h[0] / 2 - 0.02, SH.road + h[0] / 2 + 0.02, z - h[1], z - h[1] + 0.1, 0.02, 0.008); });
@@ -7803,12 +7827,14 @@ function buildDrive() {
   var lx = SH.road;
   var paint = flat(PAINT);
   // everything beside the lane stands on its kerb or outside it, the lane itself is clear for the cars
-  var kx = g.drive.curb + 0.07;
   var ex = g.drive.curb + 0.3;
+  // the ordering point is on the driver's side, the west strip between the patio fence and the lane
+  var wx = 9.98;
+  var kx = 10.08;
   [[ex, z1 - 0.3], [ex, z1 + 1.0], [ex, z1 + 2.2]].forEach(function (p) { lv[0].add('roads/construction-cone', p[0], p[1], 0); });
-  lv[1].add('pw/SM_Outdoor_Menu_Case_01', ex, z1 + 1.3, 0, 0.35);
-  lv[1].block(flat(0x4a4f57), ex - 0.04, ex + 0.04, z1 + 1.26, z1 + 1.34, 0, 0.35);
-  lv[1].block(flat(0x4a4f57), kx - 0.03, kx + 0.03, z1 + 1.2, z1 + 1.26, 0, 0.9);
+  lv[1].add('pw/SM_Outdoor_Menu_Case_01', wx, z1 + 0.8, Math.PI / 2, 0.35);
+  lv[1].block(flat(0x4a4f57), wx - 0.04, wx + 0.04, z1 + 0.76, z1 + 0.84, 0, 0.35);
+  lv[1].block(flat(0x4a4f57), kx - 0.03, kx + 0.03, z1 + 0.54, z1 + 0.6, 0, 0.9);
   lv[1].slab(paint, x0, g.drive.curb, z1 + 0.6, z1 + 0.66, 0.02, 0.008);
   var red = flat(0xd3302c);
   var chrome = flat(0xd9dee4);
