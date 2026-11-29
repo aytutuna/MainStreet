@@ -16,7 +16,7 @@ var AWAY_X2 = 5;
 // the share of the live rate a store earns while the player is away: nobody is there to spend it as it comes in
 var AWAY_SHARE = 0.1;
 var X2_SECS = 1800;
-var WARP_COST = 50;
+var WARP_COST = 150;
 var WARP_SECS = 3600;
 var DAILY = [
   { cash: 2 }, { gems: 5 }, { x2: 30 }, { cash: 30 }, { gems: 10 }, { cash: 60 }, { gems: 25, x2: 60, cash: 120 }
