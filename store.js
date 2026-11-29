@@ -1602,7 +1602,7 @@ function finishMat(f) {
         t.fillRect(0, 0, 128, 2);
         t.fillRect(0, 0, 2, 128);
       }
-      ROOMMAT[f] = tiled(tc, f === 'quarry' ? 0.8 : f === 'cream' ? 1.6 : 0.9);
+      ROOMMAT[f] = tiled(tc, f === 'quarry' ? 0.8 : f === 'cream' ? 1.6 : f === 'dinerbw' ? 0.6 : 0.9);
     }
     return ROOMMAT[f];
   }
