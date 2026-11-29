@@ -32,6 +32,9 @@ const PROFILES = {
   ads: { claims: true, taps: true, rush: true, ads: true, warp: 'ad', hours: LONG ? 60 : 4 },
   paid: { claims: true, taps: true, rush: true, ads: true, warp: 'pack', iap: true, hours: LONG ? 60 : 4 },
   checkin: { claims: true, taps: true, rush: true, days: LONG ? 45 : 7, sessions: [8, 11, 14, 17, 20, 23].map(h => [h, 5]) },
+  // the active player's three hours a day, with every ad watched and with the packs bought
+  adsday: { claims: true, taps: true, rush: true, ads: true, warp: 'ad', days: LONG ? 14 : 2, sessions: [[8, 60], [14, 60], [20, 60]] },
+  paidday: { claims: true, taps: true, rush: true, ads: true, warp: 'pack', iap: true, days: LONG ? 14 : 2, sessions: [[8, 60], [14, 60], [20, 60]] },
   active: { claims: true, taps: true, rush: true, days: LONG ? 14 : 2, sessions: [[8, 60], [14, 60], [20, 60]] }
 };
 
@@ -64,7 +67,7 @@ const TYPES_N = +val('types', 10);
 const MR = +val('mr', 3);
 const CR = +val('cr', 9);
 // the prices from the fifth type on (the fourth keeps CR, which the check pins); 4.4 puts the active player's tenth store at about 7 days with away pay at a quarter
-const CR2 = +val('cr2', 4.4);
+const CR2 = +val('cr2', 4.0);
 // the third type costs this much more than the diner (as the built hardware type does); the later ones CR times the one before
 const C3 = +val('c3', 9);
 function standIns(X) {
