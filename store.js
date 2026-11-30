@@ -871,7 +871,7 @@ function hit(sx, sy) {
       var d = Math.hypot(sp.x - sx, sp.y - sy);
       if (d >= bd) return;
       near = true;
-      if (!tills[i] || !tills[i].q.length || (tills[i].q[0].v && !tills[i].q[0].here)) return;
+      if (!tills[i] || !tills[i].q.length || (tills[i].q[0].v && !tills[i].q[0].here && !tills[i].q[0].timed)) return;
       bd = d;
       best = i;
     });
@@ -5794,8 +5794,8 @@ function carStep(c, dt) {
 }
 
 // The diner's walk-up window is a drive-through: a shopper for it comes in a car, turns in from the street, waits in the
-// lane behind the cars ahead, stops with its window at the till and leaves by the east road. The sim runs the line; a sale
-// needs the car at the window, and every car takes its place in the lane behind the ones ahead of it
+// lane behind the cars ahead, stops with its window at the till and leaves by the east road. The sim runs the line on its
+// own clock and the cars follow it, each taking its place in the lane behind the ones ahead of it
 var winSeq = 0;
 var winDelay = 0;
 var WIN_GAP = 1.8;
@@ -5811,7 +5811,7 @@ function driveIn(c) {
   var delay = winDelay;
   winDelay += 1.4;
   var p = [{ x: STREET, z: LANE_W }, { x: g.drive.x + 0.6, z: LANE_W, lane: -1 }, { x: g.drive.x, z: SH.curb }, { x: g.drive.x, z: g.till[1], slot: true }];
-  c.car = addCar(CARS[Math.floor(Math.random() * CARS.length)], p, 'window', { lane: -1, cust: c, win: 1, seq: ++winSeq, wait: delay, rank: 9 });
+  c.car = addCar(CARS[Math.floor(Math.random() * CARS.length)], p, 'window', { lane: -1, cust: c, win: 1, seq: ++winSeq, wait: delay });
   c.timed = true;
 }
 
@@ -5851,7 +5851,6 @@ function driveStep(c, dt) {
       cars.forEach(function (e) {
         if (e.win === 1 && (e.o.position.z < o.z || e.o.position.z === o.z && e.seq < c.seq)) rank++;
       });
-      c.rank = rank;
       c.path[c.path.length - 1].z = g.till[1] + WIN_GAP * rank;
       if (c.speed === 0 && Math.abs(o.z - g.till[1]) < 0.02) {
         if (!c.at) {
@@ -5862,7 +5861,7 @@ function driveStep(c, dt) {
       } else if (c.sale === 'paid') {
         // the sale was made long ago and the car is still far from the window: it is just not shown any more
         c.late = (c.late || 0) + dt;
-        if (c.late > 20) c.fade = 1;
+        if (c.late > 20 && c.fade < 0) c.fade = 1;
       }
     }
   }
@@ -5903,7 +5902,8 @@ function driveEvent(ev, c, t) {
     return null;
   }
   if (ev === 'paid') {
-    if (live) d.sale = 'paid';
+    if (!live) return null;
+    d.sale = 'paid';
     return payPop(tt);
   }
   return null;
