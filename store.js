@@ -5663,9 +5663,7 @@ function blocked(c) {
       return true;
     }
   }
-  // the merge counts from the point before it too, so a car coming down to the curb stops short of the lane, as at the lot exit
-  var mq = q.z === LANE_W || !c.path[c.i + 1] || c.path[c.i + 1].z !== LANE_W ? q : c.path[c.i + 1];
-  if (PLAN.drive && c.free <= 0 && givesWay(c, mq)) return true;
+  if (PLAN.drive && c.free <= 0 && givesWay(c, q)) return true;
   // people on the crossing or the walkway, unless a car has waited out a whole crowd
   if (c.idle > 8) return false;
   if (Math.abs(o.z - 12) < 2 && Math.abs(o.x) < 4.5 && o.x * fx < 0) {
