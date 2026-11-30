@@ -66,7 +66,7 @@ function load() {
 const TYPES_N = +val('types', 10);
 const MR = +val('mr', 3);
 const CR = +val('cr', 9);
-// the prices from the fifth type on (the fourth keeps CR, which the check pins); 4.4 puts the active player's tenth store at about 7 days with away pay at a quarter
+// the prices from the fifth type on (the fourth keeps CR, which the check pins); 4.0 puts the active player's tenth store at about 7 days with away pay at a tenth
 const CR2 = +val('cr2', 4.0);
 // the third type costs this much more than the diner (as the built hardware type does); the later ones CR times the one before
 const C3 = +val('c3', 9);
