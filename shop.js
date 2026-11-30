@@ -910,21 +910,6 @@ function wireShop() {
   wireAds();
 }
 
-// ads the player picks, a few a day for each reward
-function adUsed() {
-  var d = dayNum(clock());
-  // like the daily reward, a clock set back does not give the day's ads again
-  if (d > S.ads.d) {
-    S.ads.d = d;
-    S.ads.n = {};
-  }
-  return S.ads.n;
-}
-
-function adLeft(k) {
-  return AD_CAP[k] - (adUsed()[k] || 0);
-}
-
 function canWatch(k) {
   return native() && adsOpen() && adLeft(k) > 0 && (S.iap.noads || adOk.reward);
 }

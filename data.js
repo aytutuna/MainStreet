@@ -310,6 +310,8 @@ var DEAL = { bonus: 0.2, packs: ['gems2', 'gems3', 'gems1', 'gems4'] };
 // Ads the player chooses to watch: what each one gives and how many a day. With Skip ads (noads) the same rewards come
 // for free, up to the same number
 var AD_CAP = { x2: 4, away: 3, warp: 2, gems: 3, rush: 2, night: 1 };
+// warps a day that gems can buy, on top of the warp ads
+var WARP_GEMS = 2;
 var AD_GEMS = 3;
 // a gem pack the store lists is credited if it is no older than this many seconds and not credited before
 var RECOVER = 3 * 86400;

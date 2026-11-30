@@ -370,6 +370,25 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   if (!(run('S.run') < got / 100)) fail('the warp put the whole chain into the run of one store');
 }
 
+// gems buy two warps a day; a warp from an ad is not counted, and the next server day opens the cap again
+{
+  twoStores();
+  run('S.gems = WARP_COST * 5');
+  run('S.ads.d = -1; S.ads.n = {}; S.ads.gw = 0');
+  const first = run('warp()');
+  const second = run('warp()');
+  if (!first || !second) fail('the first two warps of a day were refused');
+  if (run('warp()') !== 0 || run('S.gems') !== run('WARP_COST') * 3) fail('a third warp bought with gems was paid in one day');
+  if (!run('warp(true)')) fail('the warp from an ad was refused after the gem warps were used up');
+  if (run('warpsLeft()') !== 0) fail('the gem warps left today are ' + run('warpsLeft()'));
+  now += 86400000;
+  if (!run('warp()')) fail('the gem warps did not come back the next day');
+  const saved = run('JSON.parse(saved()).ads.gw');
+  if (saved !== 1) fail('the gem warps used today are saved as ' + saved);
+  const none = run('var o = JSON.parse(saved()); delete o.ads.gw; validate(o).ads.gw');
+  if (none !== 0) fail('a save with no gem warp count loads with ' + none + ' used');
+}
+
 // time away: the run and "served this store" take the share of the store on screen, whichever one it is
 {
   twoStores();

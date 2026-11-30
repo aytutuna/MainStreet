@@ -130,7 +130,7 @@ var S = fresh();
 function fresh() {
   var s = { v: SAVE_V, cash: START_CASH, gems: 0, rep: 0, pk: {}, run: 0, all: 0, sg: {}, pend: 0, pr: 0, ps: 0, x2: 0, call: 0, vt: rnd(VIP.first), b: {}, ms: {},
     st: { srv: 0, lost: 0, sr: 0, t: 0 }, goal: [0, 1, 2], gn: 3, gd: {}, day: { n: 0, d: -1, t: 0 }, tz: { o: zone(), at: clock() }, mi: { d: -1, m: [], b: 0 }, rg: { o: {}, days: 0, gifts: 0, combo: 0 }, ac: { o: {}, m: {} },
-    ask: 0, clk: START_H * CLOCK / 24, iap: { noads: 0, x2: 0, starter: 0, noadsTx: '', x2Tx: '', noadsUser: '', x2User: '', noadsAt: 0, x2At: 0, wait: {}, tx: [], rf: [], paid: [] }, cl: { base: '', sig: '', bap: 0, old: [], seen: {}, force: 0, fly: null }, er: 0, ads: { d: -1, n: {}, pt: 0, ap: 0, li: 0, sd: 0, on: 0 }, hold: { dev: '', at: 0 }, ot: 0, ru: null, intro: {}, ts: clock() };
+    ask: 0, clk: START_H * CLOCK / 24, iap: { noads: 0, x2: 0, starter: 0, noadsTx: '', x2Tx: '', noadsUser: '', x2User: '', noadsAt: 0, x2At: 0, wait: {}, tx: [], rf: [], paid: [] }, cl: { base: '', sig: '', bap: 0, old: [], seen: {}, force: 0, fly: null }, er: 0, ads: { d: -1, n: {}, gw: 0, pt: 0, ap: 0, li: 0, sd: 0, on: 0 }, hold: { dev: '', at: 0 }, ot: 0, ru: null, intro: {}, ts: clock() };
   noPlaces(s);
   s.b.produce = atLevel('produce', 1);
   // the stores of the chain. The one on screen is cs[cur] and S.b, S.pl, S.pi and S.ms are its own objects
@@ -1357,6 +1357,27 @@ function claimAway(dbl, free) {
   return v;
 }
 
+// the day's rewarded ads and warps bought with gems, counted per kind
+function adUsed() {
+  var d = dayNum(clock());
+  // like the daily reward, a clock set back does not give the day's ads again
+  if (d > S.ads.d) {
+    S.ads.d = d;
+    S.ads.n = {};
+    S.ads.gw = 0;
+  }
+  return S.ads.n;
+}
+
+function adLeft(k) {
+  return AD_CAP[k] - (adUsed()[k] || 0);
+}
+
+function warpsLeft() {
+  adUsed();
+  return WARP_GEMS - S.ads.gw;
+}
+
 // every way to spend money, with what it adds per second and the time it takes to wait for it and then pay for itself
 function options() {
   var out = [];
@@ -1838,8 +1859,11 @@ function buyX2() {
 }
 
 function warp(free) {
-  if (!free && S.gems < WARP_COST) return 0;
-  if (!free) S.gems -= WARP_COST;
+  if (!free && (S.gems < WARP_COST || warpsLeft() <= 0)) return 0;
+  if (!free) {
+    S.gems -= WARP_COST;
+    S.ads.gw++;
+  }
   var v = chainRate() * WARP_SECS;
   earnChain(v);
   return v;
@@ -1978,7 +2002,7 @@ function validate(o) {
   var hd = o.hold || {};
   s.hold = { dev: typeof hd.dev === 'string' ? hd.dev : '', at: num(hd.at, 0) };
   var ad = o.ads && typeof o.ads === 'object' ? o.ads : {};
-  s.ads = { d: Math.floor(num(ad.d, -1)), n: {}, pt: num(ad.pt, 0), ap: num(ad.ap, 0), li: num(ad.li, 0), sd: num(ad.sd, 0), on: 'on' in ad ? (ad.on ? 1 : 0) : (num(ad.pt, 0) >= AD_START ? 1 : 0) };
+  s.ads = { d: Math.floor(num(ad.d, -1)), n: {}, gw: Math.min(WARP_GEMS, Math.max(0, Math.floor(num(ad.gw, 0)))), pt: num(ad.pt, 0), ap: num(ad.ap, 0), li: num(ad.li, 0), sd: num(ad.sd, 0), on: 'on' in ad ? (ad.on ? 1 : 0) : (num(ad.pt, 0) >= AD_START ? 1 : 0) };
   for (var k in AD_CAP) s.ads.n[k] = Math.min(AD_CAP[k], Math.floor(num(ad.n && ad.n[k], 0)));
   // a game from before the chain, or a save with no stores, starts again; what was paid for stays. It follows any copy of
   // a game with progress, so it keeps nothing of the old game's sync state

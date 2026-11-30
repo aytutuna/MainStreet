@@ -234,6 +234,7 @@ function simulate(name, cfg) {
     if (wait < 300 || X.chainRate() * X.WARP_SECS < o.cost - S.cash) return;
     if (adsOn() && adLeft('warp') > 0) { useAd('warp'); X.warp(true); }
     else {
+      if (X.warpsLeft() <= 0) return;
       if (S.gems < X.WARP_COST && cfg.warp === 'pack') { P.packs++; S.gems += 500; }
       if (S.gems >= X.WARP_COST) gems(() => X.warp(false));
       else return;

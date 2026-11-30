@@ -1960,9 +1960,10 @@ function paintBoost() {
   put($('b-x2'), 'innerHTML', '<img src="assets/ui_gem.png" alt="">' + X2_COST);
   put($('b-x2'), 'disabled', S.gems < X2_COST);
   put($('warp-txt'), 'textContent', tl('boost.warp.hour', { v: money(chainRate() * WARP_SECS) }));
-  put($('warp-need'), 'textContent', gemsLeft(WARP_COST));
+  var warpDay = warpsLeft() > 0;
+  put($('warp-need'), 'textContent', warpDay ? gemsLeft(WARP_COST) : tl('ads.tomorrow'));
   put($('b-warp'), 'innerHTML', '<img src="assets/ui_gem.png" alt="">' + WARP_COST);
-  put($('b-warp'), 'disabled', S.gems < WARP_COST);
+  put($('b-warp'), 'disabled', S.gems < WARP_COST || !warpDay);
   var morning = fmtClock(SHUT[1] * 60);
   put($('night-txt'), 'textContent', pv('night') ? tl('boost.night.perk') : S.ot ? tl('boost.night.on', { t: morning }) : shut() ? tl('boost.night.shut', { t: morning }) :
     tl('boost.night.day', { a: fmtClock(SHUT[0] * 60), b: morning }));
