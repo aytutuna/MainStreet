@@ -871,7 +871,7 @@ function hit(sx, sy) {
       var d = Math.hypot(sp.x - sx, sp.y - sy);
       if (d >= bd) return;
       near = true;
-      if (!tills[i] || !tills[i].q.length || (tills[i].q[0].v && !tills[i].q[0].here)) return;
+      if (!tills[i] || !tills[i].q.length || (tills[i].q[0].v && !tills[i].q[0].here && !tills[i].q[0].timed)) return;
       bd = d;
       best = i;
     });
@@ -1584,12 +1584,12 @@ function finishMat(f) {
     }
     return VINYL;
   }
-  if (f === 'quarry' || f === 'checker' || f === 'redtile' || f === 'greentile' || f === 'amber' || f === 'cream' || f === 'quarrybw' || f === 'quarryslate') {
+  if (f === 'quarry' || f === 'checker' || f === 'redtile' || f === 'greentile' || f === 'amber' || f === 'cream' || f === 'quarrybw' || f === 'quarryslate' || f === 'dinerbw') {
     if (!ROOMMAT[f]) {
       var tc = document.createElement('canvas');
       tc.width = tc.height = 128;
       var t = tc.getContext('2d');
-      var pair = { quarry: ['#8e4a32', '#7b3d29'], checker: ['#f6efdf', '#6fbdb3'], redtile: ['#f6efdf', '#d4574d'], greentile: ['#f6efdf', '#7db36b'], amber: ['#f6efdf', '#e6b04a'], cream: ['#efe5cf', '#e9dec6'], quarrybw: ['#f1eee6', '#33353b'], quarryslate: ['#8a909c', '#767c88'] }[f];
+      var pair = { quarry: ['#8e4a32', '#7b3d29'], checker: ['#f6efdf', '#6fbdb3'], redtile: ['#f6efdf', '#d4574d'], greentile: ['#f6efdf', '#7db36b'], amber: ['#f6efdf', '#e6b04a'], cream: ['#efe5cf', '#e9dec6'], quarrybw: ['#f1eee6', '#33353b'], quarryslate: ['#8a909c', '#767c88'], dinerbw: ['#f3f0e8', '#25272c'] }[f];
       t.fillStyle = pair[0];
       t.fillRect(0, 0, 128, 128);
       t.fillStyle = pair[1];
@@ -1602,7 +1602,7 @@ function finishMat(f) {
         t.fillRect(0, 0, 128, 2);
         t.fillRect(0, 0, 2, 128);
       }
-      ROOMMAT[f] = tiled(tc, f === 'quarry' ? 0.8 : f === 'cream' ? 1.6 : 0.9);
+      ROOMMAT[f] = tiled(tc, f === 'quarry' ? 0.8 : f === 'cream' ? 1.6 : f === 'dinerbw' ? 0.6 : 0.9);
     }
     return ROOMMAT[f];
   }
@@ -5446,6 +5446,10 @@ var carShadow = new THREE.PlaneGeometry(0.8, 1.3);
 function vehicle(ref) {
   var g = typeof ref === 'string' ? mesh(ref, 0, 0, 0) : ref;
   g.traverse(function (o) { if (o.isMesh) o.castShadow = false; });
+  // its half length and width, for keeping vehicles of every size apart
+  var bb = new THREE.Box3().setFromObject(g);
+  g.userData.hl = (bb.max.z - bb.min.z) / 2;
+  g.userData.hw = (bb.max.x - bb.min.x) / 2;
   var sh = new THREE.Mesh(carShadow, blobMat);
   sh.rotation.x = -Math.PI / 2;
   sh.position.y = 0.03;
@@ -5454,10 +5458,12 @@ function vehicle(ref) {
   return g;
 }
 
+var carUid = 0;
+
 function addCar(ref, path, kind, extra) {
   var o = vehicle(ref);
   o.position.set(path[0].x, 0, path[0].z);
-  var c = { o: o, path: path, i: 1, kind: kind, speed: 0, wait: 0, out: 0, jam: 0, free: 0, idle: 0, by: null, mx: path[0].x, mz: path[0].z, fade: -1 };
+  var c = { uid: ++carUid, o: o, path: path, i: 1, kind: kind, speed: 0, wait: 0, out: 0, jam: 0, free: 0, idle: 0, by: null, mx: path[0].x, mz: path[0].z, fade: -1 };
   for (var k in extra) c[k] = extra[k];
   var q = path[1];
   o.rotation.y = Math.atan2(q.x - path[0].x, q.z - path[0].z);
@@ -5504,6 +5510,7 @@ function freeBay() {
 
 function trafficStep(dt) {
   trafficT -= dt;
+  winDelay = Math.max(0, winDelay - dt);
   carT -= dt;
   taxiT -= dt;
   truckT -= dt;
@@ -5545,21 +5552,77 @@ function trafficStep(dt) {
     var dx = PLAN.docks[2 + (docked++ & 1)];
     var dz = SH.sb - 1.95;
     var tx = SH.truckX === undefined ? SH.road : SH.truckX;
-    var van = addCar('car/delivery', [{ x: STREET, z: LANE_W }, { x: tx + 0.6, z: LANE_W, lane: -1 }, { x: tx, z: SH.curb }, { x: tx, z: SH.yard }, { x: dx, z: SH.yard },
-      { x: dx, z: dz, rev: true, stop: 5, unload: true }, { x: dx, z: SH.yard }, { x: tx, z: SH.yard }, { x: tx, z: SH.curb }, { x: tx - 0.6, z: LANE_W, lane: -1 },
-      { x: -STREET, z: LANE_W, lane: -1 }], 'truck', { lane: 0 });
+    var vr = SH.vanRoad;
+    var bz = vr && vr.branch;
+    // the diner's van has a road of its own, so it never meets the window cars at the street mouth
+    var way = vr ? [{ x: STREET, z: LANE_W }, { x: vr.x + 0.6, z: LANE_W, lane: -1 }, { x: vr.x, z: SH.curb }, { x: vr.x, z: bz + 1.6 }, { x: vr.x - 0.5, z: bz + 0.4 }, { x: vr.x - 1.2, z: bz },
+      { x: tx + 1.1, z: bz }, { x: tx + 0.4, z: bz - 0.2 }, { x: tx, z: bz - 1.2 }] : [{ x: STREET, z: LANE_W }, { x: tx + 0.6, z: LANE_W, lane: -1 }, { x: tx, z: SH.curb }];
+    var back = vr ? [{ x: tx, z: bz - 1.2 }, { x: tx + 0.4, z: bz - 0.2 }, { x: tx + 1.1, z: bz }, { x: vr.x - 1.2, z: bz }, { x: vr.x - 0.5, z: bz + 0.4 }, { x: vr.x, z: bz + 1.6 }, { x: vr.x, z: 9.0 }, { x: vr.x - 0.6, z: LANE_W, lane: -1 }] : [{ x: tx, z: SH.curb }, { x: tx - 0.6, z: LANE_W, lane: -1 }];
+    var van = addCar('car/delivery', way.concat([{ x: tx, z: SH.yard }, { x: dx, z: SH.yard },
+      { x: dx, z: dz, rev: true, stop: 5, unload: true }, { x: dx, z: SH.yard }, { x: tx, z: SH.yard }], back, [{ x: -STREET, z: LANE_W, lane: -1 }]), 'truck', { lane: 0 });
     van.o.scale.setScalar(1.7);
   }
   for (var i = cars.length - 1; i >= 0; i--) {
     var c = cars[i];
+    if (c.win) driveStep(c, dt);
     if (carStep(c, dt)) {
       root.remove(c.o);
       cars.splice(i, 1);
       if (c.bay && c.bay.car === c) c.bay.car = null;
       // a car that never made it to its bay: the driver carries on unseen
-      if (c.inn && c.cust) c.cust.v = false;
+      if ((c.inn || c.win === 1) && c.cust) c.cust.v = false;
+      if (c.hand) root.remove(c.hand.m);
     }
   }
+}
+
+// half length and half width of a vehicle as it stands, scale included
+function vsize(c) {
+  var u = c.o.userData;
+  return [(u.hl || 0.65) * c.o.scale.x, (u.hw || 0.35) * c.o.scale.x];
+}
+
+// the diner's traffic keeps bumpers and sides apart whatever the sizes: e is in c's way when its box, along c's heading, is
+// across c's width and nearer than the braking distance
+function crowds(c, e, fx, fz) {
+  var rx = e.o.position.x - c.o.position.x;
+  var rz = e.o.position.z - c.o.position.z;
+  var ahead = rx * fx + rz * fz;
+  // two on the very same spot: the later one waits for the earlier
+  if (ahead <= 0 && !(ahead > -0.05 && e.uid < c.uid)) return false;
+  var hc = vsize(c);
+  var he = vsize(e);
+  // both boxes as they stand, a turning one reaching sideways of the way it is going
+  var head = Math.atan2(fx, fz);
+  var da = head - e.o.rotation.y;
+  var ca = Math.abs(Math.cos(da));
+  var sa = Math.abs(Math.sin(da));
+  var db = head - c.o.rotation.y;
+  var cb = Math.abs(Math.cos(db));
+  var sb = Math.abs(Math.sin(db));
+  var gap = ahead - (cb * hc[0] + sb * hc[1]) - (ca * he[0] + sa * he[1]);
+  var clear = Math.abs(rx * fz - rz * fx) - (sb * hc[0] + cb * hc[1]) - (sa * he[0] + ca * he[1]);
+  return clear < 0.03 && gap < 0.2 + c.speed * c.speed / 12 + c.speed * 0.2;
+}
+
+// a vehicle merging onto the street lane from the side waits while traffic on that lane is close to the merge point
+function givesWay(c, q) {
+  var z = c.o.position.z;
+  // it stops on a line short of the lane, where its body is clear of the traffic, not creeping into it
+  var hold = LANE_W - Math.max(vsize(c)[0], vsize(c)[1]) - 0.9;
+  // a vehicle that has crossed the line is merging, and the traffic gives way to it instead
+  if (q.z !== LANE_W || z > hold + 0.1 || hold - z > 0.15 + c.speed * c.speed / 12) return false;
+  for (var i = 0; i < cars.length; i++) {
+    var e = cars[i];
+    if (e === c || e.parked || e.fade >= 0) continue;
+    var p = e.o.position;
+    if (Math.abs(p.z - LANE_W) >= 0.9) continue;
+    // a standing vehicle blocks the merge only where its box is; a moving one needs about a second of room
+    var span = vsize(e)[0] + vsize(c)[0] + 0.2;
+    // the room it needs grows with its length: a van takes longer to clear the lane than a car
+    if (p.x > q.x - span && p.x < q.x + span + (e.speed > 0.3 ? 0.6 + e.speed * (0.6 + vsize(c)[0] * 1.4) : 0)) return true;
+  }
+  return false;
 }
 
 function blocked(c) {
@@ -5568,12 +5631,31 @@ function blocked(c) {
   var q = c.path[c.i];
   var dx = q.x - o.x;
   var dz = q.z - o.z;
+  // a car standing on its queue slot is waiting its turn, not stuck behind anyone
+  if (PLAN.drive && q.slot && Math.hypot(dx, dz) < 0.02) return false;
   var d = Math.hypot(dx, dz) || 1;
   var fx = dx / d;
   var fz = dz / d;
+  // near a corner the way past it counts as well
+  var q2 = PLAN.drive && c.path[c.i + 1];
+  var next = q2 && d < 1.2;
+  var nx = 0;
+  var nz = 0;
+  if (next) {
+    var d2 = Math.hypot(q2.x - o.x, q2.z - o.z) || 1;
+    nx = (q2.x - o.x) / d2;
+    nz = (q2.z - o.z) / d2;
+  }
   for (var i = 0; i < cars.length; i++) {
     var e = cars[i];
-    if (e === c || e.parked || e.fade >= 0 || c.kind === 'truck' || c.free > 0) continue;
+    if (e === c || e.parked || e.fade >= 0 || c.free > 0 || !PLAN.drive && c.kind === 'truck') continue;
+    if (PLAN.drive) {
+      if (crowds(c, e, fx, fz) || next && crowds(c, e, nx, nz)) {
+        c.by = e;
+        return true;
+      }
+      continue;
+    }
     var rx = e.o.position.x - o.x;
     var rz = e.o.position.z - o.z;
     var ahead = rx * fx + rz * fz;
@@ -5583,6 +5665,7 @@ function blocked(c) {
       return true;
     }
   }
+  if (PLAN.drive && c.free <= 0 && givesWay(c, q)) return true;
   // people on the crossing or the walkway, unless a car has waited out a whole crowd
   if (c.idle > 8) return false;
   if (Math.abs(o.z - 12) < 2 && Math.abs(o.x) < 4.5 && o.x * fx < 0) {
@@ -5652,8 +5735,11 @@ function carStep(c, dt) {
   if (c.free > 0) c.free -= dt;
   if (jam) {
     c.jam += dt;
-    if (c.jam > (c.by && c.by.by === c ? 2 : 25)) {
-      c.free = 3;
+    // on the diner's street and lane road a vehicle that has stood a long while shrinks away rather than driving through the others
+    var road = PLAN.drive && (o.z > 8 || o.x > 10);
+    if (c.jam > (c.by && c.by.by === c ? (road ? 20 : 2) : road ? 60 : 25)) {
+      if (road) c.fade = 1;
+      else c.free = 3;
       c.jam = 0;
     }
   } else c.jam = 0;
@@ -5663,13 +5749,20 @@ function carStep(c, dt) {
     c.idle = 0;
   } else c.idle += dt;
   if (c.idle > 30 && c.kind === 'shop') c.fade = 1;
-  if (q.stop || q.park) want = Math.min(want, Math.max(0.35, d * 1.6));
+  if (q.stop || q.park || q.slot) want = Math.min(want, Math.max(0.35, d * 1.6));
   c.speed += Math.max(-6 * dt, Math.min(3 * dt, want - c.speed));
   var step = c.speed * dt;
   if (d > 0.001) {
     var head = Math.atan2(dx, dz) + (q.rev ? Math.PI : 0);
     var da = Math.atan2(Math.sin(head - c.o.rotation.y), Math.cos(head - c.o.rotation.y));
     c.o.rotation.y += da * Math.min(1, dt * (onRoad ? 6 : 4));
+  }
+  // the end of a drive-through line is no stop on the path: the car stays at its place, which moves up as the cars ahead go
+  if (q.slot && d <= Math.max(step, 0.02)) {
+    o.x = q.x;
+    o.z = q.z;
+    c.speed = 0;
+    return false;
   }
   if (d <= Math.max(step, 0.02)) {
     o.x = q.x;
@@ -5698,6 +5791,122 @@ function carStep(c, dt) {
   o.x += dx / d * step;
   o.z += dz / d * step;
   return false;
+}
+
+// The diner's walk-up window is a drive-through: a shopper for it comes in a car, turns in from the street, waits in the
+// lane behind the cars ahead, stops with its window at the till and leaves by the east road. The sim runs the line on its
+// own clock and the cars follow it, each taking its place in the lane behind the ones ahead of it
+var winSeq = 0;
+var winDelay = 0;
+var WIN_GAP = 1.8;
+
+function driveIn(c) {
+  var g = SH.garden;
+  // a full lane: the sale goes through unseen
+  if (cars.filter(function (e) { return e.win === 1; }).length >= 5) {
+    c.v = false;
+    return;
+  }
+  // shoppers that come in the same moment leave the street one after another, on the cars' own clock
+  var delay = winDelay;
+  winDelay += 1.4;
+  var p = [{ x: STREET, z: LANE_W }, { x: g.drive.x + 0.6, z: LANE_W, lane: -1 }, { x: g.drive.x, z: SH.curb }, { x: g.drive.x, z: g.till[1], slot: true }];
+  c.car = addCar(CARS[Math.floor(Math.random() * CARS.length)], p, 'window', { lane: -1, cust: c, win: 1, seq: ++winSeq, wait: delay });
+  c.timed = true;
+}
+
+// the till of the window on the store on screen; the global one is whichever store type was built last
+function windowTill() {
+  return places.hall.tills.filter(function (t) { return t.k === 'garden'; })[0];
+}
+
+// after the window the car turns round beside the lane mouth, goes back down the road lane and out onto the street, west
+// like the lot's cars; one still on the street just carries on along it
+function driveOut(c, wait) {
+  var o = c.o.position;
+  var out = { x: -STREET, z: LANE_W, lane: -1 };
+  c.win = 2;
+  if (o.z > SH.curb - 0.3) c.path = [{ x: o.x, z: o.z }, out];
+  else c.path = [{ x: o.x, z: o.z }].concat(SH.garden.drive.out.map(function (a) { return { x: a[0], z: a[1] }; }), [{ x: 13.7, z: LANE_W, lane: -1 }, out]);
+  c.i = 1;
+  c.wait = wait;
+  c.speed = 0;
+  c.jam = 0;
+  c.idle = 0;
+}
+
+function driveStep(c, dt) {
+  var cu = c.cust;
+  var o = c.o.position;
+  var g = SH.garden;
+  if (c.win === 1) {
+    // the sim let this shopper go (a figure stuck too long): no sale, the car carries on
+    if (!cu.v) driveOut(c, 0);
+    // a car that finds the lane mouth blocked drives on along the street instead of holding it; its sale goes through unseen
+    else if (o.z > SH.curb - 0.2 && c.jam > 1.5 && c.by && c.by.win) {
+      cu.v = false;
+      driveOut(c, 0);
+    } else {
+      var rank = 0;
+      cars.forEach(function (e) {
+        if (e.win === 1 && (e.o.position.z < o.z || e.o.position.z === o.z && e.seq < c.seq)) rank++;
+      });
+      c.path[c.path.length - 1].z = g.till[1] + WIN_GAP * rank;
+      if (c.speed === 0 && Math.abs(o.z - g.till[1]) < 0.02) {
+        if (!c.at) {
+          c.at = true;
+          act(windowTill().cashier, 'pick-up', 0.2);
+        }
+        if (c.sale === 'paid') handOver(c);
+      } else if (c.sale === 'paid') {
+        // the sale was made long ago and the car is still far from the window: it is just not shown any more
+        c.late = (c.late || 0) + dt;
+        if (c.late > 20 && c.fade < 0) c.fade = 1;
+      }
+    }
+  }
+  // the bag goes from the window to the driver's door and in
+  var h = c.hand;
+  if (h) {
+    h.t += dt;
+    var u = Math.min(1, h.t / 0.8);
+    h.m.position.set(g.till[0] + 0.12 + (o.x - 0.3 - g.till[0] - 0.12) * u, 0.9 - 0.4 * u + Math.sin(u * Math.PI) * 0.1, o.z);
+    if (u >= 1) {
+      root.remove(h.m);
+      c.hand = null;
+    }
+  }
+}
+
+// the bag goes across and the car leaves
+function handOver(c) {
+  var m = mesh(PLAN.carry.bag[0], 0, 0, 0, 0);
+  m.traverse(function (o) { o.castShadow = false; });
+  root.add(m);
+  c.hand = { m: m, t: 0 };
+  act(windowTill().cashier, 'idle', 0.3);
+  driveOut(c, 1.1);
+}
+
+// the sim sells and loses window shoppers on its own clock; the car only shows it: one paid before it reaches the window
+// still drives up and takes its bag, one that was lost drives on
+function driveEvent(ev, c, t) {
+  var d = c.car;
+  var tt = t && places.hall.tills[t.i];
+  var live = cars.indexOf(d) >= 0 && d.win === 1;
+  if (ev === 'lost') {
+    if (live) {
+      if (d.at) act(windowTill().cashier, 'idle', 0.3);
+      driveOut(d, 0);
+    }
+    return null;
+  }
+  if (ev === 'paid') {
+    if (!live) return null;
+    d.sale = 'paid';
+    return payPop(tt);
+  }
+  return null;
 }
 
 // the driver is back: reverse out of the bay and leave by the west exit
@@ -5729,7 +5938,7 @@ var seed = 0;
 function arrive(c) {
   if (!ready || speed !== 1) return;
   c.v = true;
-  if (c.garden) gardenRoute(c);
+  if (c.garden) PLAN.drive ? driveIn(c) : gardenRoute(c);
   else if (c.by === 'car' && !(mad && Math.random() < 0.6)) carQ.push(c);
   else if (c.by === 'taxi') taxiQ.push(c);
   else onFoot(c);
@@ -6168,6 +6377,7 @@ function giveUp(p) {
 // what the sim tells the view about its shoppers; for a payment it returns where on screen the till is, if it shows
 function shopperEvent(ev, c, t) {
   if (ev === 'in') return arrive(c);
+  if (c.car) return driveEvent(ev, c, t);
   var p = c.p;
   if (!p || p.cust !== c) return null;
   if (ev === 'till') toTill(p);
@@ -6175,10 +6385,16 @@ function shopperEvent(ev, c, t) {
   else if (ev === 'paid') {
     var tt = places.hall.tills[t.i];
     done(p, tt);
-    paid(tt.till, performance.now());
-    toScreen(tt.till[0], tt.till[1] + 0.45, tt.till[2], sp);
-    if (focus.dist < 45 && sp.z < 1 && sp.x > 20 && sp.x < cw - 20 && sp.y > IT + 20 && sp.y < ch - IB) return { x: sp.x, y: sp.y };
+    return payPop(tt);
   }
+  return null;
+}
+
+// the coin off the till, and where it is on screen if it shows
+function payPop(tt) {
+  paid(tt.till, performance.now());
+  toScreen(tt.till[0], tt.till[1] + 0.45, tt.till[2], sp);
+  if (focus.dist < 45 && sp.z < 1 && sp.x > 20 && sp.x < cw - 20 && sp.y > IT + 20 && sp.y < ch - IB) return { x: sp.x, y: sp.y };
   return null;
 }
 
@@ -7191,7 +7407,10 @@ function resetCrowd() {
   taxiQ = [];
   says.forEach(function (w) { w.el.remove(); });
   says = [];
-  cars.forEach(function (c) { root.remove(c.o); });
+  cars.forEach(function (c) {
+    root.remove(c.o);
+    if (c.hand) root.remove(c.hand.m);
+  });
   cars = [];
   bays.forEach(function (b) {
     b.car = null;
@@ -7529,15 +7748,17 @@ function buildDiner() {
   b.slab(flat(0xe4dccb), SH.edge, L0, SH.window[0], SH.window[1], 0.004, 0.02);
   b.slab(pave, SH.edge, L0, SH.window[1], SH.lot[0], 0.004, 0.02);
   b.slab(asph, L0, L1, SH.yard - 2, 10.5, 0.008, 0.02);
-  b.slab(asph, L1, 31, -9.6, -7.2, 0.008, 0.02);
+  var vr = SH.vanRoad;
+  b.slab(asph, L1, vr.x + 1.2, -9.6, -7.2, 0.008, 0.02);
+  b.slab(asph, vr.x - 1.2, vr.x + 1.2, -9.6, 10.5, 0.008, 0.02);
   b.slab(asph, yard[1], L0, SH.yard - 2, SH.yard + 2, 0.008, 0.02);
+  // the drive-through lane runs under the canopy beside the wall on asphalt of its own, kerbed off from the road lane
+  var dr = SH.garden.drive;
+  b.slab(asph, SH.edge + 0.15, dr.curb, -7.2, 10.5, 0.009, 0.02);
+  b.slab(flat(0x6b5a45), dr.curb, dr.curb + 0.15, -5.2, 9.8, 0.1, 0.1);
   var paint = flat(PAINT);
-  // edge lines and arrows on the one-way stretch past the window
-  [L0 + 0.1, L1 - 0.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, -9.0, 9.4, 0.02, 0.008); });
-  [3.0, -6.5].forEach(function (z) {
-    b.slab(paint, SH.road - 0.04, SH.road + 0.04, z, z + 0.5, 0.02, 0.008);
-    [[0.3, 0.12], [0.2, 0.22], [0.1, 0.32]].forEach(function (h) { b.slab(paint, SH.road - h[0] / 2 - 0.02, SH.road + h[0] / 2 + 0.02, z - h[1], z - h[1] + 0.1, 0.02, 0.008); });
-  });
+  // edge lines on the road lane beside the window
+  [L0 + 0.1, L1 - 0.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, x > SH.road ? -7.2 : -9.0, x > SH.road ? 9.4 : -7.7, 0.02, 0.008); });
   // the yard behind: only the truck apron, fenced all round with a gate on the lane side and a bin pen in the corner
   b.slab(conc, yard[0], yard[1], yard[2], SH.sb, 0.006, 0.02);
   PLAN.docks.slice(0, 1).forEach(function (d) {
@@ -7565,7 +7786,9 @@ function buildDiner() {
   // the lot's drives and the paved corner east of the lane, with a small gas station on it
   b.slab(asph, SH.exit - 1.2, SH.drive + 1.2, SH.aisle - 1.2, SH.curb + 0.3, 0.008, 0.02);
   b.slab(pave, L1, L1 + 8.6, -9.0, 10.5, 0.004, 0.02);
-  b.slab(flat(0x6b5a45), L1, L1 + 0.15, -9.0, 10.5, 0.1, 0.1);
+  // the curb stops at the road that leaves east behind the building
+  b.slab(flat(0x6b5a45), L1, L1 + 0.15, -7.2, 9.6, 0.1, 0.1);
+  [vr.x - 1.1, vr.x + 1.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, -7.0, 9.4, 0.02, 0.008); });
   var pr = flat(0xd3302c);
   var pc = flat(0xf3ead6);
   var gs = SH.road - 15.4;
@@ -7689,7 +7912,7 @@ function buildDinerDock() {
 }
 
 // the walk-up window and the lane past it: the place that was the patio. Bare, it is a few cones; the levels add the menu
-// board and the speaker post, a chrome canopy over the pass window, lane markings with a second post, and the cars in line
+// board and the speaker post, a chrome canopy over the pass window, lane markings with a second post, and lamps along the line
 function buildDrive() {
   var lv = levels(4);
   var g = SH.garden;
@@ -7699,30 +7922,34 @@ function buildDrive() {
   var z1 = g.rect[3];
   var lx = SH.road;
   var paint = flat(PAINT);
-  [[x0 + 0.5, z1 - 0.3], [lx - 1.0, z1 + 1.0], [lx - 1.0, z1 + 2.2]].forEach(function (p) { lv[0].add('roads/construction-cone', p[0], p[1], 0); });
-  lv[1].slab(flat(0xe4dccb), x0, x1, z0, z1, 0.012, 0.02);
-  lv[1].add('pw/SM_Outdoor_Menu_Case_01', x1 - 0.2, z1 + 1.3, 0, 0.35);
-  lv[1].block(flat(0x4a4f57), x1 - 0.24, x1 - 0.16, z1 + 1.26, z1 + 1.34, 0, 0.35);
-  lv[1].block(flat(0x4a4f57), lx - 1.0, lx - 0.94, z1 + 1.2, z1 + 1.26, 0, 0.9);
-  lv[1].slab(paint, lx - 1.1, lx + 1.1, z1 + 0.6, z1 + 0.66, 0.02, 0.008);
+  // everything beside the lane stands on its kerb or outside it, the lane itself is clear for the cars
+  var ex = g.drive.curb + 0.075;
+  // the ordering point is on the driver's side, the west strip between the patio fence and the lane
+  var wx = 9.98;
+  var kx = 10.08;
+  [[ex, z1 - 0.3], [ex, z1 + 1.0], [ex, z1 + 2.2]].forEach(function (p) { lv[0].add('roads/construction-cone', p[0], p[1], 0); });
+  lv[1].add('pw/SM_Outdoor_Menu_Case_01', wx, z1 + 0.8, Math.PI / 2, 0.35);
+  lv[1].block(flat(0x4a4f57), wx - 0.04, wx + 0.04, z1 + 0.76, z1 + 0.84, 0, 0.35);
+  lv[1].block(flat(0x4a4f57), kx - 0.03, kx + 0.03, z1 + 0.54, z1 + 0.6, 0, 0.9);
+  lv[1].slab(paint, x0, g.drive.curb, z1 + 0.6, z1 + 0.66, 0.02, 0.008);
   var red = flat(0xd3302c);
   var chrome = flat(0xd9dee4);
+  // the roof reaches out from the wall on two posts at the kerb, so the car pulls in under it with nothing between it and the window
   [z0 + 0.5, z1 - 0.5].forEach(function (z) {
     lv[2].block(red, x0 - 0.1, x1 + 0.2, z - 0.07, z + 0.07, 0.96, 1.08);
     lv[2].block(chrome, x0 - 0.1, x1 + 0.2, z - 0.08, z + 0.08, 1.08, 1.12);
   });
-  [x0 - 0.05, x1 + 0.15].forEach(function (x) { lv[2].block(chrome, x - 0.04, x + 0.04, z0 + 0.5, z1 - 0.5, 1.0, 1.04); });
-  [[x0 - 0.05, z0 + 0.55], [x0 - 0.05, z1 - 0.55], [x1 + 0.15, z0 + 0.55], [x1 + 0.15, z1 - 0.55]].forEach(function (p) { lv[2].block(chrome, p[0] - 0.04, p[0] + 0.04, p[1] - 0.04, p[1] + 0.04, 0, 1.0); });
+  lv[2].block(chrome, x1 + 0.15 - 0.04, x1 + 0.15 + 0.04, z0 + 0.5, z1 - 0.5, 1.0, 1.04);
+  [[x1 + 0.15, z0 + 0.55], [x1 + 0.15, z1 - 0.55]].forEach(function (p) { lv[2].block(chrome, p[0] - 0.04, p[0] + 0.04, p[1] - 0.04, p[1] + 0.04, 0, 1.0); });
   [z1 + 4, z1 + 6, z1 + 8].forEach(function (z) {
-    lv[3].slab(paint, lx - 0.04, lx + 0.04, z, z + 0.6, 0.02, 0.008);
-    lv[3].slab(paint, lx - 0.16, lx + 0.16, z - 0.12, z - 0.04, 0.02, 0.008);
+    lv[3].slab(paint, g.drive.x - 0.04, g.drive.x + 0.04, z, z + 0.6, 0.02, 0.008);
+    lv[3].slab(paint, g.drive.x - 0.16, g.drive.x + 0.16, z - 0.12, z - 0.04, 0.02, 0.008);
   });
-  lv[3].block(flat(0x4a4f57), lx - 1.0, lx - 0.94, z1 + 3.6, z1 + 3.66, 0, 0.9);
-  lamp(lv[3], 'roads/light-square', x1 + 0.1, z0 - 0.3, Math.PI);
-  lv[4].raw('car/sedan', lx - 0.5, z0 + 2.0, 0, 0, 1);
-  lv[4].raw('car/suv', lx - 0.5, z0 + 3.6, 0, 0, 1);
-  lv[4].raw('car/hatchback-sports', lx - 0.5, z0 + 5.2, 0, 0, 1);
-  lv[4].add('pw/Planter_Tall_01', x0 + 0.3, z0 + 0.3, 0);
+  lv[3].block(flat(0x4a4f57), kx - 0.03, kx + 0.03, z1 + 3.6, z1 + 3.66, 0, 0.9);
+  lamp(lv[3], 'roads/light-square', ex, z0 - 0.3, Math.PI);
+  // the cars come with the shoppers (driveIn); the level lights the line they stand in
+  [4.0, 7.0].forEach(function (z) { lamp(lv[4], 'roads/light-square', ex, z, Math.PI / 2); });
+  lv[4].add('pw/Planter_Tall_01', wx, z1 + 5.5, 0);
   var pl = finishPlace('garden', lv);
   pl.add = true;
   var gt = g.till;
