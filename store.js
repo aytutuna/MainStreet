@@ -5446,6 +5446,10 @@ var carShadow = new THREE.PlaneGeometry(0.8, 1.3);
 function vehicle(ref) {
   var g = typeof ref === 'string' ? mesh(ref, 0, 0, 0) : ref;
   g.traverse(function (o) { if (o.isMesh) o.castShadow = false; });
+  // its half length and width, for keeping vehicles of every size apart
+  var bb = new THREE.Box3().setFromObject(g);
+  g.userData.hl = (bb.max.z - bb.min.z) / 2;
+  g.userData.hw = (bb.max.x - bb.min.x) / 2;
   var sh = new THREE.Mesh(carShadow, blobMat);
   sh.rotation.x = -Math.PI / 2;
   sh.position.y = 0.03;
@@ -5454,10 +5458,12 @@ function vehicle(ref) {
   return g;
 }
 
+var carUid = 0;
+
 function addCar(ref, path, kind, extra) {
   var o = vehicle(ref);
   o.position.set(path[0].x, 0, path[0].z);
-  var c = { o: o, path: path, i: 1, kind: kind, speed: 0, wait: 0, out: 0, jam: 0, free: 0, idle: 0, by: null, mx: path[0].x, mz: path[0].z, fade: -1 };
+  var c = { uid: ++carUid, o: o, path: path, i: 1, kind: kind, speed: 0, wait: 0, out: 0, jam: 0, free: 0, idle: 0, by: null, mx: path[0].x, mz: path[0].z, fade: -1 };
   for (var k in extra) c[k] = extra[k];
   var q = path[1];
   o.rotation.y = Math.atan2(q.x - path[0].x, q.z - path[0].z);
@@ -5559,9 +5565,58 @@ function trafficStep(dt) {
       cars.splice(i, 1);
       if (c.bay && c.bay.car === c) c.bay.car = null;
       // a car that never made it to its bay: the driver carries on unseen
-      if (c.inn && c.cust) c.cust.v = false;
+      if ((c.inn || c.win === 1) && c.cust) c.cust.v = false;
+      if (c.hand) root.remove(c.hand.m);
     }
   }
+}
+
+// half length and half width of a vehicle as it stands, scale included
+function vsize(c) {
+  var u = c.o.userData;
+  return [(u.hl || 0.65) * c.o.scale.x, (u.hw || 0.35) * c.o.scale.x];
+}
+
+// the diner's traffic keeps bumpers and sides apart whatever the sizes: e is in c's way when its box, along c's heading, is
+// across c's width and nearer than the braking distance
+function crowds(c, e, fx, fz) {
+  var rx = e.o.position.x - c.o.position.x;
+  var rz = e.o.position.z - c.o.position.z;
+  var ahead = rx * fx + rz * fz;
+  // two on the very same spot: the later one waits for the earlier
+  if (ahead <= 0 && !(ahead > -0.05 && e.uid < c.uid)) return false;
+  var hc = vsize(c);
+  var he = vsize(e);
+  // both boxes as they stand, a turning one reaching sideways of the way it is going
+  var head = Math.atan2(fx, fz);
+  var da = head - e.o.rotation.y;
+  var ca = Math.abs(Math.cos(da));
+  var sa = Math.abs(Math.sin(da));
+  var db = head - c.o.rotation.y;
+  var cb = Math.abs(Math.cos(db));
+  var sb = Math.abs(Math.sin(db));
+  var gap = ahead - (cb * hc[0] + sb * hc[1]) - (ca * he[0] + sa * he[1]);
+  var clear = Math.abs(rx * fz - rz * fx) - (sb * hc[0] + cb * hc[1]) - (sa * he[0] + ca * he[1]);
+  return clear < 0.03 && gap < 0.2 + c.speed * c.speed / 12 + c.speed * 0.2;
+}
+
+// a vehicle merging onto the street lane from the side waits while traffic on that lane is close to the merge point
+function givesWay(c, q) {
+  var z = c.o.position.z;
+  // it stops on a line short of the lane, where its body is clear of the traffic, not creeping into it
+  var hold = LANE_W - Math.max(vsize(c)[0], vsize(c)[1]) - 0.45;
+  // a vehicle that has crossed the line is merging, and the traffic gives way to it instead
+  if (q.z !== LANE_W || z > hold + 0.1 || hold - z > 0.15 + c.speed * c.speed / 12) return false;
+  for (var i = 0; i < cars.length; i++) {
+    var e = cars[i];
+    if (e === c || e.parked || e.fade >= 0) continue;
+    var p = e.o.position;
+    if (Math.abs(p.z - LANE_W) >= 0.9) continue;
+    // a standing vehicle blocks the merge only where its box is; a moving one needs about a second of room
+    var span = vsize(e)[0] + vsize(c)[0] + 0.2;
+    if (p.x > q.x - span && p.x < q.x + span + (e.speed > 0.3 ? 0.6 + e.speed * 1.2 : 0)) return true;
+  }
+  return false;
 }
 
 function blocked(c) {
@@ -5573,9 +5628,26 @@ function blocked(c) {
   var d = Math.hypot(dx, dz) || 1;
   var fx = dx / d;
   var fz = dz / d;
+  // near a corner the way past it counts as well
+  var q2 = PLAN.drive && c.path[c.i + 1];
+  var next = q2 && d < 3;
+  var nx = 0;
+  var nz = 0;
+  if (next) {
+    var d2 = Math.hypot(q2.x - o.x, q2.z - o.z) || 1;
+    nx = (q2.x - o.x) / d2;
+    nz = (q2.z - o.z) / d2;
+  }
   for (var i = 0; i < cars.length; i++) {
     var e = cars[i];
-    if (e === c || e.parked || e.fade >= 0 || c.kind === 'truck' && !e.win || c.free > 0) continue;
+    if (e === c || e.parked || e.fade >= 0 || c.free > 0 || !PLAN.drive && c.kind === 'truck') continue;
+    if (PLAN.drive) {
+      if (crowds(c, e, fx, fz) || next && crowds(c, e, nx, nz)) {
+        c.by = e;
+        return true;
+      }
+      continue;
+    }
     var rx = e.o.position.x - o.x;
     var rz = e.o.position.z - o.z;
     var ahead = rx * fx + rz * fz;
@@ -5585,6 +5657,7 @@ function blocked(c) {
       return true;
     }
   }
+  if (PLAN.drive && c.free <= 0 && givesWay(c, q)) return true;
   // people on the crossing or the walkway, unless a car has waited out a whole crowd
   if (c.idle > 8) return false;
   if (Math.abs(o.z - 12) < 2 && Math.abs(o.x) < 4.5 && o.x * fx < 0) {
@@ -5621,13 +5694,6 @@ function pullOk(c) {
 
 function carStep(c, dt) {
   if (c.parked) return false;
-  // the van gives way at the foot of its own road, before the curb, while a car leaving the window is still on the lane road
-  // short of the street; once it is on the street it never waits
-  if (c.kind === 'truck' && c.o.position.x > 12.8 && c.o.position.z > 7.5 && c.o.position.z < SH.curb + 0.2 &&
-    cars.some(function (e) { return e.win === 2 && e.o.position.x > 11.4 && e.o.position.z > 6 && e.o.position.z < LANE_W - 0.2; })) {
-    c.speed = 0;
-    return false;
-  }
   if (c.wait > 0) {
     c.wait -= dt;
     return false;
@@ -5661,8 +5727,12 @@ function carStep(c, dt) {
   if (c.free > 0) c.free -= dt;
   if (jam) {
     c.jam += dt;
-    if (c.jam > (c.by && c.by.by === c ? 2 : 25)) {
-      c.free = 3;
+    // on the diner's street and lane road traffic stands longer, behind the bus and at a merge, and one that still cannot go
+    // shrinks away rather than driving through the others
+    var road = PLAN.drive && (o.z > 8 || o.x > 10);
+    if (c.jam > (c.by && c.by.by === c ? (road ? 8 : 2) : road ? 120 : 25)) {
+      if (road) c.fade = 1;
+      else c.free = 3;
       c.jam = 0;
     }
   } else c.jam = 0;
@@ -5754,7 +5824,7 @@ function driveOut(c, wait) {
   var out = { x: -STREET, z: LANE_W, lane: -1 };
   c.win = 2;
   if (o.z > SH.curb - 0.3) c.path = [{ x: o.x, z: o.z }, out];
-  else c.path = [{ x: o.x, z: o.z }].concat(SH.garden.drive.out.map(function (a) { return { x: a[0], z: a[1] }; }), [{ x: 11.5, z: LANE_W, lane: -1 }, out]);
+  else c.path = [{ x: o.x, z: o.z }].concat(SH.garden.drive.out.map(function (a) { return { x: a[0], z: a[1] }; }), [{ x: 12.3, z: LANE_W, lane: -1 }, out]);
   c.i = 1;
   c.wait = wait;
   c.speed = 0;
