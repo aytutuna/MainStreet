@@ -409,7 +409,7 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   run('S.st.sr = 0');
   run('S.pend = 0; S.pr = 0');
   const b = run('away(7200)');
-  const here = run('atStore(0, function () { return Math.floor((served() + gardenServed()) * 7200 * openShare() * AWAY_SHARE); })');
+  const here = run('atStore(0, function () { return Math.ceil((served() + gardenServed()) * 7200 * openShare() * AWAY_SHARE - 1e-9); })');
   if (run('S.st.sr') !== here || !(here > b.n * 0.5)) fail('served this store after away on store 1 is ' + run('S.st.sr') + ', not ' + here);
   const c2 = run('claimAway()');
   if (!near(run('S.run'), c2, 0.01)) fail('the away pay of the store on screen did not reach its run');

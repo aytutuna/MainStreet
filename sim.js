@@ -1291,7 +1291,7 @@ function away(sec) {
   S.cs.forEach(function (r, i) {
     atStore(i, function () {
       var g = baseRate() * (open + xs) * (S.iap.x2 ? 2 : 1) * (1 + HEAD * S.pl.head) * AWAY_SHARE;
-      var k = Math.floor((served() + gardenServed()) * open * AWAY_SHARE);
+      var k = Math.ceil((served() + gardenServed()) * open * AWAY_SHARE - 1e-9);
       gain += g;
       n += k;
       if (i === cur) {
