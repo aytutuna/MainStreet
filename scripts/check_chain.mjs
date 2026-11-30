@@ -385,6 +385,12 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   if (!run('warp()')) fail('the gem warps did not come back the next day');
   const saved = run('JSON.parse(saved()).ads.gw');
   if (saved !== 1) fail('the gem warps used today are saved as ' + saved);
+  // a copy from the next day brings its own count; one from the same day keeps the larger
+  run('S.ads.d = dayNum(clock()); S.ads.n = {}; S.ads.gw = 2');
+  run('var later = fresh(); later.ads.d = S.ads.d + 1; later.ads.gw = 0; meet(S, later, false)');
+  if (run('S.ads.gw') !== 0) fail('a copy from the next day left the gem warps used at ' + run('S.ads.gw'));
+  run('S.ads.gw = 1; var same = fresh(); same.ads.d = S.ads.d; same.ads.gw = 2; meet(S, same, false)');
+  if (run('S.ads.gw') !== 2) fail('a copy from the same day with more gem warps used was not taken: ' + run('S.ads.gw'));
   const none = run('var o = JSON.parse(saved()); delete o.ads.gw; validate(o).ads.gw');
   if (none !== 0) fail('a save with no gem warp count loads with ' + none + ' used');
 }

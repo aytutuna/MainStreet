@@ -2353,10 +2353,13 @@ function meet(k, l, lMine) {
   }
   var a = l.ads;
   var c = k.ads;
-  if (c.d === a.d) for (var n in c.n) c.n[n] = Math.max(c.n[n], a.n[n] || 0);
-  else if (a.d > c.d) {
+  if (c.d === a.d) {
+    for (var n in c.n) c.n[n] = Math.max(c.n[n], a.n[n] || 0);
+    c.gw = Math.max(c.gw, a.gw || 0);
+  } else if (a.d > c.d) {
     c.d = a.d;
     c.n = a.n;
+    c.gw = a.gw || 0;
   }
   // what l played before the erase that made k is not k's: it brings no ad start and no play time
   if (l.er >= k.er) {
