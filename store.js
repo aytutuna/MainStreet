@@ -5557,7 +5557,7 @@ function trafficStep(dt) {
     // the diner's van has a road of its own, so it never meets the window cars at the street mouth
     var way = vr ? [{ x: STREET, z: LANE_W }, { x: vr.x + 0.6, z: LANE_W, lane: -1 }, { x: vr.x, z: SH.curb }, { x: vr.x, z: bz + 1.6 }, { x: vr.x - 0.5, z: bz + 0.4 }, { x: vr.x - 1.2, z: bz },
       { x: tx + 1.1, z: bz }, { x: tx + 0.4, z: bz - 0.2 }, { x: tx, z: bz - 1.2 }] : [{ x: STREET, z: LANE_W }, { x: tx + 0.6, z: LANE_W, lane: -1 }, { x: tx, z: SH.curb }];
-    var back = vr ? [{ x: tx, z: bz - 1.2 }, { x: tx + 0.4, z: bz - 0.2 }, { x: tx + 1.1, z: bz }, { x: vr.x - 1.2, z: bz }, { x: vr.x - 0.5, z: bz + 0.4 }, { x: vr.x, z: bz + 1.6 }, { x: vr.x, z: SH.curb }, { x: vr.x - 0.6, z: LANE_W, lane: -1 }] : [{ x: tx, z: SH.curb }, { x: tx - 0.6, z: LANE_W, lane: -1 }];
+    var back = vr ? [{ x: tx, z: bz - 1.2 }, { x: tx + 0.4, z: bz - 0.2 }, { x: tx + 1.1, z: bz }, { x: vr.x - 1.2, z: bz }, { x: vr.x - 0.5, z: bz + 0.4 }, { x: vr.x, z: bz + 1.6 }, { x: vr.x, z: 9.0 }, { x: vr.x - 0.6, z: LANE_W, lane: -1 }] : [{ x: tx, z: SH.curb }, { x: tx - 0.6, z: LANE_W, lane: -1 }];
     var van = addCar('car/delivery', way.concat([{ x: tx, z: SH.yard }, { x: dx, z: SH.yard },
       { x: dx, z: dz, rev: true, stop: 5, unload: true }, { x: dx, z: SH.yard }, { x: tx, z: SH.yard }], back, [{ x: -STREET, z: LANE_W, lane: -1 }]), 'truck', { lane: 0 });
     van.o.scale.setScalar(1.7);
