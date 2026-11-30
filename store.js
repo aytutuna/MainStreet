@@ -5800,11 +5800,6 @@ var winSeq = 0;
 var winDelay = 0;
 var WIN_GAP = 1.8;
 
-// a car is on its way to a place in the sim's line and has not joined it yet
-function winHold() {
-  return cars.some(function (e) { return e.win === 1 && !e.cust.at && e.rank < 2; });
-}
-
 function driveIn(c) {
   var g = SH.garden;
   // a full lane: the sale goes through unseen
@@ -5817,6 +5812,7 @@ function driveIn(c) {
   winDelay += 1.4;
   var p = [{ x: STREET, z: LANE_W }, { x: g.drive.x + 0.6, z: LANE_W, lane: -1 }, { x: g.drive.x, z: SH.curb }, { x: g.drive.x, z: g.till[1], slot: true }];
   c.car = addCar(CARS[Math.floor(Math.random() * CARS.length)], p, 'window', { lane: -1, cust: c, win: 1, seq: ++winSeq, wait: delay, rank: 9 });
+  c.timed = true;
 }
 
 // the till of the window on the store on screen; the global one is whichever store type was built last
@@ -5852,33 +5848,21 @@ function driveStep(c, dt) {
       driveOut(c, 0);
     } else {
       var rank = 0;
-      var joined = true;
       cars.forEach(function (e) {
-        if (e.win !== 1 || !(e.o.position.z < o.z || e.o.position.z === o.z && e.seq < c.seq)) return;
-        rank++;
-        if (!e.cust.at) joined = false;
+        if (e.win === 1 && (e.o.position.z < o.z || e.o.position.z === o.z && e.seq < c.seq)) rank++;
       });
-      var at = g.till[1] + WIN_GAP * rank;
       c.rank = rank;
-      c.path[c.path.length - 1].z = at;
-      // a car holds a place in the sim's line only from its own place right behind the window, and only once every car
-      // ahead of it is in the line and there is room, so the lane and the line keep one order and no car runs out of patience
-      var line = tills.filter(function (t) { return t.k === 'garden'; })[0];
-      if (!c.front && joined && rank < 2 && o.z - at < 1 && line.q.length < 2) {
-        c.front = true;
-        atFront(cu);
-      }
-      if (cu.at && !cu.here && c.speed === 0 && Math.abs(o.z - g.till[1]) < 0.02) {
-        // the sim serves the first of its line: if that is another car, the one at the window goes first
-        var q = cu.at.q;
-        if (q[0] !== cu && q[0].car && q[0].car.win === 1) {
-          q.splice(q.indexOf(cu), 1);
-          q.unshift(cu);
-        }
-        if (q[0] === cu) {
-          cu.here = true;
+      c.path[c.path.length - 1].z = g.till[1] + WIN_GAP * rank;
+      if (c.speed === 0 && Math.abs(o.z - g.till[1]) < 0.02) {
+        if (!c.at) {
+          c.at = true;
           act(windowTill().cashier, 'pick-up', 0.2);
         }
+        if (c.sale === 'paid') handOver(c);
+      } else if (c.sale === 'paid') {
+        // the sale was made long ago and the car is still far from the window: it is just not shown any more
+        c.late = (c.late || 0) + dt;
+        if (c.late > 20) c.fade = 1;
       }
     }
   }
@@ -5895,19 +5879,31 @@ function driveStep(c, dt) {
   }
 }
 
+// the bag goes across and the car leaves
+function handOver(c) {
+  var m = mesh(PLAN.carry.bag[0], 0, 0, 0, 0);
+  m.traverse(function (o) { o.castShadow = false; });
+  root.add(m);
+  c.hand = { m: m, t: 0 };
+  act(windowTill().cashier, 'idle', 0.3);
+  driveOut(c, 1.1);
+}
+
+// the sim sells and loses window shoppers on its own clock; the car only shows it: one paid before it reaches the window
+// still drives up and takes its bag, one that was lost drives on
 function driveEvent(ev, c, t) {
   var d = c.car;
-  // the crowd was reset under it: nothing to show
-  if (cars.indexOf(d) < 0 || d.win !== 1) return null;
-  if (ev === 'lost') driveOut(d, 0);
-  else if (ev === 'paid') {
-    var m = mesh(PLAN.carry.bag[0], 0, 0, 0, 0);
-    m.traverse(function (o) { o.castShadow = false; });
-    root.add(m);
-    d.hand = { m: m, t: 0 };
-    var tt = places.hall.tills[t.i];
-    act(tt.cashier, 'idle', 0.3);
-    driveOut(d, 1.1);
+  var tt = t && places.hall.tills[t.i];
+  var live = cars.indexOf(d) >= 0 && d.win === 1;
+  if (ev === 'lost') {
+    if (live) {
+      if (d.at) act(windowTill().cashier, 'idle', 0.3);
+      driveOut(d, 0);
+    }
+    return null;
+  }
+  if (ev === 'paid') {
+    if (live) d.sale = 'paid';
     return payPop(tt);
   }
   return null;
@@ -9029,7 +9025,6 @@ window.View = {
   pieceScreen: pieceScreen,
   setBest: function (id) { bestId = id; },
   shopper: shopperEvent,
-  winHold: winHold,
   gift: giftStart,
   giftTaken: giftTaken,
   giftLeaves: giftLeaves,
