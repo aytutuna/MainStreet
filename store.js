@@ -5631,6 +5631,8 @@ function blocked(c) {
   var q = c.path[c.i];
   var dx = q.x - o.x;
   var dz = q.z - o.z;
+  // a car standing on its queue slot is waiting its turn, not stuck behind anyone
+  if (PLAN.drive && q.slot && Math.hypot(dx, dz) < 0.02) return false;
   var d = Math.hypot(dx, dz) || 1;
   var fx = dx / d;
   var fz = dz / d;
