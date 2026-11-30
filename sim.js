@@ -810,7 +810,7 @@ function serve(t, dt) {
     var c = t.q[0];
     // a shopper in a drive-through car is served on the sim's clock, whatever the traffic does
     if (c.v && !c.here && speed === 1 && !c.timed) return;
-    var need = svc(t.k) + (c.v ? 0 : GAP[t.k]) - t.t;
+    var need = svc(t.k) + (c.v && !c.timed ? 0 : GAP[t.k]) - t.t;
     if (dt < need) {
       t.t += dt;
       return;
@@ -1115,9 +1115,9 @@ function takeGift() {
 // a tap on till i during a rush gives the shopper being served a head start, a little longer for the nth tap of a combo
 function rushTap(i, n) {
   var t = tills[i];
-  if (!rush || !t || !t.q.length || (t.q[0].v && !t.q[0].here)) return false;
+  if (!rush || !t || !t.q.length || (t.q[0].v && !t.q[0].here && !t.q[0].timed)) return false;
   var was = t.t;
-  t.t = Math.min(t.t + RUSH.tap * (1 + RUSH.combo * Math.min(n - 1, RUSH.top)), svc(t.k) + (t.q[0].v ? 0 : GAP[t.k]) - 0.05);
+  t.t = Math.min(t.t + RUSH.tap * (1 + RUSH.combo * Math.min(n - 1, RUSH.top)), svc(t.k) + (t.q[0].v && !t.q[0].timed ? 0 : GAP[t.k]) - 0.05);
   if (t.t > was) mis('rush', 1);
   S.rg.combo = Math.max(S.rg.combo, n);
   return true;
