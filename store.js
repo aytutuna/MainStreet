@@ -5580,6 +5580,8 @@ function vsize(c) {
 // the diner's traffic keeps bumpers and sides apart whatever the sizes: e is in c's way when its box, along c's heading, is
 // across c's width and nearer than the braking distance
 function crowds(c, e, fx, fz) {
+  // a car turning into the lane has the street: one waiting on the lane road or the van's road yields to it, not the reverse
+  if (c.win === 1 && (e.win === 2 || e.kind === 'truck') && e.o.position.x > 11.4 && e.o.position.z < LANE_W - 0.5) return false;
   var rx = e.o.position.x - c.o.position.x;
   var rz = e.o.position.z - c.o.position.z;
   var ahead = rx * fx + rz * fz;
@@ -5630,7 +5632,7 @@ function blocked(c) {
   var fz = dz / d;
   // near a corner the way past it counts as well
   var q2 = PLAN.drive && c.path[c.i + 1];
-  var next = q2 && d < 3;
+  var next = q2 && d < 1.2;
   var nx = 0;
   var nz = 0;
   if (next) {
