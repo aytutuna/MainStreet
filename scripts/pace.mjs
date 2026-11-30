@@ -32,6 +32,9 @@ const PROFILES = {
   ads: { claims: true, taps: true, rush: true, ads: true, warp: 'ad', hours: LONG ? 60 : 4 },
   paid: { claims: true, taps: true, rush: true, ads: true, warp: 'pack', iap: true, hours: LONG ? 60 : 4 },
   checkin: { claims: true, taps: true, rush: true, days: LONG ? 45 : 7, sessions: [8, 11, 14, 17, 20, 23].map(h => [h, 5]) },
+  // the active player's three hours a day, with every ad watched and with the packs bought
+  adsday: { claims: true, taps: true, rush: true, ads: true, warp: 'ad', days: LONG ? 14 : 2, sessions: [[8, 60], [14, 60], [20, 60]] },
+  paidday: { claims: true, taps: true, rush: true, ads: true, warp: 'pack', iap: true, days: LONG ? 14 : 2, sessions: [[8, 60], [14, 60], [20, 60]] },
   active: { claims: true, taps: true, rush: true, days: LONG ? 14 : 2, sessions: [[8, 60], [14, 60], [20, 60]] }
 };
 
@@ -63,6 +66,8 @@ function load() {
 const TYPES_N = +val('types', 10);
 const MR = +val('mr', 3);
 const CR = +val('cr', 9);
+// the prices from the fifth type on (the fourth keeps CR, which the check pins); 4.0 puts the active player's tenth store at about 7 days with away pay at a tenth
+const CR2 = +val('cr2', 4.0);
 // the third type costs this much more than the diner (as the built hardware type does); the later ones CR times the one before
 const C3 = +val('c3', 9);
 function standIns(X) {
@@ -71,7 +76,7 @@ function standIns(X) {
     const prev = have[have.length - 1];
     const t = {
       id: 'pace' + n, plan: 'super', depts: X.TYPES[0].depts.slice(), places: X.TYPES[0].places.slice(),
-      mul: prev.mul * MR, cost: prev.cost * (n === 3 ? C3 : CR)
+      mul: prev.mul * MR, cost: prev.cost * (n === 3 ? C3 : n === 4 ? CR : CR2)
     };
     t.di = {}; t.depts.forEach((id, i) => { t.di[id] = i; });
     t.pd = {}; t.places.forEach(id => { t.pd[id] = 1; });
@@ -229,6 +234,7 @@ function simulate(name, cfg) {
     if (wait < 300 || X.chainRate() * X.WARP_SECS < o.cost - S.cash) return;
     if (adsOn() && adLeft('warp') > 0) { useAd('warp'); X.warp(true); }
     else {
+      if (X.warpsLeft() <= 0) return;
       if (S.gems < X.WARP_COST && cfg.warp === 'pack') { P.packs++; S.gems += 500; }
       if (S.gems >= X.WARP_COST) gems(() => X.warp(false));
       else return;

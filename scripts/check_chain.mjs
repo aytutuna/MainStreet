@@ -362,12 +362,37 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
 // the warp is there right after a store opens and pays an hour of the chain, counting only this store's share in its run
 {
   twoStores();
-  run('S.gems = 100');
+  run('S.gems = WARP_COST + 50');
   run('S.run = 0');
   const hour = run('chainRate() * WARP_SECS');
   const got = run('warp()');
   if (!near(got, hour, 1e-9) || run('S.gems') !== 50) fail('the warp paid ' + got + ' for ' + hour + ' right after a store opened');
   if (!(run('S.run') < got / 100)) fail('the warp put the whole chain into the run of one store');
+}
+
+// gems buy two warps a day; a warp from an ad is not counted, and the next server day opens the cap again
+{
+  twoStores();
+  run('S.gems = WARP_COST * 5');
+  run('S.ads.d = -1; S.ads.n = {}; S.ads.gw = 0');
+  const first = run('warp()');
+  const second = run('warp()');
+  if (!first || !second) fail('the first two warps of a day were refused');
+  if (run('warp()') !== 0 || run('S.gems') !== run('WARP_COST') * 3) fail('a third warp bought with gems was paid in one day');
+  if (!run('warp(true)')) fail('the warp from an ad was refused after the gem warps were used up');
+  if (run('warpsLeft()') !== 0) fail('the gem warps left today are ' + run('warpsLeft()'));
+  now += 86400000;
+  if (!run('warp()')) fail('the gem warps did not come back the next day');
+  const saved = run('JSON.parse(saved()).ads.gw');
+  if (saved !== 1) fail('the gem warps used today are saved as ' + saved);
+  // a copy from the next day brings its own count; one from the same day keeps the larger
+  run('S.ads.d = dayNum(clock()); S.ads.n = {}; S.ads.gw = 2');
+  run('var later = fresh(); later.ads.d = S.ads.d + 1; later.ads.gw = 0; meet(S, later, false)');
+  if (run('S.ads.gw') !== 0) fail('a copy from the next day left the gem warps used at ' + run('S.ads.gw'));
+  run('S.ads.gw = 1; var same = fresh(); same.ads.d = S.ads.d; same.ads.gw = 2; meet(S, same, false)');
+  if (run('S.ads.gw') !== 2) fail('a copy from the same day with more gem warps used was not taken: ' + run('S.ads.gw'));
+  const none = run('var o = JSON.parse(saved()); delete o.ads.gw; validate(o).ads.gw');
+  if (none !== 0) fail('a save with no gem warp count loads with ' + none + ' used');
 }
 
 // time away: the run and "served this store" take the share of the store on screen, whichever one it is
@@ -384,7 +409,7 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   run('S.st.sr = 0');
   run('S.pend = 0; S.pr = 0');
   const b = run('away(7200)');
-  const here = run('atStore(0, function () { return Math.floor((served() + gardenServed()) * 7200 * openShare()); })');
+  const here = run('atStore(0, function () { return Math.ceil((served() + gardenServed()) * 7200 * openShare() * AWAY_SHARE - 1e-9); })');
   if (run('S.st.sr') !== here || !(here > b.n * 0.5)) fail('served this store after away on store 1 is ' + run('S.st.sr') + ', not ' + here);
   const c2 = run('claimAway()');
   if (!near(run('S.run'), c2, 0.01)) fail('the away pay of the store on screen did not reach its run');
@@ -446,7 +471,7 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   run('reset()');
   run('fillStore()');
   run('S.day.n = 1');
-  const base = run('baseRate() * (S.iap.x2 ? 2 : 1) * (1 + HEAD * S.pl.head)');
+  const base = run('baseRate() * (S.iap.x2 ? 2 : 1) * (1 + HEAD * S.pl.head) * AWAY_SHARE');
   const paid = (h, secs) => {
     run('S.clk = ' + h + ' * CLOCK / 24; S.pend = 0; S.pr = 0; S.x2 = 0');
     return run('away(' + secs + ').gain') / base;
