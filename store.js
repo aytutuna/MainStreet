@@ -5575,7 +5575,7 @@ function blocked(c) {
   var fz = dz / d;
   for (var i = 0; i < cars.length; i++) {
     var e = cars[i];
-    if (e === c || e.parked || e.fade >= 0 || c.kind === 'truck' || c.free > 0) continue;
+    if (e === c || e.parked || e.fade >= 0 || c.kind === 'truck' && !e.win || c.free > 0) continue;
     var rx = e.o.position.x - o.x;
     var rz = e.o.position.z - o.z;
     var ahead = rx * fx + rz * fz;
@@ -5621,8 +5621,10 @@ function pullOk(c) {
 
 function carStep(c, dt) {
   if (c.parked) return false;
-  // the van gives way at its turn into the street while a car leaving the window is near it
-  if (c.kind === 'truck' && c.o.position.z > 7.5 && cars.some(function (e) { return e.win === 2 && e.o.position.z > 6 && e.o.position.x < 14.5; })) {
+  // the van gives way at the foot of its own road, before the curb, while a car leaving the window is still on the lane road
+  // short of the street; once it is on the street it never waits
+  if (c.kind === 'truck' && c.o.position.x > 12.8 && c.o.position.z > 7.5 && c.o.position.z < SH.curb + 0.2 &&
+    cars.some(function (e) { return e.win === 2 && e.o.position.x > 11.4 && e.o.position.z > 6 && e.o.position.z < LANE_W - 0.2; })) {
     c.speed = 0;
     return false;
   }
@@ -7673,7 +7675,7 @@ function buildDiner() {
   b.slab(asph, yard[1], L0, SH.yard - 2, SH.yard + 2, 0.008, 0.02);
   // the drive-through lane runs under the canopy beside the wall on asphalt of its own, kerbed off from the road lane
   var dr = SH.garden.drive;
-  b.slab(asph, SH.edge + 0.15, dr.curb, -6.5, 10.5, 0.009, 0.02);
+  b.slab(asph, SH.edge + 0.15, dr.curb, -7.2, 10.5, 0.009, 0.02);
   b.slab(flat(0x6b5a45), dr.curb, dr.curb + 0.15, -5.2, 9.8, 0.1, 0.1);
   var paint = flat(PAINT);
   // edge lines on the road lane beside the window
