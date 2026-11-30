@@ -750,13 +750,8 @@ function join(c) {
   return true;
 }
 
-// a window shopper nobody sees leaves the line to a car that is on its way to it
-function unseenWaits(c) {
-  return c.garden && !c.v && typeof View !== 'undefined' && View.winHold && View.winHold();
-}
-
 function atFront(c) {
-  if (c.front || c.done || unseenWaits(c)) return;
+  if (c.front || c.done) return;
   c.front = true;
   c.wait = PATIENCE;
   join(c);
@@ -813,7 +808,8 @@ function lose(c) {
 function serve(t, dt) {
   while (t.q.length) {
     var c = t.q[0];
-    if (c.v && !c.here && speed === 1) return;
+    // a shopper in a drive-through car is served on the sim's clock, whatever the traffic does
+    if (c.v && !c.here && speed === 1 && !c.timed) return;
     var need = svc(t.k) + (c.v ? 0 : GAP[t.k]) - t.t;
     if (dt < need) {
       t.t += dt;
@@ -1005,11 +1001,10 @@ function tick(dt) {
     }
     if (c.at) continue;
     if (c.front) {
-      if (unseenWaits(c)) continue;
       if (join(c)) continue;
       c.wait -= dt;
       if (c.wait <= 0) lose(c);
-    } else if (!c.v || speed !== 1) {
+    } else if (!c.v || speed !== 1 || c.timed) {
       c.t -= dt;
       if (c.t <= 0) atFront(c);
     }
