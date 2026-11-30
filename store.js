@@ -5552,9 +5552,14 @@ function trafficStep(dt) {
     var dx = PLAN.docks[2 + (docked++ & 1)];
     var dz = SH.sb - 1.95;
     var tx = SH.truckX === undefined ? SH.road : SH.truckX;
-    var van = addCar('car/delivery', [{ x: STREET, z: LANE_W }, { x: tx + 0.6, z: LANE_W, lane: -1 }, { x: tx, z: SH.curb }, { x: tx, z: SH.yard }, { x: dx, z: SH.yard },
-      { x: dx, z: dz, rev: true, stop: 5, unload: true }, { x: dx, z: SH.yard }, { x: tx, z: SH.yard }, { x: tx, z: SH.curb }, { x: tx - 0.6, z: LANE_W, lane: -1 },
-      { x: -STREET, z: LANE_W, lane: -1 }], 'truck', { lane: 0 });
+    var vr = SH.vanRoad;
+    var bz = vr && vr.branch;
+    // the diner's van has a road of its own, so it never meets the window cars at the street mouth
+    var way = vr ? [{ x: STREET, z: LANE_W }, { x: vr.x + 0.6, z: LANE_W, lane: -1 }, { x: vr.x, z: SH.curb }, { x: vr.x, z: bz + 1.6 }, { x: vr.x - 0.5, z: bz + 0.4 }, { x: vr.x - 1.2, z: bz },
+      { x: tx + 1.1, z: bz }, { x: tx + 0.4, z: bz - 0.2 }, { x: tx, z: bz - 1.2 }] : [{ x: STREET, z: LANE_W }, { x: tx + 0.6, z: LANE_W, lane: -1 }, { x: tx, z: SH.curb }];
+    var back = vr ? [{ x: tx, z: bz - 1.2 }, { x: tx + 0.4, z: bz - 0.2 }, { x: tx + 1.1, z: bz }, { x: vr.x - 1.2, z: bz }, { x: vr.x - 0.5, z: bz + 0.4 }, { x: vr.x, z: bz + 1.6 }, { x: vr.x, z: SH.curb }, { x: vr.x - 0.6, z: LANE_W, lane: -1 }] : [{ x: tx, z: SH.curb }, { x: tx - 0.6, z: LANE_W, lane: -1 }];
+    var van = addCar('car/delivery', way.concat([{ x: tx, z: SH.yard }, { x: dx, z: SH.yard },
+      { x: dx, z: dz, rev: true, stop: 5, unload: true }, { x: dx, z: SH.yard }, { x: tx, z: SH.yard }], back, [{ x: -STREET, z: LANE_W, lane: -1 }]), 'truck', { lane: 0 });
     van.o.scale.setScalar(1.7);
   }
   for (var i = cars.length - 1; i >= 0; i--) {
@@ -5580,8 +5585,6 @@ function vsize(c) {
 // the diner's traffic keeps bumpers and sides apart whatever the sizes: e is in c's way when its box, along c's heading, is
 // across c's width and nearer than the braking distance
 function crowds(c, e, fx, fz) {
-  // a car turning into the lane has the street: one waiting on the lane road or the van's road yields to it, not the reverse
-  if (c.win === 1 && (e.win === 2 || e.kind === 'truck') && e.o.position.x > 11.4 && e.o.position.z < LANE_W - 0.5) return false;
   var rx = e.o.position.x - c.o.position.x;
   var rz = e.o.position.z - c.o.position.z;
   var ahead = rx * fx + rz * fz;
@@ -5606,7 +5609,7 @@ function crowds(c, e, fx, fz) {
 function givesWay(c, q) {
   var z = c.o.position.z;
   // it stops on a line short of the lane, where its body is clear of the traffic, not creeping into it
-  var hold = LANE_W - Math.max(vsize(c)[0], vsize(c)[1]) - 0.45;
+  var hold = LANE_W - Math.max(vsize(c)[0], vsize(c)[1]) - 0.9;
   // a vehicle that has crossed the line is merging, and the traffic gives way to it instead
   if (q.z !== LANE_W || z > hold + 0.1 || hold - z > 0.15 + c.speed * c.speed / 12) return false;
   for (var i = 0; i < cars.length; i++) {
@@ -5616,7 +5619,8 @@ function givesWay(c, q) {
     if (Math.abs(p.z - LANE_W) >= 0.9) continue;
     // a standing vehicle blocks the merge only where its box is; a moving one needs about a second of room
     var span = vsize(e)[0] + vsize(c)[0] + 0.2;
-    if (p.x > q.x - span && p.x < q.x + span + (e.speed > 0.3 ? 0.6 + e.speed * 1.2 : 0)) return true;
+    // the room it needs grows with its length: a van takes longer to clear the lane than a car
+    if (p.x > q.x - span && p.x < q.x + span + (e.speed > 0.3 ? 0.6 + e.speed * (0.6 + vsize(c)[0] * 1.4) : 0)) return true;
   }
   return false;
 }
@@ -5729,10 +5733,9 @@ function carStep(c, dt) {
   if (c.free > 0) c.free -= dt;
   if (jam) {
     c.jam += dt;
-    // on the diner's street and lane road traffic stands longer, behind the bus and at a merge, and one that still cannot go
-    // shrinks away rather than driving through the others
+    // on the diner's street and lane road a vehicle that has stood a long while shrinks away rather than driving through the others
     var road = PLAN.drive && (o.z > 8 || o.x > 10);
-    if (c.jam > (c.by && c.by.by === c ? (road ? 8 : 2) : road ? 120 : 25)) {
+    if (c.jam > (c.by && c.by.by === c ? (road ? 20 : 2) : road ? 60 : 25)) {
       if (road) c.fade = 1;
       else c.free = 3;
       c.jam = 0;
@@ -5826,7 +5829,7 @@ function driveOut(c, wait) {
   var out = { x: -STREET, z: LANE_W, lane: -1 };
   c.win = 2;
   if (o.z > SH.curb - 0.3) c.path = [{ x: o.x, z: o.z }, out];
-  else c.path = [{ x: o.x, z: o.z }].concat(SH.garden.drive.out.map(function (a) { return { x: a[0], z: a[1] }; }), [{ x: 12.3, z: LANE_W, lane: -1 }, out]);
+  else c.path = [{ x: o.x, z: o.z }].concat(SH.garden.drive.out.map(function (a) { return { x: a[0], z: a[1] }; }), [{ x: 13.7, z: LANE_W, lane: -1 }, out]);
   c.i = 1;
   c.wait = wait;
   c.speed = 0;
@@ -5841,7 +5844,11 @@ function driveStep(c, dt) {
   if (c.win === 1) {
     // the sim let this shopper go (a figure stuck too long): no sale, the car carries on
     if (!cu.v) driveOut(c, 0);
-    else {
+    // a car that finds the lane mouth blocked drives on along the street instead of holding it; its sale goes through unseen
+    else if (o.z > SH.curb - 0.2 && c.jam > 1.5 && c.by && c.by.win) {
+      cu.v = false;
+      driveOut(c, 0);
+    } else {
       var rank = 0;
       var joined = true;
       cars.forEach(function (e) {
@@ -7743,7 +7750,9 @@ function buildDiner() {
   b.slab(flat(0xe4dccb), SH.edge, L0, SH.window[0], SH.window[1], 0.004, 0.02);
   b.slab(pave, SH.edge, L0, SH.window[1], SH.lot[0], 0.004, 0.02);
   b.slab(asph, L0, L1, SH.yard - 2, 10.5, 0.008, 0.02);
-  b.slab(asph, L1, 31, -9.6, -7.2, 0.008, 0.02);
+  var vr = SH.vanRoad;
+  b.slab(asph, L1, vr.x + 1.2, -9.6, -7.2, 0.008, 0.02);
+  b.slab(asph, vr.x - 1.2, vr.x + 1.2, -9.6, 10.5, 0.008, 0.02);
   b.slab(asph, yard[1], L0, SH.yard - 2, SH.yard + 2, 0.008, 0.02);
   // the drive-through lane runs under the canopy beside the wall on asphalt of its own, kerbed off from the road lane
   var dr = SH.garden.drive;
@@ -7780,7 +7789,8 @@ function buildDiner() {
   b.slab(asph, SH.exit - 1.2, SH.drive + 1.2, SH.aisle - 1.2, SH.curb + 0.3, 0.008, 0.02);
   b.slab(pave, L1, L1 + 8.6, -9.0, 10.5, 0.004, 0.02);
   // the curb stops at the road that leaves east behind the building
-  b.slab(flat(0x6b5a45), L1, L1 + 0.15, -7.2, 10.5, 0.1, 0.1);
+  b.slab(flat(0x6b5a45), L1, L1 + 0.15, -7.2, 9.6, 0.1, 0.1);
+  [vr.x - 1.1, vr.x + 1.1].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, -7.0, 9.4, 0.02, 0.008); });
   var pr = flat(0xd3302c);
   var pc = flat(0xf3ead6);
   var gs = SH.road - 15.4;
