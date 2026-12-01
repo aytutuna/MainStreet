@@ -2533,7 +2533,7 @@ function lane(hall, li, lv, x) {
   hall.staff.push(cashier);
   hall.solids.push({ r: [x - 0.45, x + 0.05, zc - 1.15, zc + 0.75], lv: lv }, { r: [x + 0.25, x + 0.6, zc - 0.3, zc + 0.2], lv: lv });
   var qx = x - 0.72;
-  return { k: 'lane', x: qx, till: [x - 0.15, 0.5, zc + 0.1], cashier: cashier, head: [x + 0.4, zc - 0.1],
+  return { k: 'lane', staff: 1, x: qx, till: [x - 0.15, 0.5, zc + 0.1], cashier: cashier, head: [x + 0.4, zc - 0.1],
     spot: function (n) { return n ? [qx, zc - 0.85 - 0.5 * (n - 1), 0] : [qx, zc + 0.15, Math.PI / 2]; } };
 }
 
@@ -2771,7 +2771,7 @@ function buildCounter(hall) {
       hall.items.push({ g: m, lv: t.lv });
       hall.staff.push(cashier);
       hall.solids.push({ r: [xm - 0.2, xm + 0.2, zc + 0.25, zc + 0.6], lv: t.lv });
-      hall.tills.push({ k: 'lane', x: xm, z: C.spot, till: [xm, 0.6, zc], cashier: cashier, head: [xm, zc], spot: spot });
+      hall.tills.push({ k: 'lane', staff: 1, x: xm, z: C.spot, till: [xm, 0.6, zc], cashier: cashier, head: [xm, zc], spot: spot });
     } else hall.tills.push({ k: 'self', x: xm, z: C.spot, till: [xm, 0.65, zc] });
     if (C.gaps.indexOf(i) >= 0) {
       counterGaps.push(x - C.gap / 2);
@@ -9005,6 +9005,20 @@ function placeIcon(id, k) {
 
 var barsCv;
 var barsX;
+var wp = new THREE.Vector3();
+
+// a trained cashier's uniform takes the colour of their level; the level shows as a star chip over them
+var STAFF_TINT = [0xffffff, 0x9be28a, 0x6fd6d0, 0x7fb2ff, 0xffd23a];
+
+function dress(f, n) {
+  f.obj.traverse(function (o) {
+    if (!o.isSkinnedMesh) return;
+    if (!o.userData.mat0) o.userData.mat0 = o.material;
+    var m0 = o.userData.mat0;
+    if (n < 2) o.material = m0;
+    else o.material = new THREE.MeshLambertMaterial({ map: m0.map, color: STAFF_TINT[n - 1] });
+  });
+}
 
 // progress bars over the characters' heads, all on one canvas: a cashier's scan, a shopper's trip, a stocker's trip
 function bars() {
@@ -9045,6 +9059,25 @@ function bars() {
     if (!t.head || !st || !st.q.length || !st.q[0].here) return;
     draw(t.head[0], 1.15, t.head[1], st.t / Math.max(0.01, svc(st.k)), '#f0c040');
   });
+  places.hall.tills.forEach(function (t, i) {
+    if (!t.cashier || !t.staff) return;
+    var n = staffLv(i);
+    if (t.lvl !== n) {
+      t.lvl = n;
+      dress(t.cashier, n);
+    }
+    if (n < 2 || !t.cashier.obj.parent.visible || !t.cashier.obj.visible) return;
+    t.cashier.obj.getWorldPosition(wp);
+    toScreen(wp.x, 1.55, wp.z, sp);
+    if (sp.z > 1 || sp.x < 14 || sp.x > cw - 14 || sp.y < IT || sp.y > ch - IB) return;
+    barsX.fillStyle = '#14141c';
+    barsX.fillRect(Math.round(sp.x - 13), Math.round(sp.y - 8), 26, 14);
+    barsX.fillStyle = '#' + STAFF_TINT[n - 1].toString(16);
+    barsX.font = 'bold 11px sans-serif';
+    barsX.textAlign = 'center';
+    barsX.textBaseline = 'middle';
+    barsX.fillText('★' + n, Math.round(sp.x), Math.round(sp.y - 1));
+  });
   var live = window.crew;
   stockers.forEach(function (k, i) {
     var w = live[i];
@@ -9082,6 +9115,13 @@ window.View = {
   mark: setMark,
   pieceScreen: pieceScreen,
   setBest: function (id) { bestId = id; },
+  staffUp: function (i) {
+    var t = places.hall.tills[i];
+    if (!t || !t.cashier) return;
+    t.cashier.obj.getWorldPosition(wp);
+    popName(wp.x, wp.z, tl('staff.lv', { n: staffLv(i) }));
+    act(t.cashier, 'pick-up', 0.2);
+  },
   shopper: shopperEvent,
   gift: giftStart,
   giftTaken: giftTaken,

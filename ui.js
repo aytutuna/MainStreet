@@ -869,7 +869,87 @@ function makeRoom(id) {
     r.its.push(q);
     el.querySelector('.its').appendChild(row);
   });
+  if (id === 'hall') makeStaff(r);
   return r;
+}
+
+// The Checkouts card also trains the staff: a tile for each staffed till that is hired, with the cashier's level, what
+// the next one saves and the price. The first piece of a staffed till hires the cashier, the tile trains them
+function makeStaff(r) {
+  var sh = document.createElement('div');
+  sh.className = 'sh';
+  var box = document.createElement('div');
+  box.className = 'its staff';
+  r.el.appendChild(sh);
+  r.el.appendChild(box);
+  r.staff = { head: sh, box: box, tiles: [] };
+  TILLS.forEach(function (t, i) {
+    if (t.k !== 'lane') return;
+    var row = document.createElement('div');
+    row.className = 'biz it';
+    row.hidden = true;
+    row.innerHTML = '<div class="pic"><b class="lvb"></b></div><div class="l1"><b></b></div><div class="segs"></div>' +
+      '<div class="l3 fx"><span></span></div><div class="btns"><button type="button" class="up"></button></div>';
+    var q = { i: i, el: row, k: {}, lvb: row.querySelector('.lvb'), nm: row.querySelector('.l1 b'), n: row.querySelector('.segs'), fx: row.querySelector('.fx span'), up: row.querySelector('.up') };
+    named(q.nm, q.up);
+    for (var s = 0; s < TRAIN.max; s++) q.n.appendChild(document.createElement('i'));
+    q.up.addEventListener('click', function () { train(i); });
+    r.staff.tiles.push(q);
+    box.appendChild(row);
+  });
+}
+
+// the staff tiles of the Checkouts card, in the words of the store's type
+function upStaff(r) {
+  var role = kind().staff || 'cashier';
+  var st = r.staff;
+  var any = false;
+  st.tiles.forEach(function (q) {
+    var i = q.i;
+    var open = placeHas('hall', TILLS[i].lv - 1);
+    var qk = q.k;
+    set(qk, 'hid', q.el, 'hidden', !open);
+    if (!open) return;
+    any = true;
+    var n = staffLv(i);
+    var c = trainCost(i);
+    set(qk, 'nm', q.nm, 'textContent', tl('staff.' + role + '.name', { n: TILLS.slice(0, i + 1).filter(function (x) { return x.k === 'lane'; }).length }));
+    set(qk, 'lv', q.lvb, 'textContent', tl('staff.lv', { n: n }));
+    if (set(qk, 'n', q.n, 'title', n + '/' + TRAIN.max)) {
+      for (var s = 0; s < q.n.children.length; s++) q.n.children[s].className = s < n ? 'on' : '';
+    }
+    var sec = svc('lane', i) / pace();
+    var next = sec * TRAIN.cut;
+    set(qk, 'fx', q.fx, 'textContent', c ? tl('staff.fx', { a: numFmt(1).format(sec), b: numFmt(1).format(next) }) : tl('staff.max'));
+    flag(qk, 'done', q.el, 'done', !c);
+    if (!c) {
+      set(qk, 'up', q.up, 'innerHTML', '✓');
+      set(qk, 'upd', q.up, 'disabled', true);
+      flag(qk, 'lk', q.up, 'lk', false);
+      flag(qk, 'poor', q.up, 'poor', false);
+    } else buyBtn(qk, q.up, tl('staff.train'), c, false);
+  });
+  set(st.k || (st.k = {}), 'sh', st.head, 'hidden', !any);
+  set(st.k, 'sht', st.head, 'textContent', tl('staff.head.' + role));
+  set(st.k, 'bx', st.box, 'hidden', !any);
+}
+
+function train(i) {
+  wake();
+  var res = buyTrain(i);
+  if (!res) {
+    sfx('broke');
+    say(tl('buy.broke'));
+    bumpEl('cash-n');
+    buzz('light');
+    return;
+  }
+  sfx('mile', 1 + 0.06 * res.level);
+  pulse(0.5);
+  buzz('medium');
+  say(tl('staff.trained', { n: res.level }));
+  View.staffUp(i);
+  nudge();
 }
 
 // the header of a department's card: its level and stars, and the way to the next star
@@ -973,6 +1053,7 @@ function upRoom(r) {
     } else buyBtn(qk, q.up, '', c, false);
     flag(qk, 'uphl', q.up, 'hl', hl);
   });
+  if (r.staff) upStaff(r);
 }
 
 function upRow(r) {

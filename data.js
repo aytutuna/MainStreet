@@ -226,6 +226,10 @@ TYPES.forEach(function (t) { TY[t.id] = t; });
 var TILLS = [{ k: 'lane', lv: 0 }, { k: 'lane', lv: 1 }, { k: 'self', lv: 3 }, { k: 'self', lv: 3 }, { k: 'lane', lv: 5 },
   { k: 'self', lv: 6 }, { k: 'self', lv: 6 }, { k: 'self', lv: 9 }, { k: 'self', lv: 9 }];
 
+// A cashier (a waiter in the diner) can be trained. Each of the max - 1 trainings cuts the service time of that staffed till by
+// cut; training to level n + 1 costs price[n - 1] times what the till's Checkouts piece cost to hire
+var TRAIN = { max: 5, cut: 0.85, price: [0.5, 1.5, 4, 12] };
+
 // Things to tap: one shows up every gap seconds of play and stays life seconds. A tap pays cash worth cash seconds of
 // income, or now and then gems or a minute of x2. They add up to roughly a tenth more income for a player who taps all
 var GIFT = { gap: [30, 60], life: [10, 15], cash: [3, 9], gems: 0.04, gemN: [1, 2], x2: 0.02, x2Secs: 60 };

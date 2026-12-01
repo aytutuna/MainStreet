@@ -749,5 +749,39 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   if (run('homeIndex(\'grill\')') !== 1 || run('homeIndex(\'kitchen\')') !== 0) fail('a goal reads the wrong store');
 }
 
+// trained cashiers: each training is paid, makes that till serve faster, is kept per store and saved; a save from before
+// training loads with every cashier at level 1
+{
+  run('reset()');
+  run('fillStore()');
+  run('S.cash = 1e12');
+  const cap0 = run('capacity()');
+  const sv0 = run("svc('lane', 0)");
+  const c0 = run('trainCost(0)');
+  if (!(c0 > 0) || run('trainCost(2)') !== 0) fail('only a hired, staffed till can be trained');
+  const cash = run('S.cash');
+  if (!run('buyTrain(0)') || Math.abs(cash - run('S.cash') - c0) > 1e-6) fail('training was not paid at its price');
+  if (!(run("svc('lane', 0)") < sv0) || !(run('capacity()') > cap0) || run("svc('lane', 1)") !== sv0) fail('training did not make just that cashier faster');
+  if (!(run('trainCost(0)') > c0)) fail('the next training does not cost more');
+  for (let n = 0; n < 6; n++) run('buyTrain(0)');
+  if (run('staffLv(0)') !== run('TRAIN.max') || run('trainCost(0)') !== 0) fail('a cashier trains past the top level');
+  run('S.cash = 0');
+  if (run('buyTrain(1)') !== null) fail('training was bought without the money');
+  const o = JSON.parse(run('JSON.stringify(options().filter(function (x) { return x.k === "train"; }))'));
+  if (!o.length || !o.every(x => x.item >= 100 && x.id === 'hall')) fail('training is not among the options');
+  run('save()');
+  const lv = run('staffLv(0)');
+  run('S = fresh()');
+  run('load()');
+  if (run('staffLv(0)') !== lv) fail('a trained cashier did not come back as saved');
+  const j = JSON.parse(store[key]);
+  delete j.cs[0].tr;
+  delete j.tr;
+  store[key] = JSON.stringify(j);
+  run('S = fresh()');
+  run('load()');
+  if (run('staffLv(0)') !== 1) fail('a save with no training has cashiers above level 1');
+}
+
 if (failed) process.exit(1);
 console.log('chain ok');
