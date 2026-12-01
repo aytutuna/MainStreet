@@ -988,11 +988,11 @@ function loadBar(r, box, id) {
   var n = hall ? inRate() : served();
   var cap = hall ? capacity() : stockCap();
   r.fill.style.width = Math.min(100, n / cap * 100) + '%';
-  set(k, 'bt', r.bt, 'textContent', tl(hall ? 'card.load.tills' : 'card.load.restock', { n: perMin(n), cap: perMin(cap) }));
+  set(k, 'bt', r.bt, 'textContent', tl(hall ? tk('card.load.tills') : 'card.load.restock', { n: perMin(n), cap: perMin(cap) }));
   flag(k, 'rd', box, 'rd', hall && linesFull() || !hall && shelvesOut());
   var lim = cap < n;
   flag(k, 'lim', box, 'lim', lim);
-  return lim ? tl(hall ? 'card.fix.lanes' : 'card.fix.stockers') : '';
+  return lim ? tl(hall ? tk('card.fix.lanes') : 'card.fix.stockers') : '';
 }
 
 // the piece an item adds next, or -1 when it is done
@@ -1437,6 +1437,13 @@ function drawLeft() {
   return open || firstLeft('serv') >= 0 || firstLeft('lot') >= 0 || firstLeft('taxi') >= 0;
 }
 
+// the diner's service is waiters at a bar, not checkouts: these texts have a waiter version
+var WAITER_TEXT = { 'card.load.tills': 1, 'card.fix.lanes': 1, 'hud.warn.tills': 1, 'stats.checkouts': 1, 'stats.fix.tills': 1, 'stats.tills.low': 1, 'stats.tills.ok': 1, 'stats.tills.more': 1, 'stats.in.low': 1, 'stats.in.ok': 1 };
+
+function tk(key) {
+  return kind().staff === 'waiter' && WAITER_TEXT[key] ? key + '.waiter' : key;
+}
+
 // the three meters live in the Stats sheet; the main screen only warns when one is red
 var METERS = [
   { id: 'st-in', h: 'w-in', warn: 'hud.warn.in', left: drawLeft, go: function () { openDraw(); } },
@@ -1475,7 +1482,7 @@ function meterHint(i) {
   var t = $('mtoast');
   var a = $('app').getBoundingClientRect();
   var m = $('warn').getBoundingClientRect();
-  t.innerHTML = '<b>' + tl(METERS[i].warn) + '</b><small>' + tl('hud.warn_tip') + '</small>';
+  t.innerHTML = '<b>' + tl(tk(METERS[i].warn)) + '</b><small>' + tl('hud.warn_tip') + '</small>';
   t.hidden = false;
   say(words(t));
   t.style.left = '0px';
@@ -1587,16 +1594,18 @@ function updateMeters() {
   for (var i = 0; i < 3; i++) if (v[i] < 0.5 && (bad < 0 || v[i] < v[bad]) && METERS[i].left()) bad = i;
   set(k, 'wh', $('warn'), 'hidden', bad < 0);
   if (bad >= 0) {
-    set(k, 'wt', $('warn'), 'textContent', tl('hud.warn', { t: tl(METERS[bad].warn) }));
+    set(k, 'wt', $('warn'), 'textContent', tl('hud.warn', { t: tl(tk(METERS[bad].warn)) }));
     meterHint(bad);
   }
   if ($('stats').hidden) return;
   var f = flow();
   var more = isFinite(st) ? perMin(st) : '-';
-  meter('st-in', v[0], k, tl('stats.per_min', { v: perMin(inr) }), tl(v[0] < 0.8 ? 'stats.in.low' : 'stats.in.ok'),
+  meter('st-in', v[0], k, tl('stats.per_min', { v: perMin(inr) }), tl(tk(v[0] < 0.8 ? 'stats.in.low' : 'stats.in.ok')),
     kind().pd.taxi ? tl('stats.in.more', { walk: perMin(f.walk), car: perMin(f.car), taxi: perMin(f.taxi) }) : tl('dplace.stats_in_more', { walk: perMin(f.walk), car: perMin(f.car) }));
-  meter('st-tills', v[1], k, tl('stats.per_min', { v: perMin(cap) }), tl(v[1] < 0.8 ? 'stats.tills.low' : 'stats.tills.ok'),
-    tl('stats.tills.more', { cap: perMin(cap), come: perMin(inr) }));
+  meter('st-tills', v[1], k, tl('stats.per_min', { v: perMin(cap) }), tl(tk(v[1] < 0.8 ? 'stats.tills.low' : 'stats.tills.ok')),
+    tl(tk('stats.tills.more'), { cap: perMin(cap), come: perMin(inr) }));
+  set(k, 'tn', $('st-tills').querySelector('.sl b'), 'textContent', tl(tk('stats.checkouts')));
+  set(k, 'tf', $('st-tills').querySelector('.fix'), 'textContent', tl(tk('stats.fix.tills')));
   meter('st-shelf', v[2], k, tl('stats.per_min', { v: more }), tl(v[2] < 0.8 ? 'stats.shelf.low' : 'stats.shelf.ok'),
     tl('stats.shelf.more', { cap: more, need: perMin(srv) }));
 }

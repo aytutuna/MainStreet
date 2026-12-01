@@ -192,7 +192,7 @@ PLACES.forEach(function (p) { PL[p.id] = p; });
 var TYPES = [
   { id: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 7 },
   {
-    id: 'diner', mul: 10, cost: 100, sign: ['sign.diner', 'sign.diner_big'],
+    id: 'diner', mul: 10, cost: 100, staff: 'waiter', sign: ['sign.diner', 'sign.diner_big'],
     depts: ['grill', 'fry', 'soda', 'pizza', 'coffee', 'salad', 'takeout', 'dining'],
     places: ['lot', 'hall', 'dock', 'garden', 'patio', 'rest', 'lounge'],
     pl: {

@@ -650,7 +650,7 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   // its places: the seven it has, in its own words; a taxi it has no use for stays shut
   const pd = run('Object.keys(kind().pd).sort()');
   if (pd.join() !== 'dock,garden,hall,lot,lounge,patio,rest') fail('the diner has the places ' + pd.join());
-  if (run('PL.hall.name') !== 'Counter' || run("PL.lot.after") !== 'fry' || run("PL.rest.name") !== 'Walk-in Cooler' || run('PL.hall.items.length') !== 3) fail('a place is not worded as the diner words it');
+  if (run('PL.hall.name') !== 'Bar' || run("PL.lot.after") !== 'fry' || run("PL.rest.name") !== 'Walk-in Cooler' || run('PL.hall.items.length') !== 3) fail('a place is not worded as the diner words it');
   run('S.cash = 1e30');
   if (run("placeCost('taxi')") !== 0 || run("buyPlace('taxi', 0)") !== null) fail('a taxi stand could be bought in the diner');
   if (run("placeCost('hall')") <= 0) fail('the counter did not open with the grill');
@@ -674,7 +674,7 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   if (parsed.cs[1] && parsed.cs[1].t !== 'diner' && parsed.cs[0].t !== 'diner') fail('the diner was saved as another type');
   run('S = fresh()');
   run('load()');
-  if (run('here().t') !== 'diner' || run('PL.hall.name') !== 'Counter' || run('opened()') !== 8 || !aliased()) fail('the diner did not come back as saved');
+  if (run('here().t') !== 'diner' || run('PL.hall.name') !== 'Bar' || run('opened()') !== 8 || !aliased()) fail('the diner did not come back as saved');
 }
 
 // the Hardware and Home Improvement store is the third store type: it opens after the diner with its own eight departments, six places
@@ -706,7 +706,7 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   run('S.cash = 1e30');
   if (run("placeCost('taxi')") !== 0 || run("buyPlace('taxi', 0)") !== null) fail('a taxi stand could be bought in the hardware store');
   run('view(1)');
-  if (run('PL.hall.name') !== 'Counter' || run('PL.garden.name') !== 'Drive-through') fail('the diner lost its wording after the hardware store was on screen');
+  if (run('PL.hall.name') !== 'Bar' || run('PL.garden.name') !== 'Drive-through') fail('the diner lost its wording after the hardware store was on screen');
   run('view(0)');
   if (run('PL.hall.name') !== 'Checkouts' || run('PL.garden.name') === 'Nursery') fail('the supercenter lost its wording after the hardware store was on screen');
   run('view(2)');

@@ -10,8 +10,8 @@ var lights = KIT.lights;
 var pack = KIT.pack;
 var cat = KIT.cat;
 var HELP = KIT.HELP;
-// one floor for the whole hall, kitchens included: the black and white diner checker
-var HALL = 'dinerbw';
+// one floor for the whole hall, kitchens included: the soft red and cream diner check
+var HALL = 'dinerrc';
 // the show pieces are tinted gold
 var GOLD = '%=gold';
 
@@ -787,15 +787,18 @@ export var DINER = Object.assign({}, PLAN, {
   plainLanes: true,
   hall: [-10, 10, -10, -0.5],
   // what the Counter card frames: the long counter and its lines, not the whole width of the hall its tap target covers
-  cards: { hall: [-6.3, 6.2, -7.1, -3.7] },
+  cards: { hall: [-6.2, 6.3, -7.0, -4.0] },
   stock: [-5, 5, -14.5, -10],
   doors: [-3.07, 1.55],
   docks: [3.5, 3.5, 3.5, 3.5],
   idle: [[-4.4, -10.3], [-3.8, -10.45], [-1.9, -10.3], [-0.6, -10.45], [0.3, -10.3], [3.0, -10.45], [3.9, -10.3], [4.6, -10.45]],
-  bank: { x: -6.2, z: -4.5, cross: -6.9, exit: -3.5, span: 5.6 },
-  // the checkout is one long counter from the east end westward, a till at a time in the order of TILLS; w the width of a till's
-  // stretch, gap the walk-through left after the tills in `gaps`, spot where the one paying stands and queue where the line starts
-  counter: { z: -4.5, east: 6.0, w: { lane: 1.5, self: 1.0 }, gap: 0.8, gaps: [1, 4], spot: -5.05, walk: -5.55, queue: -6.0 },
+  // shoppers wait at the lobby (cross) for a seat; span is how far from the door they spread
+  bank: { x: -6.2, z: -4.5, cross: -2.95, exit: -3.5, span: 2.0 },
+  // The service is one bar across the hall, facing the kitchen line, built a till at a time from the east end in the order of
+  // TILLS: a waiter's section is `sec` stools at `pitch` apart, a till of the other kind one stool. The counter is at z, the stools
+  // south of it, the customers come along the walk behind them, the waiters work the aisle between the bar and the pass, and
+  // `pass` lists where the kitchens hand over, nearest to the seat first
+  bar: { z: -5.5, east: 4.5, pitch: 0.5, sec: 4, stool: -5.08, walk: -4.5, aisle: -6.0, passz: -6.75, pass: [-8.2, -4.15, -0.05, 4.08, 8.0] },
   desk: { x: 8.1, z: -1.0, n: 2 },
   floor: [
     { r: [-10, 10, -10, -0.5], finish: HALL },
@@ -808,6 +811,6 @@ export var DINER = Object.assign({}, PLAN, {
   wingBoard: 'board.d_kitchen',
   bankFloor: HALL,
   carry: { bag: ['pw/SM_TakeoutBag_01*1.4', 0.03], basket: ['pw/SM_TrayStack_01*0.8', 0.07], plant: ['pw/SM_Cup_Paper_Stack_01*1.3', 0.12] },
-  models: ['pw/SM_Patio_Heater_01', 'pw/SM_BarStool_Diner_01', 'pw/SM_Bar_Section_20', 'pw/SM_Bar_Section_10', 'pw/SM_POS_Terminal_01', 'pw/SM_TrayStack_01', 'pw/SM_TrayStand_Tray_01',
+  models: ['pw/SM_Patio_Heater_01', 'pw/SM_BarStool_Diner_01', 'pw/SM_Bar_Section_20', 'pw/SM_Bar_Section_10', 'pw/SM_CondimentCaddy_01', 'pw/SM_NapkinDispenser_01', 'pw/SM_Plate_Burger_01', 'pw/SM_Plate_Salad_01', 'pw/SM_Plate_Steak_01', 'pw/SM_POS_Terminal_01', 'pw/SM_TrayStack_01', 'pw/SM_TrayStand_Tray_01',
     'pw/SM_ServerStation_01', 'pw/SM_TakeoutBag_01', 'pw/SM_Cup_Paper_Stack_01', 'pw/Table_Cafe_Round_01', 'pw/Chair_Metal_Cafe_01']
 });
