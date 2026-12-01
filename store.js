@@ -3294,7 +3294,7 @@ function buildBox() {
   buildDoors();
 }
 // The hardware warehouse: a steel shed with a garden center and a storage yard on its west, a lumber canopy against its east
-// wall, loading docks and a fenced truck court behind, and one entrance tower on the lot. Everything is laid out from the
+// wall, loading docks and a fenced truck court behind, and a low front with the name on its kerb. Everything is laid out from the
 // shell's numbers; the lot, the docks, the yards and the signs take nothing from the supercenter
 var WH = { base: 0x8e939c, steel: 0xaab5c3, band: 0xe8821a, cap: 0x5d6672, blue: 0x2f56a8, rib: 0x8d99a9, deck: 0xcfc9bd };
 
@@ -3477,8 +3477,8 @@ function buildWarehouse() {
   var eb = new Batch();
   var nb = new Batch();
   var fb = new Batch();
-  whWallZ(wb, -e, sb, f, 2.6, [W.westDoor]);
-  whWallZ(eb, e, sb, f, 2.6, []);
+  whWallZ(wb, -e, sb, f, 1.3, [W.westDoor]);
+  whWallZ(eb, e, sb, f, 1.3, []);
   whWallX(nb, sb, -e, e, 2.4, PLAN.docks.map(function (d) { return [d, 2.4]; }));
   whWallX(fb, f, -e, e, 1.7, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
   [[-e, f], [e, f]].forEach(function (c) { fb.block(flat(WH.cap), c[0] - 0.2, c[0] + 0.2, c[1] - 0.2, c[1] + 0.2, 0, 1.9); });
@@ -3514,44 +3514,52 @@ function buildWarehouse() {
   });
   whLot();
   whDock();
-  whTower();
+  whName();
   whPylon();
   buildDoors();
 }
 
-// the entrance tower over the way in: two piers, a blue lintel with the store's name on its south face, and a canopy over the
-// glass doors. It squashes when the camera comes in, as it would hide the checkouts
-function whTower() {
+// the front is a low kerb with slim posts instead of a wall, so the checkouts and the front row stay in view from the default
+// camera and from close in; the store's name runs along the kerb on each side of the entrance
+function whFront(b, z, a, c, gaps) {
+  whCuts(a, c, gaps).forEach(function (s) {
+    b.block(flat(WH.base), s[0] - 0.03, s[1] + 0.03, z - 0.15, z + 0.15, 0, 0.3);
+    b.block(flat(WH.steel), s[0], s[1], z - 0.12, z + 0.12, 0.3, 0.46);
+    b.block(flat(WH.cap), s[0] - 0.06, s[1] + 0.06, z - 0.14, z + 0.14, 0.46, 0.56);
+    for (var x = Math.ceil(s[0] / 3) * 3; x < s[1]; x += 3) b.block(flat(WH.rib), x - 0.07, x + 0.07, z - 0.07, z + 0.07, 0.56, 1.7);
+  });
+  gaps.forEach(function (g) {
+    [-1, 1].forEach(function (sd) {
+      var x = g[0] + sd * (g[1] / 2 + 0.2);
+      b.block(flat(WH.blue), x - 0.14, x + 0.14, z - 0.14, z + 0.14, 0, 2.0);
+    });
+  });
+}
+
+// the store's name on the south face of the kerb, one board each side of the entrance
+function whName() {
   var f = SH.front;
-  var g = new THREE.Group();
-  var tb = new Batch();
-  [-2.9, 2.9].forEach(function (px) { tb.block(flat(WH.blue), px - 0.45, px + 0.45, f + 0.05, f + 1.0, 0, 3.9); });
-  tb.block(flat(WH.blue), -3.6, 3.6, f + 0.05, f + 1.1, 2.3, 3.9);
-  tb.block(flat(0xf4f2ea), -3.7, 3.7, f + 0.05, f + 1.14, 3.9, 4.0);
-  tb.block(flat(0x1f3b78), -3.6, 3.6, f + 0.05, f + 1.7, 1.55, 1.65);
-  tb.block(flat(WH.band), -3.6, 3.6, f + 1.66, f + 1.72, 1.45, 1.65);
-  g.add(tb.group());
   var c = document.createElement('canvas');
   c.width = 1024;
-  c.height = 256;
+  c.height = 80;
   var tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   var x = c.getContext('2d');
   x.fillStyle = '#2f56a8';
-  x.fillRect(0, 0, 1024, 256);
-  x.fillStyle = '#f4f2ea';
-  x.fillRect(0, 232, 1024, 24);
+  x.fillRect(0, 0, 1024, 80);
   dir(x);
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   var word = tl('sign.hardware_big');
   x.fillStyle = '#fff';
-  fitFont(x, [word], 940, 150);
-  x.fillText(word, 512, 116, 940);
-  var m = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.6), new THREE.MeshBasicMaterial({ map: tex }));
-  m.position.set(0, 3.1, f + 1.15);
-  g.add(m);
-  root.add(g);
+  fitFont(x, [word], 960, 62);
+  x.fillText(word, 512, 42, 960);
+  var mat = new THREE.MeshBasicMaterial({ map: tex });
+  [-1, 1].forEach(function (sd) {
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.5), mat);
+    m.position.set(sd * 5.4, 0.2, f + 0.153);
+    root.add(m);
+  });
 }
 
 // the pylon by the street, at the shell's spot
@@ -3583,7 +3591,7 @@ function whPylon() {
   g.add(sg);
 }
 
-// the lot: four rows of bays on two aisles, green islands between the pairs with trees and lamps, one crossing to the tower, cart
+// the lot: four rows of bays on two aisles, green islands between the pairs with trees and lamps, one crossing to the entrance, cart
 // corrals on the islands and a pickup lane painted orange at the east end of the first row
 function whLot() {
   var lv = levels(4);
