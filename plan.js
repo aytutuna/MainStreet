@@ -964,42 +964,79 @@ export var SPARE = {};
   delete AREAS[id];
 });
 
-// moves a department with its lot, floor, sign and every piece
-function shift(a, dx, dz) {
-  function X(v) {
-    return Math.round((v + dx) * 1000) / 1000;
-  }
-  function Z(v) {
-    return Math.round((v + dz) * 1000) / 1000;
+// moves a department with its lot, floor, sign and every piece, after turning it a number of quarter turns about the middle of its
+// lot. A turned fixture keeps its face to the room, so a run against the back wall turned once stands against the west wall
+function move(a, dx, dz, quarters) {
+  var q = (quarters || 0) % 4;
+  var c = [1, 0, -1, 0][q];
+  var s = [0, 1, 0, -1][q];
+  var phi = q * Math.PI / 2;
+  var ox = (a.vacant[0] + a.vacant[1]) / 2;
+  var oz = (a.vacant[2] + a.vacant[3]) / 2;
+  function rd(v) {
+    return Math.round(v * 1000) / 1000;
   }
   function pt(p) {
-    return [X(p[0]), Z(p[1])];
+    var x = p[0] - ox;
+    var z = p[1] - oz;
+    return [rd(ox + x * c + z * s + dx), rd(oz - x * s + z * c + dz)];
   }
-  a.cx = X(a.cx);
-  a.cz = Z(a.cz);
-  a.vacant = [X(a.vacant[0]), X(a.vacant[1]), Z(a.vacant[2]), Z(a.vacant[3])];
-  a.sign = [X(a.sign[0]), Z(a.sign[1]), a.sign[2]];
+  function face(f) {
+    if (!q) return f;
+    return rd((typeof f === 'string' ? FACES[f] : f || 0) + phi);
+  }
+  function span(p, r) {
+    var u = pt([p[0], p[2]]);
+    var v = pt([p[1], p[3]]);
+    return [Math.min(u[0], v[0]), Math.max(u[0], v[0]), Math.min(u[1], v[1]), Math.max(u[1], v[1])].concat(r || []);
+  }
+  var sg = pt([a.sign[0], a.sign[1]]);
+  var cc = pt([a.cx, a.cz]);
+  a.cx = cc[0];
+  a.cz = cc[1];
+  a.sign = [sg[0], sg[1], a.sign[2]];
+  a.vacant = span(a.vacant);
   a.floor.forEach(function (f) { f.poly = f.poly.map(pt); });
   a.ups.forEach(function (u) {
     u.piece.forEach(function (p) {
       if (Array.isArray(p)) {
-        p[1] = X(p[1]);
-        p[2] = Z(p[2]);
+        var t = pt([p[1], p[2]]);
+        p[1] = t[0];
+        p[2] = t[1];
+        p[3] = face(p[3]);
       } else if (p.patch) p.patch = p.patch.map(pt);
-      else if (p.box) p.box = [X(p.box[0]), X(p.box[1]), Z(p.box[2]), Z(p.box[3]), p.box[4], p.box[5]];
+      else if (p.box) p.box = span([p.box[0], p.box[1], p.box[2], p.box[3]], [p.box[4], p.box[5]]);
       else if (p.lights) p.lights = p.lights.map(pt);
-      else if (p.staff) p.staff = [X(p.staff[0]), Z(p.staff[1])].concat(p.staff.slice(2));
-      else if (typeof p.x === 'number') {
-        p.x = X(p.x);
-        p.z = Z(p.z);
+      else if (p.staff) {
+        var w = pt([p.staff[0], p.staff[1]]);
+        p.staff = [w[0], w[1], face(p.staff[2])].concat(p.staff.slice(3));
+      } else if (typeof p.x === 'number') {
+        var m = pt([p.x, p.z]);
+        p.x = m[0];
+        p.z = m[1];
+        if (q) p.r = face(p.r || 0);
       }
     });
   });
 }
-shift(AREAS.snacks, 0, -2.8);
-shift(AREAS.toys, 0, 5.2);
-shift(AREAS.tech, 7.7, 10.0);
-shift(AREAS.kitchen, 0, 1.4);
+// the west side holds the departments that stand along a wall, the middle and east what stands in the open
+move(AREAS.frozen, 1.75, 1.85, 1);
+move(AREAS.tech, 9.4, 8.1, 1);
+move(AREAS.kitchen, 0.775, 10.775, 1);
+move(AREAS.toys, 8.15, -3.9, 0);
+// the lots take in the aisle edges, so the floors of neighbours meet
+function grow(a, x0, x1, z0, z1) {
+  a.vacant = [x0, x1, z0, z1];
+  a.floor[0].poly = rbox(x0, x1, z0, z1, 0.5);
+}
+grow(AREAS.pantry, 0.9, 7.5, -8.9, -2.7);
+grow(AREAS.snacks, 0.9, 7.5, -13.2, -8.9);
+grow(AREAS.toys, 0.9, 7.5, -16.4, -13.2);
+grow(AREAS.kitchen, -4.4, -0.9, -9.6, -3.6);
+grow(AREAS.tech, -4.4, -0.9, -15.1, -9.6);
+grow(AREAS.frozen, -4.4, -0.9, -22.2, -15.1);
+// the sign of the electronics lot hangs at its south end, clear of the freezer lot's tag
+AREAS.tech.sign = [-4.0, -11.0, 2.4];
 
 // what stands in the front, the stockroom and outside from the first day: the same entries as an upgrade, plus
 //   { slab: [x0, x1, z0, z1, y, h], c }   paint or paving of one colour
@@ -1039,37 +1076,33 @@ var DECOR = {};
 DECOR.front = cat([
   { patch: rbox(8.1, 10.9, 0.9, 1.95, 0.25), finish: 0x8791ad },
   ['end', 7.5, 0.5, 'b', ['food/lollypop', 'food/candy-bar-wrapper']],
-  // a bank machine by the entrance, and the planters
+  // a bank machine by the entrance
   cab(6.9, 2.0, 0.4, 0.35, 0.6, 0x3c63a8), det(6.72, 7.08, 1.82, 1.84, 0.34, 0.54, 0xbdeaff), det(6.72, 7.08, 1.82, 1.88, 0.26, 0.3, 0x2b2f3d),
-  { m: 'sub/planter', x: -2.9, z: 1.95, k: 0.6 }, { m: 'flora/mk-bush*0.3', x: -2.9, z: 1.95, y: 0.4, flat: 1 },
-  { m: 'sub/planter', x: 2.9, z: 1.95, k: 0.6 }, { m: 'flora/mk-bush*0.3', x: 2.9, z: 1.95, y: 0.4, flat: 1 },
   { m: 'arcade/claw-machine', x: 3.75, z: 2.0, r: Math.PI }, { m: 'pw/VendingMachine_Drink_01', x: 4.35, z: 2.0, r: Math.PI },
-  { m: 'pw/VendingMachine_Snack_01', x: -3.6, z: 2.0, r: Math.PI }, { m: 'arcade/claw-machine', x: -4.25, z: 2.0, r: Math.PI },
   // a floor sign at the entrance
   { m: 'roads/construction-cone', x: 8.3, z: 0.6, k: 0.7 }
 ]);
 
 // the stockroom: z -22.5 to -28.5, the lane for the stockers along z -23.45, dock doors in the north wall
-var DOCKS = [-6.5, -0.5, 4.5, 10.5];
+var DOCKS = [-2.5, 2.5, 6.5, 10.5];
 DECOR.stock = cat(
-  [{ slab: [-8.5, 14.5, -22.9, -22.82], c: 0xf2c230 }, { slab: [-8.5, 14.5, -24.1, -24.02], c: 0xf2c230 }],
+  [{ slab: [-4.1, 14.5, -22.9, -22.82], c: 0xf2c230 }, { slab: [-4.1, 14.5, -24.1, -24.02], c: 0xf2c230 }],
   DOCKS.map(function (d) { return { slab: [d - 1.3, d + 1.3, -27.6, -27.54], c: 0xf2c230 }; }),
   DOCKS.map(function (d) { return { slab: [d - 1.3, d - 1.24, -28.2, -27.6], c: 0xf2c230 }; }),
   DOCKS.map(function (d) { return { slab: [d + 1.24, d + 1.3, -28.2, -27.6], c: 0xf2c230 }; }),
   DOCKS.map(function (d, i) { return bd('board.dock|' + (i + 1), d, -28.17, 0.8, 0.2, 0.84); }),
-  [bd('board.receiving', 2.0, -28.17, 1.6, 0.36, 0.6), bd('board.employees_only', -8.1, -28.17, 1.2, 0.3, 0.6)],
+  [bd('board.receiving', 0, -28.17, 1.6, 0.36, 0.6), bd('board.employees_only', 8.5, -28.17, 1.2, 0.3, 0.6)],
   // loads waiting between the docks, a jack or a cart at each dock, roll cages by the west wall and drums on the east side
-  [pw('PalletLoad_Cases_01', -4.3, -26.3, 0.1, { spots: 0 }), pw('PalletLoad_Water_01', -3.5, -26.3, -0.1, { spots: 0 }), pw('PalletLoad_Cases_01', 1.2, -26.4, 0.05, { spots: 0 }),
-    pw('PalletLoad_Water_01', 2.0, -26.4, 0, { spots: 0 }), pw('PalletLoad_Cases_01', 2.8, -26.4, -0.1, { spots: 0 }), pw('PalletLoad_Water_01', 7.0, -26.4, 0.1, { spots: 0 }),
-    pw('PalletLoad_Cases_01', 8.2, -26.3, 0, { spots: 0 })],
-  [pw('PalletJack_01', -4.9, -25.4, 0.3, { spots: 0 }), pw('UBoat_Cart_01', 1.6, -25.2, -0.2, { spots: 0 }), pw('FlatCart_15', 6.3, -25.3, 0.1, { spots: 0 }),
-    pw('PalletJack_01', 9.4, -26.0, -0.4, { spots: 0 }), pw('RollCage_Loaded_01', -8.1, -25.6, 0.2, { spots: 0 }), pw('RollCage_01', -8.0, -26.5, -0.3, { spots: 0 }),
-    pw('JanitorCart_01', -8.2, -24.4, 0, { spots: 0 }), pw('FloorScrubber_01', 14.0, -24.15, Math.PI, { spots: 0 })],
+  [pw('PalletLoad_Cases_01', -0.7, -26.3, 0.1, { spots: 0 }), pw('PalletLoad_Water_01', 4.5, -26.4, 0.05, { spots: 0 }), pw('PalletLoad_Cases_01', 8.0, -26.4, -0.1, { spots: 0 }),
+    pw('PalletLoad_Water_01', 8.9, -26.3, 0.1, { spots: 0 })],
+  [pw('PalletJack_01', -3.5, -25.4, 0.3, { spots: 0 }), pw('UBoat_Cart_01', 4.4, -25.2, -0.2, { spots: 0 }), pw('FlatCart_15', 1.5, -25.0, 0.1, { spots: 0 }),
+    pw('PalletJack_01', 9.4, -25.0, -0.4, { spots: 0 }), pw('RollCage_Loaded_01', 12.9, -23.6, 0.2, { spots: 0 }), pw('RollCage_01', 13.5, -23.5, -0.3, { spots: 0 }),
+    pw('JanitorCart_01', -3.8, -24.4, 0, { spots: 0 }), pw('FloorScrubber_01', 14.0, -24.15, Math.PI, { spots: 0 })],
   [{ m: 'surv/barrel', x: 11.9, z: -25.6 }, { m: 'surv/barrel', x: 12.3, z: -25.6 }, { m: 'surv/barrel', x: 12.1, z: -25.25 }, { m: 'surv/barrel', x: 12.5, z: -25.25 }],
   // a forklift: body, counterweight, cage, mast and forks
-  [hi(-2.65, -2.15, -26.9, -26.3, 0.06, 0.3, 0xf2c230), hi(-2.65, -2.15, -27.1, -26.9, 0.06, 0.36, 0x3a3d4a), hi(-2.65, -2.15, -26.75, -26.45, 0.55, 0.58, 0x3a3d4a),
-    hi(-2.64, -2.61, -26.7, -26.5, 0.3, 0.55, 0x3a3d4a), hi(-2.19, -2.16, -26.7, -26.5, 0.3, 0.55, 0x3a3d4a),
-    hi(-2.6, -2.2, -26.28, -26.23, 0.06, 0.7, 0x50566a), hi(-2.58, -2.52, -26.25, -25.8, 0.06, 0.1, 0x8d93a6), hi(-2.28, -2.22, -26.25, -25.8, 0.06, 0.1, 0x8d93a6)],
+  [hi(0.55, 1.05, -26.9, -26.3, 0.06, 0.3, 0xf2c230), hi(0.55, 1.05, -27.1, -26.9, 0.06, 0.36, 0x3a3d4a), hi(0.55, 1.05, -26.75, -26.45, 0.55, 0.58, 0x3a3d4a),
+    hi(0.56, 0.59, -26.7, -26.5, 0.3, 0.55, 0x3a3d4a), hi(1.01, 1.04, -26.7, -26.5, 0.3, 0.55, 0x3a3d4a),
+    hi(0.6, 1.0, -26.28, -26.23, 0.06, 0.7, 0x50566a), hi(0.62, 0.68, -26.25, -25.8, 0.06, 0.1, 0x8d93a6), hi(0.92, 0.98, -26.25, -25.8, 0.06, 0.1, 0x8d93a6)],
   // bales and bins by the baler
   [pw('CardboardBale_01', 11.55, -27.0, 's', { spots: 0, on: [['pw/CardboardBale_01', 0, 0, 0, 0.5]] }), pw('CardboardBale_01', 11.55, -26.2, 's', { spots: 0 }),
     cab(14.3, -27.3, 0.4, 0.4, 0.45, 0x3f7a4a), cab(14.3, -27.9, 0.4, 0.4, 0.45, 0x3c63a8)]
@@ -1077,17 +1110,17 @@ DECOR.stock = cat(
 
 // cart corrals on the apron
 DECOR.side = cat(
-  carts(-6.7, 3.35), carts(5.9, 3.35), carts(-16.4, 3.35), carts(13.2, 3.35)
+  carts(-2.5, 3.35), carts(5.9, 3.35), carts(-11.6, 3.35), carts(13.2, 3.35)
 );
 
 // the apron in front of the glass (z 2.8 to 4), the near sidewalk and street, the service road and the yard
 DECOR.out = cat(
-  [{ m: 'furn/bench', x: -14.2, z: 3.15, k: 1.5 }, { m: 'furn/bench', x: 12.6, z: 3.15, k: 1.5 }, { m: 'furn/bench', x: -3.7, z: 3.15, k: 1.5 },
+  [{ m: 'furn/bench', x: -11.0, z: 3.15, k: 1.5 }, { m: 'furn/bench', x: 12.6, z: 3.15, k: 1.5 }, { m: 'furn/bench', x: -1.4, z: 3.15, k: 1.5 },
     { m: 'furn/bench', x: 3.7, z: 3.15, k: 1.5 }],
   [-2.4, 2.4, 16.4].map(function (x, i) { return { m: 'sub/planter', x: x, z: 3.45, k: 0.55, flat: 1 }; }),
   [-2.4, 2.4, 16.4].map(function (x, i) { return { m: 'flora/mk-bush*0.2', x: x, z: 3.45, y: 0.3, flat: 1 }; }),
-  [-4.9, 4.9, -8.6, 12.7].map(function (x) { return pw('TrashCan_Outdoor_01', x, 3.2, 's', { spots: 0 }); }),
-  [pw('PropaneCage_01', -10.0, 3.35, 's', { spots: 0 }), pw('IceChest_Outdoor_01', 11.7, 3.35, 's', { spots: 0 })],
+  [-3.6, 4.9, -6.6, 12.7].map(function (x) { return pw('TrashCan_Outdoor_01', x, 3.2, 's', { spots: 0 }); }),
+  [pw('PropaneCage_01', -5.4, 3.35, 's', { spots: 0 }), pw('IceChest_Outdoor_01', 11.7, 3.35, 's', { spots: 0 })],
   [7.8, 11.2].map(function (x) { return pw('BollardCover_01', x, 3.85, 's', { spots: 0 }); }),
   // the bus shelter, a hydrant, a mailbox and bins on the near sidewalk, hedges along the far one
   [hi(-23.0, -21.0, 9.65, 10.35, 0.8, 0.84, 0x50566a), hi(-23.0, -22.96, 9.65, 9.69, 0, 0.8, 0x50566a), hi(-21.04, -21.0, 9.65, 9.69, 0, 0.8, 0x50566a),
@@ -1105,19 +1138,19 @@ DECOR.out = cat(
   [{ slab: [23.15, 23.2, -38, 9.5, 0.02, 0.01], c: 0xf4f2ea }, { slab: [26.3, 26.35, -38, 9.5, 0.02, 0.01], c: 0xf4f2ea }],
   DOCKS.map(function (d) { return { slab: [d - 1.2, d - 1.15, -38, -29.5, 0.02, 0.01], c: 0xf4f2ea }; }),
   DOCKS.map(function (d) { return { slab: [d + 1.15, d + 1.2, -38, -29.5, 0.02, 0.01], c: 0xf4f2ea }; }),
-  [[22.9, 4, 0], [22.9, -10, 0], [22.9, -24, 0], [-10, -39.2, Math.PI], [0, -39.2, Math.PI], [12, -39.2, Math.PI]].map(function (q) {
+  [[22.9, 4, 0], [22.9, -10, 0], [22.9, -24, 0], [-6, -39.2, Math.PI], [0, -39.2, Math.PI], [12, -39.2, Math.PI]].map(function (q) {
     return { lamp: 'roads/light-curved', x: q[0], z: q[1], r: q[2] };
   }),
   // the yard: staff cars, a fenced pallet cage and bins
-  [{ m: 'car/sedan', x: -10, z: -36.2, r: Math.PI }, { m: 'car/hatchback-sports', x: -8.6, z: -36.2, r: Math.PI }, { m: 'car/suv', x: -7.2, z: -36.2, r: Math.PI },
-    { m: 'car/van', x: -5.8, z: -36.2, r: Math.PI }],
+  [{ m: 'car/sedan', x: -7.4, z: -36.2, r: Math.PI }, { m: 'car/hatchback-sports', x: -6, z: -36.2, r: Math.PI }, { m: 'car/suv', x: -4.6, z: -36.2, r: Math.PI },
+    { m: 'car/van', x: -3.2, z: -36.2, r: Math.PI }],
   line(7, 14.5, -31.2, 1.0, 0, function (x, z) { return { m: 'forest/fence', x: x, z: z, flat: 1 }; }),
   line(7, 14.5, -35.2, 1.0, 0, function (x, z) { return { m: 'forest/fence', x: x, z: z, flat: 1 }; }),
   line(3, 14.0, -31.9, 0, 1.0, function (x, z) { return { m: 'forest/fence', x: x, z: z, r: Math.PI / 2, flat: 1 }; }),
   line(3, 21.0, -31.9, 0, 1.0, function (x, z) { return { m: 'forest/fence', x: x, z: z, r: Math.PI / 2, flat: 1 }; }),
   [['stock', 15.6, -32.4, 's', 'boxes'], ['stock', 16.5, -32.4, 's', 'boxes'], ['stock', 18.5, -33.0, 's', 'boxes'], ['stock', 19.6, -34.2, 's', 'boxes'],
     ['stock', 15.8, -34.2, 's', 'boxes']],
-  [cab(-11.4, -31.4, 0.7, 0.45, 0.45, 0x3f7a4a), cab(-11.4, -32.1, 0.7, 0.45, 0.45, 0x3c63a8), cab(-11.4, -32.8, 0.7, 0.45, 0.45, 0x8d93a6)]
+  [cab(-6.8, -31.4, 0.7, 0.45, 0.45, 0x3f7a4a), cab(-6.8, -32.1, 0.7, 0.45, 0.45, 0x3c63a8), cab(-6.8, -32.8, 0.7, 0.45, 0.45, 0x8d93a6)]
 );
 
 // The east wing: four rooms along the east wall, x 15.3 to 21.5 inside, the store's wall at x 15 and the wing's own at
@@ -1270,22 +1303,23 @@ export var PLAN = {
   home: { x: 10.5, z: -4.5 },
   // the sales floor, the stockroom behind it, stock doors in the wall between and dock doors in the north wall
   // views of their own for the places whose whole-width pick would frame too much: x, z and the width to fit
-  frames: { dock: [3, -25.3, 15], taxi: [0, 11, 15] },
+  frames: { dock: [5.2, -25.3, 15], taxi: [0, 11, 9] },
   // the west wall, and the sales floor and stockroom it closes (a plan without west is as wide on the west as on the east)
-  west: -9, hall: [-9, 15, -22.5, 2.5], stock: [-9, 15, -28.5, -22.5],
+  west: -4.6, hall: [-4.6, 15, -22.5, 2.5], stock: [-4.6, 15, -28.5, -22.5],
   doors: [-0.5, 8.5], docks: DOCKS,
   // the entrance in the glass front, with a basket stack and a greeter just inside
   entrances: [{ x: 9.5, w: 3, name: 'sign.grocery', basket: [8.35, 1.8], greeter: [7.75, 1.75, Math.PI / 2] }],
   // the checkout bank runs from bank.x, its counters on bank.z; shoppers cross the front aisle at cross
-  bank: { x: -6.75, z: 0.5, cross: -2.3, exit: 1.3, span: 6.4 },
+  bank: { x: -4.2, z: 0.5, cross: -2.3, exit: 1.3, span: 6.0 },
+  tillW: { lane: 1.6, self: 1.1 },
   // what each Checkouts level adds besides tills: [level, model, x, z, turn], carts as a row of five
-  front: [[2, 'carts', -6.2, 1.9], [2, 'carts', -2.5, 1.9], [2, 'carts', 5.0, 1.9], [2, 'carts', 11.6, 1.9],
+  front: [[2, 'carts', -2.0, 1.9], [2, 'carts', 2.0, 1.9], [2, 'carts', 5.0, 1.9], [2, 'carts', 11.6, 1.9],
     [4, 'pw/TrashRecycle_Station_01', 13.4, 2.1, Math.PI], [4, 'pw/TrashRecycle_Station_01', 14.0, 2.1, Math.PI],
-    [8, 'pw/VendingMachine_Drink_01', -8.7, 1.95, Math.PI], [8, 'pw/VendingMachine_Snack_01', -8.15, 1.95, Math.PI], [8, 'pw/VendingMachine_Drink_01', -7.6, 1.95, Math.PI],
-    [8, 'pw/NewspaperRack_01', -6.9, 1.95, Math.PI], [10, 'pw/DiningBench_01', 0, 1.95, Math.PI], [10, 'pw/Planter_Tall_01', -0.9, 1.95, 0], [10, 'pw/Planter_Tall_01', 0.9, 1.95, 0]],
+    [8, 'pw/VendingMachine_Drink_01', -4.1, 1.95, Math.PI], [8, 'pw/VendingMachine_Snack_01', -3.55, 1.95, Math.PI], [8, 'pw/VendingMachine_Drink_01', -3.0, 1.95, Math.PI],
+    [8, 'pw/NewspaperRack_01', -2.45, 1.95, Math.PI], [10, 'pw/DiningBench_01', 0.2, 1.95, Math.PI], [10, 'pw/Planter_Tall_01', -0.5, 1.95, 0], [10, 'pw/Planter_Tall_01', 0.9, 1.95, 0]],
   desk: { x: 11.55, z: 0.9, n: 2 },
   // the stockroom: where stockers wait, by the stock doors
-  idle: [0.7, -7, 8.5, -8, -1.7, 7, -5, 10].map(function (x) { return [x, -23.8]; }),
+  idle: [0.7, 3.2, 8.5, -3, -1.7, 7, 5.5, 10].map(function (x) { return [x, -23.8]; }),
   decor: DECOR,
   wing: WING,
   areas: AREAS,
@@ -1372,7 +1406,7 @@ export var NATURE = {
 // The building and its site, which a store type draws round its interior (see the note above PLAN in store.js for every
 // field). Positions are world coordinates. The street across the front, the houses beyond it and the country are shared
 // by every type; the building, its lot, the yard behind it and the scenery round them belong to the plan.
-var GX = -1.5;
+var GX = 2.9;
 export var SHELL = {
   kind: 'box',
   // the glass front, the wall between the sales floor and the stockroom, the half width of the building, the east wing's
@@ -1385,39 +1419,38 @@ export var SHELL = {
   // (the doorway into the wing)
   // the doorway into the wing shoppers carry nothing through: the spot outside it and the spot just inside
   wingDoor: { out: [14.2, 1], in: [15.6, 1] },
-  nav: { grid: [-9.5, -22.5, 128, 100], walls: [[-10, -8.7, -23, 3], [14.7, 15.3, -23, 3], [21.5, 22.4, -23, 3]], back: [-10, 16, 16.5], front: [-10, 17.5, 22.4], gaps: [[14.3, 15.9, 0.55, 1.45]] },
+  nav: { grid: [-5.1, -22.5, 111, 100], walls: [[-5.6, -4.3, -23, 3], [14.7, 15.3, -23, 3], [21.5, 22.4, -23, 3]], back: [-5.6, 16, 16.5], front: [-5.6, 17.5, 22.4], gaps: [[14.3, 15.9, 0.55, 1.45]] },
   // the lot between the front and the sidewalk: its z range, the walkways' x, the aisle behind the bays, the drives' x,
   // the service road's x, where the drives and the service road meet the street, and the yard line trucks turn on
-  lot: [4, 9.6], lotX: [-17, 17], walks: [9.5], aisle: 6.8, drive: 18, road: 24.8, curb: 10.2, yard: -37,
+  lot: [4, 9.6], lotX: [-12.5, 17], walks: [9.5], aisle: 6.8, drive: 18, exit: -13.2, road: 24.8, curb: 10.2, yard: -37,
   // the taxi stand and the bus stop on the street, where the stand's, the lot's and the dock's tags and framing sit
   stand: 0, busX: 6.5,
-  spots: { lot: [0, 6.8], taxi: [0, 10], dock: [3, -25] },
-  tags: { hall: [3, 1.3, 1.0], lot: [-4, 0.8, 6.8], taxi: [0, 1.2, 10.2], dock: [3, 1.0, -25.5] },
+  spots: { lot: [0, 6.8], taxi: [0, 10], dock: [5.2, -25] },
+  tags: { hall: [5.2, 1.3, 1.0], lot: [-4, 0.8, 6.8], taxi: [0, 1.2, 10.2], dock: [5.2, 1.0, -25.5] },
   // the yard beside the building where a garden, patio or bay stands: its rectangle, the gate's x, the till and the lane
   // shoppers walk up to the gate
   garden: { rect: [-12.75 + GX, -7.8 + GX, -2.1, 2.86], gate: -10.475 + GX, till: [-9.2 + GX, 3.4], lane: -11.6 + GX },
   // the camera: what the middle of the view may reach, how far in and out it goes, the width the whole-store view fits, how
   // far it turns (everything faces the doors, so no more than an eighth either way), and the sun's target, place and shadow box
-  bounds: [-24, 32, -42, 16], zoom: [8, 80], fit: 32, turn: Math.PI / 4,
+  bounds: [-18, 32, -42, 16], zoom: [8, 80], fit: 28, turn: Math.PI / 4,
   light: { target: [0, -9], at: [-19, 23, 9], box: [-28, 28, 29, -29] },
   // the grass round the building: zones scattered with trees, bushes, flowers and rocks, and spots left bare
   nature: {
     zones: [
       // the lawns at the front corners, either side of the lot's drives
       { r: [19.2, 22.7, 4.3, 9.4], tr: ['col', 'oak'], t: 3, b: 11, g: 12, f: 8, k: 1.5 },
-      { r: [-22.4, -19.2, 3.3, 9.4], tr: ['col', 'oak'], t: 3, b: 11, g: 12, f: 8, k: 1.5 },
+      { r: [-27.3, -12.9, 3.3, 9.4], tr: ['col', 'oak'], t: 18, b: 34, g: 10, f: 8, k: 1.2 },
       { r: [17.2, 19.2, 4.3, 6.0], tr: [], t: 0, b: 12, g: 12, f: 8, k: 0 },
-      { r: [-19.2, -17.2, 4.3, 6.0], tr: [], t: 0, b: 12, g: 12, f: 8, k: 0 },
-      // along the west side, round the garden center and the tire bay
-      { r: [-27.3, -9.9, -22.4, -3.1], tr: ['oak', 'lol', 'pine'], t: 8, b: 16, g: 6, f: 6, k: 1 },
-      { r: [-22.4, -14.7, -2.5, 3.1], tr: [], t: 0, b: 12, g: 10, f: 8, k: 0 },
-      { r: [-22.4, -9.9, -28.5, -22.4], tr: ['pine', 'oak'], t: 4, b: 0, g: 0, f: 0, k: 0 },
-      { r: [-27.3, -13.2, -40.5, -28.9], tr: ['pine', 'col'], t: 4, b: 0, g: 0, f: 0, k: 0 },
+      // along the west side, round the garden center
+      { r: [-27.3, -5.4, -22.4, -3.1], tr: ['oak', 'lol', 'pine', 'col'], t: 24, b: 44, g: 10, f: 8, k: 1.2 },
+      { r: [-27.3, -10.3, -2.5, 3.1], tr: ['oak', 'lol'], t: 20, b: 34, g: 10, f: 8, k: 1.2 },
+      { r: [-27.3, -5.4, -28.5, -22.4], tr: ['pine', 'oak', 'col'], t: 22, b: 30, g: 6, f: 4, k: 1.2 },
+      { r: [-27.3, -8.7, -40.5, -28.9], tr: ['pine', 'col', 'oak'], t: 20, b: 20, g: 0, f: 0, k: 1 },
       // between the wing's hedge and the service road
       { r: [22.0, 22.35, -28, 2.2], tr: [], t: 0, b: 0, g: 20, f: 40, k: 0 }
     ],
     // the garden center and the pylon sign by the street
-    clear: [[-14.7, -9, -2.5, 3.1], [20.4, 22.1, 8.0, 9.6]]
+    clear: [[-9.9, -4.6, -2.5, 3.1], [20.4, 22.1, 8.0, 9.6]]
   }
 };
 SHELL.decor = { out: DECOR.out, stock: DECOR.stock };
