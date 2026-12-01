@@ -3647,17 +3647,17 @@ function whLot() {
       lv[il].slab(green, r[0] + 0.1, r[1] - 0.1, isle + 0.05, isle + 0.95, 0.11, 0.02);
     });
   }
-  for (var ix = X0 + 3; ix < X1 - 1; ix += 5.5) {
+  for (var ix = X0 + 3.5; ix < X1 - 1; ix += 5.5) {
     if (Math.abs(ix - wk) < 3) continue;
-    for (var tl3 = 3; tl3 <= 4; tl3++) lv[tl3].add('nature/tree_small', ix, isle + 0.5, ix, 0.1);
+    for (var tl3 = 3; tl3 <= 4; tl3++) lv[tl3].add('flora/sn-stylised-tree-8*0.42', ix, isle + 0.5, ix, 0.1);
   }
   [-1, 1].forEach(function (sd) {
     for (var cl = 2; cl <= 4; cl++) {
-      lv[cl].add('pw/CartCorral_Outdoor_30', wk + sd * 3.6, isle + 0.5, Math.PI / 2, 0.1);
-      lv[cl].add('pw/ShoppingCart_Nested_3_01', wk + sd * 3.6, isle + 0.5, 0, 0.1);
+      lv[cl].add('pw/CartCorral_Outdoor_30*1.5', wk + sd * 2.9, isle + 0.5, 0, 0.1);
+      lv[cl].add('pw/ShoppingCart_Nested_3_01*1.5', wk + sd * 2.9, isle + 0.5, Math.PI / 2, 0.1);
     }
   });
-  [-19, -10, 10, 19].forEach(function (lx) { for (var u = 4; u <= 4; u++) lamp(lv[u], 'roads/light-square', lx, isle + 0.5, Math.PI); });
+  [-19, -8, 8, 19].forEach(function (lx) { for (var u = 4; u <= 4; u++) lamp(lv[u], 'roads/light-square', lx, isle + 0.5, Math.PI); });
   [-21, -7, 7, 21].forEach(function (lx) { for (var u = 1; u <= 4; u++) lamp(lv[u], 'roads/light-square', lx, z0 - 0.1, Math.PI); });
   for (var hu = 1; hu <= 4; hu++) {
     [-4.6, 4.6].forEach(function (hx) {

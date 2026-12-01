@@ -825,5 +825,6 @@ export var HARDWARE = Object.assign({}, PLAN, {
   bankFloor: 0x5a5f69,
   carry: { bag: ['pw/SM_ToolBag_01*1.4', 0.03], basket: ['pw/SM_Tote_Lidded_01*0.8', 0.07], plant: ['pw/SM_Tire_01*0.8', 0.12] },
   models: ['pw/SM_GarageCab_Base_Door_10', 'pw/SM_GarageCab_Top_20', 'pw/SM_GarageCab_Top_10', 'pw/Register_Classic_01', 'pw/SM_ToolBag_01', 'pw/SM_Tote_Lidded_01', 'pw/SM_Tire_01',
-    'pw/Tire_Stack_01', 'car/sedan', 'roads/construction-cone', 'flora/mk-pine-1-lo*0.4', 'flora/mk-pine-2-lo*0.4', 'flora/mk-pine-3-lo*0.4']
+    'pw/Tire_Stack_01', 'car/sedan', 'roads/construction-cone', 'flora/mk-pine-1-lo*0.4', 'flora/mk-pine-2-lo*0.4', 'flora/mk-pine-3-lo*0.4',
+    'flora/sn-stylised-tree-8*0.42', 'pw/CartCorral_Outdoor_30*1.5', 'pw/ShoppingCart_Nested_3_01*1.5']
 });

@@ -162,10 +162,20 @@ function hang(ref, x, z, r, y, k) {
 }
 // a run of n exhaust hoods along the back wall from x0, 1.2 m of canopy each at the same size in every kitchen; they cover
 // the cooking line only, so the wall fixtures beside it stay in view
-function hoods(name, x0, n) {
+function hoods(name, x0, n, link) {
   var list = [nm(name)];
   for (var i = 0; i < n; i++) list.push(hang('SM_Hood_Canopy_20', x0 + (i + 0.5) * 1.2, BACK + 0.15, 0, 1.0, 1.19));
-  return up.apply(null, list);
+  return up.apply(null, list.concat(link || []));
+}
+// the same canopy as a plain steel box across the stretch of wall between two hood runs, so the line is one hood from the
+// grill to the fryers; the clock and boards of those kitchens hang on its front
+function canopy(x0, x1) {
+  var m = (x0 + x1) / 2;
+  return [{ box: [x0, x1, BACK + 0.15, HOODF, 1.0, 1.35], c: 0xb4b7ba, flat: 1 },
+    { box: [m - 0.15, m + 0.15, BACK + 0.3, BACK + 0.6, 1.35, 1.37], c: 0x2a2c30, flat: 1 }];
+}
+function onHood(name, ref, x, y) {
+  return put(name, ref, x, HOODF + 0.03, 's', { spots: 0, y: y });
 }
 // something hung on the back wall just above the equipment standing against it; the wall is 0.95 high
 function wall(name, ref, x, y) {
@@ -195,6 +205,7 @@ var AREAS = {};
 // where the kitchens start and end, the back line against the wall, the island row, the cook's aisle and the floor edge
 var KX = [-6.2, -2.1, 2.0, 6.15, 9.85];
 var BACK = -9.85;
+var HOODF = BACK + 0.88;
 var ISL = -8.2;
 var AIS = -9.0;
 var BOT = -7.1;
@@ -208,8 +219,8 @@ var gl0 = strip('s', BACK, 0, [
   ['Four burner range', 'SM_Range_Com_4Burner_Griddle_10', { s: 0 }],
   ['Stock pot range', 'SM_StockPotRange_05', { s: 0 }],
   ['Tilting skillet', 'SM_Skillet_Tilting_10', { s: 0 }]
-], { span: [gx + 0.05, KX[1] - 0.6] });
-gl0.splice(5, 0, hoods('Exhaust hood', gx + 0.05, 3));
+], { span: [gx + 0.05, -3.5] });
+gl0.splice(5, 0, hoods('Exhaust hood', gx + 0.05, 3, canopy(gx + 3.65, KX[1] + 0.05)));
 var gl1 = strip('s', ISL, 0, [
   ['Pass table', 'SM_WorkTable_15', { top: [['SM_PassShelf_HeatLamp_15']] }],
   ['Burger plates', 'SM_WorkTable_10', { on: [['pw/SM_Plate_Burger_01', -0.11, 0], ['pw/SM_Plate_Burger_01', 0.11, 0]] }],
@@ -239,8 +250,8 @@ AREAS.grill = {
     gl2,
     [put('Grill mat', 'SM_Mat_AntiFatigue_01', gx + 0.55, AIS, 's', { spots: 0 }), board('Grill menu', 'board.d_grill', gx + 3.4, BOT + 0.05, 1.1, 0.95), lights([[gx + 0.5, AIS], [gx + 2.1, AIS]]),
       put('Kitchen mats', 'SM_Mat_AntiFatigue_01', gx + 1.6, AIS, 's', { spots: 0 }), gGold],
-    [wall('Wall clock', 'WallClock_Kitchen_01', -2.46, 0.56), wall('First aid box', 'FirstAid_Box_Wall_01', -2.24, 0.56),
-      up(nm('Wall menu board'), hang('Menu_Board_Wall_01', -2.33, BACK + 0.04, 0, 0.74, 0.55)),
+    [onHood('Wall clock', 'WallClock_Kitchen_01', -2.43, 1.03), onHood('First aid box', 'FirstAid_Box_Wall_01', -2.2, 1.03),
+      up(nm('Wall menu board'), hang('Menu_Board_Wall_01', -3.1, HOODF + 0.045, 0, 1.08, 0.55)),
       put('Anti-fatigue mats', 'SM_Mat_AntiFatigue_01', gx + 3.0, AIS, 's', { spots: 0 })],
     [staff('Grill cook', gx + 2.65, AIS, 'n'), HELP]
   ])
@@ -255,8 +266,8 @@ var pz0 = strip('s', BACK, 0, [
   ['Sheet pan rack', 'SM_SheetPanRack_01', { s: 0 }],
   ['Flour sacks', 'SM_Sack_Stack_01', { s: 0 }],
   ['Dough bench', 'SM_WorkTable_Backsplash_15', { s: 0, on: [['pw/SM_CuttingBoard_Com_01', 0, 0]] }]
-], { span: [px + 0.05, KX[2] - 0.05] });
-pz0.splice(5, 0, hoods('Oven hood', px + 0.05, 2));
+], { span: [px + 0.05, 1.09] });
+pz0.splice(5, 0, hoods('Oven hood', px + 0.05, 2, canopy(px + 2.45, KX[2] + 0.14)));
 var pz1 = strip('s', ISL, 0, [
   ['Pizza prep table', 'SM_PrepTable_Pizza_20', { on: [['pw/SM_Pizza_Whole_01', -0.25, 0], ['pw/SM_Pizza_Whole_01', 0.25, 0]] }],
   ['Peel and pizzas', 'SM_WorkTable_10', { on: [['pw/SM_Pizza_Peel_01', -0.1, 0, 0.5], ['pw/SM_Pizza_Whole_01', 0.1, 0]] }],
@@ -285,7 +296,7 @@ AREAS.pizza = {
     pz2,
     [put('Anti-fatigue mats', 'SM_Mat_AntiFatigue_01', px + 0.5, AIS, 's', { spots: 0 }), board('Pizza menu', 'board.d_pizza', px + 0.9, BOT + 0.05, 1.1, 0.95), lights([[px + 1.9, AIS], [px + 2.7, AIS]]),
       up(nm('Oven lights'), hang('SM_Light_Heat_Bulb_Cord_01', px + 0.7, AIS - 0.2, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', px + 1.7, AIS - 0.2, 0, 1.2)), pGold],
-    [wall('Wall clock', 'WallClock_Kitchen_01', 1.08, 0.7), wall('Time clock', 'TimeClock_Wall_01', 0.88, 0.36), wall('Wall menu board', 'Menu_Board_Wall_01', 1.58, 0.58),
+    [onHood('Wall clock', 'WallClock_Kitchen_01', 1.08, 1.03), onHood('Time clock', 'TimeClock_Wall_01', 0.78, 1.0), up(nm('Wall menu board'), hang('Menu_Board_Wall_01', 1.58, HOODF + 0.045, 0, 1.08, 0.55)),
       put('Kitchen mats', 'SM_Mat_AntiFatigue_01', px + 2.5, AIS, 's', { spots: 0 })],
     [staff('Pizza maker', px + 2.0, AIS, 'n'), HELP]
   ])
@@ -756,9 +767,9 @@ export var DINER = Object.assign({}, PLAN, {
   plainLanes: true,
   hall: [-10, 10, -10, -0.5],
   stock: [-5, 5, -14.5, -10],
-  doors: [1.65],
+  doors: [-3.07, 1.55],
   docks: [3.5, 3.5, 3.5, 3.5],
-  idle: [[-4.4, -10.3], [-3.2, -10.45], [-1.9, -10.3], [-0.6, -10.45], [0.3, -10.3], [3.0, -10.45], [3.9, -10.3], [4.6, -10.45]],
+  idle: [[-4.4, -10.3], [-3.8, -10.45], [-1.9, -10.3], [-0.6, -10.45], [0.3, -10.3], [3.0, -10.45], [3.9, -10.3], [4.6, -10.45]],
   bank: { x: -6.2, z: -4.2, cross: -6.8, exit: -3.4, span: 5.6 },
   tillW: { lane: 1.6, self: 1.1 },
   desk: { x: 8.1, z: -1.0, n: 2 },
