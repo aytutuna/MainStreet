@@ -2563,7 +2563,7 @@ function sheen(f) {
 function boxShell() {
   var tire = PLAN.tireBay;
   var walls = buildWalls({ root: root, renderer: renderer, back: SH.back, sb: SH.sb, front: SH.front, edge: SH.edge, west: westX(), wing: SH.wing, tire: tire,
-    docks: PLAN.docks, doors: PLAN.doors, entrances: PLAN.entrances });
+    docks: PLAN.docks, doors: PLAN.doors, entrances: PLAN.entrances, wingDoors: SH.wingDoor.rest ? [SH.wingDoor.in[1], SH.wingDoor.rest.in[1]] : null });
   lookG.wall.push.apply(lookG.wall, walls.wall);
   lookG.trim.push.apply(lookG.trim, walls.trim);
   wallsLit = walls;
@@ -3098,9 +3098,15 @@ function buildWing() {
   if (SH.wingDoor.bar !== false && SH.nav.gaps.length) {
     var dw = new THREE.Group();
     var lb = new Batch();
-    var dz = SH.wingDoor.in[1];
-    lb.block(flat(0x7f8597), SH.edge - 0.3, SH.edge + 0.3, dz - 0.5, dz + 0.5, 0.82, 1.0);
-    dw.add(lb.group(), boardFace({ text: PLAN.wingBoard || 'board.service_restrooms', x: SH.edge - 0.32, z: dz, y: 0.9, w: 1.1, h: 0.3, r: -Math.PI / 2 }));
+    var doors = [[SH.wingDoor.in[1], PLAN.wingBoard || 'board.service_restrooms']];
+    if (SH.wingDoor.rest) doors = [[SH.wingDoor.in[1], caps(PL.serv.name)], [SH.wingDoor.rest.in[1], caps(PL.rest.name)]];
+    doors.forEach(function (d) {
+      lb.block(flat(0x7f8597), SH.edge - 0.3, SH.edge + 0.3, d[0] - 0.5, d[0] + 0.5, 0.82, 1.0);
+    });
+    dw.add(lb.group());
+    doors.forEach(function (d) {
+      dw.add(boardFace({ text: d[1], x: SH.edge - 0.32, z: d[0], y: 0.9, w: 1.1, h: 0.3, r: -Math.PI / 2 }));
+    });
     root.add(dw);
   }
   wingIds().forEach(function (id) {
@@ -6236,13 +6242,13 @@ function roomVisit(pts) {
   if (Math.random() > 0.25) return;
   var spots = [];
   ['serv', 'rest'].forEach(function (id) {
-    if (PLAN.wing[id]) PLAN.wing[id].visit.forEach(function (v) { if (placeHas(id, v[3])) spots.push(v); });
+    if (PLAN.wing[id]) PLAN.wing[id].visit.forEach(function (v) { if (placeHas(id, v[3])) spots.push(v.concat([id])); });
   });
   if (!spots.length) return;
   var v = spots[Math.floor(Math.random() * spots.length)];
   var n = pts.length;
   // the basket stays outside: it goes down at the doorway and comes back up when the shopper is out again
-  var wd = SH.wingDoor;
+  var wd = SH.wingDoor[v[4]] || SH.wingDoor;
   if (!walkTo(pts, wd.out[0], wd.out[1])) return;
   pts.push({ x: wd.in[0], z: wd.in[1], drop: true });
   if (!walkTo(pts, v[0], v[1])) {

@@ -263,7 +263,7 @@ export function buildWalls(o) {
     });
   }
 
-  wall('east', o.back, o.front, [[1.0, 1]], false);
+  wall('east', o.back, o.front, (o.wingDoors || [1.0]).map(function (z) { return [z, 1]; }), false);
   wall('east', o.sb, o.back, [[-23, 1]], true);
   wall('west', o.back, o.front, o.tire ? [[o.tire.z, o.tire.w]] : [], false);
   wall('west', o.sb, o.back, [], true);
