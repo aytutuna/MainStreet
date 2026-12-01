@@ -1,4 +1,4 @@
-// The Main Street Hardware and Auto store as data, in the style of diner.js: the shared building and checkout bank, with
+// The Main Street Hardware and Home Improvement store as data, in the style of diner.js: the shared building and checkout bank, with
 // its own areas, wing rooms and decor. Pieces are laid out in runs: a strip is pieces side by side along a wall or an
 // island, each placed by the size of its model, so a piece is a name and a model.
 import { PLAN, PW, KIT } from './plan.js';
