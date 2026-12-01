@@ -364,8 +364,8 @@ var LX = -25.0;
 var LZ0 = -16.8;
 var LZF = -8.6;
 // the sales floor is one sealed concrete for every department, so the bays are told apart by their fixtures, goods and signs;
-// only the nursery yard outside keeps its own ground
-var BAYC = { lawn: 0x6d9c4a };
+// the garden centre outside is paved the same
+var BAYC = { lawn: 0x8f949d };
 
 // the rows of a bay run across it: the back wall, then a row about every 1.5 further front
 var R0 = BZ0 + 0.06;
@@ -850,6 +850,16 @@ stock('storage', [
   desk(S, 'SM_ToolBag_01'),
   season(S, 'SM_Tote_Lidded_01', 'PalletLoad_Cases_01')
 ].concat(promo(S, ['cases', 'water', 'lumber', 'totes', 'cases'])));
+
+// the garden centre: bagged soil and mulch on pallets, stacks of pots and a row of barrows in the open middle of the yard
+stock('lawn', [
+  [pw('Pallet_01', LX + 1.3, LZ0 + 1.3, 's', { spots: 0 }), pw('PalletLoad_Cases_01', LX + 1.3, LZ0 + 1.3, 's', { spots: 0 })],
+  [pw('Pallet_01', LX + 2.1, LZ0 + 1.3, 's', { spots: 0 }), pw('PalletLoad_Water_01', LX + 2.1, LZ0 + 1.3, 's', { spots: 0 })],
+  [pw('Pallet_01', LX + 2.9, LZ0 + 1.3, 's', { spots: 0 }), pw('PalletLoad_Cases_01', LX + 2.9, LZ0 + 1.3, 's', { spots: 0 })],
+  [pw('Planter_Tall_01', LX + 1.3, LZ0 + 2.8, 's', { spots: 0, n: 3 })],
+  [pw('PropaneCage_01', LX + 2.8, LZ0 + 2.8, 's', { spots: 0 })],
+  [pw('SM_Wheelbarrow_01', LX + 1.8, LZ0 + 3.5, 'b', { spots: 0 }), pw('SM_HoseHanger_Garden_01', LX + 2.6, LZ0 + 3.5, 's', { spots: 0, n: 2 })]
+]);
 
 // The wing rooms: the welding corner and the break room are places, built a piece at a time; the returns room and the
 // lumber store beside them are there from the first day
