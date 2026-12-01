@@ -782,6 +782,8 @@ export var DINER = Object.assign({}, PLAN, {
   openHall: true,
   plainLanes: true,
   hall: [-10, 10, -10, -0.5],
+  // what the Counter card frames: the bank of tills, not the whole width of the hall its tap target covers
+  view: { hall: [-6.3, 5.3, -6.1, -3.2] },
   stock: [-5, 5, -14.5, -10],
   doors: [-3.07, 1.55],
   docks: [3.5, 3.5, 3.5, 3.5],

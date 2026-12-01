@@ -8429,8 +8429,9 @@ function frameDist(r) {
   return fit(Math.max(w, d * Math.sin(TILT) * cw / Math.max(80, ch - IT - IB)));
 }
 
+// a plan may name the floor a card shows where its tap target is wider or narrower than the pieces: PLAN.view[id]
 function frame(id) {
-  var r = areaRect(id);
+  var r = (PLAN.view && PLAN.view[id]) || areaRect(id);
   if (r) flyTo((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, frameDist(r));
 }
 
