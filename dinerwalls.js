@@ -91,7 +91,7 @@ export function buildDinerWalls(o) {
   var F = o.front;
   var B = o.back;
   var HS = 1.28;
-  var HB = 0.95;
+  var HB = 0.84;
   // the whole profile along a run of wall, a to b, with its outward side at (nx, nz): chrome skirt, red band, chrome cap, a
   // pale glass band between mullions, a cream fascia under a neon tube; H is how high the fascia ends
   function prof(group, ax, az, bx, bz, nx, nz, H) {
