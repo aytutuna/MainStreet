@@ -245,7 +245,7 @@ AREAS.grill = {
     gl0,
     gl1,
     gl2,
-    [put('Grill mat', 'SM_Mat_AntiFatigue_01', gx + 0.55, AIS, 's', { spots: 0 }), put('Sauce bin', 'SM_TrashCan_Steel_01', gx + 3.4, BOT - 0.2, 's', { spots: 0 }), lights([[gx + 0.5, AIS], [gx + 2.1, AIS]]),
+    [put('Grill mat', 'SM_Mat_AntiFatigue_01', gx + 0.55, AIS, 's', { spots: 0 }), put('Trash can', 'SM_TrashCan_Steel_01', gx + 3.4, BOT - 0.2, 's', { spots: 0 }), lights([[gx + 0.5, AIS], [gx + 2.1, AIS]]),
       put('Kitchen mats', 'SM_Mat_AntiFatigue_01', gx + 1.6, AIS, 's', { spots: 0 }), gGold],
     [onHood('Wall clock', 'WallClock_Kitchen_01', -2.43, 1.03), onHood('First aid box', 'FirstAid_Box_Wall_01', -2.2, 1.03),
       up(nm('Wall menu board'), hang('Menu_Board_Wall_01', -3.1, HOODF + 0.045, 0, 1.08, 0.55)),
@@ -291,7 +291,7 @@ AREAS.pizza = {
     pz0,
     pz1,
     pz2,
-    [put('Anti-fatigue mats', 'SM_Mat_AntiFatigue_01', px + 0.5, AIS, 's', { spots: 0 }), put('Flour sacks', 'SM_Sack_Stack_01', px + 0.9, BOT - 0.2, 's', { spots: 0 }), lights([[px + 1.9, AIS], [px + 2.7, AIS]]),
+    [put('Anti-fatigue mats', 'SM_Mat_AntiFatigue_01', px + 0.5, AIS, 's', { spots: 0 }), put('Sack stack', 'SM_Sack_Stack_01', px + 0.9, BOT - 0.2, 's', { spots: 0 }), lights([[px + 1.9, AIS], [px + 2.7, AIS]]),
       up(nm('Oven lights'), hang('SM_Light_Heat_Bulb_Cord_01', px + 0.7, AIS - 0.2, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', px + 1.7, AIS - 0.2, 0, 1.2)), pGold],
     [onHood('Wall clock', 'WallClock_Kitchen_01', 1.08, 1.03), onHood('Time clock', 'TimeClock_Wall_01', 0.78, 1.0), up(nm('Wall menu board'), hang('Menu_Board_Wall_01', 1.58, HOODF + 0.045, 0, 1.08, 0.55)),
       put('Kitchen mats', 'SM_Mat_AntiFatigue_01', px + 2.5, AIS, 's', { spots: 0 })],
@@ -335,7 +335,7 @@ AREAS.fry = {
     fr0,
     fr1,
     fr2,
-    [put('Kitchen mats', 'SM_Mat_AntiFatigue_01', fx + 0.5, AIS, 's', { spots: 0 }), put('Ice bucket', 'SM_IceBucket_01', fx + 3.3, BOT - 0.2, 's', { spots: 0 }), lights([[fx + 1.0, AIS], [fx + 2.6, AIS]]),
+    [put('Kitchen mats', 'SM_Mat_AntiFatigue_01', fx + 0.5, AIS, 's', { spots: 0 }), put('Step trash can', 'TrashCan_StepOn_01', fx + 3.3, BOT - 0.2, 's', { spots: 0 }), lights([[fx + 1.0, AIS], [fx + 2.6, AIS]]),
       up(nm('Heat lamps'), hang('SM_Light_Heat_Bulb_Cord_01', fx + 1.5, AIS - 0.2, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', fx + 2.1, AIS - 0.2, 0, 1.2)), fGold],
     [wall('Wall clock', 'WallClock_Kitchen_01', 5.57, 0.72), wall('First aid box', 'FirstAid_Box_Wall_01', 5.96, 0.76), wall('Wall menu board', 'Menu_Board_Wall_01', 4.95, 0.52),
       put('Fry mat', 'SM_Mat_AntiFatigue_01', fx + 2.4, AIS, 's', { spots: 0 })],
@@ -377,7 +377,7 @@ AREAS.soda = {
     so0,
     so1,
     so2,
-    [put('Kitchen mats', 'SM_Mat_AntiFatigue_01', sx + 2.4, AIS, 's', { spots: 0 }), put('Ice bin', 'SM_IceBucket_01', sx + 3.4, BOT - 0.2, 's', { spots: 0 }), lights([[sx + 0.6, AIS], [sx + 2.3, AIS]]),
+    [put('Kitchen mats', 'SM_Mat_AntiFatigue_01', sx + 2.4, AIS, 's', { spots: 0 }), put('Mop bucket', 'MopBucket_01', sx + 3.4, BOT - 0.2, 's', { spots: 0 }), lights([[sx + 0.6, AIS], [sx + 2.3, AIS]]),
       up(nm('Neon lamps'), hang('SM_Light_Pendant_Diner_01', sx + 0.9, ISL, 0, 1.2), hang('SM_Light_Pendant_Diner_01', sx + 2.3, ISL, 0, 1.2)), sGold],
     [topOf(so1[1], 'Pint glasses', 'pw/SM_BeerGlass_Pint_01', -0.3, 0, 1.4), topOf(so1[1], 'Shaker set', 'pw/SM_Shaker_Set_01', 0.3, 0), topOf(so1[3], 'Pitcher', 'pw/SM_Pitcher_Beer_01', 0, 0),
       topOf(so1[1], 'Ice bucket', 'pw/SM_IceBucket_01', 0, 0)],
@@ -468,7 +468,7 @@ AREAS.coffee = {
     [put('Cafe planter', 'Planter_Tall_01', -9.2, -3.3, 's', { spots: 0 }), put('Coffee planter', 'Planter_Tall_01', -7.75, -3.15, 's', { spots: 0 }), lights([[-8.9, -5.5], [-7.4, -5.5]]),
       up(nm('Pendant lamps'), hang('SM_Light_Pendant_Diner_01', -8.55, -4.35, 0, 1.2), hang('SM_Light_Pendant_Diner_01', -7.7, -4.35, 0, 1.2), hang('SM_Light_Pendant_Diner_01', -9.0, -6.7, 0, 1.2)),
       up(nm('Golden cake'), { sign: 'gold' }, pw('Table_Cafe_Round_01', -7.0, -3.4, 's', { spots: 0 }), hang('food/cake-birthday' + GOLD, -7.0, -3.4, 0, 0.375, 1.4))],
-    [put('Coffee planter', 'Planter_Tall_01', -6.45, -5.3, 's', { spots: 0 }), topOf(cf0[0], 'Paper cups', 'pw/SM_Cup_Paper_Stack_01', 0.3, 0.05), put('Door mat', 'SM_Mat_Entrance_01', -8.3, -6.72, 's', { spots: 0 }),
+    [put('Door planter', 'Planter_Tall_01', -6.45, -5.3, 's', { spots: 0 }), topOf(cf0[0], 'Paper cups', 'pw/SM_Cup_Paper_Stack_01', 0.3, 0.05), put('Door mat', 'SM_Mat_Entrance_01', -8.3, -6.72, 's', { spots: 0 }),
       put('Bar planter', 'Planter_Tall_01', -6.9, -4.6, 's', { spots: 0 })],
     [staff('Barista', -8.0, -6.72, 's'), HELP]
   ])
@@ -508,7 +508,7 @@ AREAS.dining = {
         hang('SM_Light_Pendant_Diner_01', -3.4, TZ, 0, 1.2)),
       up(nm('Laid table'), { sign: 'gold' }, pw('SM_Table_Set_Four_01' + GOLD, -3.0, -1.1, 's', { spots: 0 }))],
     [put('Host stand', 'HostStand_01', -2.5, -0.95, 's', { spots: 0 }), put('Rope stanchions', 'SM_Stanchion_Rope_01', -3.0, -1.58, 's', { spots: 0 }),
-      put('Lobby planter', 'Planter_Tall_01', -3.85, -0.62, 's', { spots: 0 }), put('Dining planter', 'Planter_Tall_01', -4.5, -0.62, 's', { spots: 0 })],
+      put('Entrance planter', 'Planter_Tall_01', -3.85, -0.62, 's', { spots: 0 }), put('Dining planter', 'Planter_Tall_01', -4.5, -0.62, 's', { spots: 0 })],
     [staff('Server', -5.0, -1.8, 's'), HELP]
   ])
 };
@@ -553,7 +553,7 @@ AREAS.takeout = {
       up(nm('Window lamps'), hang('SM_Light_Heat_Bulb_Cord_01', 9.4, -3.0, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', 9.4, -2.2, 0, 1.2)),
       up(nm('Golden bag'), { sign: 'gold' }, pw('SM_WorkTable_10', 9.0, -2.6, 's', { spots: 0 }), hang('SM_TakeoutBag_01' + GOLD, 9.0, -2.6, 0, 0.46, 2))],
     [put('Menu case', 'SM_Outdoor_Menu_Case_01', 9.98, 1.6, 'b', { spots: 0 }), put('Pickup planter', 'Planter_Tall_01', 9.98, 3.0, 's', { spots: 0 }),
-      put('Waiting bench', 'DiningBench_01', 7.2, -1.1, 's', { spots: 0 }), put('Takeout planter', 'Planter_Tall_01', 9.55, -0.95, 's', { spots: 0 })],
+      put('Waiting bench', 'DiningBench_01', 7.2, -1.1, 's', { spots: 0 }), put('Counter planter', 'Planter_Tall_01', 9.55, -0.95, 's', { spots: 0 })],
     [staff('Order clerk', 7.9, -4.7, 's'), HELP]
   ])
 };
