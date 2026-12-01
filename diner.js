@@ -17,10 +17,16 @@ var GOLD = '%=gold';
 
 // the size in metres, width, depth and height, of every model used here, as the model files have them
 var SZ = {
+  Baguette_Basket_01: [0.416, 0.308, 0.539],
   BakeryCase_SelfServe_10: [1, 0.6, 1.5],
   BakeryRack_15: [1.5, 0.6, 1.8],
+  Bowl_01: [0.164, 0.164, 0.07],
+  Bread_Round_01: [0.2, 0.2, 0.115],
+  Cake_Box_01: [0.26, 0.26, 0.17],
   DeliveryBoxes_Dolly_01: [0.9, 0.639, 0.95],
   DisplayCase_Bakery_10: [1.01, 0.761, 1.32],
+  Donut_Tray_01: [0.4, 0.3, 0.072],
+  MugTree_01: [0.406, 0.406, 0.328],
   Oven_Convection_10: [1, 0.757, 1.45],
   SM_BackBar_Cooler_15: [1.5, 0.7, 0.9],
   SM_BagInBox_Rack_01: [0.902, 0.48, 1.5],
@@ -42,6 +48,7 @@ var SZ = {
   SM_Fryer_Single_05: [0.51, 0.755, 1.15],
   SM_Griddle_FlatTop_10: [1, 0.753, 1.1],
   SM_IceBin_Bar_075: [0.75, 0.61, 0.935],
+  SM_IceBucket_01: [0.33, 0.262, 0.36],
   SM_IceMachine_Bin_01: [0.76, 0.914, 1.8],
   SM_IngredientBin_01: [0.4, 0.72, 0.719],
   SM_Keg_Half_01: [0.431, 0.431, 0.602],
@@ -74,7 +81,8 @@ var SZ = {
   SM_WorkTable_15: [1.5, 0.75, 0.92],
   SM_WorkTable_20: [2, 0.75, 0.92],
   SM_WorkTable_Backsplash_15: [1.5, 0.75, 1.04],
-  SM_WorkTable_Drawers_15: [1.5, 0.75, 0.92]
+  SM_WorkTable_Drawers_15: [1.5, 0.75, 0.92],
+  Tub_IceCream_01: [0.118, 0.118, 0.12]
 };
 
 // a piece's name is a text of its own: piece.dn_ and the words
@@ -129,12 +137,15 @@ function strip(face, line, from, list, d) {
 }
 
 // something standing on a piece of a strip, `along` the run and `out` toward the front of the piece: a piece of its own
-function topOf(base, name, ref, along, out, k, y) {
+function rawTop(base, ref, along, out, k, y) {
   var a = base.at;
   var f = FACE[a.face];
   var x = f[0] ? a.x + f[0] * out : a.x + along;
   var z = f[0] ? a.z + along : a.z + f[1] * out;
-  return up(nm(name), { m: ref, x: x, z: z, r: TURN[a.face], k: k || 1, y: y === undefined ? a.h : y, flat: 1 });
+  return { m: ref, x: x, z: z, r: TURN[a.face], k: k || 1, y: y === undefined ? a.h : y, flat: 1 };
+}
+function topOf(base, name, ref, along, out, k, y) {
+  return up(nm(name), rawTop(base, ref, along, out, k, y));
 }
 
 // the six items of a department in the order its upgrades come: a group is the pieces of one item, in the order they
@@ -363,9 +374,16 @@ var so1 = strip('s', ISL, 0, [
   ['Napkin counter', 'SM_Bar_Corner_01', { top: [['SM_NapkinDispenser_01']] }]
 ], { mid: true, span: [sx + 0.25, 9.65] });
 var sGold = golden(so1, 2);
-var so2 = strip('s', -7.35, sx + 0.2, ['First stool', 'Second stool', 'Third stool', 'Fourth stool', 'Fifth stool', 'Sixth stool', 'Seventh stool'].map(function (n) {
-  return [n, 'SM_BarStool_Diner_01', { s: 0, gap: 0.18 }];
-}), { mid: true });
+// the soda jerk's floor gear stands along the front of the counter: bins, kegs and a cooler, no seats
+var so2 = strip('s', -7.35, sx + 0.2, [
+  ['Toppings bin', 'SM_IngredientBin_01', { s: 0, gap: 0.18, on: [['pw/Tub_IceCream_01', 0, 0]] }],
+  ['Syrup keg', 'SM_Keg_Half_01', { s: 0, gap: 0.18 }],
+  ['Cone bin', 'SM_IngredientBin_01', { s: 0, gap: 0.18, on: [['food/ice-cream-cup', 0, 0, 1.2]] }],
+  ['Draft cooler', 'SM_Kegerator_01', { s: 0, gap: 0.18 }],
+  ['Malt bin', 'SM_IngredientBin_01', { s: 0, gap: 0.18, on: [['pw/Bowl_01', 0, 0]] }],
+  ['Seltzer keg', 'SM_Keg_Half_01', { s: 0, gap: 0.18 }],
+  ['Ice bucket', 'SM_IceBucket_01', { s: 0, gap: 0.18 }]
+], { mid: true });
 // the first piece bought is the fountain counter, which has a front a shopper can stand at
 var t4 = so0[0];
 so0[0] = so1[0];
@@ -451,13 +469,18 @@ var cf1 = strip('b', -9.85, -5.9, [
   ['Bread rack', 'BakeryRack_15'],
   ['Bread crates', 'SM_BreadCrate_Stack_01', { s: 0 }]
 ]);
-function cafe(name, x, z) {
-  return up(nm(name), pw('Table_Cafe_Round_01', x, z, 's', { spots: 0 }), pw('Chair_Metal_Cafe_01', x, z - 0.42, 's', { spots: 0 }), pw('Chair_Metal_Cafe_01', x, z + 0.42, 'n', { spots: 0 }));
+// the pocket by the pastry cases holds baking tables for people to look at and buy from, no seats: the dining room is shared
+function bake(name, x, z, a, b) {
+  return up(nm(name), pw('SM_WorkTable_10', x, z, 's', { spots: 1 }), { m: a[0], x: x + a[1], z: z, r: 0, k: a[2] || 1, y: 0.46, flat: 1 }, { m: b[0], x: x + b[1], z: z, r: 0, k: b[2] || 1, y: 0.46, flat: 1 });
 }
-var cf2 = [cafe('Cafe table', -8.55, -4.9), cafe('Second cafe table', -7.7, -4.9), cafe('Third cafe table', -8.55, -3.8), cafe('Fourth cafe table', -7.7, -3.8)];
-cf2.push(up(nm('Table candles'), hang('SM_TableTent_Candle_01', -8.55, -4.9, 0, 0.375, 1), hang('SM_TableTent_Candle_01', -7.7, -4.9, 0, 0.375, 1)),
-  up(nm('Condiment caddies'), hang('SM_CondimentCaddy_01', -8.55, -3.8, 0, 0.375, 1), hang('SM_CondimentCaddy_01', -7.7, -3.8, 0, 0.375, 1)),
-  up(nm('Napkin dispensers'), hang('SM_NapkinDispenser_01', -8.55, -3.7, 0, 0.375, 1), hang('SM_NapkinDispenser_01', -7.7, -3.7, 0, 0.375, 1)));
+var cf2 = [bake('Donut table', -8.55, -4.9, ['pw/Donut_Tray_01', -0.1], ['pw/Cake_Box_01', 0.14]),
+  bake('Bread table', -7.7, -4.9, ['pw/Baguette_Basket_01', -0.12], ['pw/Bread_Round_01', 0.12]),
+  bake('Cake table', -8.55, -3.8, ['pw/Cake_Box_01', -0.12], ['food/cake-birthday', 0.1, 1.2]),
+  bake('Muffin table', -7.7, -3.8, ['pw/MugTree_01', -0.12], ['food/muffin', 0.1, 1.4])];
+// cups, condiments and napkins stand on the pastry cases, within reach of the counter
+cf2.push(up(nm('Cup stacks'), rawTop(cf1[1], 'pw/SM_Cup_Paper_Stack_01', -0.2, 0, 1), rawTop(cf1[1], 'pw/SM_Cup_Paper_Stack_01', 0.2, 0, 1)),
+  up(nm('Condiment caddies'), rawTop(cf1[2], 'pw/SM_CondimentCaddy_01', 0.12, 0, 1), rawTop(cf1[4], 'pw/SM_CondimentCaddy_01', 0, 0, 1)),
+  up(nm('Napkin dispensers'), rawTop(cf1[0], 'pw/SM_NapkinDispenser_01', 0, 0, 1), rawTop(cf1[2], 'pw/SM_NapkinDispenser_01', -0.12, 0, 1)));
 AREAS.coffee = {
   cx: -8.2, cz: -5.0, vacant: [-9.85, KX[0], BOT, -3.0], sign: [-8.2, -3.1, 1.9],
   floor: [floor(-9.85, KX[0], BOT, -3.0, HALL)],
@@ -467,7 +490,7 @@ AREAS.coffee = {
     cf2,
     [put('Cafe planter', 'Planter_Tall_01', -9.2, -3.3, 's', { spots: 0 }), put('Coffee planter', 'Planter_Tall_01', -7.75, -3.15, 's', { spots: 0 }), lights([[-8.9, -5.5], [-7.4, -5.5]]),
       up(nm('Pendant lamps'), hang('SM_Light_Pendant_Diner_01', -8.55, -4.35, 0, 1.2), hang('SM_Light_Pendant_Diner_01', -7.7, -4.35, 0, 1.2), hang('SM_Light_Pendant_Diner_01', -9.0, -6.7, 0, 1.2)),
-      up(nm('Golden cake'), { sign: 'gold' }, pw('Table_Cafe_Round_01', -7.0, -3.4, 's', { spots: 0 }), hang('food/cake-birthday' + GOLD, -7.0, -3.4, 0, 0.375, 1.4))],
+      up(nm('Golden cake'), { sign: 'gold' }, pw('SM_WorkTable_10', -7.0, -3.4, 's', { spots: 0 }), hang('food/cake-birthday' + GOLD, -7.0, -3.4, 0, 0.375, 1.4))],
     [put('Door planter', 'Planter_Tall_01', -6.45, -5.3, 's', { spots: 0 }), topOf(cf0[0], 'Paper cups', 'pw/SM_Cup_Paper_Stack_01', 0.3, 0.05), put('Door mat', 'SM_Mat_Entrance_01', -8.3, -6.72, 's', { spots: 0 }),
       put('Bar planter', 'Planter_Tall_01', -6.9, -4.6, 's', { spots: 0 })],
     [staff('Barista', -8.0, -6.72, 's'), HELP]
@@ -480,7 +503,8 @@ var dn0 = strip('n', -0.75, -8.2, ['First booth', 'Second booth', 'Third booth',
   return [n, 'SM_Booth_Single_12', { s: 0, plus: [['SM_BoothTable_12', 0.325, 1]] }];
 }));
 dn0.splice(5, 0, up(nm('Corner booth'), pw('SM_Booth_Corner_01', -8.9, -1.1, 'b', { spots: 0 }), pw('SM_BoothTable_12', -8.4, -1.1, 'b', { spots: 0 })));
-// a row of tables along z -2.5, two to an upgrade from the west, and their chairs
+// a row of tables along z -2.5, two to an upgrade from the west, and their chairs: the one dining room of the whole diner,
+// whichever station a shopper ate from
 var TZ = -2.5;
 function tx2(i) {
   return -9.0 + 0.7 * i;
@@ -553,7 +577,7 @@ AREAS.takeout = {
       up(nm('Window lamps'), hang('SM_Light_Heat_Bulb_Cord_01', 9.4, -3.0, 0, 1.2), hang('SM_Light_Heat_Bulb_Cord_01', 9.4, -2.2, 0, 1.2)),
       up(nm('Golden bag'), { sign: 'gold' }, pw('SM_WorkTable_10', 9.0, -2.6, 's', { spots: 0 }), hang('SM_TakeoutBag_01' + GOLD, 9.0, -2.6, 0, 0.46, 2))],
     [put('Menu case', 'SM_Outdoor_Menu_Case_01', 9.98, 1.6, 'b', { spots: 0 }), put('Pickup planter', 'Planter_Tall_01', 9.98, 3.0, 's', { spots: 0 }),
-      put('Waiting bench', 'DiningBench_01', 7.2, -1.1, 's', { spots: 0 }), put('Counter planter', 'Planter_Tall_01', 9.55, -0.95, 's', { spots: 0 })],
+      put('Pickup shelf', 'SM_WorkTable_10', 7.2, -1.1, 's', { spots: 0, on: [['pw/SM_TakeoutBag_01', -0.1, 0], ['pw/SM_TakeoutBag_01', 0.1, 0]] }), put('Counter planter', 'Planter_Tall_01', 9.55, -0.95, 's', { spots: 0 })],
     [staff('Order clerk', 7.9, -4.7, 's'), HELP]
   ])
 };
