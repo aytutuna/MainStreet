@@ -147,8 +147,8 @@ var AREAS = {};
 
 // the grocery half, east
 AREAS.produce = {
-  cx: 12.2, cz: -5.9, vacant: [9.7, 14.7, -10.4, -1.4], sign: [12.45, -5.2, 1.6],
-  floor: [{ poly: rbox(9.7, 14.7, -10.4, -0.2, 0.9), finish: 'vinyl' }],
+  cx: 12.2, cz: -5.9, vacant: [9.7, 14.7, -10.4, 0.2], sign: [12.45, -5.2, 1.6],
+  floor: [{ poly: rbox(9.7, 14.7, -10.4, 0.2, 0.9), finish: 'vinyl' }],
   ups: ups([
     up(tl('piece.apple_table'), pw('ProduceTable_15', 10.7, -2.7, 'b', { stock: 'Apples' })),
     up(tl('piece.fruit_bin'), pw('DumpBin_Wire_01', 13.9, -2.7, 'k', { stock: 1 })),
@@ -260,8 +260,8 @@ function tops(list) {
 }
 
 AREAS.pantry = {
-  cx: 4.05, cz: -6.6, vacant: [1.25, 6.9, -8.9, -4.7], sign: [4.0, -6.6, 1.9],
-  floor: [{ poly: rbox(1.25, 6.9, -8.9, -4.7, 0.5), finish: 0xe8d9b4 }],
+  cx: 4.05, cz: -6.6, vacant: [1.25, 6.9, -8.9, -3.3], sign: [4.0, -6.6, 1.9],
+  floor: [{ poly: rbox(1.25, 6.9, -8.9, -3.3, 0.5), finish: 'quarry' }],
   ups: ups(runs(
     pwrun([gond(tl('piece.cereal_gondola'), 'Gondola_Island_10'), gond(tl('piece.pasta_gondola'), 'Gondola_Island_10'),
       gond(tl('piece.rice_rack'), 'Gondola_Island_Low_10', tops([['Bag_Rice_01', -0.15, 0.7], ['Bag_Rice_01', 0.1, 0.7]])),
@@ -283,7 +283,7 @@ AREAS.pantry = {
 
 AREAS.snacks = {
   cx: 4.05, cz: -11.0, vacant: [1.25, 6.9, -13.2, -8.9], sign: [4.0, -10.9, 2.2],
-  floor: [{ poly: rbox(1.25, 6.9, -13.2, -8.9, 0.5), finish: 0xf6e6a6 }],
+  floor: [{ poly: rbox(1.25, 6.9, -13.2, -8.9, 0.5), finish: 'checker' }],
   ups: ups(runs(
     pwrun([gond(tl('piece.chip_gondola'), 'Gondola_Island_10'), [tl('piece.chip_racks'), 'WireRack_Chips_01', 0.6, { stock: 1, n: 2 }],
       [tl('piece.candy_spinners'), 'SpinnerRack_01', 0.5, { stock: 1, n: 2 }], [tl('piece.soda_cooler'), 'DrinkCooler_GrabGo_10', 0.5, { stock: 1 }],
@@ -294,7 +294,7 @@ AREAS.snacks = {
     [up(tl('piece.chocolate_end_cap'), pw('Gondola_EndCap_10', 5.68, -9.9, 'b', { stock: 1 })), up(tl('piece.candy_end_cap'), pw('Gondola_EndCap_10', 2.45, -9.9, 'k', { stock: 1 })),
       up(tl('piece.cola_end_cap'), pw('Gondola_EndCap_10', 5.68, -12.1, 'b', { stock: 1, on: tops([['Bottle_Soda_2L_01', -0.1, 0.9], ['Bottle_Soda_2L_01', 0, 0.9], ['Bottle_Soda_2L_01', 0.1, 0.9]]) })),
       up(tl('piece.pretzel_end_cap'), pw('Gondola_EndCap_10', 2.45, -12.1, 'k', { stock: 1 }))],
-    [up(tl('piece.soda_table'), pw('Table_Promo_Tiered_01', 4.05, -3.65, 's', { stock: 1, on: tops([['Can_Soda_6Pack_01', -0.15, 0.56], ['Can_Soda_6Pack_01', 0.15, 0.56]]) })),
+    [up(tl('piece.soda_table'), pw('Table_Promo_Tiered_01', 4.05, -9.1, 's', { stock: 1, on: tops([['Can_Soda_6Pack_01', -0.15, 0.56], ['Can_Soda_6Pack_01', 0.15, 0.56]]) })),
       up(tl('piece.water_table'), pw('Table_Promo_Tiered_01', 6.65, -9.9, 'b', { stock: 1, on: tops([['Bottle_Water_01', 0, 0.56]]) })), up(tl('piece.recycling'), pw('TrashRecycle_Station_01', 6.05, -11.0, 's', { spots: 0 })),
       up(tl('piece.juice_table'), pw('Table_Promo_Tiered_01', 6.65, -12.1, 'b', { stock: 1, on: tops([['Bottle_Juice_01', 0, 0.56]]) })), up(tl('piece.chips_table'), pw('Table_Promo_Tiered_01', 1.45, -9.9, 'k', { stock: 1 })),
       mat(tl('piece.entry_mat'), 6.2, 7.0, -9.5, -8.9, 0xf0d98a), mat(tl('piece.back_mat'), 1.25, 1.9, -9.5, -8.9, 0xf0d98a),
@@ -354,7 +354,7 @@ function cooler(name, kind, x) {
 var CHEESE = 'food/cheese*0.3';
 var PUD = 'food/pudding';
 AREAS.dairy = {
-  cx: 4.0, cz: -21.0, vacant: [0.1, 8.0, -22.2, -18.9], sign: [4.0, -20.5, 1.8],
+  cx: 4.0, cz: -21.0, vacant: [0.1, 8.0, -22.2, -18.6], sign: [4.0, -20.5, 1.8],
   floor: [{ poly: rbox(0.1, 7.9, -21.7, -19.5, 0.5), finish: 0xc2dcf2 }],
   ups: ups([
     cooler(tl('piece.milk_cooler'), 'Multideck_Open_20', 1.1),
@@ -954,6 +954,52 @@ AREAS.kitchen = {
     lights([[-5, KZ + 0.6], [-3, KZ + 0.6]]), HELP,
     up(tl('piece.big_pot'), { sign: 'gold' }, on('pw/Pot_Stock_01*2.2', KG[3], KZ, 0.7))])
 };
+
+// The supercenter builds ten departments. The others keep their plans here for the store types that come, and the ten are
+// laid out in the hall as a grocery-led store: produce, bakery and meat down the east wall, dairy and frozen on the back
+// wall, pantry and snacks in the middle and the general goods on the west side, with a cross aisle between each
+export var SPARE = {};
+['pets', 'seasonal', 'clothes', 'sports', 'auto', 'home', 'office', 'tools'].forEach(function (id) {
+  SPARE[id] = AREAS[id];
+  delete AREAS[id];
+});
+
+// moves a department with its lot, floor, sign and every piece
+function shift(a, dx, dz) {
+  function X(v) {
+    return Math.round((v + dx) * 1000) / 1000;
+  }
+  function Z(v) {
+    return Math.round((v + dz) * 1000) / 1000;
+  }
+  function pt(p) {
+    return [X(p[0]), Z(p[1])];
+  }
+  a.cx = X(a.cx);
+  a.cz = Z(a.cz);
+  a.vacant = [X(a.vacant[0]), X(a.vacant[1]), Z(a.vacant[2]), Z(a.vacant[3])];
+  a.sign = [X(a.sign[0]), Z(a.sign[1]), a.sign[2]];
+  a.floor.forEach(function (f) { f.poly = f.poly.map(pt); });
+  a.ups.forEach(function (u) {
+    u.piece.forEach(function (p) {
+      if (Array.isArray(p)) {
+        p[1] = X(p[1]);
+        p[2] = Z(p[2]);
+      } else if (p.patch) p.patch = p.patch.map(pt);
+      else if (p.box) p.box = [X(p.box[0]), X(p.box[1]), Z(p.box[2]), Z(p.box[3]), p.box[4], p.box[5]];
+      else if (p.lights) p.lights = p.lights.map(pt);
+      else if (p.staff) p.staff = [X(p.staff[0]), Z(p.staff[1])].concat(p.staff.slice(2));
+      else if (typeof p.x === 'number') {
+        p.x = X(p.x);
+        p.z = Z(p.z);
+      }
+    });
+  });
+}
+shift(AREAS.snacks, 0, -2.8);
+shift(AREAS.toys, 0, 5.2);
+shift(AREAS.tech, 7.7, 10.0);
+shift(AREAS.kitchen, 0, 1.4);
 
 // what stands in the front, the stockroom and outside from the first day: the same entries as an upgrade, plus
 //   { slab: [x0, x1, z0, z1, y, h], c }   paint or paving of one colour
