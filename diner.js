@@ -230,12 +230,12 @@ var gl0 = strip('s', BACK, 0, [
 ], { span: [gx + 0.05, -3.5] });
 gl0.splice(5, 0, hoods('Exhaust hood', gx + 0.05, 3, canopy(gx + 3.65, KX[1] + 0.05)));
 var gl1 = strip('s', ISL, 0, [
-  ['Pass table', 'SM_WorkTable_15', { top: [['SM_PassShelf_HeatLamp_15']] }],
-  ['Burger plates', 'SM_WorkTable_10', { on: [['pw/SM_Plate_Burger_01', -0.11, 0], ['pw/SM_Plate_Burger_01', 0.11, 0]] }],
-  ['Golden grill', 'SM_WorkTable_10', { on: [['pw/SM_Plate_Burger_01' + GOLD, 0, 0, 2]] }],
-  ['Steak plates', 'SM_WorkTable_10', { on: [['pw/SM_Plate_Steak_01', -0.11, 0], ['pw/SM_Cloche_01', 0.12, 0]] }],
-  ['Order rail', 'SM_WorkTable_10', { on: [['pw/OrderPrinter_01', 0, 0]] }],
-  ['Cutting boards', 'SM_WorkTable_10', { on: [['pw/SM_CuttingBoard_Com_01', -0.12, 0], ['pw/SM_KnifeSet_Com_01', 0.17, 0.02]] }]
+  ['Pass table', 'SM_WorkTable_15%=4a4f58', { top: [['SM_PassShelf_HeatLamp_15']] }],
+  ['Burger plates', 'SM_WorkTable_10%=4a4f58', { on: [['pw/SM_Plate_Burger_01', -0.11, 0], ['pw/SM_Plate_Burger_01', 0.11, 0]] }],
+  ['Golden grill', 'SM_WorkTable_10%=4a4f58', { on: [['pw/SM_Plate_Burger_01' + GOLD, 0, 0, 2]] }],
+  ['Steak plates', 'SM_WorkTable_10%=4a4f58', { on: [['pw/SM_Plate_Steak_01', -0.11, 0], ['pw/SM_Cloche_01', 0.12, 0]] }],
+  ['Order rail', 'SM_WorkTable_10%=4a4f58', { on: [['pw/OrderPrinter_01', 0, 0]] }],
+  ['Cutting boards', 'SM_WorkTable_10%=4a4f58', { on: [['pw/SM_CuttingBoard_Com_01', -0.12, 0], ['pw/SM_KnifeSet_Com_01', 0.17, 0.02]] }]
 ], { mid: true, span: [gx + 0.25, KX[1] - 0.6] });
 var gGold = golden(gl1, 2);
 var gl2 = strip('k', KX[1] - 0.15, BACK + 0.1, [
@@ -277,12 +277,12 @@ var pz0 = strip('s', BACK, 0, [
 ], { span: [px + 0.05, 1.09] });
 pz0.splice(5, 0, hoods('Oven hood', px + 0.05, 2, canopy(px + 2.45, KX[2] + 0.14)));
 var pz1 = strip('s', ISL, 0, [
-  ['Pizza prep table', 'SM_PrepTable_Pizza_20', { on: [['pw/SM_Pizza_Whole_01', -0.25, 0], ['pw/SM_Pizza_Whole_01', 0.25, 0]] }],
-  ['Peel and pizzas', 'SM_WorkTable_10', { on: [['pw/SM_Pizza_Peel_01', -0.1, 0, 0.5], ['pw/SM_Pizza_Whole_01', 0.1, 0]] }],
-  ['Golden pizza', 'SM_WorkTable_10', { on: [['pw/SM_Pizza_Whole_01' + GOLD, 0, 0, 1.6]] }],
-  ['Toppings table', 'SM_PrepTable_Sandwich_15', { on: [['pw/SM_FoodTub_Square_01', -0.25, 0], ['pw/SM_FoodTub_Square_01', 0, 0], ['pw/SM_FoodTub_Square_01', 0.25, 0]] }],
-  ['Boxed pizzas', 'SM_WorkTable_10', { on: [['pw/SM_Pizza_Box_Stack_01', -0.1, 0], ['pw/SM_Pizza_Box_Stack_01', 0.1, 0]] }],
-  ['Cutting table', 'SM_WorkTable_10', { on: [['pw/SM_CuttingBoard_Com_01', 0, 0]] }]
+  ['Pizza prep table', 'SM_PrepTable_Pizza_20%=b5472e', { on: [['pw/SM_Pizza_Whole_01', -0.25, 0], ['pw/SM_Pizza_Whole_01', 0.25, 0]] }],
+  ['Peel and pizzas', 'SM_WorkTable_10%=b5472e', { on: [['pw/SM_Pizza_Peel_01', -0.1, 0, 0.5], ['pw/SM_Pizza_Whole_01', 0.1, 0]] }],
+  ['Golden pizza', 'SM_WorkTable_10%=b5472e', { on: [['pw/SM_Pizza_Whole_01' + GOLD, 0, 0, 1.6]] }],
+  ['Toppings table', 'SM_PrepTable_Sandwich_15%=b5472e', { on: [['pw/SM_FoodTub_Square_01', -0.25, 0], ['pw/SM_FoodTub_Square_01', 0, 0], ['pw/SM_FoodTub_Square_01', 0.25, 0]] }],
+  ['Boxed pizzas', 'SM_WorkTable_10%=b5472e', { on: [['pw/SM_Pizza_Box_Stack_01', -0.1, 0], ['pw/SM_Pizza_Box_Stack_01', 0.1, 0]] }],
+  ['Cutting table', 'SM_WorkTable_10%=b5472e', { on: [['pw/SM_CuttingBoard_Com_01', 0, 0]] }]
 ], { mid: true, span: [px + 0.05, KX[2] - 0.3] });
 var pGold = golden(pz1, 2);
 var pz2 = strip('n', ISL - 0.25, px + 0.1, [
@@ -322,12 +322,12 @@ var fr0 = strip('s', BACK, fx + 0.14, [
 ]);
 fr0.splice(5, 0, hoods('Fry hood', fx + 0.14, 2));
 var fr1 = strip('s', ISL, 0, [
-  ['Pan table', 'SM_WorkTable_15', { on: [['pw/SM_HotelPan_Full_01', -0.2, 0], ['pw/SM_HotelPan_Full_01', 0.2, 0]] }],
-  ['Sauce pots', 'SM_WorkTable_15', { on: [['pw/SM_SaucePot_Com_01', -0.15, 0], ['pw/SM_StockPot_Large_01', 0.15, 0]] }],
+  ['Pan table', 'SM_WorkTable_15%=d9a22b', { on: [['pw/SM_HotelPan_Full_01', -0.2, 0], ['pw/SM_HotelPan_Full_01', 0.2, 0]] }],
+  ['Sauce pots', 'SM_WorkTable_15%=d9a22b', { on: [['pw/SM_SaucePot_Com_01', -0.15, 0], ['pw/SM_StockPot_Large_01', 0.15, 0]] }],
   ['Chip rack', 'SM_SheetPanRack_01'],
   ['Golden fryer', 'SM_Fryer_Double_10' + GOLD],
-  ['Dredge table', 'SM_WorkTable_10', { on: [['pw/SM_Shakers_Dredge_01', -0.12, 0], ['pw/SM_HotelPan_Perforated_01', 0.12, 0]] }],
-  ['Wok station', 'SM_WorkTable_10', { on: [['pw/SM_Wok_01', 0, 0]] }]
+  ['Dredge table', 'SM_WorkTable_10%=d9a22b', { on: [['pw/SM_Shakers_Dredge_01', -0.12, 0], ['pw/SM_HotelPan_Perforated_01', 0.12, 0]] }],
+  ['Wok station', 'SM_WorkTable_10%=d9a22b', { on: [['pw/SM_Wok_01', 0, 0]] }]
 ], { mid: true, span: [fx + 0.4, KX[3] - 0.3] });
 var fGold = golden(fr1, 3);
 var fr2 = strip('s', BACK, fx + 2.64, [
