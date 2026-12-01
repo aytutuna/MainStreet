@@ -551,7 +551,7 @@ function modelList(key) {
     'furn/bench', 'furn/trashcan', 'furn/pottedPlant', 'sub/planter', 'roads/road-straight', 'roads/road-crossing', 'roads/light-square',
     'roads/light-curved', 'roads/construction-fence', 'roads/construction-light', 'roads/construction-barrier', 'roads/construction-cone',
     'roads/dumpster', 'roads/road-sign-street', 'car/taxi', 'car/delivery', 'car/tractor-shovel', 'car/box', 'car/truck-flat',
-    'nature/tree_fat', 'nature/tree_pineRoundC', 'food/bag', 'food/bag-flat', 'nature/flower_redA', 'nature/flower_yellowA', 'nature/flower_purpleA',
+    'flora/mk-common-3-lo*0.2', 'nature/tree_fat', 'nature/tree_pineRoundC', 'food/bag', 'food/bag-flat', 'nature/flower_redA', 'nature/flower_yellowA', 'nature/flower_purpleA',
     'forest/fence', 'furn/plantSmall2*1.6', 'sub/building-type-a', 'sub/building-type-c', 'sub/building-type-e', 'sub/building-type-h',
     'sub/building-type-k'].forEach(function (r) { seen[r] = 1; });
   CABIN_REFS.forEach(function (r) { seen[r] = 1; });
@@ -2583,11 +2583,11 @@ function boxShell() {
   var hb = new Batch();
   for (var z = -3.1; z > SH.back + 0.4; z -= 1.1) {
     if (tire && z < tire.z + 2.5 && z > tire.z - 3.2) continue;
-    hb.add('nature/plant_bushLarge', westX() - 0.65, z, z * 1.7);
+    hb.add('flora/mk-bush*0.3', westX() - 0.65, z, z * 1.7);
   }
   for (z = 1.9; z > SH.sb + 0.4; z -= 1.1) {
     if (Math.abs(z + 10) < 0.6 || Math.abs(z + 24) < 0.6) continue;
-    hb.add('nature/plant_bush', SH.wing + 0.85, z, z * 1.7);
+    hb.add('flora/mk-bush*0.2', SH.wing + 0.85, z, z * 1.7);
   }
   root.add(hb.group());
   boxWallArt();
@@ -2927,7 +2927,7 @@ function buildGarden() {
     lv[3].add('surv/bucket', x0 + p[0], z0 + p[1], i);
     lv[3].add(['nature/flower_redA', 'nature/flower_yellowA', 'nature/flower_purpleA'][i], x0 + p[0], z0 + p[1], i, 0.17);
   });
-  [[x0 + 0.25, z0 + 3.4], [x0 + 0.25, z0 + 2.0], [x1 - 0.3, z0 + 3.4], [x1 - 0.3, z0 + 2.0]].forEach(function (p, i) { lv[4].add('nature/tree_small', p[0], p[1], i); });
+  [[x0 + 0.25, z0 + 3.4], [x0 + 0.25, z0 + 2.0], [x1 - 0.3, z0 + 3.4], [x1 - 0.3, z0 + 2.0]].forEach(function (p, i) { lv[4].add('flora/mk-common-3-lo*0.2', p[0], p[1], i); });
   lamp(lv[4], 'roads/light-square', x0 + 0.2, z0 + 0.25, Math.PI);
   lamp(lv[4], 'roads/light-square', x1 - 0.2, z0 + 0.25, Math.PI);
   var pl = finishPlace('garden', lv);
@@ -8440,6 +8440,9 @@ function frameDist(r) {
 }
 
 function frame(id) {
+  // a place the whole-width pick would frame too wide has a view of its own: x, z and the width to fit
+  var own = PLAN.frames && PLAN.frames[id];
+  if (own) return flyTo(own[0], own[1], fit(own[2]));
   var r = areaRect(id);
   if (r) flyTo((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, frameDist(r));
 }
