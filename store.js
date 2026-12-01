@@ -101,7 +101,6 @@ var picks = [];
 var puffs = [];
 var shops = {};
 var order = [];
-var outer = [];
 var lookG = { floor: [], wall: [], trim: [] };
 var lookM = {};
 var curLook = null;
@@ -673,23 +672,6 @@ function place() {
   cam.updateProjectionMatrix();
   cam.lookAt(focus.x, 0, focus.z);
   cam.updateMatrixWorld(true);
-  cutaway();
-}
-
-// outer walls on the camera's side drop to their foot, so the floor behind them stays in view
-function cutaway() {
-  var sx = Math.sin(focus.az);
-  var sz = Math.cos(focus.az);
-  outer.forEach(function (w) {
-    var d = w.n[0] * sx + w.n[1] * sz;
-    if (w.both) d = Math.abs(d);
-    var s = d > 0.3 || (w.close && focus.dist < w.close) ? 0.12 : 1;
-    if (w.hide) w.g.visible = s === 1;
-    if (w.g.scale.y !== s) {
-      w.g.scale.y = s;
-      shadowDirty = true;
-    }
-  });
 }
 
 
@@ -2574,7 +2556,7 @@ function sheen(f) {
 function boxShell() {
   var tz = PLAN.tireBay.z;
   var tw = PLAN.tireBay.w;
-  var walls = buildWalls({ root: root, outer: outer, renderer: renderer, back: SH.back, sb: SH.sb, front: SH.front, edge: SH.edge, wing: SH.wing, tire: PLAN.tireBay,
+  var walls = buildWalls({ root: root, renderer: renderer, back: SH.back, sb: SH.sb, front: SH.front, edge: SH.edge, wing: SH.wing, tire: PLAN.tireBay,
     docks: PLAN.docks, doors: PLAN.doors, entrances: PLAN.entrances });
   lookG.wall.push.apply(lookG.wall, walls.wall);
   lookG.trim.push.apply(lookG.trim, walls.trim);
@@ -3039,7 +3021,7 @@ function wingIds() {
 
 function buildWing() {
   decor(PLAN.decor.wing, true);
-  // the bar and sign over the doorway in the x 15 wall follow that wall's cutaway
+  // the bar and sign over the doorway in the x 15 wall
   if (SH.wingDoor.bar !== false && SH.nav.gaps.length) {
     var dw = new THREE.Group();
     var lb = new Batch();
@@ -3047,7 +3029,6 @@ function buildWing() {
     lb.block(flat(0x7f8597), SH.edge - 0.3, SH.edge + 0.3, dz - 0.5, dz + 0.5, 0.82, 1.0);
     dw.add(lb.group(), boardFace({ text: PLAN.wingBoard || 'board.service_restrooms', x: SH.edge - 0.32, z: dz, y: 0.9, w: 1.1, h: 0.3, r: -Math.PI / 2 }));
     root.add(dw);
-    outer.push({ g: dw, n: [1, 0], both: 1, hide: 1 });
   }
   wingIds().forEach(function (id) {
     var r = PLAN.wing[id];
@@ -3312,7 +3293,7 @@ function buildBox() {
   buildDoors();
 }
 // The hardware warehouse: a steel shed with a garden center and a storage yard on its west, a lumber canopy against its east
-// wall, loading docks and a fenced truck court behind, and one entrance tower on the lot. Everything is laid out from the
+// wall, loading docks and a fenced truck court behind, and a low front with the name on its kerb. Everything is laid out from the
 // shell's numbers; the lot, the docks, the yards and the signs take nothing from the supercenter
 var WH = { base: 0x8e939c, steel: 0xaab5c3, band: 0xe8821a, cap: 0x5d6672, blue: 0x2f56a8, rib: 0x8d99a9, deck: 0xcfc9bd };
 
@@ -3490,14 +3471,13 @@ function buildWarehouse() {
   });
   decor(SH.decor.out);
   root.add(b.group());
-  // the building: the walls on the side that faces the camera drop with the cutaway; the front and the dock wall also
-  // squash when the camera is close, so they hide nothing in play
+  // the building
   var wb = new Batch();
   var eb = new Batch();
   var nb = new Batch();
   var fb = new Batch();
-  whWallZ(wb, -e, sb, f, 2.6, [W.westDoor]);
-  whWallZ(eb, e, sb, f, 2.6, []);
+  whWallZ(wb, -e, sb, f, 1.3, [W.westDoor]);
+  whWallZ(eb, e, sb, f, 1.3, []);
   whWallX(nb, sb, -e, e, 2.4, PLAN.docks.map(function (d) { return [d, 2.4]; }));
   whWallX(fb, f, -e, e, 1.7, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
   [[-e, f], [e, f]].forEach(function (c) { fb.block(flat(WH.cap), c[0] - 0.2, c[0] + 0.2, c[1] - 0.2, c[1] + 0.2, 0, 1.9); });
@@ -3520,7 +3500,6 @@ function buildWarehouse() {
   var gf = new THREE.Group();
   gf.add(fb.group());
   root.add(gw, ge, gn, gf);
-  outer.push({ g: gw, n: [-1, 0] }, { g: ge, n: [1, 0], both: 1 }, { g: gn, n: [0, 0], close: 55 }, { g: gf, n: [0, 0], close: 90 });
   wash = new THREE.Mesh(new THREE.PlaneGeometry(2 * e, f - sb).rotateX(-Math.PI / 2), washMat);
   wash.position.set(0, 0.08, (f + sb) / 2);
   wash.renderOrder = 2;
@@ -3534,45 +3513,52 @@ function buildWarehouse() {
   });
   whLot();
   whDock();
-  whTower();
+  whName();
   whPylon();
   buildDoors();
 }
 
-// the entrance tower over the way in: two piers, a blue lintel with the store's name on its south face, and a canopy over the
-// glass doors. It squashes when the camera comes in, as it would hide the checkouts
-function whTower() {
+// the front is a low kerb with slim posts instead of a wall, so the checkouts and the front row stay in view from the default
+// camera and from close in; the store's name runs along the kerb on each side of the entrance
+function whFront(b, z, a, c, gaps) {
+  whCuts(a, c, gaps).forEach(function (s) {
+    b.block(flat(WH.base), s[0] - 0.03, s[1] + 0.03, z - 0.15, z + 0.15, 0, 0.3);
+    b.block(flat(WH.steel), s[0], s[1], z - 0.12, z + 0.12, 0.3, 0.46);
+    b.block(flat(WH.cap), s[0] - 0.06, s[1] + 0.06, z - 0.14, z + 0.14, 0.46, 0.56);
+    for (var x = Math.ceil(s[0] / 3) * 3; x < s[1]; x += 3) b.block(flat(WH.rib), x - 0.07, x + 0.07, z - 0.07, z + 0.07, 0.56, 1.7);
+  });
+  gaps.forEach(function (g) {
+    [-1, 1].forEach(function (sd) {
+      var x = g[0] + sd * (g[1] / 2 + 0.2);
+      b.block(flat(WH.blue), x - 0.14, x + 0.14, z - 0.14, z + 0.14, 0, 2.0);
+    });
+  });
+}
+
+// the store's name on the south face of the kerb, one board each side of the entrance
+function whName() {
   var f = SH.front;
-  var g = new THREE.Group();
-  var tb = new Batch();
-  [-2.9, 2.9].forEach(function (px) { tb.block(flat(WH.blue), px - 0.45, px + 0.45, f + 0.05, f + 1.0, 0, 3.9); });
-  tb.block(flat(WH.blue), -3.6, 3.6, f + 0.05, f + 1.1, 2.3, 3.9);
-  tb.block(flat(0xf4f2ea), -3.7, 3.7, f + 0.05, f + 1.14, 3.9, 4.0);
-  tb.block(flat(0x1f3b78), -3.6, 3.6, f + 0.05, f + 1.7, 1.55, 1.65);
-  tb.block(flat(WH.band), -3.6, 3.6, f + 1.66, f + 1.72, 1.45, 1.65);
-  g.add(tb.group());
   var c = document.createElement('canvas');
   c.width = 1024;
-  c.height = 256;
+  c.height = 80;
   var tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   var x = c.getContext('2d');
   x.fillStyle = '#2f56a8';
-  x.fillRect(0, 0, 1024, 256);
-  x.fillStyle = '#f4f2ea';
-  x.fillRect(0, 232, 1024, 24);
+  x.fillRect(0, 0, 1024, 80);
   dir(x);
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   var word = tl('sign.hardware_big');
   x.fillStyle = '#fff';
-  fitFont(x, [word], 940, 150);
-  x.fillText(word, 512, 116, 940);
-  var m = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.6), new THREE.MeshBasicMaterial({ map: tex }));
-  m.position.set(0, 3.1, f + 1.15);
-  g.add(m);
-  root.add(g);
-  outer.push({ g: g, n: [0, 0], close: 85, hide: 1 });
+  fitFont(x, [word], 960, 62);
+  x.fillText(word, 512, 42, 960);
+  var mat = new THREE.MeshBasicMaterial({ map: tex });
+  [-1, 1].forEach(function (sd) {
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.5), mat);
+    m.position.set(sd * 5.4, 0.2, f + 0.153);
+    root.add(m);
+  });
 }
 
 // the pylon by the street, at the shell's spot
@@ -3604,7 +3590,7 @@ function whPylon() {
   g.add(sg);
 }
 
-// the lot: four rows of bays on two aisles, green islands between the pairs with trees and lamps, one crossing to the tower, cart
+// the lot: four rows of bays on two aisles, green islands between the pairs with trees and lamps, one crossing to the entrance, cart
 // corrals on the islands and a pickup lane painted orange at the east end of the first row
 function whLot() {
   var lv = levels(4);
@@ -5027,7 +5013,6 @@ function riseStep(now) {
       r.g.scale.y = 1;
       rising.splice(i, 1);
       shadowDirty = true;
-      cutaway();
       if (r.pc) {
         r.pc.rising = false;
         if (!r.s.pcs.some(function (pc) { return pc && pc.rising; })) settle(r.s);
@@ -5177,7 +5162,6 @@ function sync(animate, now) {
     if (places[id]) places[id].pick.visible = !!kind().pd[id] && has(PL[id].after);
   });
   paintPylon();
-  cutaway();
 }
 
 // the sun's shadows cover the store from the street to the stockroom
@@ -7691,11 +7675,10 @@ var ctx = null;
 
 // the parts of a shell that the sim and the camera work with while its store is on screen
 function siteState() {
-  return { outer: outer, lit: wallsLit, ents: ents, sdoors: sdoors, bays: bays, pylon: pylon, wash: wash };
+  return { lit: wallsLit, ents: ents, sdoors: sdoors, bays: bays, pylon: pylon, wash: wash };
 }
 
 function useSite(st) {
-  outer = st.outer;
   wallsLit = st.lit;
   ents = st.ents;
   sdoors = st.sdoors;
@@ -7825,7 +7808,7 @@ function buildDiner() {
   buildDinerLot();
   buildDinerDock();
   buildDinerPylon();
-  var walls = buildDinerWalls({ root: root, outer: outer, renderer: renderer, hw: SH.edge, front: F, back: SH.back, sb: SH.sb, ax: SH.annex, r: SH.corner,
+  var walls = buildDinerWalls({ root: root, renderer: renderer, hw: SH.edge, front: F, back: SH.back, sb: SH.sb, ax: SH.annex, r: SH.corner,
     lobby: SH.lobby, entrances: PLAN.entrances, doors: PLAN.doors, docks: PLAN.docks.slice(0, 1) });
   lookG.wall.push.apply(lookG.wall, walls.wall);
   lookG.trim.push.apply(lookG.trim, walls.trim);
@@ -8015,7 +7998,6 @@ function buildType(key) {
   root = c.group;
   PLAN = c.plan;
   SH = c.plan.shell;
-  outer = [];
   wallsLit = null;
   ents = [];
   sdoors = [];

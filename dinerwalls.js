@@ -4,8 +4,8 @@ import { envFor } from './walls.js';
 
 // The diner's building: a long low shell with rounded corners, a chrome skirt under a red band, a glass band with chrome
 // mullions and a cream fascia with a neon tube along the two long sides, and a plain stucco service annex behind it. The
-// front and the wall to the annex stay low so the floor shows; the sides drop with the camera like the supercenter's.
-// o: root, outer, renderer, hw (half width), front, back, sb, ax (annex half width), r (corner radius), entrances, doors,
+// front and the wall to the annex stay low so the floor shows.
+// o: root, renderer, hw (half width), front, back, sb, ax (annex half width), r (corner radius), entrances, doors,
 // docks. Returns the parts a store look tints (wall, trim), lit and glare, as buildWalls does
 
 var CHROME = 0xd9dee4;
@@ -91,7 +91,7 @@ export function buildDinerWalls(o) {
   var F = o.front;
   var B = o.back;
   var HS = 1.28;
-  var HB = 0.95;
+  var HB = 0.84;
   // the whole profile along a run of wall, a to b, with its outward side at (nx, nz): chrome skirt, red band, chrome cap, a
   // pale glass band between mullions, a cream fascia under a neon tube; H is how high the fascia ends
   function prof(group, ax, az, bx, bz, nx, nz, H) {
@@ -206,6 +206,5 @@ export function buildDinerWalls(o) {
     if (at[1] === 'wall') wall.push(part);
     if (at[1] === 'trim') trim.push(part);
   });
-  o.outer.push({ g: groups.west, n: [-1, 0] }, { g: groups.east, n: [1, 0] }, { g: groups.fl, n: [-0.7, 0.7] }, { g: groups.fr, n: [0.7, 0.7] });
   return { wall: wall, trim: trim, lit: lit, glare: glareMat };
 }
