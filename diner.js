@@ -171,8 +171,8 @@ function hoods(name, x0, n, link) {
 // grill to the fryers; the clock and boards of those kitchens hang on its front
 function canopy(x0, x1) {
   var m = (x0 + x1) / 2;
-  return [{ box: [x0, x1, BACK - 0.215, HOODF, 1.0, 1.35], c: 0xb4b7ba, flat: 1 },
-    { box: [m - 0.15, m + 0.15, BACK - 0.12, BACK + 0.18, 1.35, 1.37], c: 0x2a2c30, flat: 1 }];
+  return [{ box: [x0, x1, BACK + 0.15, HOODF, 1.0, 1.35], c: 0xb4b7ba, flat: 1 },
+    { box: [m - 0.15, m + 0.15, BACK + 0.3, BACK + 0.6, 1.35, 1.37], c: 0x2a2c30, flat: 1 }];
 }
 function onHood(name, ref, x, y) {
   return put(name, ref, x, HOODF + 0.03, 's', { spots: 0, y: y });
@@ -205,7 +205,7 @@ var AREAS = {};
 // where the kitchens start and end, the back line against the wall, the island row, the cook's aisle and the floor edge
 var KX = [-6.2, -2.1, 2.0, 6.15, 9.85];
 var BACK = -9.85;
-var HOODF = BACK + 0.515;
+var HOODF = BACK + 0.88;
 var ISL = -8.2;
 var AIS = -9.0;
 var BOT = -7.1;
@@ -219,8 +219,8 @@ var gl0 = strip('s', BACK, 0, [
   ['Four burner range', 'SM_Range_Com_4Burner_Griddle_10', { s: 0 }],
   ['Stock pot range', 'SM_StockPotRange_05', { s: 0 }],
   ['Tilting skillet', 'SM_Skillet_Tilting_10', { s: 0 }]
-], { span: [gx + 0.05, KX[1] - 0.6] });
-gl0.splice(5, 0, hoods('Exhaust hood', gx + 0.05, 3, canopy(gx + 3.65, KX[1] - 0.05)));
+], { span: [gx + 0.05, -3.5] });
+gl0.splice(5, 0, hoods('Exhaust hood', gx + 0.05, 3, canopy(gx + 3.65, KX[1] + 0.05)));
 var gl1 = strip('s', ISL, 0, [
   ['Pass table', 'SM_WorkTable_15', { top: [['SM_PassShelf_HeatLamp_15']] }],
   ['Burger plates', 'SM_WorkTable_10', { on: [['pw/SM_Plate_Burger_01', -0.11, 0], ['pw/SM_Plate_Burger_01', 0.11, 0]] }],
@@ -266,7 +266,7 @@ var pz0 = strip('s', BACK, 0, [
   ['Sheet pan rack', 'SM_SheetPanRack_01', { s: 0 }],
   ['Flour sacks', 'SM_Sack_Stack_01', { s: 0 }],
   ['Dough bench', 'SM_WorkTable_Backsplash_15', { s: 0, on: [['pw/SM_CuttingBoard_Com_01', 0, 0]] }]
-], { span: [px + 0.05, KX[2] - 0.05] });
+], { span: [px + 0.05, 1.09] });
 pz0.splice(5, 0, hoods('Oven hood', px + 0.05, 2, canopy(px + 2.45, KX[2] + 0.14)));
 var pz1 = strip('s', ISL, 0, [
   ['Pizza prep table', 'SM_PrepTable_Pizza_20', { on: [['pw/SM_Pizza_Whole_01', -0.25, 0], ['pw/SM_Pizza_Whole_01', 0.25, 0]] }],
@@ -767,9 +767,9 @@ export var DINER = Object.assign({}, PLAN, {
   plainLanes: true,
   hall: [-10, 10, -10, -0.5],
   stock: [-5, 5, -14.5, -10],
-  doors: [-3.0, 1.65],
+  doors: [-3.07, 1.55],
   docks: [3.5, 3.5, 3.5, 3.5],
-  idle: [[-4.4, -10.3], [-3.2, -10.45], [-1.9, -10.3], [-0.6, -10.45], [0.3, -10.3], [3.0, -10.45], [3.9, -10.3], [4.6, -10.45]],
+  idle: [[-4.4, -10.3], [-3.8, -10.45], [-1.9, -10.3], [-0.6, -10.45], [0.3, -10.3], [3.0, -10.45], [3.9, -10.3], [4.6, -10.45]],
   bank: { x: -6.2, z: -4.2, cross: -6.8, exit: -3.4, span: 5.6 },
   tillW: { lane: 1.6, self: 1.1 },
   desk: { x: 8.1, z: -1.0, n: 2 },
