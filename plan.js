@@ -93,9 +93,6 @@ function tbl(name, x, z, face, trays) {
   });
   return up(name, pw('ProduceTable_15', x, z, face, { on: on }));
 }
-function tx(text, x, z, w, y) {
-  return { text: text, x: x, z: z, r: 0, y: y || 1.15, w: w || 1.1, h: (w || 1.1) * 0.4, post: true };
-}
 function sf(a, b, c, d) {
   return [[a, b], [c, d]];
 }
@@ -138,9 +135,6 @@ function lights(list) {
 function d(name, ref, x, z, r, k, y) {
   return up(name, m(ref, x, z, r, k, y));
 }
-function board(name, text, x, z, w) {
-  return up(name, tx(text, x, z, w));
-}
 // two runs of shelves in an east block: the order a shopper meets them, from the loop aisle in
 function runs(a, b, caps, more) {
   return [a[0], caps[0]].concat(a.slice(1, 3), a.slice(3), [caps[1], more[0], more[1]], b.slice(0, 3), b.slice(3), [caps[2], caps[3]], more.slice(2));
@@ -164,7 +158,7 @@ AREAS.produce = {
     tbl(tl('piece.pepper_table'), 13.9, -4.7, 'k', ['Peppers', 'Peppers', 'Peppers', 'Tomatoes', 'Peppers', 'Peppers']),
     up(tl('piece.pumpkin_barrel'), pw('ProduceBin_Round_01', 14.4, -0.9, 'k', { on: [['food/pumpkin', -0.05, 0.03, 0, 0.13], ['food/pumpkin', 0.07, -0.04, 1, 0.13], ['food/pumpkin', 0, 0.02, 2, 0.28]] })),
     tbl(tl('piece.avocado_table'), 10.7, -5.7, 'b', ['Avocados', 'Avocados', 'Bananas', 'Avocados', 'Avocados', 'Avocados']),
-    talk(tl('piece.price_chalkboard'), 'board.apples', 12.3, -3.9),
+    up(tl('piece.tall_planter'), pw('Planter_Tall_01', 12.3, -3.9, 0, { spots: 0 })),
     up(tl('piece.watermelon_bin'), pw('ProduceBin_Round_01', 13.9, -5.7, 'k', { on: [['food/watermelon', -0.07, 0.04, 0, 0.17], ['food/watermelon', 0.07, 0.03, 1, 0.17], ['food/watermelon', 0, -0.07, 2, 0.17]] })),
     tbl(tl('piece.carrot_table'), 13.9, -6.7, 'k', ['Carrots', 'Carrots', 'Potatoes', 'Carrots', 'Onions', 'Carrots']),
     up(tl('piece.tiered_stand'), pw('ProduceStand_Tiered_10', 10.7, -6.7, 'b', { stock: 1 })),
@@ -175,11 +169,11 @@ AREAS.produce = {
     up(tl('piece.melon_barrel'), pw('ProduceBin_Round_01', 14.4, -0.1, 'k', { stock: 'Melons' })),
     tbl(tl('piece.orange_table'), 10.7, -9.7, 'b', ['Oranges', 'Oranges', 'Oranges', 'Lemons', 'Oranges', 'Oranges']),
     up(tl('piece.berry_bin'), pw('DumpBin_Wire_01', 13.9, -9.7, 'k', { stock: 1 })),
-    talk(tl('piece.local_farm_sign'), 'board.local_farm', 12.3, -8.1),
+    up(tl('piece.bulk_bins'), pw('ProduceBin_Round_01', 12.3, -8.1, 'k', { spots: 0, stock: 'Melons' })),
     up(tl('piece.basket_stack'), pw('Basket_Stack_01', 13.05, -9.8, 's', { spots: 0 })),
     mat(tl('piece.floor_mat'), 11.7, 12.9, -6.6, -5.4, 0xe3e8c4),
     up(tl('piece.bench'), pw('DiningBench_01', 10.15, -1.7, 'b', { spots: 0 })),
-    up(tl('piece.tall_planter'), pw('Planter_Tall_01', 14.45, -1.65, 0, { spots: 0 }))
+    up(tl('piece.potted_palm'), pw('Planter_Tall_01', 14.45, -1.65, 0, { spots: 0 }))
   ], [SIGN, counter(tl('piece.produce_desk'), 12.5, -9.8, 's', 12.5, -10.25),
     up(tl('piece.fruit_island'), pw('ProduceTable_15', 12.3, -6.0, 'b', { stock: 'Apples' })),
     lights([[12.2, -4.0], [12.2, -7.4]]), HELP,
@@ -223,9 +217,9 @@ AREAS.bakery = {
     up(tl('piece.bakery_plant'), pw('Planter_Tall_01', 10.3, -12.6, 0, { spots: 0 })),
     top(tl('piece.donut_tray'), 'pw/Donut_Tray_01', 13.1, -12.8, 0.3, 1.4),
     top(tl('piece.baguette_basket'), 'pw/Baguette_Basket_01', 13.1, -11.6, 0.3, 1.4),
-    talk(tl('piece.menu_board'), 'board.coffee', 13.8, -10.55),
+    up(tl('piece.bench'), pw('DiningBench_01', 13.8, -10.55, 's', { spots: 0 })),
     up(tl('piece.baking_rug'), { patch: rbox(11.5, 12.5, -13.8, -11.0, 0.3), finish: 0xd8b585 }),
-    talk(tl('piece.fresh_baked_board'), 'board.fresh_baked', 12.3, -10.55),
+    up(tl('piece.basket_stack'), pw('Basket_Stack_01', 12.3, -10.55, 's', { spots: 0 })),
     up(tl('piece.coffee_station'), pw('CoffeeStation_15', 14.53, -11.475, 'k', { spots: 0 })),
     mat(tl('piece.door_mat'), 11.8, 12.8, -10.8, -10.45, 0xe8c99a)
   ], [SIGN, counter(tl('piece.bakery_desk'), 10.9, -13.8, 'b', 10.4, -13.8),
@@ -257,10 +251,6 @@ function pwrun(list, x, z, face, dir) {
     return up(it[0], pw(it[1], cx, z, face, it[3]));
   });
 }
-// a small deal board on a low post
-function talk(name, text, x, z) {
-  return up(name, tx(text, x, z, 0.75, 0.8));
-}
 function gond(name, model, on) {
   return [name, model, 0.5, { stock: 1, spots: 2, on: on }];
 }
@@ -283,7 +273,7 @@ AREAS.pantry = {
       gond(tl('piece.tea_rack'), 'Gondola_Island_Low_10')], 5.5, -7.7, 's'),
     [up(tl('piece.soup_end_cap'), pw('Gondola_EndCap_10', 5.68, -5.5, 'b', { stock: 1 })), up(tl('piece.jar_end_cap'), pw('Gondola_EndCap_10', 2.37, -5.5, 'k', { stock: 1 })),
       up(tl('piece.ketchup_end_cap'), pw('Gondola_EndCap_10', 5.68, -7.7, 'b', { stock: 1 })), up(tl('piece.cereal_end_cap'), pw('Gondola_EndCap_10', 2.37, -7.7, 'k', { stock: 1 }))],
-    [up(tl('piece.can_bin'), pw('DumpBin_Wire_01', 2.4, -3.65, 's', { stock: 1 })), up(tl('piece.flour_table'), pw('Table_Promo_Tiered_01', 6.65, -5.55, 'b', { stock: 1 })), talk(tl('piece.pantry_sale_board'), 'board.pantry_sale', 6.05, -6.65),
+    [up(tl('piece.can_bin'), pw('DumpBin_Wire_01', 2.4, -3.65, 's', { stock: 1 })), up(tl('piece.flour_table'), pw('Table_Promo_Tiered_01', 6.65, -5.55, 'b', { stock: 1 })), up(tl('piece.wire_bin'), pw('DumpBin_Wire_01', 6.05, -6.65, 's', { spots: 0, stock: 1 })),
       up(tl('piece.jar_table'), pw('Table_Promo_Tiered_01', 6.65, -7.75, 'b', { stock: 1 })), mat(tl('piece.entry_mat'), 6.2, 7.0, -5.0, -4.7, 0xf0e3bc),
       up(tl('piece.pasta_table'), pw('Table_Promo_Tiered_01', 1.45, -5.6, 'k', { stock: 1 })), up(tl('piece.bean_table'), pw('Table_Promo_Tiered_01', 1.45, -8.5, 'k', { stock: 1 })),
       up(tl('piece.soup_table'), pw('Table_Promo_Tiered_01', 1.45, -4.9, 'k', { stock: 1 }))]),
@@ -305,7 +295,7 @@ AREAS.snacks = {
       up(tl('piece.cola_end_cap'), pw('Gondola_EndCap_10', 5.68, -12.1, 'b', { stock: 1, on: tops([['Bottle_Soda_2L_01', -0.1, 0.9], ['Bottle_Soda_2L_01', 0, 0.9], ['Bottle_Soda_2L_01', 0.1, 0.9]]) })),
       up(tl('piece.pretzel_end_cap'), pw('Gondola_EndCap_10', 2.45, -12.1, 'k', { stock: 1 }))],
     [up(tl('piece.soda_table'), pw('Table_Promo_Tiered_01', 4.05, -3.65, 's', { stock: 1, on: tops([['Can_Soda_6Pack_01', -0.15, 0.56], ['Can_Soda_6Pack_01', 0.15, 0.56]]) })),
-      up(tl('piece.water_table'), pw('Table_Promo_Tiered_01', 6.65, -9.9, 'b', { stock: 1, on: tops([['Bottle_Water_01', 0, 0.56]]) })), talk(tl('piece.drinks_board'), 'board.cold_drinks', 6.05, -11.0),
+      up(tl('piece.water_table'), pw('Table_Promo_Tiered_01', 6.65, -9.9, 'b', { stock: 1, on: tops([['Bottle_Water_01', 0, 0.56]]) })), up(tl('piece.recycling'), pw('TrashRecycle_Station_01', 6.05, -11.0, 's', { spots: 0 })),
       up(tl('piece.juice_table'), pw('Table_Promo_Tiered_01', 6.65, -12.1, 'b', { stock: 1, on: tops([['Bottle_Juice_01', 0, 0.56]]) })), up(tl('piece.chips_table'), pw('Table_Promo_Tiered_01', 1.45, -9.9, 'k', { stock: 1 })),
       mat(tl('piece.entry_mat'), 6.2, 7.0, -9.5, -8.9, 0xf0d98a), mat(tl('piece.back_mat'), 1.25, 1.9, -9.5, -8.9, 0xf0d98a),
       up(tl('piece.candy_table'), pw('Table_Promo_Tiered_01', 1.45, -12.85, 'k', { stock: 1 }))]),
@@ -340,7 +330,7 @@ AREAS.pets = {
       up(tl('piece.leash_end_cap'), pw('Gondola_EndCap_10', 2.37, -16.1, 'k', { stock: 1 }))],
     [up(tl('piece.pet_food_table'), pw('Table_Promo_Tiered_01', 5.7, -3.65, 's', { stock: 1, on: tops([['Bag_PetFood_01', -0.15, 0.56], ['Bag_PetFood_01', 0.15, 0.56]]) })), tank(tl('piece.fish_tank'), 1.75, 'pets/animal-fish*2.2'),
       pen(tl('piece.puppy_pen'), 2.82, 'pets/animal-dog*2.5'), pen(tl('piece.kitten_pen'), 3.9, 'pets/animal-cat*2.5'),
-      talk(tl('piece.pet_toys_board'), 'board.pet_toys', 6.05, -15.0), up(tl('piece.pet_rug'), { patch: rbox(6.05, 6.85, -17.35, -16.55, 0.2), finish: 0xe6b8a8 }),
+      up(tl('piece.wire_bin'), pw('DumpBin_Wire_01', 6.05, -15.0, 's', { spots: 0, stock: 1 })), up(tl('piece.pet_rug'), { patch: rbox(6.05, 6.85, -17.35, -16.55, 0.2), finish: 0xe6b8a8 }),
       perch(tl('piece.dog_bed'), 'furn/rugRound', 6.45, -16.95, 0.06, 1.0), up(tl('piece.ball_table'), pw('Table_Promo_Tiered_01', 1.45, -15.0, 'k', { stock: 1 }))]),
     [SIGN, counter(tl('piece.pet_desk'), 6.7, -14.5, 'b', 6.25, -14.5),
       up(tl('piece.adoption_corner'), pw('Table_Promo_Tiered_01', 6.65, -13.6, 'b', { stock: 1, on: tops([['Bag_PetFood_01', -0.15, 0.56], ['Bag_PetFood_01', 0.15, 0.56]]) }), on('pets/animal-dog*3', 6.2, -13.6, 0, 1, 1.2), on('pw/Bowl_01*3', 6.6, -13.6, 0.48)),
@@ -380,17 +370,17 @@ AREAS.dairy = {
     dairyIsland(tl('piece.spread_island'), 4.4, ['pw/Carton_Eggs_01', 'pw/Carton_Milk_01', 'pw/Jug_Milk_01'], 1.6),
     dairyIsland(tl('piece.sour_cream_island'), 5.4, ['pw/Carton_JuiceBox_3Pack_01', 'pw/Carton_Milk_01', PUD], 1.8),
     dairyIsland(tl('piece.snack_cheese'), 6.4, ['pw/Carton_JuiceBox_3Pack_01', PUD, 'pw/Carton_Milk_01'], 1.8),
-    talk(tl('piece.fresh_dairy_board'), 'board.fresh_dairy', 4.0, -18.85),
+    up(tl('piece.spare_baskets'), pw('Basket_Stack_01', 4.0, -18.85, 'b', { spots: 0 })),
     up(tl('piece.recycling'), pw('TrashRecycle_Station_01', 6.6, -22.05, 's', { spots: 0 })),
     up(tl('piece.dairy_plant'), pw('Planter_Tall_01', 0.3, -21.55, 0, { spots: 0 })),
-    up(tl('piece.sign_stand'), pw('SignStand_Floor_01', 7.1, -22.03, 0, { spots: 0 })),
+    up(tl('piece.tall_planter'), pw('Planter_Tall_01', 7.1, -22.03, 0, { spots: 0 })),
     up(tl('piece.juice_end_cap'), pw('Gondola_EndCap_Low_10', 6.1, -22.07, 's', { stock: 1 })),
     up(tl('piece.ice_bags'), pw('IceBag_01', 7.6, -22.1, 0, { n: 3, spots: 0 })),
     up(tl('piece.full_basket'), pw('Basket_Hand_Full_01', 1.0, -20.55, 0, { spots: 0 })),
     up(tl('piece.basket_stack'), pw('Basket_Stack_01', 0.4, -20.35, 'b', { spots: 0 })),
-    up(tl('piece.wet_floor_sign'), pw('WetFloorSign_01', 7.85, -19.1, 's', { spots: 0 })),
+    up(tl('piece.trash_can'), pw('TrashCan_StepOn_01', 7.85, -19.1, 's', { spots: 0 })),
     mat(tl('piece.dairy_mat'), 1.4, 2.9, -21.0, -19.9, 0xd7e6f6),
-    up(tl('piece.spare_baskets'), pw('Basket_Stack_01', 0.3, -20.95, 'b', { spots: 0 }))
+    up(tl('piece.bench'), pw('DiningBench_01', 0.3, -20.95, 'b', { spots: 0 }))
   ], [SIGN, counter(tl('piece.dairy_desk'), 7.1, -20.7, 'k', 7.55, -20.7), dairyIsland(tl('piece.cheese_display'), 7.4, [CHEESE, PUD, 'pw/Carton_JuiceBox_3Pack_01', PUD], 1.6), lights([[2.5, -20.6], [5.5, -20.6]]), HELP,
     up(tl('piece.cheese_and_yogurt_chest'), { sign: 'gold' }, pw('IceCream_Chest_01', 0.45, -19.7, 's', { on: [[CHEESE, -0.1, 0, 0.5, 0.3], [CHEESE, 0.1, 0, 1.4, 0.3], ['pw/Yogurt_4Pack_01', 0, 0.05, 0, 0.35, 1.6]] }))])
 };
@@ -412,7 +402,7 @@ AREAS.frozen = {
     freezer(tl('piece.pops_chest'), 'IslandFreezer_Coffin_20', -3.9),
     freezer(tl('piece.bagged_veg_chest'), 'IslandFreezer_Open_20', -2.9),
     freezer(tl('piece.waffle_chest'), 'IslandFreezer_End_10', -2.15),
-    deal(tl('piece.ice_cream_deal'), 'board.ice_cream', -7.2, -20.4),
+    up(tl('piece.spare_baskets'), pw('Basket_Stack_01', -7.2, -20.4, 'b', { spots: 0 })),
     up(tl('piece.recycling'), pw('TrashRecycle_Station_01', -6.2, -20.3, 's', { spots: 0 })),
     up(tl('piece.frozen_plant'), pw('Planter_Tall_01', -6.75, -20.3, 0, { spots: 0 })),
     up(tl('piece.full_basket'), pw('Basket_Hand_Full_01', -5.75, -20.3, 0.4, { spots: 0 })),
@@ -454,7 +444,7 @@ AREAS.meat = {
     meatChest(tl('piece.bacon_chest'), -15, ['pw/Tray_Meat_01', 'food/bacon-raw*0.5', 'pw/Tray_Meat_01']),
     meatChest(tl('piece.ham_chest'), -16, ['food/whole-ham*0.4', 'pw/Tray_Meat_01', 'food/whole-ham*0.4']),
     meatChest(tl('piece.sausage_chest'), -17, ['food/hot-dog-raw*0.7', 'pw/Tray_Meat_01', 'food/sausage*0.7']),
-    talk(tl('piece.deli_board'), 'board.fresh_deli', 12.25, -14.6),
+    up(tl('piece.sample_cart'), pw('SampleCart_01', 12.25, -14.6, 'k', { spots: 0 })),
     up(tl('piece.meat_floor'), { patch: rbox(10.2, 12.6, -17.8, -14.6, 0.3), finish: 0xe9c9c2 }),
     up(tl('piece.brine_tubs'), pw('FoodTub_Stack_01', 9.9, -14.85, 0, { spots: 0 })),
     up(tl('piece.butcher_case'), pw('ServiceCase_Meat_20', 10.5, -19.6, 's')),
@@ -663,7 +653,7 @@ AREAS.sports = {
     perch(tl('piece.tent_lantern'), 'furn/lampSquareTable', SPN[2], SZN, 0.5, 1.2),
     perch(tl('piece.water_bottles'), 'surv/bottle*1.6', SPN[5], SZN, 0.5),
     perch(tl('piece.cooler_bucket'), 'surv/bucket', SPN[3], SZN, 0.7, 1.3),
-    deal(tl('piece.ball_board'), 'board.balls', -10.5, -13.3),
+    up(tl('piece.basket_stack'), pw('Basket_Stack_01', -10.5, -13.3, 'b', { spots: 0 })),
     d(tl('piece.spare_cone'), 'roads/construction-cone', -10.1, -13.1, 0, 0.8),
     perch(tl('piece.camp_radio'), 'furn/radio', SPS[2], SZS, 0.5, 1.2),
     perch(tl('piece.ball_on_bin'), 'golf/ball-red*4', SPN[6] + 0.1, SZN, 0.5)
@@ -698,7 +688,7 @@ AREAS.auto = {
     d(tl('piece.auto_plant'), 'furn/pottedPlant', -10.05, -15.1, 0, 0.9),
     perch(tl('piece.jerry_can'), 'pw/JerryCan_01', AR1[2], AZ1, 0.9, 1.6),
     perch(tl('piece.oil_jug'), 'pw/OilJug_01', AR1[1], AZ1, 0.7, 2.4),
-    deal(tl('piece.tire_sale_board'), 'board.tires', -12.6, -16.9),
+    up(tl('piece.recycling'), pw('TrashRecycle_Station_01', -12.6, -16.9, 's', { spots: 0 })),
     d(tl('piece.spare_cones'), 'roads/construction-cone', -10.1, -17.1, 0),
     mat(tl('piece.bay_mat'), -14.4, -12.9, -18.2, -16.6, 0x9a9aa0),
     up(tl('piece.spare_bin'), pw('TrashCan_Outdoor_01', -14.45, -15.2, 's', { spots: 0 })),
@@ -798,10 +788,6 @@ function xs(x0, ws) {
   });
   return out;
 }
-// a low deal board at floor level beside a run
-function deal(name, text, x, z) {
-  return up(name, { text: text, x: x, z: z, r: 0, y: 0.5, w: 0.55, h: 0.22, post: true });
-}
 var TZ = -10.5;
 var TX = xs(-6.9, [0.25, 0.5, 0.6, 0.65, 0.5, 0.5, 0.45, 0.5, 0.6, 0.25]);
 AREAS.toys = {
@@ -822,7 +808,7 @@ AREAS.toys = {
     perch(tl('piece.plush_fish'), 'pets/animal-fish*2.8', TX[4], TZ, 0.92),
     perch(tl('piece.toy_truck'), 'toy/vehicle-truck*0.45', TX[5], TZ, 0.92),
     perch(tl('piece.plush_cat'), 'pets/animal-cat*2.2', TX[7], TZ, 0.92),
-    deal(tl('piece.toy_sale_board'), 'board.toy_sale', -6.55, TZ - 0.85),
+    up(tl('piece.wire_bin'), pw('DumpBin_Wire_01', -6.55, TZ - 0.85, 's', { spots: 0, stock: 1 })),
     perch(tl('piece.block_tower'), TBOX[1], TX[2], TZ - 0.12, 0.475),
     mat(tl('piece.play_mat'), -6.5, -5, -11.55, -9.45, 0xf2c6d8),
     perch(tl('piece.monster_truck'), 'toy/vehicle-monster-truck*0.4', TX[7] - 0.1, TZ, 0.92),
@@ -915,7 +901,7 @@ AREAS.tools = {
       hung(-0.15, 0.03, HAM + 'beemboom', 0.55), hung(0, 0.03, HAM + 'cool', 0.55), hung(0.15, 0.03, HAM + 'rectangle', 0.55)]),
     slatRack(tl('piece.plier_rack'), sl(2), [hung(-0.15, 0.3, 'tool/pliers-dull', 0.6), hung(0, 0.3, 'tool/pliers-sharp', 0.6), hung(0.15, 0.3, 'tool/pliers-dull', 0.6),
       hung(-0.16, 0.03, 'tool/screwdriver-poke', 0.7), hung(-0.05, 0.03, 'tool/screwdriver-slap', 0.7), hung(0.05, 0.03, 'tool/screwdriver-poke', 0.7), hung(0.16, 0.03, 'tool/screwdriver-slap', 0.7)]),
-    deal(tl('piece.tool_deal'), 'board.tools', -6.55, -13.75),
+    up(tl('piece.trash_can'), pw('TrashCan_StepOn_01', -6.55, -13.75, 's', { spots: 0 })),
     perch(tl('piece.primer_tin'), TINS[3], HX[7], -14.6, 0.92, 1.5),
     partsBin(tl('piece.nail_bin'), HX[8], 'tool/nail-l~x*1', [[-0.08, -0.02, 0.5], [0.02, 0.03, -0.3], [0.08, -0.02, 1.4]]),
     perch(tl('piece.paint_pile'), TINS[0], HX[7] - 0.12, -14.6, 0.92, 1.5),
@@ -957,7 +943,7 @@ AREAS.kitchen = {
     kg(tl('piece.mug_gondola'), 4), kg(tl('piece.glass_gondola'), 5),
     up(tl('piece.pan_end_cap'), pw('Gondola_EndCap_10', KX[9], KZ, 'b', { stock: 1 })),
     kt(tl('piece.coffee_maker'), 'CoffeeMaker_Drip_01', 0), kt(tl('piece.toaster'), 'Toaster_01', 1), kt(tl('piece.blender'), 'Blender_01', 2), kt(tl('piece.microwave'), 'Microwave_Counter_01', 3, 1.1),
-    deal(tl('piece.cookware_deal'), 'board.cookware', -6.55, KZ + 0.85),
+    up(tl('piece.trash_can'), pw('TrashCan_StepOn_01', -6.55, KZ + 0.85, 's', { spots: 0 })),
     kt(tl('piece.knife_block'), 'KnifeBlock_01', 4), kt(tl('piece.plate_stack'), 'Plate_Stack_01', 5),
     up(tl('piece.cookware_bin'), pw('DumpBin_Wire_01', -2.3, KZ - 0.85, 'b', { on: [['food/pot*0.5', -0.1, 0.03, 0, 0.3], ['food/pan*0.5', 0.1, -0.03, 0.4, 0.3], ['food/plate*0.4', 0, 0.06, 0, 0.3]] })),
     kt(tl('piece.stand_mixer'), 'StandMixer_01', 6), kt(tl('piece.cast_iron_pan'), 'Pan_CastIron_01', 7, 1.2), kt(tl('piece.mixing_bowls'), 'MixingBowls_01', 8, 1.4),
@@ -1007,9 +993,6 @@ var DECOR = {};
 DECOR.front = cat([
   { patch: rbox(-10.9, -8.1, 0.9, 1.95, 0.25), finish: 0x8791ad },
   { patch: rbox(8.1, 10.9, 0.9, 1.95, 0.25), finish: 0x8791ad },
-  { text: 'board.checkout', x: 0, z: -1.35, r: 0, y: 1.75, w: 2.0, h: 0.5, post: true },
-  tx('board.welcome_home', -7.6, 1.0, 1.0, 0.95),
-  tx('board.welcome_grocery', 11.7, 0.25, 1.0, 0.95),
   ['end', 7.5, 0.5, 'b', ['food/lollypop', 'food/candy-bar-wrapper']],
   // a bank machine at each side of the glass, and a pair of benches under the planters between
   cab(-7.7, 2.0, 0.4, 0.35, 0.6, 0x3c63a8), det(-7.88, -7.52, 1.82, 1.84, 0.34, 0.54, 0xbdeaff), det(-7.88, -7.52, 1.82, 1.88, 0.26, 0.3, 0x2b2f3d),
@@ -1058,11 +1041,9 @@ var SIDE = [{ m: 'roads/construction-cone', x: -15.9, z: -20, k: 1 }, { m: 'road
   { m: 'furn/cardboardBoxClosed', x: -16.2, z: -14.8, r: 0.2 }, { m: 'car/wheel-dark', x: -16.5, z: -14.4 }, { m: 'car/wheel-default', x: -17.2, z: -14.4 }];
 DECOR.side = cat(
   carts(-6.7, 3.35), carts(5.9, 3.35), carts(-14.45, 3.35), carts(13.2, 3.35),
-  [tx('board.carts', -7.4, 3.35, 0.6, 0.5), tx('board.carts', 8.1, 3.35, 0.6, 0.5)],
   // the tire bay: a car at the door, tires stacked and in a rack, drums, a bench and the sign
   [{ m: 'car/sedan', x: -19.2, z: -17, r: Math.PI / 2 }, { m: 'surv/workbench', x: -16.3, z: -14.6, k: 2, r: 3.14 }, cab(-16.3, -14.9, 0.3, 0.2, 0.3, 0xc8402f),
-    { m: 'surv/barrel', x: -16.0, z: -19.4, k: 1.3 }, { m: 'surv/barrel', x: -16.4, z: -19.4, k: 1.3 }, { m: 'surv/barrel', x: -16.2, z: -19.8, k: 1.3 },
-    tx('board.tire_lube', -19.2, -13.5, 1.5, 1.1)],
+    { m: 'surv/barrel', x: -16.0, z: -19.4, k: 1.3 }, { m: 'surv/barrel', x: -16.4, z: -19.4, k: 1.3 }, { m: 'surv/barrel', x: -16.2, z: -19.8, k: 1.3 }],
   line(4, -21.7, -19.3, 0, 0, function (x, z, i) { return { m: WHEELS[i % 3] + '~z', x: x, z: z, y: i * 0.18, flat: 1 }; }),
   line(3, -21.15, -19.3, 0, 0, function (x, z, i) { return { m: WHEELS[(i + 1) % 3] + '~z', x: x, z: z, y: i * 0.18, flat: 1 }; }),
   line(2, -21.7, -18.75, 0, 0, function (x, z, i) { return { m: WHEELS[(i + 2) % 3] + '~z', x: x, z: z, y: i * 0.18, flat: 1 }; }),
@@ -1082,7 +1063,7 @@ DECOR.out = cat(
   // the bus shelter, a hydrant, a mailbox and bins on the near sidewalk, hedges along the far one
   [hi(-23.0, -21.0, 9.65, 10.35, 0.8, 0.84, 0x50566a), hi(-23.0, -22.96, 9.65, 9.69, 0, 0.8, 0x50566a), hi(-21.04, -21.0, 9.65, 9.69, 0, 0.8, 0x50566a),
     hi(-23.0, -21.0, 9.65, 9.68, 0.2, 0.8, 0xbfe6f2), hi(-23.0, -22.96, 10.31, 10.35, 0, 0.8, 0x50566a), hi(-21.04, -21.0, 10.31, 10.35, 0, 0.8, 0x50566a),
-    { m: 'furn/bench', x: -22.0, z: 9.95, k: 1.5, flat: 1 }, tx('board.bus', -20.4, 10.2, 0.5, 0.7)],
+    { m: 'furn/bench', x: -22.0, z: 9.95, k: 1.5, flat: 1 }],
   [cab(-14.0, 10.15, 0.14, 0.14, 0.3, 0xc8402f), cab(14.0, 10.15, 0.14, 0.14, 0.3, 0xc8402f), cab(-16.5, 10.15, 0.22, 0.3, 0.4, 0x3f6fb5),
     pw('TrashCan_Outdoor_01', -12.0, 10.1, 's', { spots: 0 }), pw('TrashCan_Outdoor_01', 12.0, 10.1, 's', { spots: 0 })],
   // broken by the side streets, each drive and front path and the street trees
@@ -1176,7 +1157,7 @@ var WING = {
       pack(tl('piece.second_clerk'), { staff: [19.0, -2.15, 's'] }),
       pack('Parcel lockers and a returns counter', pw('Locker_Double_01', 19.95, -2.75, 's', { spots: 0 }), pw('Locker_Double_01', 20.35, -2.75, 's', { spots: 0 }), pw('Locker_Double_01', 20.75, -2.75, 's', { spots: 0 }),
         pw('Kiosk_Cash_01', 20.3, -1.8, 's', { spots: 0 }), pw('UBoat_Cart_01', 16.85, -2.2, 's', { spots: 0, on: [['furn/cardboardBoxClosed', 0, 0, 0, 0.3, 0.9]] })),
-      pack('A floor sign and an information stand', pw('SignStand_Floor_01', 17.0, 1.5, 's', { spots: 0 }), pw('HostStand_01', 20.3, 0.1, 's', { spots: 0, on: [['furn/televisionModern', 0, 0, 0, 0.58, 0.9]] })),
+      pack('A planter and an information stand', pw('Planter_Tall_01', 17.0, 1.5, 's', { spots: 0 }), pw('HostStand_01', 20.3, 0.1, 's', { spots: 0, on: [['furn/televisionModern', 0, 0, 0, 0.58, 0.9]] })),
       pack('Waiting table, plants and a water cooler', pw('Table_Cafe_Round_01', 16.7, 0.55, 's', { spots: 0, on: [['furn/books', 0, 0, 0, 0.375, 0.9]] }), pw('Chair_Metal_Cafe_01', 16.7, 1.05, 'n', { spots: 0 }),
         pw('DrinkCooler_Upright_01', 21.15, -0.9, 'k', { spots: 0 }), pw('Planter_Tall_01', 15.9, 2.0, 's', { spots: 0 }), wp('Menu_Board_Wall_01', 21.46, 0.4, 'k', 0.3))
     ]
@@ -1202,7 +1183,7 @@ var WING = {
       pack('Supply shelves, a bench, bins and plants', pw('UtilityShelf_01', 15.65, -7.7, 's', { spots: 0, on: [['pw/Pack_ToiletPaper_12_01', -0.1, 0, 0, 0.3], ['pw/Pack_ToiletPaper_12_01', 0.1, 0, 0, 0.6], ['pw/Pack_PaperTowel_6_01', 0, 0, 0, 0.9]] }),
         pw('WasteBin_01', 15.75, -6.9, 'b', { spots: 0 }), pw('TrashCan_StepOn_01', 19.25, -4.6, 's', { spots: 0 }), pw('Planter_Tall_01', 21.1, -6.5, 's', { spots: 0 }), pw('DiningBench_01', 18.0, -3.55, 's', { spots: 0 }), pw('Planter_Tall_01', 17.1, -3.5, 's', { spots: 0 }),
         rug(17.3, 19.2, -4.95, -4.4, 0x9fc6d6)),
-      pack('A cleaning cart, mop bucket and a wet floor sign', pw('JanitorCart_01', 16.4, -7.5, 's', { spots: 0 }), wp('MopRack_Wall_01', 16.4, -7.9, 's', 0.2), pw('MopBucket_01', 16.95, -6.2, 's', { spots: 0 }), pw('WetFloorSign_01', 18.2, -3.9, 's', { spots: 0 }))
+      pack('A cleaning cart, mop bucket and a trash can', pw('JanitorCart_01', 16.4, -7.5, 's', { spots: 0 }), wp('MopRack_Wall_01', 16.4, -7.9, 's', 0.2), pw('MopBucket_01', 16.95, -6.2, 's', { spots: 0 }), pw('TrashCan_StepOn_01', 18.2, -3.9, 's', { spots: 0 }))
     ]
   },
   lounge: {
@@ -1424,4 +1405,4 @@ function copy(v) {
 }
 
 // the helpers other store types lay out their plans with
-export var KIT = { copy: copy, up: up, pw: pw, m: m, on: on, mat: mat, wp: wp, room: room, low: low, hi: hi, det: det, cab: cab, rbox: rbox, tx: tx, lights: lights, SIGN: SIGN, HELP: HELP, pack: pack, rug: rug, cat: cat, bd: bd, clerk: clerk };
+export var KIT = { copy: copy, up: up, pw: pw, m: m, on: on, mat: mat, wp: wp, room: room, low: low, hi: hi, det: det, cab: cab, rbox: rbox, lights: lights, SIGN: SIGN, HELP: HELP, pack: pack, rug: rug, cat: cat, bd: bd, clerk: clerk };
