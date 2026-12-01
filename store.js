@@ -1906,7 +1906,7 @@ var DEPT = { produce: '#3f9e47', bakery: '#d98a3d', dairy: '#4a8fd6', meat: '#c8
   snacks: '#e0592f', toys: '#e04a8e', tech: '#5d6ad6', kitchen: '#d9a21f', clothes: '#a05cc4', home: '#7a9a5a', office: '#3a7a9a',
   pets: '#e8855a', sports: '#2f9e8a', tools: '#d96a20', auto: '#5c6270', seasonal: '#c43a4a', grill: '#c8453d', fry: '#e08a1e', soda: '#3f9ed8',
   pizza: '#d6402f', coffee: '#8a5a3c', salad: '#4f9a40', takeout: '#d9a21f', dining: '#a8453f', hand: '#d98a1f', paint: '#2f9e9a', oil: '#8a9a2a', batt: '#c8453d', lawn: '#4f9a40',
-  power: '#6a5acd', tires: '#4a4f5a', storage: '#b0703c' };
+  power: '#6a5acd', tires: '#4a4f5a', storage: '#b0703c', plumb: '#b8602a', elec: '#d9b92e', kbath: '#3a9fa0' };
 var signIcons = {};
 
 function star(g, x, y, r) {
@@ -2199,7 +2199,8 @@ function lookable(s) {
 function sharedWithLater(s, x, z) {
   return BIZ.some(function (bz) {
     var r = PLAN.areas[bz.id] && PLAN.areas[bz.id].vacant;
-    if (!r || bz.i <= s.i || x < r[0] - 0.05 || x > r[1] + 0.05 || z < r[2] - 0.05 || z > r[3] + 0.05) return false;
+    var di = kind().di;
+    if (!r || di[bz.id] <= di[s.id] || x < r[0] - 0.05 || x > r[1] + 0.05 || z < r[2] - 0.05 || z > r[3] + 0.05) return false;
     return Math.min(x - r[0], r[1] - x, z - r[2], r[3] - z) < 0.05;
   });
 }
@@ -8430,7 +8431,7 @@ function frameDist(r) {
 }
 
 function frame(id) {
-  var r = areaRect(id);
+  var r = PLAN.cards && PLAN.cards[id] || areaRect(id);
   if (r) flyTo((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, frameDist(r));
 }
 
