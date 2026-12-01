@@ -920,7 +920,7 @@ function upStaff(r) {
     }
     var sec = svc('lane', i) / pace();
     var next = sec * TRAIN.cut;
-    set(qk, 'fx', q.fx, 'textContent', c ? tl('staff.fx', { a: numFmt(1).format(sec), b: numFmt(1).format(next) }) : tl('staff.max'));
+    set(qk, 'fx', q.fx, 'textContent', c ? tl('staff.fx', { n: TRAIN.sales * 100, a: numFmt(1).format(sec), b: numFmt(1).format(next) }) : tl('staff.max'));
     flag(qk, 'done', q.el, 'done', !c);
     if (!c) {
       set(qk, 'up', q.up, 'innerHTML', '✓');

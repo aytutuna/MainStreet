@@ -284,7 +284,7 @@ function drawLv() {
 }
 
 function gmul() {
-  return here().m * (1 + HALL_BOOST * S.pl.hall) * (1 + REST * S.pl.rest) * pv('sales') * regMul() * achMul();
+  return here().m * (1 + HALL_BOOST * S.pl.hall) * (1 + TRAIN.sales * trainings()) * (1 + REST * S.pl.rest) * pv('sales') * regMul() * achMul();
 }
 
 // the regulars owned, each adding a little to sales and the whole set a little more
@@ -420,6 +420,14 @@ function svc(k, i) {
 function staffLv(i) {
   var t = here().tr;
   return 1 + Math.min(TRAIN.max - 1, t && t[i] || 0);
+}
+
+// the trainings the store's staff have had in all
+function trainings() {
+  var t = here().tr;
+  var n = 0;
+  if (t) for (var i in t) n += Math.min(TRAIN.max - 1, t[i] || 0);
+  return n;
 }
 
 // what the Checkouts piece that added till i cost to hire; the first cashier counts as the first piece

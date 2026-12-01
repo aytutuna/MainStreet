@@ -202,6 +202,7 @@ function simulate(name, cfg) {
 
   function record(o) {
     P.buys++;
+    if (o.k === 'train') P.trained = (P.trained || 0) + 1;
     if (P.list && P.list[0] === o) P.list.shift(); else P.list = null;
     P.boughtAt = P.t;
     // a check-in player's waits are counted in the minutes played, not the hours between visits
@@ -355,7 +356,7 @@ for (const name of names) {
   console.log('  second store at   ' + (P.second === null ? 'not reached' : mmss(P.second) + ' min from start' + (cfg.sessions ? ' (' + mmss(P.secondPlay) + ' min played)' : '')) + (P.moves.length > 1 ? '; stores opened at ' + P.moves.map(mmss).join(' ') : ''));
   console.log('  longest wait      ' + (cfg.sessions ? '(played time) ' : '') + Object.keys(P.gaps).map(b => b + ' ' + mmss(P.gaps[b])).join('  '));
   if (flag('gaps')) console.log('  waits over 1 min  ' + P.long.slice(0, 24).map(g => mmss(g[0]) + ' at ' + mmss(g[1])).join(', '));
-  console.log('  taps per store    ' + Object.keys(P.taps).slice(0, 6).map(i => 'store ' + (+i + 1) + ': ' + P.taps[i]).join('  ') + '  (' + P.buys + ' buys)');
+  console.log('  taps per store    ' + Object.keys(P.taps).slice(0, 6).map(i => 'store ' + (+i + 1) + ': ' + P.taps[i]).join('  ') + '  (' + P.buys + ' buys, ' + (P.trained || 0) + ' cashier trainings)');
   console.log('  earned (buys)     ' + Object.keys(P.early).map(m => 'at ' + m + ' min ' + num(P.early[m][0]) + ' (' + P.early[m][1] + ')').join('  '));
   console.log('  gems              ' + P.gemIn.toFixed(0) + ' earned, ' + P.gemOut.toFixed(0) + ' spent; ' + (P.gemIn / (P.play / 3600)).toFixed(0) + ' per hour played' + (days >= 1 ? ', ' + (P.gemIn / days).toFixed(0) + ' per day' : '') + (P.packs ? '; ' + P.packs + ' packs bought' : '') + (P.adN ? '; ' + P.adN + ' ads' : ''));
   console.log('  largest           cash ' + num(P.maxCash) + ', income ' + num(P.maxIncome) + '/s (screen ' + num(P.maxRate) + '/s), total ' + num(P.maxTotal));

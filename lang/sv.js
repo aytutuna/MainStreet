@@ -182,7 +182,7 @@ LANG['sv'] = {
   'staff.head.cashier': 'Train a cashier',
   'staff.head.waiter': 'Train a waiter',
   'staff.lv': 'Lv {n}',
-  'staff.fx': '{a} s → {b} s each',
+  'staff.fx': '+{n}% sales · {a} s → {b} s',
   'staff.max': 'Fully trained',
   'staff.train': 'Train',
   'staff.trained': 'Trained to level {n}',
