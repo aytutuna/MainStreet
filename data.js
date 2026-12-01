@@ -29,7 +29,7 @@ var BIZ = [
   { id: 'salad', name: tl('dept.salad'), ic: 'food/apple', c0: 4.5e6, g: 1.1, s: 6860, w: 16.8 },
   { id: 'takeout', name: tl('dept.takeout'), ic: 'shop/hand-truck', c0: 6.1e6, g: 1.156, s: 58700, w: 13.2 },
   { id: 'dining', name: tl('dept.dining'), ic: 'furn/loungeSofa', c0: 6e7, g: 1.171, s: 5.01e5, w: 14.4 },
-  // Main Street Hardware and Auto's, on the same curve again
+  // Main Street Hardware and Home Improvement's, on the same curve again. Oil, batteries and tires wait here for the auto parts store
   { id: 'hand', name: tl('dept.hand'), ic: 'surv/tool-hammer', c0: 4, g: 1.165, s: 6, w: 18.8 },
   { id: 'paint', name: tl('dept.paint'), ic: 'surv/bucket', c0: 35, g: 1.202, s: 1.29, w: 14 },
   { id: 'oil', name: tl('dept.oil'), ic: 'surv/barrel', c0: 320, g: 1.169, s: 11, w: 8.1 },
@@ -37,7 +37,11 @@ var BIZ = [
   { id: 'lawn', name: tl('dept.lawn'), ic: 'shop/display-flowers', c0: 73000, g: 1.135, s: 804, w: 7.6 },
   { id: 'power', name: tl('dept.power'), ic: 'surv/workbench', c0: 4500000, g: 1.1, s: 6860, w: 16.8 },
   { id: 'tires', name: tl('dept.tires'), ic: 'car/wheel-default', c0: 6100000, g: 1.156, s: 58700, w: 13.2 },
-  { id: 'storage', name: tl('dept.storage'), ic: 'surv/resource-planks', c0: 60000000, g: 1.171, s: 501000, w: 14.4 }
+  { id: 'storage', name: tl('dept.storage'), ic: 'surv/resource-planks', c0: 60000000, g: 1.171, s: 501000, w: 14.4 },
+  // the home improvement departments take the curve slots oil, batteries and tires had in the hardware store
+  { id: 'plumb', name: tl('dept.plumb'), ic: 'hw/plumb', c0: 320, g: 1.169, s: 11, w: 8.1 },
+  { id: 'elec', name: tl('dept.elec'), ic: 'hw/elec', c0: 3500, g: 1.201, s: 94, w: 10.4 },
+  { id: 'kbath', name: tl('dept.kbath'), ic: 'hw/kbath', c0: 6100000, g: 1.156, s: 58700, w: 13.2 }
 ];
 
 // a department has UPS upgrades, each one more thing in it, and they come in items of one kind each: sell raises what
@@ -117,6 +121,12 @@ var ITEMS = {
   tires: { it: [[tl('item.tires.0'), 'sell'], [tl('item.tires.1'), 'sell'], [tl('item.tires.2'), 'sell'], [tl('item.tires.3'), 'draw'], [tl('item.tires.4'), 'draw'], [tl('item.tires.5'), 'staff']],
     of: '020030120532110221132023544443' },
   storage: { it: [[tl('item.storage.0'), 'sell'], [tl('item.storage.1'), 'sell'], [tl('item.storage.2'), 'sell'], [tl('item.storage.3'), 'draw'], [tl('item.storage.4'), 'draw'], [tl('item.storage.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  plumb: { it: [[tl('item.plumb.0'), 'sell'], [tl('item.plumb.1'), 'sell'], [tl('item.plumb.2'), 'sell'], [tl('item.plumb.3'), 'draw'], [tl('item.plumb.4'), 'draw'], [tl('item.plumb.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  elec: { it: [[tl('item.elec.0'), 'sell'], [tl('item.elec.1'), 'sell'], [tl('item.elec.2'), 'sell'], [tl('item.elec.3'), 'draw'], [tl('item.elec.4'), 'draw'], [tl('item.elec.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  kbath: { it: [[tl('item.kbath.0'), 'sell'], [tl('item.kbath.1'), 'sell'], [tl('item.kbath.2'), 'sell'], [tl('item.kbath.3'), 'draw'], [tl('item.kbath.4'), 'draw'], [tl('item.kbath.5'), 'staff']],
     of: '020030120532110221132023544443' }
 };
 
@@ -196,13 +206,13 @@ var TYPES = [
   },
   {
     id: 'hardware', mul: 30, cost: 900, sign: ['sign.hardware', 'sign.hardware_big'],
-    depts: ['hand', 'paint', 'oil', 'batt', 'lawn', 'power', 'tires', 'storage'],
+    depts: ['hand', 'paint', 'plumb', 'elec', 'lawn', 'power', 'kbath', 'storage'],
     places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
     pl: {
       lot: { name: PL.lot.name, after: 'paint', next: PL.lot.next, it: PL.lot.it },
       hall: { name: tl('hplace.hall'), after: 'hand', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('hplace.hall.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('hplace.hall.it.' + n); }) },
       dock: { name: PL.dock.name, after: 'hand', next: PL.dock.next, it: PL.dock.it },
-      garden: { name: tl('hplace.garden'), after: 'tires', next: [0, 1, 2, 3].map(function (n) { return tl('hplace.garden.next.' + n); }), it: [tl('hplace.garden.it.0')] },
+      garden: { name: tl('hplace.garden'), after: 'kbath', next: [0, 1, 2, 3].map(function (n) { return tl('hplace.garden.next.' + n); }), it: [tl('hplace.garden.it.0')] },
       rest: { name: tl('hplace.rest'), after: 'lawn', next: [0, 1, 2, 3, 4, 5, 6, 7].map(function (n) { return tl('hplace.rest.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('hplace.rest.it.' + n); }) },
       lounge: { name: tl('hplace.lounge'), after: 'storage', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('hplace.lounge.next.' + n); }), it: [0, 1, 2, 3].map(function (n) { return tl('hplace.lounge.it.' + n); }) }
     }

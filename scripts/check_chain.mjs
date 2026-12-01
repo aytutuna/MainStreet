@@ -677,7 +677,7 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   if (run('here().t') !== 'diner' || run('PL.hall.name') !== 'Counter' || run('opened()') !== 8 || !aliased()) fail('the diner did not come back as saved');
 }
 
-// the Hardware and Auto store is the third store type: it opens after the diner with its own eight departments, six places
+// the Hardware and Home Improvement store is the third store type: it opens after the diner with its own eight departments, six places
 // in its own words, earns like the model says and saves as the type it is
 {
   run('reset()');
@@ -689,9 +689,9 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   if (run('nextType().id') !== 'hardware') fail('the type after the diner is not hardware');
   if (!run('move()') || run('here().t') !== 'hardware' || run('S.cur') !== 2 || run('nStores()') !== 3 || !aliased()) fail('a full diner did not open the hardware store as store three');
   const depts = run('kind().depts');
-  if (depts.join() !== 'hand,paint,oil,batt,lawn,power,tires,storage') fail('the hardware store has the departments ' + depts.join());
+  if (depts.join() !== 'hand,paint,plumb,elec,lawn,power,kbath,storage') fail('the hardware store has the departments ' + depts.join());
   if (depts.some(id => run('ITEMS.' + id + '.of.length') !== 30 || run('BZ.' + id + '.items.reduce(function (n, x) { return n + x.at.length; }, 0)') !== 30)) fail('a hardware department does not have 30 upgrades');
-  if (run('opened()') !== 1 || !run("has('hand')") || run("avail('oil')") || !run("avail('paint')")) fail('the hardware store does not start with hand tools alone');
+  if (run('opened()') !== 1 || !run("has('hand')") || run("avail('plumb')") || !run("avail('paint')")) fail('the hardware store does not start with hand tools alone');
   for (const other of ['produce', 'grill']) if (run("avail('" + other + "')") || run("buy('" + other + "', 0)") !== null) fail(other + ' could be bought in the hardware store');
   for (let i = 1; i < depts.length; i++) {
     run('S.cash = 1e30');
@@ -702,7 +702,7 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   const pd = run('Object.keys(kind().pd).sort()');
   if (pd.join() !== 'dock,garden,hall,lot,lounge,rest') fail('the hardware store has the places ' + pd.join());
   if (run('PL.hall.name') !== 'Counter' || run('PL.garden.name') !== 'Nursery' || run('PL.rest.name') !== 'Welding Corner' || run('PL.lounge.name') !== 'Break Room' || run('PL.hall.items.length') !== 3) fail('a place is not worded as the hardware store words it');
-  if (run('PL.lot.after') !== 'paint' || run('PL.dock.after') !== 'hand' || run('PL.garden.after') !== 'tires' || run('PL.rest.after') !== 'lawn' || run('PL.lounge.after') !== 'storage') fail('a hardware place comes after the wrong department');
+  if (run('PL.lot.after') !== 'paint' || run('PL.dock.after') !== 'hand' || run('PL.garden.after') !== 'kbath' || run('PL.rest.after') !== 'lawn' || run('PL.lounge.after') !== 'storage') fail('a hardware place comes after the wrong department');
   run('S.cash = 1e30');
   if (run("placeCost('taxi')") !== 0 || run("buyPlace('taxi', 0)") !== null) fail('a taxi stand could be bought in the hardware store');
   run('view(1)');
