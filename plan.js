@@ -1030,13 +1030,23 @@ function grow(a, x0, x1, z0, z1) {
   a.floor[0].poly = rbox(x0, x1, z0, z1, 0.5);
 }
 grow(AREAS.pantry, 0.9, 7.5, -8.9, -2.7);
-grow(AREAS.snacks, 0.9, 7.5, -13.2, -8.9);
+grow(AREAS.snacks, 0.9, 7.5, -14.4, -8.9);
 grow(AREAS.toys, 0.9, 7.5, -16.4, -13.2);
+// toys moves up to the dairy aisle, so the cross aisle between it and snacks is a real one and no floor is left bare
+move(AREAS.toys, 0, -2, 0);
+AREAS.toys.vacant = [0.9, 7.5, -18.6, -14.4];
 grow(AREAS.kitchen, -4.4, -0.9, -9.6, -3.6);
 grow(AREAS.tech, -4.4, -0.9, -15.1, -9.6);
 grow(AREAS.frozen, -4.4, -0.9, -22.2, -15.1);
 // the sign of the electronics lot hangs at its south end, clear of the freezer lot's tag
 AREAS.tech.sign = [-4.0, -11.0, 2.4];
+// one floor for the whole sales floor: departments are told apart by their fixtures, goods and signs, and a mat is a mat
+Object.keys(AREAS).forEach(function (id) {
+  AREAS[id].floor = [];
+  AREAS[id].ups.forEach(function (u) {
+    u.piece.forEach(function (p) { if (p.patch) p.finish = 0x6b7280; });
+  });
+});
 
 // what stands in the front, the stockroom and outside from the first day: the same entries as an upgrade, plus
 //   { slab: [x0, x1, z0, z1, y, h], c }   paint or paving of one colour
