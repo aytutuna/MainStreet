@@ -6337,7 +6337,7 @@ function front(p) {
   p.trip = 0;
   if (c.lost) return giveUp(p);
   if (c.done) return outWith(p);
-  p.path = [{ x: o.x, z: o.z }, c.garden ? { x: o.x, z: o.z, stop: true, face: Math.PI / 2 } : { x: o.x, z: PLAN.bank.cross - 0.45, stop: true, face: 0 }];
+  p.path = [{ x: o.x, z: o.z }, c.garden ? { x: o.x, z: o.z, stop: true, face: Math.PI / 2 } : { x: o.x, z: PLAN.bank.cross - 0.45, stop: true, face: PLAN.bar ? Math.PI : 0 }];
   p.i = 1;
   if (c.at) toTill(p);
   else atFront(c);

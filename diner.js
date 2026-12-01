@@ -726,11 +726,13 @@ var SHELL = {
   }
 };
 
+// the counter of the bar, which the pendants hang over
+var PLAN_BAR_Z = -5.5;
 var DECOR = {
   front: cat([
     { m: 'sub/planter', x: -2.35, z: -0.95, k: 0.6 }, { m: 'nature/plant_bushLarge', x: -2.35, z: -0.95, y: 0.4, k: 1.1, flat: 1 },
     { m: 'sub/planter', x: 2.25, z: -0.95, k: 0.6 }, { m: 'nature/plant_bushLarge', x: 2.25, z: -0.95, y: 0.4, k: 1.1, flat: 1 }
-  ]),
+  ], [-3.5, -1.5, 0.5, 2.5, 4.0].map(function (x) { return hang('SM_Light_Pendant_Diner_01', x, PLAN_BAR_Z, 0, 1.2); })),
   // the receiving strip beside the delivery door
   stock: cat(
     [pw('Pallet_01', -0.5, -15.8, 's', { spots: 0 }), pw('Pallet_01', 0.6, -15.8, 's', { spots: 0 }), pw('DeliveryBoxes_Dolly_01', 1.9, -16.1, 's', { spots: 0 }),
@@ -798,7 +800,7 @@ export var DINER = Object.assign({}, PLAN, {
   // TILLS: a waiter's section is `sec` stools at `pitch` apart, a till of the other kind one stool. The counter is at z, the stools
   // south of it, the customers come along the walk behind them, the waiters work the aisle between the bar and the pass, and
   // `pass` lists where the kitchens hand over, nearest to the seat first
-  bar: { z: -5.5, east: 4.5, pitch: 0.5, sec: 4, stool: -5.08, walk: -4.5, aisle: -6.0, passz: -6.75, pass: [-8.2, -4.15, -0.05, 4.08, 8.0] },
+  bar: { z: PLAN_BAR_Z, east: 4.5, pitch: 0.5, sec: 4, stool: -5.08, walk: -4.5, aisle: -6.0, passz: -6.75, pass: [-8.2, -4.15, -0.05, 4.08, 8.0] },
   desk: { x: 8.1, z: -1.0, n: 2 },
   floor: [
     { r: [-10, 10, -10, -0.5], finish: HALL },
