@@ -2292,7 +2292,8 @@ function vacantSite(s) {
   var r = s.a.vacant;
   var g = new THREE.Group();
   var b = new Batch();
-  b.slab(flat(0xcdcac2), r[0], r[1], r[2], r[3], 0.012, 0.01);
+  // an area may have more floor than its one rectangle (a.more), as the diner's dining room has either side of the lobby
+  [r].concat(s.a.more || []).forEach(function (q) { b.slab(flat(0xcdcac2), q[0], q[1], q[2], q[3], 0.012, 0.01); });
   var mx = (r[0] + r[1]) / 2;
   var mz = (r[2] + r[3]) / 2;
   var stripe = flat(parseInt(DEPT[s.id].slice(1), 16));
@@ -4859,8 +4860,7 @@ function navBuild() {
   order.forEach(function (id) {
     var s = shops[id];
     if (!s.open) {
-      var r = s.a.vacant;
-      markRect(r[0], r[1], r[2], r[3], 0);
+      [s.a.vacant].concat(s.a.more || []).forEach(function (r) { markRect(r[0], r[1], r[2], r[3], 0); });
       return;
     }
     standing(s).forEach(function (pc) { pc.foot.forEach(markObb); });

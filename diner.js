@@ -506,8 +506,9 @@ dn0.splice(5, 0, up(nm('Corner booth'), pw('SM_Booth_Corner_01', -8.9, -1.1, 'b'
 // a row of tables along z -2.5, two to an upgrade from the west, and their chairs: the one dining room of the whole diner,
 // whichever station a shopper ate from
 var TZ = -2.5;
+var TX = [-9.0, -8.1, -7.2, -6.3, -5.4, -4.5, 2.8, 3.7, 4.6, 5.5];
 function tx2(i) {
-  return -9.0 + 0.7 * i;
+  return TX[i];
 }
 function seat(name, i, ref) {
   return up(nm(name), pw(ref, tx2(2 * i), TZ, 's', { spots: 0 }), pw(ref, tx2(2 * i + 1), TZ, 's', { spots: 0 }));
@@ -521,15 +522,15 @@ var dn2 = [chairs('Chairs at row one', 0, 'SM_Chair_Diner_01'), chairs('Chairs a
   chairs('Chairs at row four', 3, 'SM_BarStool_Wood_High_01'), chairs('Chairs at row five', 4, 'SM_Chair_Diner_01'),
   put('High chair', 'HighChair_Wood_01', -4.15, -1.0, 'n', { spots: 0 }), put('Second high chair', 'HighChair_Wood_01', -3.85, -1.0, 'n', { spots: 0 })];
 AREAS.dining = {
-  cx: -6.0, cz: -1.9, vacant: [-9.85, -2.35, -3.0, -0.5], sign: [-6.0, -0.75, 1.9],
-  floor: [floor(-9.85, -2.35, -3.0, -0.5, HALL)],
+  cx: -6.0, cz: -1.9, vacant: [-9.85, -2.35, -3.0, -0.5], more: [[2.2, 5.9, -3.0, -1.9]], sign: [-6.0, -0.75, 1.9],
+  floor: [floor(-9.85, -2.35, -3.0, -0.5, HALL), floor(2.2, 5.9, -3.0, -1.9, HALL)],
   ups: compose([
     dn0,
     dn1,
     dn2,
     [put('Booth planter', 'Planter_Tall_01', -9.55, -1.65, 's', { spots: 0 }), put('Lobby planter', 'Planter_Tall_01', -3.4, -0.7, 's', { spots: 0 }), lights([[-7.5, -1.8], [-4.5, -1.8]]),
-      up(nm('Diner pendants'), hang('SM_Light_Pendant_Diner_01', -8.3, TZ, 0, 1.2), hang('SM_Light_Pendant_Diner_01', -6.5, TZ, 0, 1.2), hang('SM_Light_Pendant_Diner_01', -4.7, TZ, 0, 1.2),
-        hang('SM_Light_Pendant_Diner_01', -3.4, TZ, 0, 1.2)),
+      up(nm('Diner pendants'), hang('SM_Light_Pendant_Diner_01', -8.55, TZ, 0, 1.2), hang('SM_Light_Pendant_Diner_01', -6.75, TZ, 0, 1.2), hang('SM_Light_Pendant_Diner_01', 3.25, TZ, 0, 1.2),
+        hang('SM_Light_Pendant_Diner_01', 5.05, TZ, 0, 1.2)),
       up(nm('Laid table'), { sign: 'gold' }, pw('SM_Table_Set_Four_01' + GOLD, -3.0, -1.1, 's', { spots: 0 }))],
     [put('Host stand', 'HostStand_01', -2.5, -0.95, 's', { spots: 0 }), put('Rope stanchions', 'SM_Stanchion_Rope_01', -3.0, -1.58, 's', { spots: 0 }),
       put('Entrance planter', 'Planter_Tall_01', -3.85, -0.62, 's', { spots: 0 }), put('Dining planter', 'Planter_Tall_01', -4.5, -0.62, 's', { spots: 0 })],
