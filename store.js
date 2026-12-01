@@ -259,7 +259,7 @@ function joinParts(parts) {
 }
 
 // the old kit's teal bushes give way to the greener ones of the scenery
-var SWAP = { 'nature/plant_bush': 'flora/sn-stylised-bush*0.17', 'nature/plant_bushLarge': 'flora/sn-stylised-bush*0.26', 'nature/tree_small': 'flora/sn-stylised-tree-8*0.2' };
+var SWAP = { 'nature/plant_bush': 'flora/mk-bush*0.2', 'nature/plant_bushLarge': 'flora/mk-bush*0.3', 'nature/tree_small': 'flora/mk-common-3-lo*0.2' };
 // scenery that is too small to be worth a shadow
 var GROUND = /^flora\/(flower|fern|sn-stone)/;
 // pw/Gondola_Island_10.goods is the goods of Gondola_Island_10_Stocked; pw/ProduceTable_15.goods-Apples those of ProduceTable_15_Apples
@@ -2722,7 +2722,7 @@ function wallArt(items, tex) {
 }
 
 function boxWallArt() {
-  wallArt([['sun', -8.3, 0.74, 0.4, 0.4], ['board', -3.5, 0.64, 0.8, 0.6], ['fresh', 2.0, 0.74, 1.6, 0.4], ['clock', 7.5, 0.76, 0.36, 0.36], ['low', 12.6, 0.76, 1.3, 0.33],
+  wallArt([['sun', -4.0, 0.74, 0.4, 0.4], ['board', 0, 0.64, 0.8, 0.6], ['fresh', 4.5, 0.74, 1.6, 0.4], ['clock', 8.5, 0.76, 0.36, 0.36], ['low', 12.6, 0.76, 1.3, 0.33],
     ['fruit', 14.2, 0.74, 0.4, 0.4]], wallSheet());
 }
 
