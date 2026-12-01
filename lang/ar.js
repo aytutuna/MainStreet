@@ -1884,7 +1884,6 @@ LANG['ar'] = {
   'piece.hn_pressure_tank': 'Pressure tank',
   'piece.hn_copper_pipe_rack': 'Copper pipe rack',
   'piece.hn_drain_pipe_rack': 'Drain pipe rack',
-  'piece.hn_coil_table': 'Coil table',
   'piece.hn_valve_table': 'Valve table',
   'piece.hn_trap_table': 'Trap table',
   'piece.hn_meter_bench': 'Meter bench',
@@ -1893,7 +1892,6 @@ LANG['ar'] = {
   'piece.hn_pump_and_tank': 'Pump and tank',
   'piece.hn_golden_water_heater': 'Golden water heater',
   'piece.hn_sump_pump': 'Sump pump',
-  'piece.hn_toolbox': 'Toolbox',
   'piece.hn_plumbing_clerk': 'Plumbing clerk',
   'piece.hn_breaker_panel': 'Breaker panel',
   'piece.hn_open_panel': 'Open panel',
@@ -1952,4 +1950,6 @@ LANG['ar'] = {
   'piece.hn_second_flower_display': 'Second flower display',
   'piece.hn_third_flower_display': 'Third flower display',
   'piece.hn_a_worker_on_break': 'A worker on break',
+  'piece.hn_blue_coil_table': 'Blue coil table',
+  'piece.hn_red_coil_table': 'Red coil table',
 };
