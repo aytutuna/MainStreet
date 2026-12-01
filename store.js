@@ -2718,6 +2718,66 @@ function boxWallArt() {
     ['fruit', 13, 0.74, 0.4, 0.4]], wallSheet());
 }
 
+// The diner's checkout is one long counter across the hall with a register and stools at each till, built a till at a time
+// from the east end. The shopper pays on its north side and the cashier stands behind it; two gaps let the ones who have paid
+// through to the front aisle. Lines stand in a column north of each register, with a walkway between the one paying and the rest
+var counterGaps = [];
+
+function buildCounter(hall) {
+  var C = PLAN.counter;
+  var zc = C.z;
+  var x = C.east;
+  counterGaps = [];
+  TILLS.forEach(function (t, i) {
+    var w = C.w[t.k];
+    var x0 = Math.round((x - w) * 100) / 100;
+    var xm = x0 + w / 2;
+    x = x0;
+    var b = hall.lv[t.lv] = hall.lv[t.lv] || new Batch();
+    var pos = x0;
+    var rem = w;
+    while (rem > 0.49) {
+      var sec = rem > 0.99 ? 1.0 : 0.5;
+      b.add(sec === 1 ? 'pw/SM_Bar_Section_20' : 'pw/SM_Bar_Section_10', pos + sec / 2, zc, Math.PI);
+      pos += sec;
+      rem -= sec;
+    }
+    b.add('pw/SM_POS_Terminal_01', xm, zc, Math.PI, 0.55);
+    var stools = t.k === 'lane' ? [x0 + 0.28, x0 + w - 0.28] : [x0 + 0.25];
+    stools.forEach(function (sx) {
+      b.add('pw/SM_BarStool_Diner_01', sx, zc - 0.3, 0);
+      hall.solids.push({ r: [sx - 0.1, sx + 0.1, zc - 0.4, zc - 0.2], lv: t.lv });
+    });
+    hall.solids.push({ r: [x0, x0 + w, zc - 0.2, zc + 0.2], lv: t.lv });
+    var spot = function (n) { return [xm, n ? C.queue - 0.5 * (n - 1) : C.spot, 0]; };
+    if (t.k === 'lane') {
+      var cashier = crew('shop/character-employee', 'idle');
+      cashier.obj.position.set(xm, 0, zc + 0.42);
+      cashier.obj.rotation.y = Math.PI;
+      var m = new THREE.Group();
+      m.add(cashier.obj);
+      m.visible = false;
+      root.add(m);
+      hall.items.push({ g: m, lv: t.lv });
+      hall.staff.push(cashier);
+      hall.solids.push({ r: [xm - 0.2, xm + 0.2, zc + 0.25, zc + 0.6], lv: t.lv });
+      hall.tills.push({ k: 'lane', x: xm, z: C.spot, till: [xm, 0.6, zc], cashier: cashier, head: [xm, zc], spot: spot });
+    } else hall.tills.push({ k: 'self', x: xm, z: C.spot, till: [xm, 0.65, zc] });
+    if (C.gaps.indexOf(i) >= 0) {
+      counterGaps.push(x - C.gap / 2);
+      x -= C.gap;
+    }
+  });
+}
+
+// the way out for one who has paid: along the walkway to the nearest gap, through it and along the front aisle to the door
+function outPath(x, z, en) {
+  if (!PLAN.counter) return [{ x: x, z: z }, { x: x, z: PLAN.bank.exit }, { x: en.x, z: PLAN.bank.exit }, { x: en.x, z: SH.front + 0.4 }];
+  var g = counterGaps.reduce(function (a, c) { return Math.abs(c - x) < Math.abs(a - x) ? c : a; }, counterGaps[0]);
+  var w = PLAN.counter.walk;
+  return [{ x: x, z: z }, { x: x, z: w }, { x: g, z: w }, { x: g, z: PLAN.bank.exit }, { x: en.x, z: PLAN.bank.exit }, { x: en.x, z: SH.front + 0.4 }];
+}
+
 function buildFront() {
   var bk = PLAN.bank;
   var b = new Batch();
@@ -2744,7 +2804,8 @@ function buildFront() {
   var gap = bk.gap;
   var TW = PLAN.tillW || { lane: 1.9, self: 1.3 };
   var cx = bk.x + TILLS.reduce(function (w, t) { return w + TW[t.k]; }, 0) + (gap ? gap[1] - gap[0] : 0);
-  TILLS.forEach(function (t) {
+  if (PLAN.counter) buildCounter(hall);
+  else TILLS.forEach(function (t) {
     var tw = TW[t.k];
     cx -= tw;
     if (gap && cx < gap[1] && cx + tw > gap[0]) cx = gap[0] - tw;
@@ -2756,16 +2817,18 @@ function buildFront() {
   hall.tills.push(gardenTill);
   hall.staff.push(gardenTill.cashier);
   // the attendant who watches the self checkouts, and the service desk by the grocery entrance
-  var att = crew('shop/character-employee', 'idle');
-  att.obj.position.set(bk.x - 0.25, 0, bz + 0.3);
-  att.obj.rotation.y = Math.PI / 2;
-  att.obj.visible = false;
-  root.add(att.obj);
-  hall.items.push({ g: att.obj, lv: 3 });
-  hall.staff.push(att);
-  hall.solids.push({ r: [bk.x - 0.45, bk.x + 0.15, bz + 0.1, bz + 0.5], lv: 3 });
-  hall.lv[3] = hall.lv[3] || new Batch();
-  hall.lv[3].add(PLAN.attM || 'pw/SelfCheckout_Attendant_01', bk.x + 0.03, bz + 0.3, -Math.PI / 2);
+  if (!PLAN.counter) {
+    var att = crew('shop/character-employee', 'idle');
+    att.obj.position.set(bk.x - 0.25, 0, bz + 0.3);
+    att.obj.rotation.y = Math.PI / 2;
+    att.obj.visible = false;
+    root.add(att.obj);
+    hall.items.push({ g: att.obj, lv: 3 });
+    hall.staff.push(att);
+    hall.solids.push({ r: [bk.x - 0.45, bk.x + 0.15, bz + 0.1, bz + 0.5], lv: 3 });
+    hall.lv[3] = hall.lv[3] || new Batch();
+    hall.lv[3].add(PLAN.attM || 'pw/SelfCheckout_Attendant_01', bk.x + 0.03, bz + 0.3, -Math.PI / 2);
+  }
   var desk = new THREE.Group();
   for (var di = 0; di < PLAN.desk.n; di++) {
     var dm = mesh(PLAN.deskM || 'pw/ServiceDesk_20', PLAN.desk.x + di * 1.0, PLAN.desk.z, Math.PI);
@@ -6233,7 +6296,7 @@ function start(p, pts, extra) {
 function leave(p, x, z) {
   var ei = entranceAt(x);
   var en = PLAN.entrances[ei];
-  p.path = [{ x: x, z: z }, { x: x, z: PLAN.bank.exit }, { x: en.x, z: PLAN.bank.exit }, { x: en.x, z: SH.front + 0.4 }].concat(p.after(ei));
+  p.path = outPath(x, z, en).concat(p.after(ei));
   p.i = 1;
   act(p.f, 'walk', 0.2);
 }
@@ -6262,7 +6325,7 @@ function toTill(p) {
     if (p.f.cur !== p.f.acts.walk) act(p.f, 'walk', 0.2);
     return;
   }
-  p.path = [{ x: o.x, z: o.z }, { x: t.x, z: PLAN.bank.cross }, { x: t.x, z: t.z, stop: true, here: true, face: -Math.PI / 2, act: 'pick-up' }];
+  p.path = [{ x: o.x, z: o.z }, { x: t.x, z: PLAN.bank.cross }, { x: t.x, z: t.z, stop: true, here: true, face: PLAN.counter ? 0 : -Math.PI / 2, act: 'pick-up' }];
   p.i = 1;
   act(p.f, 'walk', 0.2);
 }
@@ -6318,7 +6381,7 @@ function done(p, t) {
   } else {
     var ei = entranceAt(o.x);
     var en = PLAN.entrances[ei];
-    p.path = [{ x: o.x, z: o.z }, { x: t.x, z: PLAN.bank.exit }, { x: en.x, z: PLAN.bank.exit }, { x: en.x, z: SH.front + 0.4 }].concat(p.after(ei));
+    p.path = outPath(o.x, o.z, en).concat(p.after(ei));
     act(p.f, 'walk', 0.2);
   }
 }

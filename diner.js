@@ -782,14 +782,16 @@ export var DINER = Object.assign({}, PLAN, {
   openHall: true,
   plainLanes: true,
   hall: [-10, 10, -10, -0.5],
-  // what the Counter card frames: the bank of tills, not the whole width of the hall its tap target covers
-  view: { hall: [-6.3, 5.3, -6.1, -3.2] },
+  // what the Counter card frames: the long counter and its lines, not the whole width of the hall its tap target covers
+  view: { hall: [-6.3, 6.2, -7.1, -3.7] },
   stock: [-5, 5, -14.5, -10],
   doors: [-3.07, 1.55],
   docks: [3.5, 3.5, 3.5, 3.5],
   idle: [[-4.4, -10.3], [-3.8, -10.45], [-1.9, -10.3], [-0.6, -10.45], [0.3, -10.3], [3.0, -10.45], [3.9, -10.3], [4.6, -10.45]],
-  bank: { x: -6.2, z: -4.2, cross: -6.8, exit: -3.4, span: 5.6 },
-  tillW: { lane: 1.6, self: 1.1 },
+  bank: { x: -6.2, z: -4.5, cross: -6.9, exit: -3.5, span: 6 },
+  // the checkout is one long counter from the east end westward, a till at a time in the order of TILLS; w the width of a till's
+  // stretch, gap the walk-through left after the tills in `gaps`, spot where the one paying stands and queue where the line starts
+  counter: { z: -4.5, east: 6.0, w: { lane: 1.5, self: 1.0 }, gap: 0.8, gaps: [1, 4], spot: -5.05, walk: -5.55, queue: -6.0 },
   desk: { x: 8.1, z: -1.0, n: 2 },
   floor: [
     { r: [-10, 10, -10, -0.5], finish: HALL },
@@ -797,15 +799,11 @@ export var DINER = Object.assign({}, PLAN, {
   ],
   tint: { wall: 0xffe8c8 },
   entrances: [{ x: 0, w: 3.2, name: 'sign.diner', basket: [-1.35, -1.2], greeter: [-1.95, -1.25, Math.PI / 2] }],
-  laneM: [['pw/SM_Bar_Section_20', -0.15, -0.6, -Math.PI / 2], ['pw/SM_Bar_Section_10', -0.15, 0.15, -Math.PI / 2], ['pw/SM_POS_Terminal_01', -0.15, 0.2, -Math.PI / 2, 0.55], ['pw/SM_BarStool_Diner_01', 0.22, -0.85, 0], ['pw/SM_BarStool_Diner_01', 0.22, 0.55, 0]],
-  laneRack: [['pw/SM_TrayStack_01', -0.15, 0.62, 0]],
-  kioskM: [['pw/SM_ServerStation_01', 0, 0, Math.PI / 2], ['pw/SM_POS_Terminal_01', 0, 0, Math.PI / 2, 0.585]],
   stackM: 'pw/SM_TrayStand_Tray_01',
-  attM: 'pw/HostStand_01',
   deskM: 'pw/SM_ServerStation_01',
   wingBoard: 'board.d_kitchen',
   bankFloor: HALL,
   carry: { bag: ['pw/SM_TakeoutBag_01*1.4', 0.03], basket: ['pw/SM_TrayStack_01*0.8', 0.07], plant: ['pw/SM_Cup_Paper_Stack_01*1.3', 0.12] },
-  models: ['pw/SM_Patio_Heater_01', 'pw/SM_Bar_Section_20', 'pw/SM_Bar_Section_10', 'pw/SM_POS_Terminal_01', 'pw/SM_TrayStack_01', 'pw/SM_TrayStand_Tray_01',
+  models: ['pw/SM_Patio_Heater_01', 'pw/SM_BarStool_Diner_01', 'pw/SM_Bar_Section_20', 'pw/SM_Bar_Section_10', 'pw/SM_POS_Terminal_01', 'pw/SM_TrayStack_01', 'pw/SM_TrayStand_Tray_01',
     'pw/SM_ServerStation_01', 'pw/SM_TakeoutBag_01', 'pw/SM_Cup_Paper_Stack_01', 'pw/Table_Cafe_Round_01', 'pw/Chair_Metal_Cafe_01']
 });
