@@ -3653,11 +3653,11 @@ function whLot() {
   }
   [-1, 1].forEach(function (sd) {
     for (var cl = 2; cl <= 4; cl++) {
-      lv[cl].add('pw/CartCorral_Outdoor_30*1.9', wk + sd * 2.9, isle + 0.5, 0, 0.1);
-      lv[cl].add('pw/ShoppingCart_Nested_3_01*1.9', wk + sd * 2.9, isle + 0.5, Math.PI / 2, 0.1);
+      lv[cl].add('pw/CartCorral_Outdoor_30*1.5', wk + sd * 2.9, isle + 0.5, 0, 0.1);
+      lv[cl].add('pw/ShoppingCart_Nested_3_01*1.5', wk + sd * 2.9, isle + 0.5, Math.PI / 2, 0.1);
     }
   });
-  [-19, -10, 10, 19].forEach(function (lx) { for (var u = 4; u <= 4; u++) lamp(lv[u], 'roads/light-square', lx, isle + 0.5, Math.PI); });
+  [-19, -8, 8, 19].forEach(function (lx) { for (var u = 4; u <= 4; u++) lamp(lv[u], 'roads/light-square', lx, isle + 0.5, Math.PI); });
   [-21, -7, 7, 21].forEach(function (lx) { for (var u = 1; u <= 4; u++) lamp(lv[u], 'roads/light-square', lx, z0 - 0.1, Math.PI); });
   for (var hu = 1; hu <= 4; hu++) {
     [-4.6, 4.6].forEach(function (hx) {
