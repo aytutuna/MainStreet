@@ -240,6 +240,23 @@ function nm(en) {
 var FACE = { s: [0, 1], n: [0, -1], b: [1, 0], k: [-1, 0] };
 var TURN = { s: 0, b: Math.PI / 2, n: Math.PI, k: -Math.PI / 2 };
 
+// goods standing on a piece of width w and depth d are spread evenly along it, each as big as asked for but no bigger than
+// its share, so none overlaps its neighbour or hangs off the piece. A good is [model, along, out, scale, height]
+function spread(on, w, d) {
+  return on.map(function (g, i) {
+    var s = SZ[g[0].replace(/^pw\//, '').replace(/%.*$/, '')];
+    var k = g[3] || 1;
+    if (s) k = Math.min(k, 0.92 * w / on.length / (s[0] * PW), 0.92 * d / (s[1] * PW));
+    return [g[0], -w / 2 + w * (i + 0.5) / on.length, g[2] ? Math.max(-d / 4, Math.min(d / 4, g[2])) : 0, k, g[4]];
+  });
+}
+
+// the same for a piece placed with pw(): goods in the form pw wants, [model, along, out, turn, height, scale]
+function onTop(base, on) {
+  var s = SZ[base];
+  return spread(on, s[0] * PW, s[1] * PW).map(function (g) { return [g[0], g[1], g[2], 0, g[4] === undefined ? s[2] * PW : g[4], g[3]]; });
+}
+
 // A run of pieces facing `face`, from `from` along the wall: their backs on `line` (their middles with d.mid). A piece
 // is [name, model, options]: s the places to look at it (1 at its front, 2 on both sides, 0 none; the run's own default
 // is d.s, else 1), on goods standing on it [model, along, out, scale, height], top models standing on it [model], gap
@@ -264,12 +281,12 @@ function strip(face, line, from, list, d) {
     var po = { spots: o.s !== undefined ? o.s : d.s !== undefined ? d.s : 1 };
     if (o.n) po.n = o.n;
     if (o.y) po.y = o.y;
-    if (o.on) po.on = o.on.map(function (g) { return [g[0], g[1], g[2], 0, g[4] === undefined ? s[2] * PW : g[4], g[3] || 1]; });
+    if (o.on) po.on = (o.free ? o.on : spread(o.on, s[0] * PW, dp)).map(function (g) { return [g[0], g[1], g[2], 0, g[4] === undefined ? s[2] * PW : g[4], g[3] || 1]; });
     var u = up(nm(e[0]), pw(e[1], x, z, face, po));
     (o.top || []).forEach(function (t) {
       u.piece.push({ m: 'pw/' + t[0], x: x, z: z, r: TURN[face], k: t[1] || 1, y: s[2] * PW, flat: 1 });
     });
-    u.at = { x: x, z: z, face: face, h: s[2] * PW, w: w };
+    u.at = { x: x, z: z, face: face, h: s[2] * PW, w: w, d: dp };
     return u;
   });
 }
@@ -278,7 +295,9 @@ function strip(face, line, from, list, d) {
 function tools(base, name, list, y) {
   var a = base.at;
   var f = FACE[a.face];
-  return up.apply(null, [nm(name)].concat(list.map(function (t) {
+  var sp = spread(list.map(function (t) { return ['pw/' + t[0], 0, t[2], t[3]]; }), a.w, a.d);
+  return up.apply(null, [nm(name)].concat(list.map(function (t, i) {
+    t = [t[0], sp[i][1], sp[i][2], sp[i][3], t[4]];
     var x = f[0] ? a.x + f[0] * (t[2] || 0) : a.x + t[1];
     var z = f[0] ? a.z + t[1] : a.z + f[1] * (t[2] || 0);
     return { m: 'pw/' + t[0], x: x, z: z, r: t[4] === undefined ? TURN[a.face] : t[4], k: t[3] || 1, y: y === undefined ? a.h : y, flat: 1 };
@@ -375,10 +394,10 @@ function g(model, along, out, k, y) {
 var H = BX[0];
 var ha0 = strip('s', R0, H + 0.04, [
   ['Tall tool cabinet', 'GarageCab_Tall_05'],
-  ['Tool wall', 'SM_Workbench_Backboard_01', { gap: 0.03, on: [g('SM_Hammer_Claw_01', -0.2, 0.05, 4.2), g('SM_Hammer_BallPeen_01', 0.22, 0.05, 4)] }],
-  ['Wrench wall', 'SM_Workbench_Backboard_01', { gap: 0.03, on: [g('SM_Wrench_Combo_01', -0.22, 0.05, 4.6), g('SM_Ratchet_01', 0.2, 0.05, 4.2)] }],
-  ['Saw wall', 'SM_Workbench_Backboard_01', { gap: 0.03, on: [g('SM_HandSaw_01', -0.05, 0.0, 2.4), g('SM_Hacksaw_01', 0.0, 0.14, 2.6)] }],
-  ['Pliers wall', 'SM_Workbench_Backboard_01', { gap: 0.03, on: [g('SM_Pliers_01', -0.22, 0.05, 4.6), g('SM_Pliers_Locking_01', 0.0, 0.05, 4.4), g('SM_UtilityKnife_01', 0.25, 0.05, 4.2)] }],
+  ['Tool wall', 'SM_Workbench_Backboard_01', { gap: 0.03, on: [g('SM_Hammer_Claw_01', 0, 0, 5)] }],
+  ['Wrench wall', 'SM_Workbench_Backboard_01', { gap: 0.03, on: [g('SM_Wrench_Combo_01', 0, 0.05, 5), g('SM_Ratchet_01', 0, 0.05, 3)] }],
+  ['Saw wall', 'SM_Workbench_Backboard_01', { gap: 0.03, on: [g('SM_HandSaw_01', 0, 0.0, 3)] }],
+  ['Pliers wall', 'SM_Workbench_Backboard_01', { gap: 0.03, on: [g('SM_Pliers_01', 0, 0.05, 4.6), g('SM_Pliers_Locking_01', 0, 0.05, 4.4)] }],
   ['Second tool cabinet', 'GarageCab_Tall_05', { gap: 0.03 }]
 ]);
 var ha1 = strip('s', R2, H + 0.3, [
@@ -386,18 +405,18 @@ var ha1 = strip('s', R2, H + 0.3, [
   ['Chest with top box', 'ToolChest_Roller_01', { gap: 0.2, n: 2, top: [['SM_ToolChest_Top_01', 1.6]] }],
   ['Chest stack', 'SM_ToolChest_Stack_01', { gap: 0.2, n: 2 }],
   ['Chest and drill', 'ToolChest_Roller_01', { gap: 0.2, n: 2, on: [g('SM_Drill_Cordless_01', 0, 0, 3, 0.431)] }],
-  ['Tote island', 'SM_Tote_Stack_01', { gap: 0.2, n: 2 }]
+  ['Tote island', 'SM_Tote_Stack_01', { gap: 0.2 }]
 ], { s: 1 });
 var hb = strip('s', R1, H + 0.3, [
-  ['Wrench bench', 'SM_Workbench_Steel_01', { on: [g('SM_SocketSet_Case_01', -0.2, 0, 2.2), g('SM_Ratchet_01', 0.22, 0.05, 4)] }],
-  ['Saw bench', 'Workbench_Wood_01', { gap: 0.5, on: [g('SM_HandSaw_01', -0.1, 0.0, 2.4), g('SM_Hacksaw_01', 0.0, 0.1, 2.6)] }],
+  ['Wrench bench', 'SM_Workbench_Steel_01'],
+  ['Saw bench', 'Workbench_Wood_01', { gap: 0.5 }],
   ['Measuring bench', 'SM_Workbench_Steel_01', { gap: 0.5 }]
 ]);
-var hand2 = [hb[0], tools(hb[0], 'Screwdriver set', [['SM_Screwdriver_Flat_01', -0.3, 0.1, 4.4], ['SM_Screwdriver_Phillips_01', -0.04, 0.1, 4.6], ['SM_File_01', 0.24, 0.1, 3]]),
-  hb[1], tools(hb[1], 'Hex keys and pry bar', [['SM_HexKeys_01', -0.25, -0.08, 5], ['SM_PryBar_01', 0.15, -0.08, 2.2]]),
-  hb[2], tools(hb[2], 'Tape and level', [['SM_TapeMeasure_01', -0.25, 0, 5], ['SM_Level_Box_01', 0.1, 0.05, 2.6]]),
-  tools(hb[2], 'Square and clamps', [['SM_Square_Framing_01', 0.27, -0.05, 1.3], ['SM_Clamp_C_01', 0.0, 0.1, 3.6]])];
-var hf = strip('s', R3, H + 0.3, [['Clamp bench', 'Workbench_Wood_01', { on: [g('SM_Clamp_Bar_01', -0.2, 0, 2), g('SM_Clamp_C_01', 0.2, 0, 3.4)] }]]);
+var hf = strip('s', R3, H + 0.3, [['Clamp bench', 'Workbench_Wood_01']]);
+var hand2 = [hb[0], tools(hb[0], 'Screwdriver set', [['SM_SocketSet_Case_01', 0, 0, 2.2], ['SM_Screwdriver_Phillips_01', 0, 0, 4.6], ['SM_File_01', 0, 0, 3]]),
+  hb[1], tools(hb[1], 'Hex keys and pry bar', [['SM_HexKeys_01', 0, 0, 5], ['SM_PryBar_01', 0, 0, 2.2]]),
+  hb[2], tools(hb[2], 'Tape and level', [['SM_TapeMeasure_01', 0, 0, 5], ['SM_Level_Box_01', 0, 0, 2]]),
+  tools(hf[0], 'Square and clamps', [['SM_Square_Framing_01', 0, 0, 1.3], ['SM_Clamp_C_01', 0, 0, 3.6], ['SM_Clamp_Bar_01', 0, 0, 2]])];
 AREAS.hand = area(H, BZ0, BZF, BAYC.hand, compose([
   ha0.concat(hf),
   ha1,
@@ -440,16 +459,16 @@ var pa2 = strip('s', R2, P + 0.2, [
   ['Step ladder', 'SM_StepLadder_01', { gap: 0.5 }]
 ], { s: 1 });
 var pa3 = strip('s', R3, P + 0.2, [
-  ['Purple can pallet', 'Pallet_01', { on: [can('purple', -0.15, -0.1, 3, 0.061), can('purple', 0.15, -0.1, 3, 0.061), can('purple', 0, 0.15, 3, 0.061)] }],
-  ['Green can pallet', 'Pallet_01', { gap: 0.3, on: [can('green', -0.15, -0.1, 3, 0.061), can('green', 0.15, -0.1, 3, 0.061), can('green', 0, 0.15, 3, 0.061)] }],
-  ['Orange can pallet', 'Pallet_01', { gap: 0.3, on: [can('orange', -0.15, -0.1, 3, 0.061), can('orange', 0.15, -0.1, 3, 0.061), can('orange', 0, 0.15, 3, 0.061)] }]
+  ['Purple can pallet', 'Pallet_01', { free: true, on: [can('purple', -0.15, -0.09, 2.4, 0.061), can('purple', 0.15, -0.09, 2.4, 0.061), can('purple', 0, 0.12, 2.4, 0.061)] }],
+  ['Green can pallet', 'Pallet_01', { gap: 0.3, free: true, on: [can('green', -0.15, -0.09, 2.4, 0.061), can('green', 0.15, -0.09, 2.4, 0.061), can('green', 0, 0.12, 2.4, 0.061)] }],
+  ['Orange can pallet', 'Pallet_01', { gap: 0.3, free: true, on: [can('orange', -0.15, -0.09, 2.4, 0.061), can('orange', 0.15, -0.09, 2.4, 0.061), can('orange', 0, 0.12, 2.4, 0.061)] }]
 ], { s: 1 });
 AREAS.paint = area(P, BZ0, BZF, BAYC.paint, compose([
   [up.apply(null, [nm('Color wall')].concat(chips)), pa0[0], pa0[1], pa0[2], pa0[3], pa0[4], pa1[0]],
   [pa1[1], pa1[2], pa1[3], pa2[0], pa2[1]],
   [pa2[2], pa2[3], pa3[0], pa3[1], pa3[2], put('Caulk bench', 'Workbench_Wood_01', P + 3.6, R3 + 0.2, 's', { spots: 1, on: [g('SM_CaulkGun_01', -0.2, 0, 3), g('SM_DuctTape_01', 0.2, 0, 3.4)] }),
     put('Safety bench', 'SM_Workbench_Steel_01', P + 3.6, R2 + 1.0, 's', { spots: 0, on: [g('SM_WorkGloves_01', -0.25, 0, 3), g('SM_SafetyGlasses_01', 0, 0, 3.4), g('SM_EarMuffs_01', 0.25, 0, 2.6)] })],
-  [SIGN, put('Rag can', 'SM_OilyRagCan_01', P + 0.4, R3 + 0.4, 's', { spots: 0 }), lights([[P + 1.1, BZ0 + 2.4], [P + 3.3, BZ0 + 5.4]]),
+  [SIGN, put('Rag can', 'SM_OilyRagCan_01', P + 4.0, R3 + 1.0, 's', { spots: 0 }), lights([[P + 1.1, BZ0 + 2.4], [P + 3.3, BZ0 + 5.4]]),
     floorSet('Extra ladder', [pw('SM_StepLadder_01', P + 4.0, R2 + 0.2, 's', { spots: 0 })]),
     plinth('Golden paint can', 'Workbench_Wood_01', P + 2.3, R3 + 1.6, 's', [['SM_PaintCan_Open_01', 0, 0, 4]])],
   [mat(P, BZF), put('Second rag can', 'SM_OilyRagCan_01', P + 4.0, BZF - 0.3, 's', { spots: 0 }), bin(P, BZF, 0.4), put('Paint buckets', 'SM_Bucket_01', P + 1.4, BZF - 0.3, 's', { spots: 0 })],
@@ -476,15 +495,15 @@ var pl1 = strip('s', R1, U + 0.1, [
   ['Pressure tank', 'SM_PressureTank_01', { gap: 0.15 }]
 ]);
 var pl2 = strip('s', R2, U + 0.1, [
-  ['Copper pipe rack', 'SM_Pipe_Rack_01', { on: [['pw/SM_Copper60_Straight_20', 0, 0, 1, 0.4], ['pw/SM_Copper60_Straight_20', 0, -0.06, 1, 0.45], ['pw/SM_Copper60_Straight_20', 0, 0.06, 1, 0.45]] }],
-  ['Drain pipe rack', 'SM_Pipe_Rack_01', { gap: 0.1, on: [['pw/SM_Drain_Straight_20', 0, 0, 1, 0.4], ['pw/SM_Drain_Straight_20', 0, 0.1, 1, 0.45]] }],
-  ['Coil table', 'SM_Workbench_Steel_01', { gap: 0.1, on: [['pw/SM_PEX_Coil_Blue', -0.2, 0, 2.4, BT], ['pw/SM_PEX_Coil_Red', 0.22, 0, 2.4, BT]] }],
-  ['Valve table', 'SM_Workbench_Steel_01', { gap: 0.1, on: [['pw/SM_Copper60_Valve_Ball', -0.22, 0, 4.4, BT], ['pw/SM_Copper40_Valve_Ball', 0.0, 0, 5, BT], ['pw/SM_Copper60_Gauge_Pressure', 0.25, 0, 3.6, BT]] }],
-  ['Trap table', 'Workbench_Wood_01', { gap: 0.1, on: [['pw/SM_Drain_PTrap', -0.15, 0, 3, BT], ['pw/SM_Drain_Cleanout', 0.25, 0, 4, BT]] }]
+  ['Copper pipe rack', 'SM_Pipe_Rack_01', { free: true, on: [['pw/SM_Copper60_Straight_20', 0, 0, 0.65, 0.4], ['pw/SM_Copper60_Straight_20', 0, -0.07, 0.65, 0.45], ['pw/SM_Copper60_Straight_20', 0, 0.07, 0.65, 0.45]] }],
+  ['Drain pipe rack', 'SM_Pipe_Rack_01', { gap: 0.1, free: true, on: [['pw/SM_Drain_Straight_20', 0, -0.05, 0.65, 0.4], ['pw/SM_Drain_Straight_20', 0, 0.07, 0.65, 0.45]] }],
+  ['Blue coil table', 'SM_Workbench_Steel_01', { gap: 0.1, on: [['pw/SM_PEX_Coil_Blue', 0, 0, 2.4, BT]] }],
+  ['Valve table', 'SM_Workbench_Steel_01', { gap: 0.1, on: [['pw/SM_Copper60_Valve_Ball', 0, 0, 4.4, BT], ['pw/SM_Copper60_Gauge_Pressure', 0, 0, 3.6, BT]] }]
 ], { s: 1 });
-var pl3 = strip('s', R3, U + 0.4, [
-  ['Meter bench', 'SM_Workbench_Steel_01', { on: [['pw/SM_GasMeter_01', -0.2, 0, 3, BT], ['pw/SM_WaterMeter_01', 0.05, 0, 3.4, BT], ['pw/SM_Manifold_6Port_01', 0.27, 0, 2.6, BT]] }],
-  ['Plumber bucket', 'SM_Bucket_01', { gap: 0.3, on: [['pw/SM_Plunger_01', 0, 0, 2, 0.2], ['pw/SM_PipeWrench_01', 0.0, 0.1, 2.2, 0.38]] }]
+var pl3 = strip('s', R3, U + 0.3, [
+  ['Trap table', 'Workbench_Wood_01', { on: [['pw/SM_Drain_PTrap', 0, 0, 3, BT]] }],
+  ['Meter bench', 'SM_Workbench_Steel_01', { gap: 0.2, on: [['pw/SM_GasMeter_01', 0, 0, 3, BT], ['pw/SM_WaterMeter_01', 0, 0, 3.4, BT]] }],
+  ['Red coil table', 'SM_Workbench_Steel_01', { gap: 0.2, on: [['pw/SM_PEX_Coil_Red', 0, 0, 2.4, BT]] }]
 ], { s: 1 });
 AREAS.plumb = area(U, BZ0, BZF, BAYC.plumb, compose([
   pl0,
@@ -493,7 +512,7 @@ AREAS.plumb = area(U, BZ0, BZF, BAYC.plumb, compose([
   [SIGN, put('Water softener', 'SM_WaterSoftener_01', U + 3.6, R3 + 0.9, 's', { spots: 0 }), lights([[U + 1.1, BZ0 + 2.4], [U + 3.3, BZ0 + 5.4]]),
     floorSet('Pump and tank', [pw('SM_Pump_Inline_Vertical_01', U + 2.0, R3 + 0.9, 's', { spots: 0 }), pw('SM_ExpansionTank_01', U + 2.5, R3 + 0.9, 's', { spots: 0 })]),
     dais('Golden water heater', 'SM_WaterHeater_Gas_01', U + 2.3, R3 + 1.6, { k: 1 })],
-  [mat(U, BZF), put('Sump pump', 'SM_SumpPump_01', U + 4.0, BZF - 0.4, 's', { spots: 0 }), bin(U, BZF, 0.4), put('Toolbox', 'SM_Toolbox_01', U + 1.4, BZF - 0.3, 's', { spots: 0 })],
+  [mat(U, BZF), put('Sump pump', 'SM_SumpPump_01', U + 4.0, BZF - 0.4, 's', { spots: 0 }), bin(U, BZF, 0.4), put('Plumber bucket', 'SM_Bucket_01', U + 1.4, BZF - 0.3, 's', { spots: 0 })],
   [staff('Plumbing clerk', U + 0.7, BZF - 1.3, 'b'), HELP]
 ]));
 
@@ -504,30 +523,30 @@ function mesh(name, gap, goods) {
   return [name, 'SM_MeshPanel_10', { gap: gap, on: goods }];
 }
 var el0 = strip('s', R0, E + 0.05, [
-  mesh('Breaker panel', 0, [['pw/SM_Panel_Main_01', 0, 0.12, 2.4, 0.35]]),
-  mesh('Open panel', 0.1, [['pw/SM_Panel_Main_01_Open', 0, 0.12, 2, 0.35]]),
-  mesh('Sub panels', 0.1, [['pw/SM_SubPanel_01', -0.1, 0.12, 2.4, 0.45], ['pw/SM_Disconnect_01', 0.12, 0.12, 2.6, 0.4]]),
-  mesh('Control panel', 0.1, [['pw/SM_ControlPanel_01', 0, 0.12, 1.7, 0.3]]),
-  mesh('Drives and meters', 0.1, [['pw/SM_VFD_01', -0.1, 0.12, 2.2, 0.4], ['pw/SM_MeterBase_01', 0.14, 0.12, 2.4, 0.3]]),
-  mesh('Disconnects', 0.1, [['pw/SM_Disconnect_AC_01', -0.1, 0.12, 3, 0.45], ['pw/SM_JunctionBox_01', 0.12, 0.12, 3.6, 0.45]]),
-  mesh('Transformer panel', 0.1, [['pw/SM_Transformer_01', 0, 0.12, 1.6, 0.25]])
+  mesh('Breaker panel', 0, [['pw/SM_Panel_Main_01', 0, 0, 2.4, 0.35]]),
+  mesh('Open panel', 0.1, [['pw/SM_Panel_Main_01_Open', 0, 0, 2, 0.35]]),
+  mesh('Sub panels', 0.1, [['pw/SM_SubPanel_01', -0.1, 0, 2.4, 0.45], ['pw/SM_Disconnect_01', 0, 0, 1.8, 0.4]]),
+  mesh('Control panel', 0.1, [['pw/SM_ControlPanel_01', 0, 0, 1.7, 0.3]]),
+  mesh('Drives and meters', 0.1, [['pw/SM_VFD_01', -0.1, 0, 2.2, 0.4], ['pw/SM_MeterBase_01', 0.14, 0, 2.4, 0.3]]),
+  mesh('Disconnects', 0.1, [['pw/SM_Disconnect_AC_01', -0.1, 0, 3, 0.45], ['pw/SM_JunctionBox_01', 0, 0, 2.2, 0.45]]),
+  mesh('Transformer panel', 0.1, [['pw/SM_Transformer_01', 0, 0, 1.6, 0.25]])
 ]);
 var el1 = [
-  up(nm('Floor lamps'), pw('Pallet_01', E + 0.8, R1 + 0.5, 's', { spots: 1, n: 1 }), { m: 'furn/lampRoundFloor', x: E + 0.65, z: R1 + 0.5, r: 0, k: 1.5, y: 0.06, flat: 1 }, { m: 'furn/lampSquareFloor', x: E + 0.95, z: R1 + 0.5, r: 0, k: 1.5, y: 0.06, flat: 1 }),
-  up(nm('Table lamps'), pw('Table_Promo_Tiered_01', E + 1.9, R1 + 0.5, 's', { spots: 1 }), { m: 'furn/lampRoundTable', x: E + 1.7, z: R1 + 0.45, r: 0, k: 1.4, y: 0.47, flat: 1 }, { m: 'furn/lampSquareTable', x: E + 2.1, z: R1 + 0.45, r: 0, k: 1.4, y: 0.47, flat: 1 }),
-  up(nm('Pendant lights'), pw('Workbench_Wood_01', E + 3.1, R1 + 0.5, 's', { spots: 1, on: [['pw/SM_PendantLight_01', -0.28, 0, 1.6, BT], ['pw/SM_PendantLight_Trio_01', 0.2, 0, 1.0, BT]] })),
-  up(nm('Shop lights'), pw('SM_Sawhorse_Wood_01', E + 3.9, R1 + 0.5, 's', { spots: 1, on: [['pw/SM_Light_Shop_01', 0, 0, 1.2, 0.38]] })),
-  up(nm('High bay lights'), pw('Pallet_01', E + 0.8, R2 + 0.2, 's', { spots: 1, on: [['pw/SM_Light_HighBay_01', -0.15, 0, 1.6, 0.061], ['pw/SM_Light_HighBay_01', 0.15, 0, 1.6, 0.061]] }))
+  up(nm('Floor lamps'), pw('Pallet_01', E + 0.5, R1 + 0.5, 's', { spots: 1 }), { m: 'furn/lampRoundFloor', x: E + 0.38, z: R1 + 0.5, r: 0, k: 1.5, y: 0.06, flat: 1 }, { m: 'furn/lampSquareFloor', x: E + 0.64, z: R1 + 0.5, r: 0, k: 1.5, y: 0.06, flat: 1 }),
+  up(nm('Table lamps'), pw('Table_Promo_Tiered_01', E + 1.5, R1 + 0.5, 's', { spots: 1 }), { m: 'furn/lampRoundTable', x: E + 1.35, z: R1 + 0.45, r: 0, k: 1.4, y: 0.47, flat: 1 }, { m: 'furn/lampSquareTable', x: E + 1.65, z: R1 + 0.45, r: 0, k: 1.4, y: 0.47, flat: 1 }),
+  up(nm('Pendant lights'), pw('Workbench_Wood_01', E + 2.6, R1 + 0.5, 's', { spots: 1, on: onTop('Workbench_Wood_01', [['pw/SM_PendantLight_01', 0, 0, 1.2, BT], ['pw/SM_PendantLight_Trio_01', 0, 0, 0.7, BT]]) })),
+  up(nm('Shop lights'), pw('SM_Sawhorse_Wood_01', E + 3.5, R1 + 0.5, 's', { spots: 1, on: onTop('SM_Sawhorse_Wood_01', [['pw/SM_Light_Shop_01', 0, 0, 0.7, 0.38]]) })),
+  up(nm('High bay lights'), pw('Pallet_01', E + 4.05, R1 + 0.5, 's', { spots: 1, on: onTop('Pallet_01', [['pw/SM_Light_HighBay_01', 0, 0, 1.4, 0.061], ['pw/SM_Light_HighBay_01', 0, 0, 1.4, 0.061]]) }))
 ];
 var el2 = strip('s', R2, E + 0.1, [
-  ['Conduit rack', 'SM_Pipe_Rack_01', { on: [['pw/SM_Conduit_Straight_20', 0, 0, 1, 0.4], ['pw/SM_Conduit_Straight_20', 0, 0.08, 1, 0.45], ['pw/SM_Conduit_Straight_20', 0, -0.08, 1, 0.45]] }],
-  ['Cable tray stack', 'Pallet_01', { gap: 0.1, on: [['pw/SM_CableTray_Straight_20', 0, 0, 1, 0.061], ['pw/SM_CableTray_Straight_20', 0, 0, 1, 0.16]] }],
+  ['Conduit rack', 'SM_Pipe_Rack_01', { free: true, on: [['pw/SM_Conduit_Straight_20', 0, 0, 0.65, 0.4], ['pw/SM_Conduit_Straight_20', 0, 0.07, 0.65, 0.45], ['pw/SM_Conduit_Straight_20', 0, -0.07, 0.65, 0.45]] }],
+  ['Cable tray stack', 'Pallet_01', { gap: 0.1, free: true, on: [['pw/SM_CableTray_Straight_20', 0, 0, 0.6, 0.061], ['pw/SM_CableTray_Straight_20', 0, 0, 0.6, 0.16]] }],
   ['Safety bench', 'SM_Workbench_Steel_01', { gap: 0.1, on: [['pw/SM_ExitSign_01', -0.25, 0, 4, BT], ['pw/SM_FireExtinguisher_01', 0, 0, 3, BT], ['pw/SM_FireAlarm_HornStrobe_01', 0.25, 0, 4, BT]] }],
   ['Outlet bench', 'Workbench_Wood_01', { gap: 0.1, on: [['pw/SM_Outlet_Box_Surface_01', -0.28, 0, 5, BT], ['pw/SM_LightSwitch_01', 0, 0, 5, BT], ['pw/SM_Outlet_01', 0.28, 0, 5, BT]] }],
   ['Emergency lights', 'SM_Workbench_Steel_01', { gap: 0.1, on: [['pw/SM_Light_Emergency_01', -0.15, 0, 3, BT], ['pw/SM_Light_Caged_Wall_01', 0.2, 0, 4, BT]] }]
 ], { s: 1 });
 var el3 = strip('s', R3, E + 0.4, [
-  ['Transformer pallet', 'Pallet_01', { on: [['pw/SM_Transformer_01', -0.12, 0, 1.4, 0.061], ['pw/SM_Disconnect_01', 0.2, 0, 2, 0.061]] }],
+  ['Transformer pallet', 'Pallet_01', { free: true, on: [['pw/SM_Transformer_01', -0.12, 0, 1, 0.061], ['pw/SM_Disconnect_01', 0.2, 0, 1.6, 0.061]] }],
   ['Caged lights', 'SM_Workbench_Steel_01', { gap: 0.3, on: [['pw/SM_Light_Caged_01', -0.2, 0, 4, BT], ['pw/SM_Light_Strip_4ft_01', 0.12, 0, 1, BT]] }]
 ], { s: 1 });
 AREAS.elec = area(E, BZ0, BZF, BAYC.elec, compose([
@@ -586,7 +605,7 @@ var K = BX[5];
 var ki = strip('s', R0, K + 0.1, [
   ['Tall fridge cabinet', 'SM_KitCab_Tall_Fridge_10'],
   ['Base cabinets', 'SM_KitCab_Base_Door_10', { gap: 0.03, n: 2, top: [['SM_KitTop_20']] }],
-  ['Sink cabinet', 'SM_KitCab_Base_Sink_10', { gap: 0.03, top: [['SM_KitTop_Sink_10']], on: [['pw/SM_Faucet_PullDown_01', 0, 0, 1.8, 0.48]] }],
+  ['Sink cabinet', 'SM_KitCab_Base_Sink_10', { gap: 0.03, top: [['SM_KitTop_Sink_10']], on: [['pw/SM_Faucet_PullDown_01', 0, 0, 1, 0.48]] }],
   ['Gas range', 'SM_Range_Gas_01', { gap: 0.03 }],
   ['Dishwasher', 'SM_Dishwasher_Steel_01', { gap: 0.03 }]
 ], { s: 1 });
@@ -599,13 +618,13 @@ var ba = strip('s', R1, K + 0.2, [
   ['Toilets', 'SM_Toilet_01', { gap: 0.2, n: 2 }],
   ['Shower stall', 'SM_Shower_Tray_01', { gap: 0.2 }]
 ], { s: 1 });
-var shower = up(nm('Shower stall'), pw('SM_Shower_Tray_01', ba[3].at.x, ba[3].at.z, 's', { spots: 1 }), pw('SM_Shower_Screen_01', ba[3].at.x, ba[3].at.z - 0.2, 's', { spots: 0 }));
-var mirror = up(nm('Mirror and towel radiator'), pw('SM_MirrorCabinet_01', ba[1].at.x, R1 + 0.04, 's', { spots: 0, y: 0.8 }), pw('SM_TowelRadiator_01', ba[2].at.x - 0.5, R1 + 0.1, 's', { spots: 0, y: 0.1 }));
+var shower = up(nm('Shower stall'), pw('SM_Shower_Tray_01', ba[3].at.x, ba[3].at.z, 's', { spots: 1 }), pw('SM_Shower_Screen_01', ba[3].at.x, ba[3].at.z - 0.27, 's', { spots: 0 }));
+var mirror = up(nm('Mirror and towel radiator'), pw('SM_MirrorCabinet_01', ba[1].at.x, R1 + 0.04, 's', { spots: 0, y: 0.8 }), pw('SM_TowelRadiator_01', ba[3].at.x + 0.55, R1 + 0.1, 's', { spots: 0, y: 0.1 }));
 var kb = [
   put('Kitchen island', 'SM_KitIsland_01', K + 1.0, R2 + 0.3, 's', { spots: 1 }),
   put('Bar stools', 'SM_BarStool_Swivel_01', K + 1.0, R2 + 0.95, 's', { spots: 0, n: 3 }),
-  put('Faucet table', 'Table_Promo_Tiered_01', K + 2.5, R2 + 0.3, 's', { spots: 1, on: [['pw/SM_Faucet_Gooseneck_01', -0.2, 0, 3, 0.95], ['pw/SM_Faucet_Bridge_01', 0.05, 0, 3, 0.95], ['pw/SM_Faucet_Low_01', 0.25, 0, 3, 0.95]] }),
-  put('Sink bench', 'Workbench_Wood_01', K + 3.5, R2 + 0.3, 's', { spots: 1, on: [['pw/SM_Sink_Farmhouse_01', -0.1, 0, 1.4, BT], ['pw/SM_Faucet_Wall_01', 0.3, 0, 2.2, BT]] }),
+  put('Faucet table', 'Table_Promo_Tiered_01', K + 2.5, R2 + 0.3, 's', { spots: 1, on: onTop('Table_Promo_Tiered_01', [['pw/SM_Faucet_Gooseneck_01', 0, 0, 3, 0.95], ['pw/SM_Faucet_Bridge_01', 0, 0, 3, 0.95], ['pw/SM_Faucet_Low_01', 0, 0, 3, 0.95]]) }),
+  put('Sink bench', 'Workbench_Wood_01', K + 3.5, R2 + 0.3, 's', { spots: 1, on: onTop('Workbench_Wood_01', [['pw/SM_Sink_Farmhouse_01', 0, 0, 1.4, BT], ['pw/SM_Faucet_Wall_01', 0, 0, 2.2, BT]]) }),
   put('Door fridge', 'SM_Fridge_FrenchDoor_01', K + 3.4, R0 + 0.3, 's', { spots: 1 }),
   put('Washer and dryer', 'SM_WasherDryer_Stacked_01', K + 4.0, R0 + 0.3, 's', { spots: 1 }),
   up(nm('Runner rug'), rug(K + 1.6, K + 3.6, R3 + 0.2, R3 + 0.7, 0xc9503f))
@@ -665,8 +684,8 @@ AREAS.storage = area(S, BZ0, BZF, BAYC.storage, compose([
 // Lawn and garden, in the nursery yard: mowers and barrows down the west side, tool racks and bins down the east side,
 // flower tables, shrubs and pots across the middle
 var LR0 = LZ0 + 0.06;
-var LR1 = LZ0 + 4.4;
-var LR2 = LZ0 + 6.1;
+var LR1 = LZ0 + 4.0;
+var LR2 = LZ0 + 5.3;
 var la0 = strip('k', LX + 4.35, LZ0 + 0.4, [
   ['Garden tool rack', 'SM_GardenTools_Rack_01', { y: 0.15 }],
   ['Second tool rack', 'SM_GardenTools_Rack_01', { y: 0.15, gap: 0.05 }],
@@ -690,9 +709,9 @@ var la2 = [
   up(nm('Second flower display'), { m: FLOWERS[1], x: LX + 2.2, z: LR1 + 0.5, r: 0, k: 1 }),
   up(nm('Third flower display'), { m: FLOWERS[2], x: LX + 3.4, z: LR1 + 0.5, r: 0, k: 1 }),
   up(nm('Shrub row'), { m: 'flora/mk-bush-flowers*0.2', x: LX + 1.0, z: LR2 + 0.3, r: 0, k: 1 }, { m: 'flora/sn-stylised-bush*0.17', x: LX + 1.6, z: LR2 + 0.3, r: 1, k: 1 }, { m: 'flora/bush-flowers*0.35', x: LX + 2.2, z: LR2 + 0.3, r: 2, k: 1 }),
-  up(nm('Potted plants'), pw('Pallet_01', LX + 3.1, LR2 + 0.3, 's', { spots: 1, on: [['furn/pottedPlant', -0.18, -0.1, 1.5, 0.061], ['furn/pottedPlant', 0.18, -0.1, 1.5, 0.061], ['furn/plantSmall1', 0, 0.15, 1.8, 0.061]] })),
+  up(nm('Potted plants'), pw('Pallet_01', LX + 3.1, LR2 + 0.3, 's', { spots: 1, on: onTop('Pallet_01', [['furn/pottedPlant', 0, 0, 1.5, 0.061], ['furn/pottedPlant', 0, 0, 1.5, 0.061], ['furn/plantSmall1', 0, 0, 1.8, 0.061]]) })),
   up(nm('Planters'), pw('Planter_Tall_01', LX + 1.6, LR2 + 1.1, 's', { spots: 1, n: 3 })),
-  up(nm('Herb bench'), pw('Workbench_Wood_01', LX + 3.1, LR2 + 1.1, 's', { spots: 1, on: [['furn/plantSmall1', -0.25, 0, 2.2, BT], ['furn/plantSmall2', 0.05, 0, 2.2, BT], ['furn/pottedPlant', 0.3, 0, 1.4, BT]] }))
+  up(nm('Herb bench'), pw('Workbench_Wood_01', LX + 3.1, LR2 + 1.1, 's', { spots: 1, on: onTop('Workbench_Wood_01', [['furn/plantSmall1', 0, 0, 2.2, BT], ['furn/plantSmall2', 0, 0, 2.2, BT], ['furn/pottedPlant', 0, 0, 1.4, BT]]) }))
 ];
 AREAS.lawn = area(LX, LZ0, LZF, BAYC.lawn, compose([
   la0,
