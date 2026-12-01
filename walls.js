@@ -94,9 +94,8 @@ export function envFor(renderer) {
   return env;
 }
 
-// o: root, outer, renderer, the wall lines (back, sb, front, edge, wing), tire, docks, doors, entrances. Returns the
-// groups west, east and wing, which the camera cuts down, and fixed, which it leaves alone; wall and trim, the parts a
-// store look tints; lit, the materials that take their sheen from the env map, and glare
+// o: root, renderer, the wall lines (back, sb, front, edge, wing), tire, docks, doors, entrances. Returns the
+// groups west, east, wing and fixed; wall and trim, the parts a store look tints; lit, the materials that take their sheen from the env map, and glare
 export function buildWalls(o) {
   var groups = {};
   var buckets = {};
@@ -296,6 +295,5 @@ export function buildWalls(o) {
     if (at[1] === 'wall') renders.push(part);
     if (at[1] === 'trim') trims.push(part);
   });
-  o.outer.push({ g: groups.west, n: [-1, 0] }, { g: groups.east, n: [1, 0], both: 1 }, { g: groups.wing, n: [1, 0] });
   return { west: groups.west, east: groups.east, wing: groups.wing, fixed: groups.fixed, wall: renders, trim: trims, lit: lit, glare: glareMat };
 }

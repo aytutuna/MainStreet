@@ -101,7 +101,6 @@ var picks = [];
 var puffs = [];
 var shops = {};
 var order = [];
-var outer = [];
 var lookG = { floor: [], wall: [], trim: [] };
 var lookM = {};
 var curLook = null;
@@ -673,23 +672,6 @@ function place() {
   cam.updateProjectionMatrix();
   cam.lookAt(focus.x, 0, focus.z);
   cam.updateMatrixWorld(true);
-  cutaway();
-}
-
-// outer walls on the camera's side drop to their foot, so the floor behind them stays in view
-function cutaway() {
-  var sx = Math.sin(focus.az);
-  var sz = Math.cos(focus.az);
-  outer.forEach(function (w) {
-    var d = w.n[0] * sx + w.n[1] * sz;
-    if (w.both) d = Math.abs(d);
-    var s = d > 0.3 || (w.close && focus.dist < w.close) ? 0.12 : 1;
-    if (w.hide) w.g.visible = s === 1;
-    if (w.g.scale.y !== s) {
-      w.g.scale.y = s;
-      shadowDirty = true;
-    }
-  });
 }
 
 
@@ -2574,7 +2556,7 @@ function sheen(f) {
 function boxShell() {
   var tz = PLAN.tireBay.z;
   var tw = PLAN.tireBay.w;
-  var walls = buildWalls({ root: root, outer: outer, renderer: renderer, back: SH.back, sb: SH.sb, front: SH.front, edge: SH.edge, wing: SH.wing, tire: PLAN.tireBay,
+  var walls = buildWalls({ root: root, renderer: renderer, back: SH.back, sb: SH.sb, front: SH.front, edge: SH.edge, wing: SH.wing, tire: PLAN.tireBay,
     docks: PLAN.docks, doors: PLAN.doors, entrances: PLAN.entrances });
   lookG.wall.push.apply(lookG.wall, walls.wall);
   lookG.trim.push.apply(lookG.trim, walls.trim);
@@ -3040,7 +3022,7 @@ function wingIds() {
 
 function buildWing() {
   decor(PLAN.decor.wing, true);
-  // the bar and sign over the doorway in the x 15 wall follow that wall's cutaway
+  // the bar and sign over the doorway in the x 15 wall
   if (SH.wingDoor.bar !== false && SH.nav.gaps.length) {
     var dw = new THREE.Group();
     var lb = new Batch();
@@ -3048,7 +3030,6 @@ function buildWing() {
     lb.block(flat(0x7f8597), SH.edge - 0.3, SH.edge + 0.3, dz - 0.5, dz + 0.5, 0.82, 1.0);
     dw.add(lb.group(), boardFace({ text: PLAN.wingBoard || 'board.service_restrooms', x: SH.edge - 0.32, z: dz, y: 0.9, w: 1.1, h: 0.3, r: -Math.PI / 2 }));
     root.add(dw);
-    outer.push({ g: dw, n: [1, 0], both: 1, hide: 1 });
   }
   wingIds().forEach(function (id) {
     var r = PLAN.wing[id];
@@ -3491,8 +3472,7 @@ function buildWarehouse() {
   });
   decor(SH.decor.out);
   root.add(b.group());
-  // the building: the walls on the side that faces the camera drop with the cutaway; the front and the dock wall also
-  // squash when the camera is close, so they hide nothing in play
+  // the building
   var wb = new Batch();
   var eb = new Batch();
   var nb = new Batch();
@@ -3521,7 +3501,6 @@ function buildWarehouse() {
   var gf = new THREE.Group();
   gf.add(fb.group());
   root.add(gw, ge, gn, gf);
-  outer.push({ g: gw, n: [-1, 0] }, { g: ge, n: [1, 0], both: 1 }, { g: gn, n: [0, 0], close: 55 }, { g: gf, n: [0, 0], close: 90 });
   wash = new THREE.Mesh(new THREE.PlaneGeometry(2 * e, f - sb).rotateX(-Math.PI / 2), washMat);
   wash.position.set(0, 0.08, (f + sb) / 2);
   wash.renderOrder = 2;
@@ -3573,7 +3552,6 @@ function whTower() {
   m.position.set(0, 3.1, f + 1.15);
   g.add(m);
   root.add(g);
-  outer.push({ g: g, n: [0, 0], close: 85, hide: 1 });
 }
 
 // the pylon by the street, at the shell's spot
@@ -5028,7 +5006,6 @@ function riseStep(now) {
       r.g.scale.y = 1;
       rising.splice(i, 1);
       shadowDirty = true;
-      cutaway();
       if (r.pc) {
         r.pc.rising = false;
         if (!r.s.pcs.some(function (pc) { return pc && pc.rising; })) settle(r.s);
@@ -5178,7 +5155,6 @@ function sync(animate, now) {
     if (places[id]) places[id].pick.visible = !!kind().pd[id] && has(PL[id].after);
   });
   paintPylon();
-  cutaway();
 }
 
 // the sun's shadows cover the store from the street to the stockroom
@@ -7692,11 +7668,10 @@ var ctx = null;
 
 // the parts of a shell that the sim and the camera work with while its store is on screen
 function siteState() {
-  return { outer: outer, lit: wallsLit, ents: ents, sdoors: sdoors, bays: bays, pylon: pylon, wash: wash };
+  return { lit: wallsLit, ents: ents, sdoors: sdoors, bays: bays, pylon: pylon, wash: wash };
 }
 
 function useSite(st) {
-  outer = st.outer;
   wallsLit = st.lit;
   ents = st.ents;
   sdoors = st.sdoors;
@@ -7826,7 +7801,7 @@ function buildDiner() {
   buildDinerLot();
   buildDinerDock();
   buildDinerPylon();
-  var walls = buildDinerWalls({ root: root, outer: outer, renderer: renderer, hw: SH.edge, front: F, back: SH.back, sb: SH.sb, ax: SH.annex, r: SH.corner,
+  var walls = buildDinerWalls({ root: root, renderer: renderer, hw: SH.edge, front: F, back: SH.back, sb: SH.sb, ax: SH.annex, r: SH.corner,
     lobby: SH.lobby, entrances: PLAN.entrances, doors: PLAN.doors, docks: PLAN.docks.slice(0, 1) });
   lookG.wall.push.apply(lookG.wall, walls.wall);
   lookG.trim.push.apply(lookG.trim, walls.trim);
@@ -8016,7 +7991,6 @@ function buildType(key) {
   root = c.group;
   PLAN = c.plan;
   SH = c.plan.shell;
-  outer = [];
   wallsLit = null;
   ents = [];
   sdoors = [];
