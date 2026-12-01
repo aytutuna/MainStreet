@@ -56,14 +56,15 @@ for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARD
   const [x0, x1, z0, z1] = sh.bounds;
   if (plan.home.x < x0 || plan.home.x > x1 || plan.home.z < z0 || plan.home.z > z1) fail(name + ': the start view is outside the camera bounds');
   if (sh.zoom[0] >= sh.zoom[1]) fail(name + ': zoom range is empty');
+  const west = plan.west === undefined ? -sh.edge : plan.west;
   const [gx, gz, nx, nz] = sh.nav.grid;
-  if (gx > -sh.edge || gz > sh.back || gx + nx * 0.25 < sh.wing || gz + nz * 0.25 < sh.front) fail(name + ': the walking grid does not cover the sales floor');
+  if (gx > west || gz > sh.back || gx + nx * 0.25 < sh.wing || gz + nz * 0.25 < sh.front) fail(name + ': the walking grid does not cover the sales floor');
   ['lot', 'taxi', 'dock'].forEach(id => { if (!sh.spots[id] || !sh.tags[id]) fail(name + ': no spot or tag for ' + id); });
   if (!sh.nature.zones.length) fail(name + ': no scenery zones');
   const flat = LAND.FLAT[0];
   const inside = r => r[0] >= flat[0] && r[1] <= flat[1] && r[2] >= flat[2] && r[3] <= flat[3];
   sh.nature.zones.forEach(z => { if (!inside(z.r)) fail(name + ': scenery zone ' + z.r + ' is outside the flat ground'); });
-  if (-sh.edge < flat[0] || sh.wing > flat[1] || sh.sb < flat[2] || sh.lot[1] > flat[3]) fail(name + ': the building and lot do not fit inside the flat ground');
+  if (west < flat[0] || sh.wing > flat[1] || sh.sb < flat[2] || sh.lot[1] > flat[3]) fail(name + ': the building and lot do not fit inside the flat ground');
   if (!Array.isArray(sh.decor.out) || !Array.isArray(sh.decor.stock)) fail(name + ': shell.decor needs out and stock');
 }
 

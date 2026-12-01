@@ -94,7 +94,7 @@ export function envFor(renderer) {
   return env;
 }
 
-// o: root, renderer, the wall lines (back, sb, front, edge, wing), tire, docks, doors, entrances. Returns the
+// o: root, renderer, the wall lines (back, sb, front, edge, west, wing), tire (optional), docks, doors, entrances. west is the west wall's x, -edge when it is left out. Returns the
 // groups west, east, wing and fixed; wall and trim, the parts a store look tints; lit, the materials that take their sheen from the env map, and glare
 export function buildWalls(o) {
   var groups = {};
@@ -103,6 +103,7 @@ export function buildWalls(o) {
   var env = envs.get(o.renderer);
   if (!env) envs.set(o.renderer, env = makeEnv(o.renderer));
 
+  var west = o.west === undefined ? -o.edge : o.west;
   var lit = [];
   // role: wall and trim take a store look's tint, none and glass stay as they are
   function std(c, r, m, role) {
@@ -136,7 +137,7 @@ export function buildWalls(o) {
     if (side === 'east') return { x: function (t, d) { return o.edge - d; }, z: function (t) { return t; }, rot: -Math.PI / 2 };
     if (side === 'wing') return { x: function (t, d) { return o.wing - d; }, z: function (t) { return t; }, rot: -Math.PI / 2 };
     if (side === 'north') return { x: function (t) { return t; }, z: function (t, d) { return o.sb + d; }, rot: 0 };
-    return { x: function (t, d) { return -o.edge + d; }, z: function (t) { return t; }, rot: Math.PI / 2 };
+    return { x: function (t, d) { return west + d; }, z: function (t) { return t; }, rot: Math.PI / 2 };
   }
   function groupOf(side) {
     return side === 'east' || side === 'west' || side === 'wing' ? side : 'fixed';
@@ -246,7 +247,7 @@ export function buildWalls(o) {
   // glass front: runs between the entrances, a thin frame over each doorway, posts and a canopy
   function front() {
     var ents = o.entrances;
-    runs(-o.edge, o.wing, ents.map(function (e) { return [e.x, e.w]; })).forEach(function (s) { body('front', s[0], s[1], false, 0); });
+    runs(west, o.wing, ents.map(function (e) { return [e.x, e.w]; })).forEach(function (s) { body('front', s[0], s[1], false, 0); });
     ents.forEach(function (e) {
       var half = e.w / 2 + 0.09;
       var rail = std(0xb5bdc6, 0.4, 0.6, 'none');
@@ -264,13 +265,13 @@ export function buildWalls(o) {
 
   wall('east', o.back, o.front, [[1.0, 1]], false);
   wall('east', o.sb, o.back, [[-23, 1]], true);
-  wall('west', o.back, o.front, [[o.tire.z, o.tire.w]], false);
+  wall('west', o.back, o.front, o.tire ? [[o.tire.z, o.tire.w]] : [], false);
   wall('west', o.sb, o.back, [], true);
   wall('wing', o.sb, o.front, [], false);
-  wall('north', -o.edge, o.edge, o.docks.map(function (d) { return [d, 2]; }), true);
+  wall('north', west, o.edge, o.docks.map(function (d) { return [d, 2]; }), true);
   wall('north', o.edge, o.wing, [], false);
-  wall('back', -o.edge, o.edge, o.doors.map(function (d) { return [d, 1]; }), false);
-  [['back', -o.edge, BACK_H], ['back', o.edge, BACK_H], ['west', o.front, WALL_H], ['east', o.front, WALL_H], ['west', o.sb, WALL_H], ['north', o.edge, WALL_H],
+  wall('back', west, o.edge, o.doors.map(function (d) { return [d, 1]; }), false);
+  [['back', west, BACK_H], ['back', o.edge, BACK_H], ['west', o.front, WALL_H], ['east', o.front, WALL_H], ['west', o.sb, WALL_H], ['north', o.edge, WALL_H],
     ['wing', o.front, WALL_H], ['wing', o.sb, WALL_H]].forEach(function (c) { corner(c[0], c[1], c[2]); });
   front();
 

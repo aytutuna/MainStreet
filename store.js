@@ -2307,7 +2307,7 @@ function vacantSite(s) {
     for (var i = 0; i < n; i++) {
       var x = e[0] + (e[2] - e[0]) * (i + 0.5) / n;
       var z = e[1] + (e[3] - e[1]) * (i + 0.5) / n;
-      if (Math.abs(x) > SH.edge - 0.6 || z < SH.back + 0.3 || sharedWithLater(s, x, z)) continue;
+      if (x < westX() + 0.6 || x > SH.edge - 0.6 || z < SH.back + 0.3 || sharedWithLater(s, x, z)) continue;
       var hx = e[4] ? 0.04 : 0.38;
       var hz = e[4] ? 0.38 : 0.04;
       b.block(panel, x - hx, x + hx, z - hz, z + hz, 0.02, 0.4);
@@ -2323,6 +2323,11 @@ function vacantSite(s) {
   var ph = nameLines(s.id, pw).h;
   s.name = { w: pw, h: ph, x: mx, z: r[2] + (r[3] - r[2]) * 0.03 + ph / 2, mesh: null };
   return g;
+}
+
+// the west wall's x: a store whose plan names no west is as wide on the west as on the east
+function westX() {
+  return PLAN.west === undefined ? -SH.edge : PLAN.west;
 }
 
 // the plain rectangle round a rounded one, so a department's floor meets the aisles and walls squarely
@@ -2364,8 +2369,8 @@ function buildAreas() {
     // a plan with its own finishes lays them as patches, lowest first
     PLAN.floor.forEach(function (f, j) { fl.geom(patch([[f.r[0], f.r[3]], [f.r[1], f.r[3]], [f.r[1], f.r[2]], [f.r[0], f.r[2]]]), finishMat(f.finish), 0.006 + j * 0.002); });
   } else {
-    floors(fl, 'shop/floor', -SH.edge, SH.edge, SH.back, SH.front);
-    floors(fl, 'shop/floor%=d5d5d8', -SH.edge, SH.edge, SH.sb, SH.back);
+    floors(fl, 'shop/floor', westX(), SH.edge, SH.back, SH.front);
+    floors(fl, 'shop/floor%=d5d5d8', westX(), SH.edge, SH.sb, SH.back);
     floors(fl, 'shop/floor%=d5d5d8', SH.edge, SH.wing + 0.2, SH.sb, SH.front);
   }
   var fg = fl.group();
@@ -2554,28 +2559,31 @@ function sheen(f) {
 }
 
 function boxShell() {
-  var tz = PLAN.tireBay.z;
-  var tw = PLAN.tireBay.w;
-  var walls = buildWalls({ root: root, renderer: renderer, back: SH.back, sb: SH.sb, front: SH.front, edge: SH.edge, wing: SH.wing, tire: PLAN.tireBay,
+  var tire = PLAN.tireBay;
+  var walls = buildWalls({ root: root, renderer: renderer, back: SH.back, sb: SH.sb, front: SH.front, edge: SH.edge, west: westX(), wing: SH.wing, tire: tire,
     docks: PLAN.docks, doors: PLAN.doors, entrances: PLAN.entrances });
   lookG.wall.push.apply(lookG.wall, walls.wall);
   lookG.trim.push.apply(lookG.trim, walls.trim);
   wallsLit = walls;
-  // the header over the tire bay's open doorway
-  var head = new Batch();
-  head.block(flat(0xd9dce6), -SH.edge - 0.15, -SH.edge + 0.15, tz - tw / 2, tz + tw / 2, 0.82, 0.98);
-  for (var sl = 0; sl < 4; sl++) head.block(flat(0x9aa0b4), -SH.edge - 0.16, -SH.edge + 0.16, tz - tw / 2, tz + tw / 2, 0.84 + sl * 0.04, 0.855 + sl * 0.04);
-  var hg = head.group();
-  walls.west.add(hg);
-  lookG.wall.push(hg);
-  var bay = new Batch();
-  for (var hz = 0; hz < 6; hz++) bay.slab(flat(hz % 2 ? 0x2a2d36 : 0xf2c230), -SH.edge - 0.5, -SH.edge + 0.5, tz - tw / 2 + hz * tw / 6, tz - tw / 2 + (hz + 1) * tw / 6, 0.03, 0.01);
-  root.add(bay.group());
+  if (tire) {
+    // the header over the tire bay's open doorway
+    var tz = tire.z;
+    var tw = tire.w;
+    var head = new Batch();
+    head.block(flat(0xd9dce6), westX() - 0.15, westX() + 0.15, tz - tw / 2, tz + tw / 2, 0.82, 0.98);
+    for (var sl = 0; sl < 4; sl++) head.block(flat(0x9aa0b4), westX() - 0.16, westX() + 0.16, tz - tw / 2, tz + tw / 2, 0.84 + sl * 0.04, 0.855 + sl * 0.04);
+    var hg = head.group();
+    walls.west.add(hg);
+    lookG.wall.push(hg);
+    var bay = new Batch();
+    for (var hz = 0; hz < 6; hz++) bay.slab(flat(hz % 2 ? 0x2a2d36 : 0xf2c230), westX() - 0.5, westX() + 0.5, tz - tw / 2 + hz * tw / 6, tz - tw / 2 + (hz + 1) * tw / 6, 0.03, 0.01);
+    root.add(bay.group());
+  }
   PLAN.doors.forEach(function (d, i) { stockDoor(d, i); });
   var hb = new Batch();
   for (var z = -3.1; z > SH.back + 0.4; z -= 1.1) {
-    if (z < -14.5 && z > -20.2) continue;
-    hb.add('nature/plant_bushLarge', -SH.edge - 0.65, z, z * 1.7);
+    if (tire && z < tire.z + 2.5 && z > tire.z - 3.2) continue;
+    hb.add('nature/plant_bushLarge', westX() - 0.65, z, z * 1.7);
   }
   for (z = 1.9; z > SH.sb + 0.4; z -= 1.1) {
     if (Math.abs(z + 10) < 0.6 || Math.abs(z + 24) < 0.6) continue;
@@ -2714,8 +2722,8 @@ function wallArt(items, tex) {
 }
 
 function boxWallArt() {
-  wallArt([['sun', -13, 0.74, 0.4, 0.4], ['board', -7.5, 0.64, 0.8, 0.6], ['fresh', -2.2, 0.74, 1.6, 0.4], ['clock', 2.6, 0.76, 0.36, 0.36], ['low', 7.5, 0.76, 1.3, 0.33],
-    ['fruit', 13, 0.74, 0.4, 0.4]], wallSheet());
+  wallArt([['sun', -8.3, 0.74, 0.4, 0.4], ['board', -3.5, 0.64, 0.8, 0.6], ['fresh', 2.0, 0.74, 1.6, 0.4], ['clock', 7.5, 0.76, 0.36, 0.36], ['low', 12.6, 0.76, 1.3, 0.33],
+    ['fruit', 14.2, 0.74, 0.4, 0.4]], wallSheet());
 }
 
 function buildFront() {
@@ -2799,7 +2807,7 @@ function buildFront() {
     hall.items.push({ g: g, lv: +lv });
   });
   places.hall = hall;
-  addPick('hall', 0, bz + 0.5, SH.edge * 2, 3.2);
+  addPick('hall', (westX() + SH.edge) / 2, bz + 0.5, SH.edge - westX(), 3.2);
   decor(PLAN.decor.front, true);
 }
 
@@ -3265,24 +3273,26 @@ var siteTrees = [];
 
 function buildBox() {
   var b = new Batch();
-  b.slab(flat(PAVE), -SH.edge - 3, 22.9, SH.front, SH.lot[0], 0, 0.02);
+  b.slab(flat(PAVE), PLAN.tireBay ? westX() - 3 : SH.lotX[0], 22.9, SH.front, SH.lot[0], 0, 0.02);
   // the yard behind the store, the service road down the east side and the tire bay's drive on the west
-  b.slab(flat(ASPHALT), -SH.edge - 4, 26.5, -40, SH.sb - 0.3, 0.008, 0.02);
+  b.slab(flat(ASPHALT), westX() - 4, 26.5, -40, SH.sb - 0.3, 0.008, 0.02);
   b.slab(flat(ASPHALT), 23, 26.5, -40, 10.5, 0.008, 0.02);
   b.slab(flat(ASPHALT), 23, 26.5, SIDE_N, 10.5, 0.016, 0.01);
   PLAN.docks.forEach(function (d) { b.slab(flat(0x8b8f99), d - 1.2, d + 1.2, SH.sb - 0.6, SH.sb - 0.3, 0.12, 0.12); });
-  b.add('roads/dumpster', -SH.edge - 1.8, -34.3, 0);
-  b.slab(flat(ASPHALT), -26.5, -22.5, -21, 10.5, 0.008, 0.02);
-  b.slab(flat(ASPHALT), -26.5, -22.5, SIDE_N, 10.5, 0.016, 0.01);
-  var tz = PLAN.tireBay.z;
-  b.slab(flat(0xcfc9bd), -22.5, -SH.edge - 0.3, tz - 3.2, tz + 3.2, 0.006, 0.02);
+  b.add('roads/dumpster', westX() - 1.8, -34.3, 0);
+  if (PLAN.tireBay) {
+    b.slab(flat(ASPHALT), -26.5, -22.5, -21, 10.5, 0.008, 0.02);
+    b.slab(flat(ASPHALT), -26.5, -22.5, SIDE_N, 10.5, 0.016, 0.01);
+    var tz = PLAN.tireBay.z;
+    b.slab(flat(0xcfc9bd), -22.5, westX() - 0.3, tz - 3.2, tz + 3.2, 0.006, 0.02);
+  }
   decor(SH.decor.out);
   root.add(b.group());
   var grounds = scatterNature(SH.nature.zones, SH.nature.clear, null, NATURE_SEED);
   plantNature(grounds, root);
   siteTrees = grounds.trees;
-  wash = new THREE.Mesh(new THREE.PlaneGeometry(SH.wing + SH.edge, SH.front - SH.sb).rotateX(-Math.PI / 2), washMat);
-  wash.position.set((SH.wing - SH.edge) / 2, 0.08, (SH.front + SH.sb) / 2);
+  wash = new THREE.Mesh(new THREE.PlaneGeometry(SH.wing - westX(), SH.front - SH.sb).rotateX(-Math.PI / 2), washMat);
+  wash.position.set((SH.wing + westX()) / 2, 0.08, (SH.front + SH.sb) / 2);
   wash.renderOrder = 2;
   root.add(wash);
   boxLot();
@@ -4639,12 +4649,12 @@ function boxDock() {
   var sb = new Batch();
   var doors = PLAN.doors;
   var docks = PLAN.docks;
-  var x = 0.6 - SH.edge;
+  var x = westX() + 0.6;
   doors.concat([99]).forEach(function (d) {
     boxRackRow(sb, x, Math.min(SH.edge - 0.6, d - 2), -24.9);
     x = d + 2;
   });
-  x = 0.6 - SH.edge;
+  x = westX() + 0.6;
   docks.concat([99]).forEach(function (d) {
     boxRackRow(sb, x, Math.min(SH.edge - 0.6, d - 1.4), -27.8);
     x = d + 1.4;
@@ -4672,7 +4682,7 @@ function boxDock() {
   });
   var pl = finishPlace('dock', lv);
   pl.add = true;
-  pl.pick = addPick('dock', 0, -25.5, 28, 5);
+  pl.pick = addPick('dock', (westX() + SH.edge) / 2, -25.5, SH.edge - westX() - 2, 5);
 }
 
 var puffMat = new THREE.MeshBasicMaterial({ color: 0xf2efe8, transparent: true, opacity: 0.8, depthWrite: false });
