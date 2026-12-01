@@ -6272,6 +6272,7 @@ function storeRoute(pts, ei) {
   }
   roomVisit(pts);
   var ax = Math.max(-PLAN.bank.span, Math.min(PLAN.bank.span, pts[pts.length - 1].x)) + (Math.random() - 0.5) * 1.2;
+  ax = Math.max(westX() + 0.8, ax);
   if (!walkTo(pts, ax, PLAN.bank.cross)) pts.push({ x: ax, z: PLAN.bank.cross });
   pts[pts.length - 1].pick = true;
   return pts;

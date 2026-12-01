@@ -772,6 +772,9 @@ SHELL.decor = { out: DECOR.out, stock: DECOR.stock };
 
 export var DINER = Object.assign({}, PLAN, {
   type: 'diner',
+  // the supercenter's own west wall and till widths
+  west: undefined,
+  tillW: undefined,
   shell: SHELL,
   home: { x: 0, z: -7.5, w: 21 },
   areas: AREAS,
@@ -789,7 +792,7 @@ export var DINER = Object.assign({}, PLAN, {
   doors: [-3.07, 1.55],
   docks: [3.5, 3.5, 3.5, 3.5],
   idle: [[-4.4, -10.3], [-3.8, -10.45], [-1.9, -10.3], [-0.6, -10.45], [0.3, -10.3], [3.0, -10.45], [3.9, -10.3], [4.6, -10.45]],
-  bank: { x: -6.2, z: -4.5, cross: -6.9, exit: -3.5, span: 6 },
+  bank: { x: -6.2, z: -4.5, cross: -6.9, exit: -3.5, span: 5.6 },
   // the checkout is one long counter from the east end westward, a till at a time in the order of TILLS; w the width of a till's
   // stretch, gap the walk-through left after the tills in `gaps`, spot where the one paying stands and queue where the line starts
   counter: { z: -4.5, east: 6.0, w: { lane: 1.5, self: 1.0 }, gap: 0.8, gaps: [1, 4], spot: -5.05, walk: -5.55, queue: -6.0 },

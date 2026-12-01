@@ -901,6 +901,9 @@ function cards() {
 
 export var HARDWARE = Object.assign({}, PLAN, {
   type: 'hardware',
+  // the supercenter's own west wall and till widths
+  west: undefined,
+  tillW: undefined,
   shell: SHELL_HW,
   home: { x: -2, z: -11, w: 24 },
   hall: [-18, 18, -25, -4], stock: [-18, 18, -31.5, -25], doors: DOORS, docks: DOCKS,
