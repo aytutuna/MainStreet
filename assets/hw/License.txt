@@ -1,0 +1,1 @@
+elec.png, kbath.png and plumb.png were rendered for this game from its own Pipework Toon pieces (licence in assets/models/pw/License.txt).
