@@ -169,11 +169,11 @@ AREAS.produce = {
     up(tl('piece.melon_barrel'), pw('ProduceBin_Round_01', 14.4, -0.1, 'k', { stock: 'Melons' })),
     tbl(tl('piece.orange_table'), 10.7, -9.7, 'b', ['Oranges', 'Oranges', 'Oranges', 'Lemons', 'Oranges', 'Oranges']),
     up(tl('piece.berry_bin'), pw('DumpBin_Wire_01', 13.9, -9.7, 'k', { stock: 1 })),
-    up(tl('piece.melon_barrel'), pw('ProduceBin_Round_01', 12.3, -8.1, 'k', { spots: 0, stock: 'Melons' })),
+    up(tl('piece.bulk_bins'), pw('ProduceBin_Round_01', 12.3, -8.1, 'k', { spots: 0, stock: 'Melons' })),
     up(tl('piece.basket_stack'), pw('Basket_Stack_01', 13.05, -9.8, 's', { spots: 0 })),
     mat(tl('piece.floor_mat'), 11.7, 12.9, -6.6, -5.4, 0xe3e8c4),
     up(tl('piece.bench'), pw('DiningBench_01', 10.15, -1.7, 'b', { spots: 0 })),
-    up(tl('piece.tall_planter'), pw('Planter_Tall_01', 14.45, -1.65, 0, { spots: 0 }))
+    up(tl('piece.potted_palm'), pw('Planter_Tall_01', 14.45, -1.65, 0, { spots: 0 }))
   ], [SIGN, counter(tl('piece.produce_desk'), 12.5, -9.8, 's', 12.5, -10.25),
     up(tl('piece.fruit_island'), pw('ProduceTable_15', 12.3, -6.0, 'b', { stock: 'Apples' })),
     lights([[12.2, -4.0], [12.2, -7.4]]), HELP,
@@ -217,9 +217,9 @@ AREAS.bakery = {
     up(tl('piece.bakery_plant'), pw('Planter_Tall_01', 10.3, -12.6, 0, { spots: 0 })),
     top(tl('piece.donut_tray'), 'pw/Donut_Tray_01', 13.1, -12.8, 0.3, 1.4),
     top(tl('piece.baguette_basket'), 'pw/Baguette_Basket_01', 13.1, -11.6, 0.3, 1.4),
-    up(tl('piece.bread_box'), pw('BreadBox_01', 13.8, -10.55, 'k', { spots: 0 })),
+    up(tl('piece.bench'), pw('DiningBench_01', 13.8, -10.55, 's', { spots: 0 })),
     up(tl('piece.baking_rug'), { patch: rbox(11.5, 12.5, -13.8, -11.0, 0.3), finish: 0xd8b585 }),
-    up(tl('piece.baguette_basket'), pw('Baguette_Basket_01', 12.3, -10.55, 'k', { spots: 0 })),
+    up(tl('piece.basket_stack'), pw('Basket_Stack_01', 12.3, -10.55, 's', { spots: 0 })),
     up(tl('piece.coffee_station'), pw('CoffeeStation_15', 14.53, -11.475, 'k', { spots: 0 })),
     mat(tl('piece.door_mat'), 11.8, 12.8, -10.8, -10.45, 0xe8c99a)
   ], [SIGN, counter(tl('piece.bakery_desk'), 10.9, -13.8, 'b', 10.4, -13.8),
@@ -273,7 +273,7 @@ AREAS.pantry = {
       gond(tl('piece.tea_rack'), 'Gondola_Island_Low_10')], 5.5, -7.7, 's'),
     [up(tl('piece.soup_end_cap'), pw('Gondola_EndCap_10', 5.68, -5.5, 'b', { stock: 1 })), up(tl('piece.jar_end_cap'), pw('Gondola_EndCap_10', 2.37, -5.5, 'k', { stock: 1 })),
       up(tl('piece.ketchup_end_cap'), pw('Gondola_EndCap_10', 5.68, -7.7, 'b', { stock: 1 })), up(tl('piece.cereal_end_cap'), pw('Gondola_EndCap_10', 2.37, -7.7, 'k', { stock: 1 }))],
-    [up(tl('piece.can_bin'), pw('DumpBin_Wire_01', 2.4, -3.65, 's', { stock: 1 })), up(tl('piece.flour_table'), pw('Table_Promo_Tiered_01', 6.65, -5.55, 'b', { stock: 1 })), up(tl('piece.can_bin'), pw('DumpBin_Wire_01', 6.05, -6.65, 's', { spots: 0, stock: 1 })),
+    [up(tl('piece.can_bin'), pw('DumpBin_Wire_01', 2.4, -3.65, 's', { stock: 1 })), up(tl('piece.flour_table'), pw('Table_Promo_Tiered_01', 6.65, -5.55, 'b', { stock: 1 })), up(tl('piece.wire_bin'), pw('DumpBin_Wire_01', 6.05, -6.65, 's', { spots: 0, stock: 1 })),
       up(tl('piece.jar_table'), pw('Table_Promo_Tiered_01', 6.65, -7.75, 'b', { stock: 1 })), mat(tl('piece.entry_mat'), 6.2, 7.0, -5.0, -4.7, 0xf0e3bc),
       up(tl('piece.pasta_table'), pw('Table_Promo_Tiered_01', 1.45, -5.6, 'k', { stock: 1 })), up(tl('piece.bean_table'), pw('Table_Promo_Tiered_01', 1.45, -8.5, 'k', { stock: 1 })),
       up(tl('piece.soup_table'), pw('Table_Promo_Tiered_01', 1.45, -4.9, 'k', { stock: 1 }))]),
@@ -380,7 +380,7 @@ AREAS.dairy = {
     up(tl('piece.basket_stack'), pw('Basket_Stack_01', 0.4, -20.35, 'b', { spots: 0 })),
     up(tl('piece.trash_can'), pw('TrashCan_StepOn_01', 7.85, -19.1, 's', { spots: 0 })),
     mat(tl('piece.dairy_mat'), 1.4, 2.9, -21.0, -19.9, 0xd7e6f6),
-    up(tl('piece.spare_baskets'), pw('Basket_Stack_01', 0.3, -20.95, 'b', { spots: 0 }))
+    up(tl('piece.bench'), pw('DiningBench_01', 0.3, -20.95, 'b', { spots: 0 }))
   ], [SIGN, counter(tl('piece.dairy_desk'), 7.1, -20.7, 'k', 7.55, -20.7), dairyIsland(tl('piece.cheese_display'), 7.4, [CHEESE, PUD, 'pw/Carton_JuiceBox_3Pack_01', PUD], 1.6), lights([[2.5, -20.6], [5.5, -20.6]]), HELP,
     up(tl('piece.cheese_and_yogurt_chest'), { sign: 'gold' }, pw('IceCream_Chest_01', 0.45, -19.7, 's', { on: [[CHEESE, -0.1, 0, 0.5, 0.3], [CHEESE, 0.1, 0, 1.4, 0.3], ['pw/Yogurt_4Pack_01', 0, 0.05, 0, 0.35, 1.6]] }))])
 };
@@ -688,7 +688,7 @@ AREAS.auto = {
     d(tl('piece.auto_plant'), 'furn/pottedPlant', -10.05, -15.1, 0, 0.9),
     perch(tl('piece.jerry_can'), 'pw/JerryCan_01', AR1[2], AZ1, 0.9, 1.6),
     perch(tl('piece.oil_jug'), 'pw/OilJug_01', AR1[1], AZ1, 0.7, 2.4),
-    up(tl('piece.tire_stack'), pw('Tire_Stack_01', -12.6, -16.9, 's', { spots: 0 })),
+    up(tl('piece.recycling'), pw('TrashRecycle_Station_01', -12.6, -16.9, 's', { spots: 0 })),
     d(tl('piece.spare_cones'), 'roads/construction-cone', -10.1, -17.1, 0),
     mat(tl('piece.bay_mat'), -14.4, -12.9, -18.2, -16.6, 0x9a9aa0),
     up(tl('piece.spare_bin'), pw('TrashCan_Outdoor_01', -14.45, -15.2, 's', { spots: 0 })),
@@ -901,7 +901,7 @@ AREAS.tools = {
       hung(-0.15, 0.03, HAM + 'beemboom', 0.55), hung(0, 0.03, HAM + 'cool', 0.55), hung(0.15, 0.03, HAM + 'rectangle', 0.55)]),
     slatRack(tl('piece.plier_rack'), sl(2), [hung(-0.15, 0.3, 'tool/pliers-dull', 0.6), hung(0, 0.3, 'tool/pliers-sharp', 0.6), hung(0.15, 0.3, 'tool/pliers-dull', 0.6),
       hung(-0.16, 0.03, 'tool/screwdriver-poke', 0.7), hung(-0.05, 0.03, 'tool/screwdriver-slap', 0.7), hung(0.05, 0.03, 'tool/screwdriver-poke', 0.7), hung(0.16, 0.03, 'tool/screwdriver-slap', 0.7)]),
-    up(tl('piece.tool_chest'), pw('ToolChest_Roller_01', -6.55, -13.75, 's', { spots: 0 })),
+    up(tl('piece.trash_can'), pw('TrashCan_StepOn_01', -6.55, -13.75, 's', { spots: 0 })),
     perch(tl('piece.primer_tin'), TINS[3], HX[7], -14.6, 0.92, 1.5),
     partsBin(tl('piece.nail_bin'), HX[8], 'tool/nail-l~x*1', [[-0.08, -0.02, 0.5], [0.02, 0.03, -0.3], [0.08, -0.02, 1.4]]),
     perch(tl('piece.paint_pile'), TINS[0], HX[7] - 0.12, -14.6, 0.92, 1.5),
