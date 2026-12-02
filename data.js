@@ -454,6 +454,7 @@ var ACHS = [
   { id: 'all3', t: 2, k: 'all', n: 1e18, name: tl('ach.all3.name'), text: tl('ach.all3.text') },
   { id: 'st1', t: 0, k: 'store', n: 2, name: tl('ach.st1.name'), text: tl('ach.st1.text') },
   { id: 'st2', t: 1, k: 'store', n: 3, name: tl('ach.st2.name'), text: tl('ach.st2.text') },
+  { id: 'st3', t: 2, k: 'store', n: 4, name: tl('ach.st3.name'), text: tl('ach.st3.text') },
   { id: 'dep1', t: 0, k: 'dep', n: 6, name: tl('ach.dep1.name'), text: tl('ach.dep1.text') },
   { id: 'dep2', t: 1, k: 'dep', n: 12, name: tl('ach.dep2.name'), text: tl('ach.dep2.text') },
   { id: 'dep3', t: 2, k: 'dep', n: 18, name: tl('ach.dep3.name'), text: tl('ach.dep3.text') },

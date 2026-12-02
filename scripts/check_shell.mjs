@@ -12,6 +12,7 @@ const { PLAN } = await import('../plan.js');
 const LAND = await import('../land.js');
 const { DINER } = await import('../diner.js');
 const { HARDWARE } = await import('../hardware.js');
+const { AUTO } = await import('../auto.js');
 const code = fs.readFileSync(path.join(root, 'store.js'), 'utf8');
 const kinds = (code.match(/var SHELLS = \{([^}]*)\}/) || [, ''])[1].split(',').map(s => s.split(':')[0].trim()).filter(Boolean);
 
@@ -23,7 +24,7 @@ const need = {
   array: ['lot', 'lotX', 'walks', 'bounds', 'zoom']
 };
 
-for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARDWARE]]) {
+for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARDWARE], ['auto', AUTO]]) {
   const sh = plan.shell;
   bad = false;
   if (!sh) { fail(name + ': no shell'); continue; }
@@ -69,4 +70,4 @@ for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARD
 }
 
 if (failed) process.exit(1);
-console.log('shells ok: super, diner, hardware');
+console.log('shells ok: super, diner, hardware, auto');

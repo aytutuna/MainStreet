@@ -76,7 +76,7 @@ for (const lvl of ONLY || ROWS === 'stock' ? [] : [0, 1, 2, 4, 6]) {
 }
 
 // each store type after n purchases of the game's own best pick
-for (const type of ['super', 'diner', 'hardware'].filter(t => (!ONLY || ONLY.includes(t)) && ROWS !== 'stock')) {
+for (const type of ['super', 'diner', 'hardware', 'auto'].filter(t => (!ONLY || ONLY.includes(t)) && ROWS !== 'stock')) {
   for (const n of [10, 25, 50, 80, 120, 170, 230]) {
     run('reset(); typeTexts()');
     if (type !== 'super') run(`S.cash = 1e30; openStore(TY.${type})`);
@@ -87,7 +87,7 @@ for (const type of ['super', 'diner', 'hardware'].filter(t => (!ONLY || ONLY.inc
 }
 // the stockroom as a limit: trucks that bring much less than the shoppers take out leave the shelves bare part of the time, and
 // the model's supply (the trucks and what the stockroom holds) must say the same
-for (const type of ['super', 'diner', 'hardware'].filter(t => !ONLY || ONLY.includes(t))) {
+for (const type of ['super', 'diner', 'hardware', 'auto'].filter(t => !ONLY || ONLY.includes(t))) {
   for (const [eta, n] of [[200, 120], [350, 230]]) {
     run('reset(); typeTexts()');
     if (type !== 'super') run(`S.cash = 1e30; openStore(TY.${type})`);

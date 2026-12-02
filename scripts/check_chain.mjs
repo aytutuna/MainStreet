@@ -732,6 +732,72 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   if (run('nStores()') !== 3 || run('here().t') !== 'hardware' || run('PL.garden.name') !== 'Nursery' || run('opened()') !== 8 || !aliased()) fail('the hardware store did not come back as saved');
 }
 
+// the parts depot, the fourth store
+{
+  run('reset()');
+  run('fillStore()');
+  run('S.cash = 1e9');
+  run('move()');
+  run('fillStore()');
+  run('S.cash = 1e12');
+  run('move()');
+  run('fillStore()');
+  run('S.cash = 1e30');
+  if (run('nextType().id') !== 'auto') fail('the type after hardware is not the parts depot');
+  if (!run('move()') || run('here().t') !== 'auto' || run('S.cur') !== 3 || run('nStores()') !== 4 || !aliased()) fail('a full hardware store did not open the parts depot as store four');
+  const depts = run('kind().depts');
+  if (depts.join() !== 'oil,batt,care,tires,parts,acc,gear,bays') fail('the parts depot has the departments ' + depts.join());
+  if (depts.some(id => run('ITEMS.' + id + '.of.length') !== 30 || run('BZ.' + id + '.items.reduce(function (n, x) { return n + x.at.length; }, 0)') !== 30)) fail('a parts depot department does not have 30 upgrades');
+  if (run('opened()') !== 1 || !run("has('oil')") || run("avail('care')") || !run("avail('batt')")) fail('the parts depot does not start with oil alone');
+  for (const other of ['produce', 'grill', 'hand']) if (run("avail('" + other + "')") || run("buy('" + other + "', 0)") !== null) fail(other + ' could be bought in the parts depot');
+  for (let i = 1; i < depts.length; i++) {
+    run('S.cash = 1e30');
+    run("S.b['" + depts[i - 1] + "'] = atLevel('" + depts[i - 1] + "', 30)");
+    if (!run("avail('" + depts[i] + "')")) fail(depts[i] + ' did not open after ' + depts[i - 1]);
+    if (!run("buy('" + depts[i] + "', 0)")) fail(depts[i] + ' could not be bought');
+  }
+  const pd = run('Object.keys(kind().pd).sort()');
+  if (pd.join() !== 'dock,garden,hall,lot,lounge,rest') fail('the parts depot has the places ' + pd.join());
+  if (run('PL.hall.name') !== 'Counters' || run('PL.garden.name') !== 'Service Drop-off' || run('PL.rest.name') !== 'Waiting Room' || run('PL.lounge.name') !== 'Break Room' || run('PL.hall.items.length') !== 3) fail('a place is not worded as the parts depot words it');
+  if (run('PL.lot.after') !== 'batt' || run('PL.dock.after') !== 'oil' || run('PL.garden.after') !== 'gear' || run('PL.rest.after') !== 'parts' || run('PL.lounge.after') !== 'bays') fail('a parts depot place comes after the wrong department');
+  if (run("tk('stats.shoppers')") !== 'stats.shoppers.auto' || run("tl(tk('hud.vip_tip'))") !== 'Big order!') fail('the parts depot does not word its customers and fleets');
+  run('S.cash = 1e30');
+  if (run("placeCost('taxi')") !== 0 || run("buyPlace('taxi', 0)") !== null) fail('a taxi stand could be bought in the parts depot');
+  run('view(2)');
+  if (run('PL.hall.name') !== 'Counter' || run('PL.garden.name') !== 'Nursery') fail('the hardware store lost its wording after the parts depot was on screen');
+  run('view(3)');
+  run('S.cs[3].b = {}');
+  run('fillStore()');
+  if (run('S.pl.taxi') !== 0 || run('S.pl.serv') !== 0 || run('S.pl.head') !== 0) fail('a parts depot that was filled has a place it does not have');
+  if (run('S.pl.hall') !== 10 || run('S.pl.rest') !== 8 || run('S.pl.lounge') !== 10 || run('S.pl.garden') !== 4) fail('a filled parts depot is missing a place level');
+  if (run('opened()') !== 8 || !(run('rate()') > 0)) fail('a filled parts depot does not earn');
+  const a1 = run('S.all');
+  const model = run('rate()');
+  play(600);
+  const got = run('S.all') - a1;
+  if (!near(got, model * 600 + run('offRate()') * 600, 0.12)) fail('a filled parts depot on screen earned ' + got + ' in 600 s, the model says ' + (model + run('offRate()')) * 600);
+  if (!(run('TY.auto.mul') > run('TY.hardware.mul') && run('TY.auto.cost') > run('TY.hardware.cost'))) fail('the parts depot is not worth more than the hardware store');
+  if (run("ACHS.filter(function (a) { return a.k === 'store'; }).map(function (a) { return a.n; }).join()") !== '2,3,4') fail('the store achievements do not reach the fourth store');
+  run('save()');
+  const parsed = JSON.parse(store[key]);
+  if (!parsed.cs[3] || parsed.cs[3].t !== 'auto') fail('the parts depot was saved as another type');
+  run('S = fresh()');
+  run('load()');
+  if (run('nStores()') !== 4 || run('here().t') !== 'auto' || run('PL.garden.name') !== 'Service Drop-off' || run('opened()') !== 8 || !aliased()) fail('the parts depot did not come back as saved');
+  // a save with three stores keeps working and offers the parts depot next
+  run('reset()');
+  run('fillStore()');
+  run('S.cash = 1e9');
+  run('move()');
+  run('fillStore()');
+  run('S.cash = 1e12');
+  run('move()');
+  run('save()');
+  run('S = fresh()');
+  run('load()');
+  if (run('nStores()') !== 3 || run('nextType().id') !== 'auto' || !run('moreTypes()')) fail('a save with three stores does not offer the parts depot next');
+}
+
 // goals read the same in every store: a goal about a department reads the first store whose type has it, and a done goal
 // stays done on the diner's screen
 {

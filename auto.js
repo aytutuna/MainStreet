@@ -305,7 +305,7 @@ var parts1 = strip('s', R1 + 0.9, P0 + 0.1, [
   ['Engine on a stand', 'SM_Engine_OnStand_01', {}],
   ['Catalog cart', 'SM_ToolCart_01', { on: [g('SM_File_01', 0, 0, 3)] }]
 ]);
-var parts2 = strip('s', R3 - 0.3, P0 + 0.1, [
+var parts2 = strip('s', R3 - 1.05, P0 + 0.1, [
   ['Spark plug spinner', SPIN],
   ['Brake rotor table', PROMO, { on: [g('SM_BrakeRotor_01', -0.2, 0, 2, 0.55), g('SM_BrakeRotor_01', 0.2, 0, 2, 0.55)] }],
   ['Muffler stand', 'Gondola_EndCap_Low_10_Stocked', {}],
@@ -549,8 +549,8 @@ function season(x0, good, load) {
 var PROMO_Z = -9.9;
 var PROMOS = {
   cases: function (x) { return [pw('Pallet_01', x, PROMO_Z, 's', { spots: 0 }), pw('PalletLoad_Cases_01', x, PROMO_Z, 's', { spots: 0 })]; },
-  tires: function (x) { return [pw('Pallet_01', x, PROMO_Z, 's', { spots: 0 }), pw('Tire_Stack_01', x - 0.16, PROMO_Z, 's', { spots: 0 }), pw('Tire_Stack_01', x + 0.16, PROMO_Z, 's', { spots: 0 })]; },
-  drums: function (x) { return [pw('Pallet_01', x, PROMO_Z, 's', { spots: 0 }), pw('SM_Drum_Oil_01', x - 0.14, PROMO_Z, 's', { spots: 0 }), pw('SM_Drum_Oil_01', x + 0.14, PROMO_Z, 's', { spots: 0 })]; },
+  tires: function (x) { return [pw('Pallet_01', x, PROMO_Z, 's', { spots: 0 }), pw('Tire_Stack_01', x - 0.18, PROMO_Z, 's', { spots: 0 }), pw('Tire_Stack_01', x + 0.18, PROMO_Z, 's', { spots: 0 })]; },
+  drums: function (x) { return [pw('Pallet_01', x, PROMO_Z, 's', { spots: 0 }), pw('SM_Drum_Oil_01', x - 0.16, PROMO_Z, 's', { spots: 0 }), pw('SM_Drum_Oil_01', x + 0.16, PROMO_Z, 's', { spots: 0 })]; },
   batts: function (x) { return [pw('Pallet_01', x, PROMO_Z, 's', { spots: 0 }), pw('Battery_Car_01', x - 0.17, PROMO_Z, 's', { spots: 0, n: 2 }), pw('Battery_Car_01', x + 0.17, PROMO_Z, 's', { spots: 0, n: 2 })]; },
   totes: function (x) { return [pw('Pallet_01', x, PROMO_Z, 's', { spots: 0 }), pw('SM_Tote_Stack_01', x - 0.16, PROMO_Z, 's', { spots: 0 }), pw('SM_Tote_Stack_01', x + 0.16, PROMO_Z, 's', { spots: 0 })]; }
 };
@@ -575,16 +575,14 @@ Object.keys(KEEP).forEach(function (id) {
   var k = KEEP[id];
   stock(id, [
     gond(k.x, 0, [sh(2, [ov(k.top[0], 3.4, -0.3), ov(k.top[1], 3.2, 0.3)]), G(k.fx[0], { n: 2 })]),
-    gond(k.x, 1, [sh(1, [ov(CASES.replace('pw/', ''), 0.7)]), G(k.fx[1], { n: 2 }), sh(1, [ov(k.top[2], 3)])]),
+    id === 'parts' ? [] : gond(k.x, 1, [sh(1, [ov(CASES.replace('pw/', ''), 0.7)]), G(k.fx[1], { n: 2 }), sh(1, [ov(k.top[2], 3)])]),
     gond(k.x, 2, [sh(1, [ov(k.top[1], 3)]), G(k.fx[0], { n: 2 }), sh(1, [ov(k.top[0], 3)])]),
     desk(k.x, k.desk),
     season(k.x, k.season, k.load)
   ].concat(promo(k.x, k.promo)));
 });
 
-function room(x0, x1, z0, z1, c) {
-  return det(x0, x1, z0, z1, 0.02, 0.035, c);
-}
+var room = KIT.room;
 
 // the waiting room is one of the stockroom's end rooms, as the hardware store's welding corner is
 var WING = {
