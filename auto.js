@@ -44,7 +44,6 @@ Object.assign(SZ, {
   OilBottle_01: [0.1, 0.073, 0.235],
   OilJug_01: [0.21, 0.121, 0.285],
   PalletDisplay_Half_01: [1, 0.606, 1.4],
-  PalletJack_01: [0.54, 1.57, 1.2],
   PalletLoad_Cases_01: [1.207, 1.007, 1.5],
   Pallet_01: [1.25, 1, 0.122],
   Planter_Tall_01: [0.49, 0.48, 1.138],
@@ -405,11 +404,11 @@ function stock(id, groups) {
     gr.forEach(function (e) { u.piece.push(e); });
   });
 }
-function rows(x0, kind) {
+function rows(x0) {
   var out = [];
   [-14.6, -12.8, -11.0].forEach(function (z, i) {
     var model = [GIL, GI, GIL][i];
-    var run = strip('s', z, x0, [['Gondola row', model, { n: kind === 'care' ? 7 : 7 }], ['Gondola end', 'Gondola_EndCap_Low_10_Stocked']], { s: 0 });
+    var run = strip('s', z, x0, [['Gondola row', model, { n: 7 }], ['Gondola end', 'Gondola_EndCap_Low_10_Stocked']], { s: 0 });
     out.push(run.reduce(function (a, u) { return a.concat(u.piece); }, []));
   });
   return out;
@@ -423,8 +422,8 @@ function promoRow(x0, list) {
     return [pw('Pallet_01', x, z, 's', { spots: 0 }), pw(CASES, x, z, 's', { spots: 0 })];
   });
 }
-stock('care', rows(-4.5, 'care').concat(promoRow(-4.9, ['cases', 'drums'])));
-stock('acc', rows(5.9, 'acc').concat(promoRow(5.5, ['cases', 'cases'])));
+stock('care', rows(-4.5).concat(promoRow(-4.9, ['cases', 'drums'])));
+stock('acc', rows(5.9).concat(promoRow(5.5, ['cases', 'cases'])));
 // on the walls the overstock stands on the end caps, and a promotion pallet sits at the front of each zone
 function wallStock(id, r, face, items) {
   var x = face === 'b' ? r[1] + 0.2 : r[0] - 0.2;
@@ -436,51 +435,53 @@ wallStock('oil', RO, 'k', ['SM_Drum_Oil_01', CASES, 'SM_Drum_Oil_01']);
 wallStock('batt', RB, 'k', [CASES, 'Battery_Car_01']);
 
 // Service bays, in the wing west of the hall: four lifts in a row along the north, each behind a roll-up door, a back row of benches
-// and machines, and the apron in front where the customers' cars drive in
-var YR = [-28.2, -16.2, -14.4, -3.2];
+// and machines, and the apron in front where the customers' cars drive in. The cars use the lanes in front of each lift, the row
+// across the apron at z -6.4 and the entry on the west; no fixture stands in them. Customers walk in from the hall through its west
+// door, along the apron and through the narrow service door in the front wall beside the third and fourth lifts
+var YR = [-27.2, -15.2, -14.4, -3.2];
 var BAY_Z = -9.4;
-var LIFT_X = [-26.7, -23.7, -20.7, -17.7];
+var LIFT_X = [-25.7, -22.7, -19.7, -16.7];
 var LIFT_Z = -12.1;
 var bay0 = [
   up(nm('Lift bay one'), pw('SM_CarLift_2Post_01', LIFT_X[0], LIFT_Z, 's', { spots: 1 })),
   up(nm('Lift bay two'), pw('SM_CarLift_2Post_01', LIFT_X[1], LIFT_Z, 's', { spots: 1 })),
   up(nm('Lift bay three'), pw('SM_CarLift_2Post_01', LIFT_X[2], LIFT_Z, 's', { spots: 1 })),
   up(nm('Lift bay four'), pw('SM_CarLift_2Post_01', LIFT_X[3], LIFT_Z, 's', { spots: 1 })),
-  put('Alignment rack', 'SM_CarLift_Scissor_01', -27.0, -6.6, 'n', { spots: 1 }),
-  put('Tire machine', 'SM_TireChanger_01', -25.0, -7.4, 's', { spots: 1 }),
-  put('Wheel balancer', 'SM_WheelBalancer_01', -17.8, -7.3, 's', { spots: 1 })
+  put('Alignment rack', 'SM_CarLift_Scissor_01', -23.3, -3.85, 'n', { spots: 1 }),
+  put('Tire machine', 'SM_TireChanger_01', -24.2, -7.9, 's', { spots: 1 }),
+  put('Wheel balancer', 'SM_WheelBalancer_01', -18.2, -7.9, 's', { spots: 1 })
 ];
 var bay1 = [
-  put('Service workbench', 'SM_Workbench_Steel_01', -26.9, -14.0, 's', { spots: 1, on: [['pw/SM_SocketSet_Case_01', 0, 0, 0, 0.45, 1.6]] }),
-  put('Roller tool chest', 'ToolChest_Roller_01', -24.9, -14.05, 's', { spots: 1 }),
-  put('Parts washer', 'SM_PartsWasher_01', -22.6, -13.95, 's', { spots: 1 }),
-  put('Engine hoist', 'SM_EngineHoist_01', -19.9, -13.8, 's', { spots: 1 }),
-  put('Oil drain', 'SM_OilDrain_Upright_01', -17.0, -14.0, 's', { spots: 1 })
+  put('Service workbench', 'SM_Workbench_Steel_01', -25.9, -14.0, 's', { spots: 1, on: [['pw/SM_SocketSet_Case_01', 0, 0, 0, 0.45, 1.6]] }),
+  put('Roller tool chest', 'ToolChest_Roller_01', -23.9, -14.05, 's', { spots: 1 }),
+  put('Parts washer', 'SM_PartsWasher_01', -21.6, -13.95, 's', { spots: 1 }),
+  put('Engine hoist', 'SM_EngineHoist_01', -18.9, -13.8, 's', { spots: 1 }),
+  put('Oil drain', 'SM_OilDrain_Upright_01', -16.0, -14.0, 's', { spots: 1 })
 ];
 var bay2 = [
-  put('Service writer desk', 'ServiceDesk_20', -22.2, -4.4, 'n', { spots: 1 }),
-  put('Air hose reels', 'SM_AirHoseReel_01', -27.9, -10.9, 'b', { spots: 0, n: 2 }),
-  put('Creepers', 'SM_Creeper_01', -22.2, -9.0, 's', { spots: 0, n: 2 }),
-  put('Tire rack for the bays', 'TireRack_Wall_01', -16.55, -6.5, 'k', { spots: 0 }),
-  put('Brake lathe bench', 'SM_Workbench_Steel_01', -16.9, -8.4, 'k', { spots: 0 }),
-  put('Battery charger cart', 'SM_ToolCart_01', -18.6, -4.4, 's', { spots: 0, on: [['pw/SM_BatteryCharger_01', 0, 0, 0, 0.47, 2]] }),
-  put('Fluid caddy', 'SM_UsedOil_Caddy_01', -25.8, -4.4, 's', { spots: 0 })
+  put('Service writer desk', 'ServiceDesk_20', -19.6, -3.9, 'n', { spots: 1 }),
+  put('Air hose reels', 'SM_AirHoseReel_01', -26.9, -10.9, 'b', { spots: 0, n: 2 }),
+  put('Creepers', 'SM_Creeper_01', -21.2, -8.9, 's', { spots: 0, n: 2 }),
+  put('Tire rack for the bays', 'TireRack_Wall_01', -15.55, -6.4, 'k', { spots: 0 }),
+  put('Brake lathe bench', 'SM_Workbench_Steel_01', -15.9, -8.3, 'k', { spots: 0 }),
+  put('Battery charger cart', 'SM_ToolCart_01', -18.0, -3.85, 's', { spots: 0, on: [['pw/SM_BatteryCharger_01', 0, 0, 0, 0.47, 2]] }),
+  put('Fluid caddy', 'SM_UsedOil_Caddy_01', -16.5, -3.85, 's', { spots: 0 })
 ];
 var bay3 = [
   SIGN,
-  put('Car ramps', 'SM_CarRamp_01', -27.2, -3.9, 's', { spots: 0, n: 2 }),
-  lights([[-26.0, -8.0], [-19.0, -8.0]]),
-  floorSet('Tool cart', [pw('SM_ToolCart_01', -20.6, -8.0, 's', { spots: 0 }), { m: 'pw/SM_TroubleLight_01', x: -20.6, z: -8.0, r: 0, k: 1.4, y: 0.47, flat: 1 }]),
-  dais('Golden lift', 'SM_CarLift_Scissor_01', -23.2, -6.4, { k: 0.8 })
+  put('Car ramps', 'SM_CarRamp_01', -24.85, -3.7, 's', { spots: 0, n: 2 }),
+  lights([[-25.0, -8.4], [-18.5, -8.4]]),
+  floorSet('Tool cart', [pw('SM_ToolCart_01', -21.2, -7.9, 's', { spots: 0 }), { m: 'pw/SM_TroubleLight_01', x: -21.2, z: -7.9, r: 0, k: 1.4, y: 0.47, flat: 1 }]),
+  dais('Golden lift', 'SM_CarLift_Scissor_01', -20.35, -13.6, { k: 0.6 })
 ];
 var bay4 = [
-  put('Shop mat', 'SM_FloorMat_01', -22.2, -5.7, 's', { spots: 0, n: 2 }),
-  put('Steel bin', 'SM_TrashCan_Steel_01', -16.7, -4.4, 's', { spots: 0 }),
-  put('Fire extinguisher', 'SM_FireExtinguisher_01', -27.9, -13.8, 's', { spots: 0 }),
-  put('Oil rag can', 'SM_OilyRagCan_01', -20.0, -4.6, 's', { spots: 0 })
+  put('Shop mat', 'SM_FloorMat_01', -21.2, -3.6, 's', { spots: 0, n: 2 }),
+  put('Steel bin', 'SM_TrashCan_Steel_01', -15.7, -3.8, 's', { spots: 0 }),
+  put('Fire extinguisher', 'SM_FireExtinguisher_01', -26.9, -13.9, 's', { spots: 0 }),
+  put('Oil rag can', 'SM_OilyRagCan_01', -17.2, -3.8, 's', { spots: 0 })
 ];
-var bay5 = [staff('Technician', -22.2, -10.4, 's'), HELP];
-AREAS.bays = { cx: -22.2, cz: -8.8, vacant: YR, sign: [-22.2, -4.0, 1.9], floor: [], ups: compose([bay0, bay1, bay2, bay3, bay4, bay5]) };
+var bay5 = [staff('Technician', -21.2, -10.5, 's'), HELP];
+AREAS.bays = { cx: -21.2, cz: -8.8, vacant: YR, sign: [-21.2, -4.0, 1.9], floor: [], ups: compose([bay0, bay1, bay2, bay3, bay4, bay5]) };
 
 var room = KIT.room;
 var seen = [];
@@ -524,7 +525,7 @@ shift(WING.rest, -3.0, 4.25);
 shift(WING.lounge, 2.95, 4.25);
 
 var DOORS = [-5, 5];
-var DOCKS = [-8, 8];
+var DOCKS = [-4, 4];
 var FRONT_Z = -4;
 var DECOR = { front: [], stock: [], out: [], side: [], wing: [room(8.6, 14.8, -26.75, -21.75, 0x4d525c), room(-14.85, -8.65, -27.05, -21.05, 0x8a6a44)] };
 DECOR.front = [
@@ -537,15 +538,14 @@ DECOR.front = [
   pw('Pallet_01', 13.0, -8.4, 's', { spots: 0 }), pw('SM_Drum_Oil_01', 12.7, -8.4, 's', { spots: 0, n: 2 }), pw('SM_HandTruck_01', 14.1, -7.6, 's', { spots: 0 })
 ];
 var stockRacks = [];
-[-25.5, -26.3].forEach(function (rz, i) {
-  for (var sx = -6.6; sx < 7; sx += 1.85) if ([-8, 0, 8].every(function (a) { return Math.abs(sx - a) > 1.3; })) stockRacks.push({ m: 'pw/SM_Shelving_HD_Loaded_01', x: sx, z: rz, r: i ? Math.PI : 0, k: 2 });
+[-26.4].forEach(function (rz, i) {
+  for (var sx = -6.6; sx < 7; sx += 1.85) if ([-4, 0, 4].every(function (a) { return Math.abs(sx - a) > 1.3; })) stockRacks.push({ m: 'pw/SM_Shelving_HD_Loaded_01', x: sx, z: rz, r: i ? Math.PI : 0, k: 2 });
 });
 DECOR.stock = stockRacks.concat([
-  { m: 'car/tractor-shovel', x: -4.0, z: -23.4, r: 0, k: 1 },
-  pw('PalletJack_01', 3.6, -22.8, 's', { spots: 0 }), pw('Pallet_01', -1.2, -23.6, 's', { spots: 0 }), pw('Tire_Stack_01', -1.5, -23.6, 's', { spots: 0, n: 2 }),
-  pw('Pallet_01', 1.6, -23.6, 's', { spots: 0 }), pw('SM_Drum_Oil_01', 1.4, -23.6, 's', { spots: 0, n: 2 })
-]);
-// outside: the small fenced pad east of the hall (waste oil tank, drums, used batteries in a cage), the fenced tire yard north of the
+  { m: 'car/tractor-shovel', x: 0.0, z: -22.5, r: 0, k: 1 },
+  pw('Pallet_01', -1.7, -23.6, 's', { spots: 0 }), pw('Tire_Stack_01', -1.9, -23.6, 's', { spots: 0, n: 2 }),
+  pw('Pallet_01', 1.7, -23.6, 's', { spots: 0 }), pw('SM_Drum_Oil_01', 1.5, -23.6, 's', { spots: 0, n: 2 })
+]);// outside: the small fenced pad east of the hall (waste oil tank, drums, used batteries in a cage), the fenced tire yard north of the
 // wing, and the dumpsters and a box truck in the court
 var yardOut = [];
 for (var tx = -28.8; tx < -23.4; tx += 0.9) for (var tz = -23.8; tz < -18.8; tz += 1.1) yardOut.push(pw('Tire_Stack_01', tx, tz, 's', { spots: 0 }));
@@ -565,10 +565,10 @@ DECOR.out = yardOut.concat(padOut, [
   pw('Pallet_01', -14.0, -30.6, 's', { spots: 0 }), pw('Tire_Stack_01', -14.2, -30.6, 's', { spots: 0, n: 2 })
 ]);
 var FRONT = [
-  [2, 'pw/SM_ToolCart_01', -10.8, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', -9.6, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', 10.6, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', 12.6, FRONT_Z - 0.7, 0],
+  [2, 'pw/SM_ToolCart_01', 9.6, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', 11.4, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', 6.8, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', 5.6, FRONT_Z - 0.7, 0],
   [4, 'pw/SM_HandTruck_01', 13.6, FRONT_Z - 0.5, Math.PI], [4, 'pw/SM_HandTruck_01', 14.2, FRONT_Z - 0.5, Math.PI],
-  [8, 'pw/TrashRecycle_Station_01', -14.4, FRONT_Z - 0.55, Math.PI], [8, 'pw/SM_Tote_Stack_01', -13.6, FRONT_Z - 0.55, Math.PI], [8, 'pw/SM_Cooler_01', -12.8, FRONT_Z - 0.55, Math.PI], [8, 'pw/NewspaperRack_01', -12.0, FRONT_Z - 0.55, Math.PI],
-  [10, 'pw/DiningBench_01', -8.4, FRONT_Z - 0.55, Math.PI], [10, 'pw/SM_Tire_01', 8.6, FRONT_Z - 0.55, 0], [10, 'pw/Planter_Tall_01', 11.0, FRONT_Z - 0.55, 0]
+  [8, 'pw/TrashRecycle_Station_01', -11.9, FRONT_Z - 0.55, Math.PI], [8, 'pw/SM_Tote_Stack_01', -11.2, FRONT_Z - 0.55, Math.PI], [8, 'pw/SM_Cooler_01', -10.5, FRONT_Z - 0.55, Math.PI], [8, 'pw/NewspaperRack_01', -9.8, FRONT_Z - 0.55, Math.PI],
+  [10, 'pw/DiningBench_01', -8.4, FRONT_Z - 0.55, Math.PI], [10, 'pw/SM_Tire_01', 8.0, FRONT_Z - 0.55, 0], [10, 'pw/Planter_Tall_01', 12.8, FRONT_Z - 0.55, 0]
 ];
 
 // the customer restrooms: a block outside the east wall near the front
@@ -578,12 +578,20 @@ DECOR.wing = DECOR.wing.concat(WC.decor);
 var SHELL_AUTO = KIT.copy(SHELL_HW);
 Object.assign(SHELL_AUTO, {
   kind: 'autoblock', lot: [-2.2, 7.4], front: FRONT_Z, back: -21, edge: 15, wing: 15.4, sb: -27, lane: -22.2,
-  nav: { grid: [-31, -21, 200, 72], walls: [[-15.6, -14.4, -21.5, -3.5], [14.4, 15.6, -21.5, -3.5]], back: [-15.6, 15.6, 99], front: [-15.4, 15.4, 15.4], gaps: [[14.2, 15.8, -6.7, -5.5]] },
+  nav: {
+    grid: [-31, -21, 200, 72],
+    // the hall's walls, the entrance tower, the wing's walls and fence (its gate on the lot, the service door in the front wall) and
+    // the hall's west door onto the apron
+    walls: [[-15.6, -14.4, -21.5, -3.5], [14.4, 15.6, -21.5, -3.5], [-13.9, -12.5, -4.9, -3.8], [-27.4, -15.0, -14.6, -14.2], [-27.4, -27.0, -14.6, -3.0],
+      [-27.4, -15.0, -9.8, -9.2], [-27.4, -15.0, -3.4, -3.0]],
+    back: [-15.6, 15.6, 99], front: [-15.4, 15.4, 15.4],
+    gaps: [[14.2, 15.8, -6.7, -5.5], [-15.8, -14.2, -6.7, -5.3], [-18.55, -17.85, -9.9, -9.1], [-22.0, -20.4, -3.5, -2.9]]
+  },
   wingDoor: { out: [14.2, -8], in: [15.6, -8], bar: false, wc: WC.door },
   spots: { lot: [0, 3.5], taxi: [0, 10], dock: [0, -28.5] },
   tags: { hall: [0, 1.3, -5.2], lot: [-4, 0.8, 3.5], taxi: [0, 1.2, 10.2], dock: [0, 1.0, -27.8] },
-  garden: { rect: YR, gate: -22.2, till: [-21.0, -2.45], lane: -29.6, carGap: [-28.0, -26.4] },
-  warehouse: { auto: true, court: [-15.3, 30.8, -40], canopy: [17.8, 23.8, -17, -10], tireYard: [-29.4, -23.0, -24.6, -18.4], pylon: [-14, 3.7], eastDoor: [-6.1, 1.0], bays: KIT.copy(SHELL_HW.warehouse.bays).slice(0, 3) },
+  garden: { rect: YR, gate: -21.2, till: [-20.0, -2.45], lane: -29.6, carGap: [-27.0, -25.4] },
+  warehouse: { auto: true, court: [-15.3, 30.8, -40], canopy: [17.8, 23.8, -17, -10], tireYard: [-29.4, -23.0, -24.6, -18.4], pylon: [-14, 3.7], eastDoor: [-6.1, 1.0], westDoor: [-6.0, 1.2], bays: KIT.copy(SHELL_HW.warehouse.bays).slice(0, 3) },
   nature: {
     zones: SHELL_HW.nature.zones.concat([
       { r: [-31, -16.5, -26.8, -14.8], tr: ['oak', 'col', 'pine'], t: 9, b: 16, g: 10, f: 8, k: 1.1 },
@@ -591,10 +599,10 @@ Object.assign(SHELL_AUTO, {
       { r: [-31, -15.5, -39.5, -28], tr: ['pine', 'oak'], t: 10, b: 10, g: 4, f: 0, k: 1.1 },
       { r: [-26, 26, 7.7, 9.4], tr: ['col'], t: 5, b: 26, g: 16, f: 12, k: 1 }
     ]),
-    clear: [[-29.7, -22.7, -24.9, -18.1], [17.3, 24.3, -17.4, -9.6], [14.8, 19.8, -8.4, -4.0], [-28.6, -15.8, -14.8, -3.0]]
+    clear: [[-29.7, -22.7, -24.9, -18.1], [17.3, 24.3, -17.4, -9.6], [14.8, 19.8, -8.4, -4.0], [-28.6, -15.8, -14.8, -3.0], [-1.8, 1.8, 7.2, 10.4], [4.8, 8.4, 7.2, 10.4]]
   },
   decor: { out: DECOR.out, stock: DECOR.stock },
-  bay: { door: BAY_Z, lift: LIFT_Z, x: LIFT_X, entry: -27.2 }
+  bay: { door: BAY_Z, lift: LIFT_Z, x: LIFT_X, entry: -26.2 }
 });
 
 function cards() {
@@ -607,7 +615,7 @@ function cards() {
     out[id] = [cx - zw[id] / 2, cx + zw[id] / 2, cz - 1.5, cz + 1.5];
   });
   out.parts = [-10.3, 10.3, -21.3, -15.4];
-  out.bays = [-27.3, -17.1, -14.4, -6.0];
+  out.bays = [-26.3, -16.1, -14.4, -6.0];
   return out;
 }
 
@@ -616,7 +624,7 @@ export var AUTO = Object.assign({}, HARDWARE, {
   shell: SHELL_AUTO,
   home: { x: -6, z: -11, w: 42 },
   hall: [-15, 15, -21, -4], stock: [-15, 15, -27, -21], doors: DOORS, docks: DOCKS,
-  idle: [-13, -10.5, -7.5, -3, 3, 7.5, 10.5, 13].map(function (x) { return [x, -23.0]; }),
+  idle: [-7.4, -6.2, -2.4, -1.2, 1.2, 2.4, 6.2, 7.4].map(function (x) { return [x, -22.6]; }),
   areas: AREAS,
   cards: cards(),
   order: Object.keys(AREAS),
