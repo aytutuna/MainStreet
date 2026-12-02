@@ -196,7 +196,7 @@ LANG['ar'] = {
   "place.bus.next.2": "جدول مواعيد ومقعد ثانٍ",
   "place.bus.next.3": "حافلة كل بضع دقائق",
   "place.bus.it.0": "الحافلات",
-  "piece.rn_produce_cases": "فاترينات الخضار المبردة",
+  "piece.rn_produce_cases": "حوامل متعددة الطبقات للخضار والفواكه",
   "piece.rn_bakery_cases": "فاترينات المخبوزات الزجاجية",
   "piece.rn_dairy_doors": "أبواب زجاجية لثلاجات الألبان",
   "piece.rn_meat_doors": "أبواب لثلاجات اللحوم",

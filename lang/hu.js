@@ -202,7 +202,7 @@ LANG['hu'] = {
   'place.bus.next.2': 'Menetrend és második pad',
   'place.bus.next.3': 'Néhány percenként busz',
   'place.bus.it.0': 'Buszok',
-  'piece.rn_produce_cases': 'Hűtött zöldségvitrinek',
+  'piece.rn_produce_cases': 'Emeletes állványok zöldség-gyümölcshöz',
   'piece.rn_bakery_cases': 'Üveg pékárus vitrinek',
   'piece.rn_dairy_doors': 'Üvegajtók a tejhűtőkön',
   'piece.rn_meat_doors': 'Ajtók a húshűtőkön',

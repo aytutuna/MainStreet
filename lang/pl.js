@@ -202,7 +202,7 @@ LANG['pl'] = {
   'place.bus.next.2': 'Rozkład jazdy i druga ławka',
   'place.bus.next.3': 'Autobus co kilka minut',
   'place.bus.it.0': 'Autobusy',
-  'piece.rn_produce_cases': 'Chłodzone lady z warzywami',
+  'piece.rn_produce_cases': 'Piętrowe stoiska na owoce i warzywa',
   'piece.rn_bakery_cases': 'Szklane lady piekarnicze',
   'piece.rn_dairy_doors': 'Szklane drzwi chłodni z nabiałem',
   'piece.rn_meat_doors': 'Drzwi chłodni z mięsem',

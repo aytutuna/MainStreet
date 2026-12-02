@@ -202,7 +202,7 @@ LANG['ro'] = {
   'place.bus.next.2': 'Un orar și o a doua bancă',
   'place.bus.next.3': 'Un autobuz la câteva minute',
   'place.bus.it.0': 'Autobuze',
-  'piece.rn_produce_cases': 'Vitrine frigorifice pentru legume',
+  'piece.rn_produce_cases': 'Standuri pe etaje pentru fructe și legume',
   'piece.rn_bakery_cases': 'Vitrine de sticlă pentru patiserie',
   'piece.rn_dairy_doors': 'Uși de sticlă la frigiderele de lactate',
   'piece.rn_meat_doors': 'Uși la frigiderele de carne',

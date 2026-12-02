@@ -202,7 +202,7 @@ LANG['id'] = {
   'place.bus.next.2': 'Jadwal dan bangku kedua',
   'place.bus.next.3': 'Bus datang tiap beberapa menit',
   'place.bus.it.0': 'Bus',
-  'piece.rn_produce_cases': 'Etalase sayur & buah dingin',
+  'piece.rn_produce_cases': 'Lapak bertingkat buah & sayur',
   'piece.rn_bakery_cases': 'Etalase roti kaca',
   'piece.rn_dairy_doors': 'Pintu kaca pendingin susu',
   'piece.rn_meat_doors': 'Pintu pendingin daging',

@@ -196,7 +196,7 @@ LANG['es-MX'] = {
   'place.bus.next.2': 'Un horario y una segunda banca',
   'place.bus.next.3': 'Un autobús cada pocos minutos',
   'place.bus.it.0': 'Autobuses',
-  'piece.rn_produce_cases': 'Vitrinas refrigeradas de frutas y verduras',
+  'piece.rn_produce_cases': 'Exhibidores en niveles para frutas y verduras',
   'piece.rn_bakery_cases': 'Vitrinas de vidrio de panadería',
   'piece.rn_dairy_doors': 'Puertas de vidrio en los refris de lácteos',
   'piece.rn_meat_doors': 'Puertas en los refris de carne',

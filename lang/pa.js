@@ -202,7 +202,7 @@ LANG['pa'] = {
   'place.bus.next.2': 'ਸਮਾਂ-ਸਾਰਣੀ ਅਤੇ ਇੱਕ ਹੋਰ ਬੈਂਚ',
   'place.bus.next.3': 'ਹਰ ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਇੱਕ ਬੱਸ',
   'place.bus.it.0': 'ਬੱਸਾਂ',
-  'piece.rn_produce_cases': 'ਫ੍ਰਿੱਜ ਵਾਲੇ ਸਬਜ਼ੀ ਕੇਸ',
+  'piece.rn_produce_cases': 'ਫਲ ਤੇ ਸਬਜ਼ੀਆਂ ਲਈ ਮੰਜ਼ਿਲਾਂ ਵਾਲੇ ਸਟੈਂਡ',
   'piece.rn_bakery_cases': 'ਸ਼ੀਸ਼ੇ ਦੇ ਬੇਕਰੀ ਕੇਸ',
   'piece.rn_dairy_doors': 'ਡੇਅਰੀ ਫ੍ਰਿੱਜਾਂ ਦੇ ਸ਼ੀਸ਼ੇ ਦੇ ਦਰਵਾਜ਼ੇ',
   'piece.rn_meat_doors': 'ਮੀਟ ਫ੍ਰਿੱਜਾਂ ਦੇ ਦਰਵਾਜ਼ੇ',

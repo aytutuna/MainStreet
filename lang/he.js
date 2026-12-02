@@ -202,7 +202,7 @@ LANG['he'] = {
   'place.bus.next.2': 'לוח זמנים וספסל שני',
   'place.bus.next.3': 'אוטובוס כל כמה דקות',
   'place.bus.it.0': 'אוטובוסים',
-  'piece.rn_produce_cases': 'ויטרינות ירקות מקוררות',
+  'piece.rn_produce_cases': 'דוכנים מדורגים לירקות ופירות',
   'piece.rn_bakery_cases': 'ויטרינות זכוכית למאפייה',
   'piece.rn_dairy_doors': 'דלתות זכוכית למקררי החלב',
   'piece.rn_meat_doors': 'דלתות למקררי הבשר',

@@ -202,7 +202,7 @@ LANG['cs'] = {
   'place.bus.next.2': 'Jízdní řád a druhá lavička',
   'place.bus.next.3': 'Autobus každých pár minut',
   'place.bus.it.0': 'Autobusy',
-  'piece.rn_produce_cases': 'Chlazené vitríny na zeleninu',
+  'piece.rn_produce_cases': 'Patrové stojany na ovoce a zeleninu',
   'piece.rn_bakery_cases': 'Skleněné vitríny na pečivo',
   'piece.rn_dairy_doors': 'Skleněné dveře na chladnicích s mléčnými výrobky',
   'piece.rn_meat_doors': 'Dveře na chladnicích s masem',

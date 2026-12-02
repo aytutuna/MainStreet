@@ -202,7 +202,7 @@ LANG['zh-Hans'] = {
   'place.bus.next.2': '时刻表和第二张长椅',
   'place.bus.next.3': '每隔几分钟一班公交',
   'place.bus.it.0': '公交车',
-  'piece.rn_produce_cases': '冷藏果蔬柜',
+  'piece.rn_produce_cases': '果蔬阶梯展架',
   'piece.rn_bakery_cases': '玻璃烘焙柜',
   'piece.rn_dairy_doors': '乳品冷柜玻璃门',
   'piece.rn_meat_doors': '肉类冷柜柜门',

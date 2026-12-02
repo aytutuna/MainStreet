@@ -202,7 +202,7 @@ LANG['zh-Hant'] = {
   'place.bus.next.2': '時刻表和第二張長椅',
   'place.bus.next.3': '每隔幾分鐘一班公車',
   'place.bus.it.0': '公車',
-  'piece.rn_produce_cases': '冷藏蔬果櫃',
+  'piece.rn_produce_cases': '蔬果階梯陳列架',
   'piece.rn_bakery_cases': '玻璃烘焙櫃',
   'piece.rn_dairy_doors': '乳品冷藏櫃玻璃門',
   'piece.rn_meat_doors': '肉類冷藏櫃櫃門',

@@ -202,7 +202,7 @@ LANG['ja'] = {
   'place.bus.next.2': '時刻表と2つ目のベンチ',
   'place.bus.next.3': '数分おきにバスが来る',
   'place.bus.it.0': 'バス',
-  'piece.rn_produce_cases': '冷蔵の青果ケース',
+  'piece.rn_produce_cases': '青果の段々スタンド',
   'piece.rn_bakery_cases': 'ガラスのベーカリーケース',
   'piece.rn_dairy_doors': '乳製品冷蔵庫のガラス扉',
   'piece.rn_meat_doors': '精肉冷蔵庫の扉',

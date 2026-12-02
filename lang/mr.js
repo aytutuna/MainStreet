@@ -202,7 +202,7 @@ LANG['mr'] = {
   'place.bus.next.2': 'वेळापत्रक आणि दुसरा बाक',
   'place.bus.next.3': 'दर काही मिनिटांनी एक बस',
   'place.bus.it.0': 'बस',
-  'piece.rn_produce_cases': 'रेफ्रिजरेटेड भाजी केस',
+  'piece.rn_produce_cases': 'फळे आणि भाज्यांचे मजली स्टँड',
   'piece.rn_bakery_cases': 'काचेचे बेकरी केस',
   'piece.rn_dairy_doors': 'दुग्ध कूलरचे काचेचे दरवाजे',
   'piece.rn_meat_doors': 'मांस कूलरचे दरवाजे',

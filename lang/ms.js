@@ -202,7 +202,7 @@ LANG['ms'] = {
   'place.bus.next.2': 'Jadual waktu dan bangku kedua',
   'place.bus.next.3': 'Bas setiap beberapa minit',
   'place.bus.it.0': 'Bas',
-  'piece.rn_produce_cases': 'Kabinet segar sayur-sayuran berpeti sejuk',
+  'piece.rn_produce_cases': 'Gerai bertingkat buah & sayur',
   'piece.rn_bakery_cases': 'Kabinet kaca bakeri',
   'piece.rn_dairy_doors': 'Pintu kaca pada peti sejuk tenusu',
   'piece.rn_meat_doors': 'Pintu pada peti sejuk daging',

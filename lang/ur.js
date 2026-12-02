@@ -202,7 +202,7 @@ LANG['ur'] = {
   'place.bus.next.2': 'ٹائم ٹیبل اور دوسرا بینچ',
   'place.bus.next.3': 'ہر چند منٹ میں ایک بس',
   'place.bus.it.0': 'بسیں',
-  'piece.rn_produce_cases': 'ٹھنڈے پھل سبزی کیس',
+  'piece.rn_produce_cases': 'پھل سبزی کے کئی منزلہ اسٹینڈ',
   'piece.rn_bakery_cases': 'شیشے کے بیکری کیس',
   'piece.rn_dairy_doors': 'ڈیری کولرز کے شیشے کے دروازے',
   'piece.rn_meat_doors': 'گوشت کولرز کے دروازے',

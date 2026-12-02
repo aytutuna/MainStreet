@@ -202,7 +202,7 @@ LANG['nl'] = {
   'place.bus.next.2': 'Een dienstregeling en een tweede bankje',
   'place.bus.next.3': 'Om de paar minuten een bus',
   'place.bus.it.0': 'Bussen',
-  'piece.rn_produce_cases': 'Gekoelde groentevitrines',
+  'piece.rn_produce_cases': 'Trapstandaards voor groente & fruit',
   'piece.rn_bakery_cases': 'Glazen bakkerijvitrines',
   'piece.rn_dairy_doors': 'Glazen deuren op de zuivelkoelingen',
   'piece.rn_meat_doors': 'Deuren op de vleeskoelingen',

@@ -202,7 +202,7 @@ LANG['da'] = {
   'place.bus.next.2': 'En køreplan og en bænk mere',
   'place.bus.next.3': 'En bus hvert par minutter',
   'place.bus.it.0': 'Busser',
-  'piece.rn_produce_cases': 'Kølede frugt- og grøntdiske',
+  'piece.rn_produce_cases': 'Etagestande til frugt og grønt',
   'piece.rn_bakery_cases': 'Bagerdiske i glas',
   'piece.rn_dairy_doors': 'Glaslåger på mejerikølene',
   'piece.rn_meat_doors': 'Låger på kødkølene',

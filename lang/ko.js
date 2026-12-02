@@ -196,7 +196,7 @@ LANG['ko'] = {
   'place.bus.next.2': '시간표와 두 번째 벤치',
   'place.bus.next.3': '몇 분마다 오는 버스',
   'place.bus.it.0': '버스',
-  'piece.rn_produce_cases': '냉장 청과 진열대',
+  'piece.rn_produce_cases': '청과 계단식 진열대',
   'piece.rn_bakery_cases': '유리 베이커리 쇼케이스',
   'piece.rn_dairy_doors': '유제품 냉장고 유리문',
   'piece.rn_meat_doors': '정육 냉장고 문',

@@ -202,7 +202,7 @@ LANG['bn'] = {
   'place.bus.next.2': 'সময়সূচি ও দ্বিতীয় বেঞ্চ',
   'place.bus.next.3': 'কয়েক মিনিট পরপর একটি বাস',
   'place.bus.it.0': 'বাস',
-  'piece.rn_produce_cases': 'তাজা সবজির ঠান্ডা কেস',
+  'piece.rn_produce_cases': 'শাকসবজি-ফলের থাকওয়ালা স্ট্যান্ড',
   'piece.rn_bakery_cases': 'বেকারির কাচের কেস',
   'piece.rn_dairy_doors': 'দুগ্ধজাত ফ্রিজের কাচের দরজা',
   'piece.rn_meat_doors': 'মাংসের ফ্রিজের দরজা',

@@ -196,7 +196,7 @@ LANG['it'] = {
   'place.bus.next.2': 'Orari e una seconda panchina',
   'place.bus.next.3': 'Un bus ogni pochi minuti',
   'place.bus.it.0': 'Bus',
-  'piece.rn_produce_cases': 'Vetrine frigo per ortofrutta',
+  'piece.rn_produce_cases': 'Espositori a gradini per frutta e verdura',
   'piece.rn_bakery_cases': 'Vetrine di vetro del pane',
   'piece.rn_dairy_doors': 'Vetri dei frigo latticini',
   'piece.rn_meat_doors': 'Porte frigo della carne',

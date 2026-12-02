@@ -202,7 +202,7 @@ LANG['pt-BR'] = {
   'place.bus.next.2': 'Uma tabela de horários e outro banco',
   'place.bus.next.3': 'Um ônibus a cada poucos minutos',
   'place.bus.it.0': 'Ônibus',
-  'piece.rn_produce_cases': 'Vitrines refrigeradas de hortifrúti',
+  'piece.rn_produce_cases': 'Expositores em degraus de hortifrúti',
   'piece.rn_bakery_cases': 'Vitrines de vidro da padaria',
   'piece.rn_dairy_doors': 'Portas de vidro nas geladeiras de laticínios',
   'piece.rn_meat_doors': 'Portas nas geladeiras de carnes',

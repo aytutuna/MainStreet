@@ -202,7 +202,7 @@ LANG['ml'] = {
   'place.bus.next.2': 'സമയപ്പട്ടികയും രണ്ടാം ബെഞ്ചും',
   'place.bus.next.3': 'ഓരോ കുറച്ച് മിനിറ്റിലും ഒരു ബസ്',
   'place.bus.it.0': 'ബസുകൾ',
-  'piece.rn_produce_cases': 'ഫ്രിഡ്ജ് ഉള്ള പച്ചക്കറി കെയ്സ്',
+  'piece.rn_produce_cases': 'പഴം-പച്ചക്കറി തട്ടുള്ള സ്റ്റാൻഡുകൾ',
   'piece.rn_bakery_cases': 'ഗ്ലാസ് ബേക്കറി കെയ്സ്',
   'piece.rn_dairy_doors': 'ഡെയറി കൂളറിന്റെ ഗ്ലാസ് വാതിൽ',
   'piece.rn_meat_doors': 'ഇറച്ചി കൂളറിന്റെ വാതിൽ',

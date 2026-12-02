@@ -202,7 +202,7 @@ LANG['sl'] = {
   'place.bus.next.2': 'Vozni red in še ena klop',
   'place.bus.next.3': 'Avtobus vsakih nekaj minut',
   'place.bus.it.0': 'Avtobusi',
-  'piece.rn_produce_cases': 'Hladilne vitrine za sadje in zelenjavo',
+  'piece.rn_produce_cases': 'Stopničasta stojala za sadje in zelenjavo',
   'piece.rn_bakery_cases': 'Steklene vitrine za pekovske izdelke',
   'piece.rn_dairy_doors': 'Steklena vrata na hladilnikih za mlečne izdelke',
   'piece.rn_meat_doors': 'Vrata na hladilnikih za meso',

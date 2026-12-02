@@ -202,7 +202,7 @@ LANG['gu'] = {
   'place.bus.next.2': 'સમયપત્રક અને બીજો બાંકડો',
   'place.bus.next.3': 'દર થોડી મિનિટે એક બસ',
   'place.bus.it.0': 'બસો',
-  'piece.rn_produce_cases': 'રેફ્રિજરેટેડ શાકભાજી કેસ',
+  'piece.rn_produce_cases': 'શાકભાજી-ફળ માટે ઉપરનીચે સ્ટૅન્ડ',
   'piece.rn_bakery_cases': 'કાચના બેકરી કેસ',
   'piece.rn_dairy_doors': 'ડેરી કૂલરના કાચના દરવાજા',
   'piece.rn_meat_doors': 'મીટ કૂલરના દરવાજા',

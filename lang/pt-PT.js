@@ -196,7 +196,7 @@ LANG['pt-PT'] = {
   'place.bus.next.2': 'Um horário e outro banco',
   'place.bus.next.3': 'Um autocarro de poucos em poucos minutos',
   'place.bus.it.0': 'Autocarros',
-  'piece.rn_produce_cases': 'Vitrines refrigeradas de hortofrutícolas',
+  'piece.rn_produce_cases': 'Bancas em degraus de frutas e legumes',
   'piece.rn_bakery_cases': 'Vitrines de vidro da pastelaria',
   'piece.rn_dairy_doors': 'Portas de vidro nos frigoríficos de lacticínios',
   'piece.rn_meat_doors': 'Portas nos frigoríficos de carne',

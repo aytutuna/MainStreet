@@ -202,7 +202,7 @@ LANG['fi'] = {
   'place.bus.next.2': 'Aikataulu ja toinen penkki',
   'place.bus.next.3': 'Bussi muutaman minuutin välein',
   'place.bus.it.0': 'Bussit',
-  'piece.rn_produce_cases': 'Kylmät vihannestiskit',
+  'piece.rn_produce_cases': 'Porrastelineet tuoretuotteille',
   'piece.rn_bakery_cases': 'Lasiset leipomotiskit',
   'piece.rn_dairy_doors': 'Lasiovet maitokaapeissa',
   'piece.rn_meat_doors': 'Ovet lihakaapeissa',

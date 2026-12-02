@@ -336,7 +336,7 @@ LANG['en'] = {
   'place.bus.next.2': 'A timetable and a second bench',
   'place.bus.next.3': 'A bus every few minutes',
   'place.bus.it.0': 'Buses',
-  'piece.rn_produce_cases': 'Refrigerated produce cases',
+  'piece.rn_produce_cases': 'Tiered produce stands',
   'piece.rn_bakery_cases': 'Glass bakery cases',
   'piece.rn_dairy_doors': 'Glass doors on the dairy coolers',
   'piece.rn_meat_doors': 'Doors on the meat coolers',

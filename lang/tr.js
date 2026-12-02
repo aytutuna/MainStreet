@@ -202,7 +202,7 @@ LANG['tr'] = {
   'place.bus.next.2': 'Tarife ve ikinci bir bank',
   'place.bus.next.3': 'Birkaç dakikada bir otobüs',
   'place.bus.it.0': 'Otobüsler',
-  'piece.rn_produce_cases': 'Soğutmalı manav dolapları',
+  'piece.rn_produce_cases': 'Katlı manav standları',
   'piece.rn_bakery_cases': 'Camlı fırın ürünleri vitrinleri',
   'piece.rn_dairy_doors': 'Süt dolaplarının cam kapıları',
   'piece.rn_meat_doors': 'Et dolaplarının kapıları',

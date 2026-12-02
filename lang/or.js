@@ -202,7 +202,7 @@ LANG['or'] = {
   'place.bus.next.2': 'ସମୟ ସାରଣୀ ଓ ଆଉ ଏକ ବେଞ୍ଚ',
   'place.bus.next.3': 'କିଛି ମିନିଟ୍‌ରେ ଗୋଟିଏ ବସ୍',
   'place.bus.it.0': 'ବସ୍',
-  'piece.rn_produce_cases': 'ଫ୍ରିଜ୍ ଥିବା ପନିପରିବା କେସ୍',
+  'piece.rn_produce_cases': 'ପନିପରିବା ଓ ଫଳର ସ୍ତରୀୟ ଷ୍ଟାଣ୍ଡ',
   'piece.rn_bakery_cases': 'କାଚର ବେକେରୀ କେସ୍',
   'piece.rn_dairy_doors': 'ଦୁଗ୍ଧ କୁଲରର କାଚ କବାଟ',
   'piece.rn_meat_doors': 'ମାଂସ କୁଲରର କବାଟ',

@@ -202,7 +202,7 @@ LANG['de'] = {
   'place.bus.next.2': 'Ein Fahrplan und eine zweite Bank',
   'place.bus.next.3': 'Alle paar Minuten ein Bus',
   'place.bus.it.0': 'Busse',
-  'piece.rn_produce_cases': 'Gekühlte Gemüsetheken',
+  'piece.rn_produce_cases': 'Stufenständer für Obst & Gemüse',
   'piece.rn_bakery_cases': 'Gläserne Bäckereitheken',
   'piece.rn_dairy_doors': 'Glastüren an den Milchkühlern',
   'piece.rn_meat_doors': 'Türen an den Fleischkühlern',

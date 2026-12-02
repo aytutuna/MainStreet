@@ -194,7 +194,7 @@ LANG['no'] = {
   'place.bus.next.2': 'En rutetabell og en benk til',
   'place.bus.next.3': 'En buss hvert par minutt',
   'place.bus.it.0': 'Busser',
-  'piece.rn_produce_cases': 'Kjølte grønnsaksdisker',
+  'piece.rn_produce_cases': 'Etasjestativer for frukt og grønt',
   'piece.rn_bakery_cases': 'Bakeridisker i glass',
   'piece.rn_dairy_doors': 'Glassdører på meieriskapene',
   'piece.rn_meat_doors': 'Dører på kjøttkjølerne',

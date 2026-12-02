@@ -202,7 +202,7 @@ LANG['ca'] = {
   'place.bus.next.2': 'Horaris i un segon banc',
   'place.bus.next.3': 'Un autobús cada pocs minuts',
   'place.bus.it.0': 'Autobusos',
-  'piece.rn_produce_cases': 'Vitrines de verdura refrigerades',
+  'piece.rn_produce_cases': 'Expositors de pisos de fruita i verdura',
   'piece.rn_bakery_cases': 'Vitrines de rebosteria de vidre',
   'piece.rn_dairy_doors': 'Portes de vidre a les neveres de làctics',
   'piece.rn_meat_doors': 'Portes a les neveres de carn',

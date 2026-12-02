@@ -202,7 +202,7 @@ LANG['vi'] = {
   'place.bus.next.2': 'Bảng giờ và ghế dài thứ hai',
   'place.bus.next.3': 'Vài phút có một chuyến xe buýt',
   'place.bus.it.0': 'Xe buýt',
-  'piece.rn_produce_cases': 'Tủ mát rau củ',
+  'piece.rn_produce_cases': 'Kệ nhiều tầng cho rau củ quả',
   'piece.rn_bakery_cases': 'Tủ kính bánh',
   'piece.rn_dairy_doors': 'Cửa kính tủ mát sữa',
   'piece.rn_meat_doors': 'Cửa tủ mát thịt',

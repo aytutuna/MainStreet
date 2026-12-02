@@ -202,7 +202,7 @@ LANG['hi'] = {
   'place.bus.next.2': 'समय-सारणी और दूसरी बेंच',
   'place.bus.next.3': 'हर कुछ मिनट में एक बस',
   'place.bus.it.0': 'बसें',
-  'piece.rn_produce_cases': 'रेफ्रिजरेटेड फल-सब्ज़ी केस',
+  'piece.rn_produce_cases': 'फल और सब्ज़ी के सीढ़ीदार स्टैंड',
   'piece.rn_bakery_cases': 'कांच के बेकरी केस',
   'piece.rn_dairy_doors': 'डेयरी कूलर के कांच के दरवाज़े',
   'piece.rn_meat_doors': 'मीट कूलर के दरवाज़े',

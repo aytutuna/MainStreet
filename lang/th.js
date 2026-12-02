@@ -202,7 +202,7 @@ LANG['th'] = {
   'place.bus.next.2': 'ตารางเวลาและม้านั่งตัวที่สอง',
   'place.bus.next.3': 'รถเมล์มาทุกไม่กี่นาที',
   'place.bus.it.0': 'รถเมล์',
-  'piece.rn_produce_cases': 'ตู้แช่ผักผลไม้',
+  'piece.rn_produce_cases': 'แผงหลายชั้นสำหรับผักผลไม้',
   'piece.rn_bakery_cases': 'ตู้กระจกใส่เบเกอรี่',
   'piece.rn_dairy_doors': 'ประตูกระจกตู้แช่นม',
   'piece.rn_meat_doors': 'ประตูตู้แช่เนื้อ',

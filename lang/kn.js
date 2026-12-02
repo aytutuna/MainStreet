@@ -196,7 +196,7 @@ LANG['kn'] = {
   'place.bus.next.2': 'ವೇಳಾಪಟ್ಟಿ ಮತ್ತು ಎರಡನೇ ಬೆಂಚು',
   'place.bus.next.3': 'ಕೆಲವು ನಿಮಿಷಕ್ಕೊಂದು ಬಸ್',
   'place.bus.it.0': 'ಬಸ್‌ಗಳು',
-  'piece.rn_produce_cases': 'ಫ್ರಿಜ್ ಇರುವ ತರಕಾರಿ ಕೇಸ್',
+  'piece.rn_produce_cases': 'ಹಣ್ಣು ಮತ್ತು ತರಕಾರಿಗಳ ಹಂತ ಸ್ಟ್ಯಾಂಡ್‌ಗಳು',
   'piece.rn_bakery_cases': 'ಗಾಜಿನ ಬೇಕರಿ ಕೇಸ್',
   'piece.rn_dairy_doors': 'ಡೇರಿ ಫ್ರಿಜ್‌ನ ಗಾಜಿನ ಬಾಗಿಲು',
   'piece.rn_meat_doors': 'ಮಾಂಸದ ಫ್ರಿಜ್‌ನ ಬಾಗಿಲು',

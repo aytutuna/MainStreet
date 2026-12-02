@@ -202,7 +202,7 @@ LANG['te'] = {
   'place.bus.next.2': 'టైమ్‌టేబుల్, రెండో బెంచీ',
   'place.bus.next.3': 'కొన్ని నిమిషాలకో బస్సు',
   'place.bus.it.0': 'బస్సులు',
-  'piece.rn_produce_cases': 'శీతలీకరించిన కూరగాయల కేసులు',
+  'piece.rn_produce_cases': 'కూరగాయలు, పండ్ల అంచెల స్టాండ్లు',
   'piece.rn_bakery_cases': 'గాజు బేకరీ కేసులు',
   'piece.rn_dairy_doors': 'పాల కూలర్లపై గాజు తలుపులు',
   'piece.rn_meat_doors': 'మాంసం కూలర్లపై తలుపులు',

@@ -202,7 +202,7 @@ LANG['sv'] = {
   'place.bus.next.2': 'Tidtabell och en bänk till',
   'place.bus.next.3': 'En buss med några minuters mellanrum',
   'place.bus.it.0': 'Bussar',
-  'piece.rn_produce_cases': 'Kylda färskvarudiskar',
+  'piece.rn_produce_cases': 'Våningsställ för frukt & grönt',
   'piece.rn_bakery_cases': 'Bakverksdiskar i glas',
   'piece.rn_dairy_doors': 'Glasdörrar på mejerikylarna',
   'piece.rn_meat_doors': 'Dörrar på köttkylarna',
