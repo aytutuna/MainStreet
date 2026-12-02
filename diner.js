@@ -499,14 +499,24 @@ AREAS.coffee = {
 
 // Dining room, the west half of the front: booths against the glass with their tables, a row of tables and chairs behind them,
 // the host stand by the lobby
-var dn0 = strip('n', -0.75, -8.2, ['First booth', 'Second booth', 'Third booth', 'Fourth booth', 'Fifth booth', 'Sixth booth'].map(function (n) {
+var booth = function (n) {
   return [n, 'SM_Booth_Single_12', { s: 0, plus: [['SM_BoothTable_12', 0.325, 1]] }];
-}));
-dn0.splice(5, 0, up(nm('Corner booth'), pw('SM_Booth_Corner_01', -8.9, -1.1, 'b', { spots: 0 }), pw('SM_BoothTable_12', -8.4, -1.1, 'b', { spots: 0 })));
+};
+// four booths along the window in the west and two in the east, the lobby between them kept clear, and the corner booth
+var dn0 = strip('n', -0.75, -8.2, ['First booth', 'Second booth', 'Third booth', 'Fourth booth'].map(booth)).concat(strip('n', -0.75, 2.6, ['Fifth booth'].map(booth)));
+var corner = up(nm('Corner booth'), pw('SM_Booth_Corner_01', -8.9, -1.1, 'b', { spots: 0 }), pw('SM_BoothTable_12', -8.4, -1.1, 'b', { spots: 0 }));
+dn0.push(corner);
+dn0.push(strip('n', -0.75, 3.2, ['Sixth booth'].map(booth))[0]);
+// where a customer sits: the booth's own bench, with the way in from the aisle in front of it
+dn0.forEach(function (u) {
+  var x = u.at ? u.at.x : -8.9;
+  var z = u.at ? u.at.z : -1.1;
+  u.seats = [{ x: x, z: z, face: u.at ? Math.PI : Math.PI / 2, appr: [x, -1.8], plate: u.at ? [x, z - 0.325] : [-8.4, -1.1] }];
+});
 // a row of tables along z -2.5, two to an upgrade from the west, and their chairs: the one dining room of the whole diner,
 // whichever station a shopper ate from
-var TZ = -2.5;
-var TX = [-9.0, -8.1, -7.2, -6.3, -5.4, -4.5, 2.8, 3.7, 4.6, 5.5];
+var TZ = -2.4;
+var TX = [-6.9, -6.0, -5.1, -4.2, -3.3, 2.7, 3.6, 4.5, 5.4, 6.3];
 function tx2(i) {
   return TX[i];
 }
@@ -518,19 +528,27 @@ function chairs(name, i, ref) {
 }
 var dn1 = [seat('Four top tables', 0, 'Table_Four_01'), seat('Second four tops', 1, 'Table_Four_01'), seat('Square tables', 2, 'SM_Table_Cafe_Square_01'),
   seat('High top tables', 3, 'SM_Table_HighTop_01'), seat('Round tables', 4, 'Table_Cafe_Round_01')];
+// the chairs of a row are seats once the tables are in: a chair north of its table faces south and the other way round
 var dn2 = [chairs('Chairs at row one', 0, 'SM_Chair_Diner_01'), chairs('Chairs at row two', 1, 'SM_Chair_Diner_01'), chairs('Chairs at row three', 2, 'SM_Chair_Bentwood_01'),
   chairs('Chairs at row four', 3, 'SM_BarStool_Wood_High_01'), chairs('Chairs at row five', 4, 'SM_Chair_Diner_01'),
   put('High chair', 'HighChair_Wood_01', -4.15, -1.0, 'n', { spots: 0 }), put('Second high chair', 'HighChair_Wood_01', -3.85, -1.0, 'n', { spots: 0 })];
+dn2.slice(0, 5).forEach(function (u, i) {
+  u.seats = [];
+  [2 * i, 2 * i + 1].forEach(function (j) {
+    var x = tx2(j);
+    u.seats.push({ x: x, z: TZ - 0.38, face: 0, appr: [x, TZ - 1.0], plate: [x, TZ], table: dn1[i] }, { x: x, z: TZ + 0.38, face: Math.PI, appr: [x, TZ + 0.95], plate: [x, TZ], table: dn1[i] });
+  });
+});
 AREAS.dining = {
-  cx: -6.0, cz: -1.9, vacant: [-9.85, -2.35, -3.0, -0.5], more: [[2.2, 5.9, -3.0, -1.9]], sign: [-6.0, -0.75, 1.9],
-  floor: [floor(-9.85, -2.35, -3.0, -0.5, HALL), floor(2.2, 5.9, -3.0, -1.9, HALL)],
+  cx: -6.0, cz: -1.9, vacant: [-9.85, -2.35, -3.0, -0.5], more: [[2.2, 6.6, -3.0, -1.9]], sign: [-6.0, -0.75, 1.9],
+  floor: [floor(-9.85, -2.35, -3.0, -0.5, HALL), floor(2.2, 6.6, -3.0, -1.9, HALL)],
   ups: compose([
     dn0,
     dn1,
     dn2,
     [put('Booth planter', 'Planter_Tall_01', -9.55, -1.65, 's', { spots: 0 }), put('Lobby planter', 'Planter_Tall_01', -3.4, -0.7, 's', { spots: 0 }), lights([[-7.5, -1.8], [-4.5, -1.8]]),
-      up(nm('Diner pendants'), hang('SM_Light_Pendant_Diner_01', -8.55, TZ, 0, 1.2), hang('SM_Light_Pendant_Diner_01', -6.75, TZ, 0, 1.2), hang('SM_Light_Pendant_Diner_01', 3.25, TZ, 0, 1.2),
-        hang('SM_Light_Pendant_Diner_01', 5.05, TZ, 0, 1.2)),
+      up(nm('Diner pendants'), hang('SM_Light_Pendant_Diner_01', -6.45, TZ, 0, 1.2), hang('SM_Light_Pendant_Diner_01', -4.65, TZ, 0, 1.2), hang('SM_Light_Pendant_Diner_01', 3.15, TZ, 0, 1.2),
+        hang('SM_Light_Pendant_Diner_01', 4.95, TZ, 0, 1.2)),
       up(nm('Laid table'), { sign: 'gold' }, pw('SM_Table_Set_Four_01' + GOLD, -3.0, -1.1, 's', { spots: 0 }))],
     [put('Host stand', 'HostStand_01', -2.5, -0.95, 's', { spots: 0 }), put('Rope stanchions', 'SM_Stanchion_Rope_01', -3.0, -1.58, 's', { spots: 0 }),
       put('Entrance planter', 'Planter_Tall_01', -3.85, -0.62, 's', { spots: 0 }), put('Dining planter', 'Planter_Tall_01', -4.5, -0.62, 's', { spots: 0 })],

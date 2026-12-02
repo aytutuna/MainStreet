@@ -2764,7 +2764,7 @@ function buildBar(hall) {
           plate.traverse(function (o) { o.castShadow = false; });
           plate.visible = false;
           root.add(plate);
-          seats.push({ x: cx, z: q[1], who: null, plate: plate, dirty: 0, appr: [cx, B.walk], face: d < 0 ? Math.PI / 2 : -Math.PI / 2, at: [q[0], B.walk] });
+          seats.push({ x: cx, z: q[1], who: null, plate: plate, dirty: 0, appr: [cx, B.walk], face: d < 0 ? Math.PI / 2 : -Math.PI / 2, at: [q[0], B.walk], lv: t.lv });
         });
       });
       xm = tables.reduce(function (a, q) { return a + q[0]; }, 0) / tables.length;
@@ -2785,7 +2785,7 @@ function buildBar(hall) {
         plate.traverse(function (o) { o.castShadow = false; });
         plate.visible = false;
         root.add(plate);
-        seats.push({ x: sx, z: B.stool, who: null, plate: plate, dirty: 0, appr: [sx, B.walk], face: Math.PI, at: [sx, B.aisle] });
+        seats.push({ x: sx, z: B.stool, who: null, plate: plate, dirty: 0, appr: [sx, B.walk], face: Math.PI, at: [sx, B.aisle], lv: t.lv });
       }
       // napkins and condiments along the counter, one set to a pair of stools
       for (var k2 = 0; k2 < n; k2 += 2) b.add(k2 % 4 ? 'pw/SM_NapkinDispenser_01' : 'pw/SM_CondimentCaddy_01', x0 + (k2 + 1) * B.pitch, B.z - 0.03, 0, 0.55);
@@ -2808,6 +2808,7 @@ function buildBar(hall) {
       f.owner = i;
       server = f;
     }
+    seats.forEach(function (q) { hall.seats.push(q); });
     var staffed = i === server.owner;
     hall.tills.push({ k: t.k, staff: staffed ? 1 : 0, idx: i, x: xm, z: B.walk, till: [xm, 0.6, tables ? tables[0][1] : B.z + 0.05], cashier: server, seats: seats });
   });
@@ -2826,7 +2827,7 @@ function outPath(x, z, en, from) {
 function buildFront() {
   var bk = PLAN.bank;
   var b = new Batch();
-  var hall = { items: [], shown: -1, add: true, tills: [], staff: [], solids: [], lv: {} };
+  var hall = { items: [], shown: -1, add: true, tills: [], staff: [], solids: [], lv: {}, seats: [] };
   PLAN.entrances.forEach(function (en) {
     [-0.5, 0.5].forEach(function (o) { b.add('furn/rugDoormat', en.x + o, SH.front - 0.45, 0, 0.004); });
     b.add(PLAN.stackM || 'pw/Basket_Stack_01', en.basket[0], en.basket[1], 0);
@@ -6366,25 +6367,62 @@ function front(p) {
 }
 
 // to a stool of the bar: the first free one of the till's seats, along the walk behind the stools and in from there
+// the Dining Room's seats: a booth's bench, and the chairs of a row once its tables are in, made the first time they are looked for
+function diningSeats() {
+  var h = places.hall;
+  if (h.dseats) return h.dseats;
+  h.dseats = [];
+  var s = shops.dining;
+  if (!s) return h.dseats;
+  s.a.ups.forEach(function (u, k) {
+    (u.seats || []).forEach(function (q) {
+      var plate = mesh(PLATES[h.dseats.length % PLATES.length], q.plate[0], q.plate[1], 0, 0.4);
+      plate.traverse(function (o) { o.castShadow = false; });
+      plate.visible = false;
+      root.add(plate);
+      h.dseats.push({ x: q.x, z: q.z, who: null, guest: null, plate: plate, dirty: 0, appr: q.appr, face: q.face, at: q.at || q.appr, up: k, table: q.table ? s.a.ups.indexOf(q.table) : -1 });
+    });
+  });
+  return h.dseats;
+}
+
+// every seat a customer can take: the stools and tables of the bar that are in, and a Dining Room seat once its booth or its
+// table and chairs are built. Whoever the sim gave the customer serves them, wherever they sit
+function openSeats() {
+  var h = places.hall;
+  var out = h.seats.filter(function (q) { return placeHas('hall', q.lv - 1); });
+  if (has('dining')) {
+    var have = pieces('dining');
+    diningSeats().forEach(function (q) { if (have.indexOf(q.up) >= 0 && (q.table < 0 || have.indexOf(q.table) >= 0)) out.push(q); });
+  }
+  return out;
+}
+
+function allSeats() {
+  return places.hall.seats.concat(places.hall.dseats || []);
+}
+
 function seatTo(p, t) {
   var c = p.cust;
   var o = p.f.obj.position;
-  var B = PLAN.bar;
-  var seat = t.seats.filter(function (q) { return !q.who && !q.guest; })[0];
+  var pool = openSeats();
+  var free = pool.filter(function (q) { return !q.who && !q.guest; });
   // with every seat taken, one who has paid and is finishing their coffee gets up for the next
-  if (!seat) {
-    var stay = t.seats.filter(function (q) { return q.guest; })[0];
+  if (!free.length) {
+    var stay = pool.filter(function (q) { return q.guest; })[0];
     if (stay) leaveSeat(stay.guest);
-    seat = stay;
+    free = stay ? [stay] : [];
   }
   // none to be had yet: stand at the host's until one is
-  if (!seat) {
+  if (!free.length) {
     p.seatWait = true;
     return false;
   }
+  var seat = free[Math.floor(Math.random() * free.length)];
   p.seatWait = false;
   seat.who = c;
   seat.dirty = 0;
+  seat.by = c.at.i;
   p.seat = c.seat = seat;
   var pts = [{ x: o.x, z: o.z }];
   if (!walkTo(pts, seat.appr[0], seat.appr[1])) pts.push({ x: seat.appr[0], z: seat.appr[1] });
@@ -6495,9 +6533,14 @@ function polyAt(pts, k) {
 // the bar and across the walk
 function aisleRoute(seat, px) {
   var B = PLAN.bar;
-  if (seat.z > B.walk + 0.3) {
+  if (seat.at[1] > B.walk + 0.2) {
+    // a seat in the Dining Room: step out between the tables first
     var lo = B.bend[seat.x < 0 ? 0 : 1];
-    return [seat.at, [lo, B.walk], [lo, B.aisle], [px, B.aisle], [px, B.passz]];
+    return [seat.at, [seat.at[0] + 0.45, seat.at[1]], [seat.at[0] + 0.45, B.walk], [lo, B.walk], [lo, B.aisle], [px, B.aisle], [px, B.passz]];
+  }
+  if (seat.at[1] > B.aisle + 0.5 && seat.z > B.walk - 0.3) {
+    var lo2 = B.bend[seat.x < 0 ? 0 : 1];
+    return [seat.at, [lo2, B.walk], [lo2, B.aisle], [px, B.aisle], [px, B.passz]];
   }
   return [seat.at, [px, B.aisle], [px, B.passz]];
 }
@@ -6506,7 +6549,7 @@ function aisleRoute(seat, px) {
 function serving(t, i) {
   var st = tills[i];
   var c0 = st && st.q[0];
-  var c = c0 && c0.here && !c0.done && c0.seat && t.seats.indexOf(c0.seat) >= 0 ? c0 : null;
+  var c = c0 && c0.here && !c0.done && c0.seat ? c0 : null;
   return { c: c, u: c ? Math.min(1, st.t / Math.max(0.01, svc(t.k, i))) : -1 };
 }
 
@@ -6516,27 +6559,25 @@ function serving(t, i) {
 function barStep(dt) {
   var B = PLAN.bar;
   if (!B) return;
+  // the seats, all of them whoever serves: guests get up, stale claims lapse, what is left is cleared, and a plate shows once the
+  // customer's plate has been brought
+  var plated = [];
   places.hall.tills.forEach(function (t, i) {
-    if (!t.seats) return;
-    t.seats.forEach(function (q) {
-      if (q.guest && (q.guest.linger -= dt) <= 0) leaveSeat(q.guest);
-    });
-    if (!t.cashier || !t.cashier.obj.parent.visible) return;
-    var st = tills[i];
-    t.seats.forEach(function (q) {
-      if (q.who && (q.who.done || q.who.lost || q.who.at !== st)) q.who = null;
-      if (q.dirty > 0) {
-        q.dirty -= dt;
-        if (q.dirty <= 0) q.plate.visible = false;
-      }
-    });
+    if (!t.seats || !t.cashier || !t.cashier.obj.parent.visible) return;
     var sv = serving(t, i);
-    t.seats.forEach(function (q) {
-      if (sv.c && q === sv.c.seat && sv.u >= 0.85) {
-        q.plate.visible = true;
-        q.dirty = 0;
-      } else if (q.plate.visible && !q.dirty && !q.guest) q.plate.visible = false;
-    });
+    if (sv.c && sv.u >= 0.85) plated.push(sv.c.seat);
+  });
+  allSeats().forEach(function (q) {
+    if (q.guest && (q.guest.linger -= dt) <= 0) leaveSeat(q.guest);
+    if (q.who && (q.who.done || q.who.lost)) q.who = null;
+    if (q.dirty > 0) {
+      q.dirty -= dt;
+      if (q.dirty <= 0) q.plate.visible = false;
+    }
+    if (plated.indexOf(q) >= 0) {
+      q.plate.visible = true;
+      q.dirty = 0;
+    } else if (q.plate.visible && !q.dirty && !q.guest) q.plate.visible = false;
   });
   // the staff, once each: the waiter of a section, and the server of a pair of stools for both of them
   places.hall.tills.forEach(function (t, i) {
@@ -6579,7 +6620,7 @@ function barStep(dt) {
       carrying = u >= 0.58 && u < 0.85;
     } else {
       var dirty = null;
-      mine.forEach(function (m) { m.seats.forEach(function (q) { if (q.dirty > 0 && !dirty) dirty = q; }); });
+      allSeats().forEach(function (q) { if (q.dirty > 0 && !dirty && at.indexOf(q.by) >= 0) dirty = q; });
       if (dirty) {
         tx = dirty.at[0];
         tz = dirty.at[1];
@@ -7718,12 +7759,10 @@ function crewStep(dt, now) {
 
 function resetCrowd() {
   stockN = -1;
-  places.hall.tills.forEach(function (t) {
-    if (t.seats) t.seats.forEach(function (q) {
-      q.who = q.guest = null;
-      q.dirty = 0;
-      q.plate.visible = false;
-    });
+  allSeats().forEach(function (q) {
+    q.who = q.guest = null;
+    q.dirty = 0;
+    q.plate.visible = false;
   });
   people.forEach(function (p) {
     p.path = null;
