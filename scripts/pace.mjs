@@ -100,6 +100,7 @@ function simulate(name, cfg) {
   standIns(X);
   // the other stores' income is worked out again every 10 s instead of every second: it moves only when something is bought
   run('OFF_EVERY = 10');
+  X.onTruck = () => { P.trucks++; };
   run('reset()');
   if (cfg.iap) { X.S.iap.noads = 1; X.S.iap.x2 = 1; }
   const LIMIT = 1000 ** X.tl('num.suffixes').split(',').length;
@@ -107,7 +108,7 @@ function simulate(name, cfg) {
   const P = {
     t: 0, play: 0, lastBuy: 0, buys: 0, taps: {}, gaps: {}, gemIn: 0, gemOut: 0, packs: 0, adN: 0, adDay: -1, adUsed: {},
     second: null, moves: [], seen: {}, lastNew: { t: 0, what: 'start' }, tapAcc: 0, giftAt: null, gift: null,
-    early: {}, maxCash: 0, maxRate: 0, maxAll: 0, over: null, list: null, pick: null, boughtAt: 0, long: [], miss: {}, optsAt: 0, secAcc: 0
+    trucks: 0, minRoom: 1, early: {}, maxCash: 0, maxRate: 0, maxAll: 0, over: null, list: null, pick: null, boughtAt: 0, long: [], miss: {}, optsAt: 0, secAcc: 0
   };
   const band = t => (t < 6 * 3600 ? 'h' + Math.floor(t / 3600) : 'd' + (Math.floor(t / 86400) + 1));
 
@@ -134,6 +135,7 @@ function simulate(name, cfg) {
     P.play += dt;
     X.S.ads.pt += dt;
     X.tick(dt);
+    if (X.started() && !X.shut()) P.minRoom = Math.min(P.minRoom, X.stockLoads / X.roomCap());
     if (!cfg.taps) return;
     if (X.gift && X.gift !== P.gift) { P.gift = X.gift; P.giftAt = P.t; }
     if (X.gift && P.t - P.giftAt >= 2) X.takeGift();
@@ -358,6 +360,7 @@ for (const name of names) {
   console.log('  longest wait      ' + (cfg.sessions ? '(played time) ' : '') + Object.keys(P.gaps).map(b => b + ' ' + mmss(P.gaps[b])).join('  '));
   if (flag('gaps')) console.log('  waits over 1 min  ' + P.long.slice(0, 24).map(g => mmss(g[0]) + ' at ' + mmss(g[1])).join(', '));
   console.log('  walk-outs         ' + P.walk.lost + ' of ' + (P.walk.lost + P.walk.srv) + ' shoppers (' + (100 * P.walk.lost / Math.max(1, P.walk.lost + P.walk.srv)).toFixed(1) + '%); the model gives ' + (100 * P.walk.model).toFixed(1) + '% for the last store as it ended')
+  console.log('  stockroom         ' + P.trucks + ' trucks on the store on screen, lowest level ' + (100 * P.minRoom).toFixed(0) + '% of what it holds');
   console.log('  taps per store    ' + Object.keys(P.taps).slice(0, 6).map(i => 'store ' + (+i + 1) + ': ' + P.taps[i]).join('  ') + '  (' + P.buys + ' buys, ' + (P.trained || 0) + ' cashier trainings)');
   console.log('  earned (buys)     ' + Object.keys(P.early).map(m => 'at ' + m + ' min ' + num(P.early[m][0]) + ' (' + P.early[m][1] + ')').join('  '));
   console.log('  gems              ' + P.gemIn.toFixed(0) + ' earned, ' + P.gemOut.toFixed(0) + ' spent; ' + (P.gemIn / (P.play / 3600)).toFixed(0) + ' per hour played' + (days >= 1 ? ', ' + (P.gemIn / days).toFixed(0) + ' per day' : '') + (P.packs ? '; ' + P.packs + ' packs bought' : '') + (P.adN ? '; ' + P.adN + ' ads' : ''));

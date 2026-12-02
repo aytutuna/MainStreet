@@ -10,7 +10,6 @@ var START_CASH = 5;
 var OPEN_AT = 16;
 var OPEN_STEP = 2;
 var MAX_STORES = 30;
-var HALL_BOOST = 0.1;
 var X2_COST = 20;
 var AWAY_X2 = 5;
 // the share of the live rate a store earns while the player is away: nobody is there to spend it as it comes in
@@ -32,14 +31,6 @@ var PER_TAXI = 0.02;
 var PER_GARDEN = 0.015;
 var PER_PATIO = 0.01;
 var GARDEN_IN = 0.025;
-// each Customer Service level brings this much more of every kind of shopper
-var SERV = 0.04;
-// each Restrooms level makes shoppers spend this much more
-var REST = 0.03;
-// each Break Room level cuts the time a till or a stocker takes to this share
-var LOUNGE = 0.96;
-// each Head Office level adds this much income and an hour of time away that still pays
-var HEAD = 0.02;
 // seconds at the till for one shopper at Checkouts level 0, each level a little faster; GAP is the walk up to it
 var LANE_T = 7;
 var SELF_T = 11;
@@ -102,6 +93,7 @@ PLACES.forEach(function (p) {
   // got: how many of each item the place starts with, like the first lane and the first stocker
   p.items = p.it.map(function (n, j) { return { name: n, at: [], got: p.got ? p.got[j] : 0 }; });
   p.rk = [];
+  p.oi = p.of.split('').map(Number);
   for (var k = 0; k < p.of.length; k++) {
     var e = p.items[+p.of.charAt(k)];
     p.rk.push(e.at.length);
@@ -135,7 +127,7 @@ function fresh() {
   noPlaces(s);
   s.b.produce = atLevel('produce', 1);
   // the stores of the chain. The one on screen is cs[cur] and S.b, S.pl, S.pi and S.ms are its own objects
-  s.cs = [{ t: TYPES[0].id, m: TYPES[0].mul, c: TYPES[0].cost, run: 0, sr: 0, b: s.b, pl: s.pl, pi: s.pi, ms: s.ms, tr: {} }];
+  s.cs = [{ t: TYPES[0].id, m: TYPES[0].mul, c: TYPES[0].cost, run: 0, sr: 0, b: s.b, pl: s.pl, pi: s.pi, ms: s.ms, tr: {}, sk: -1 }];
   ownStuff(s.cs[0]);
   s.cur = 0;
   return s;
@@ -258,6 +250,55 @@ function placeHas(id, k) {
   return k < 0 || S.pi[id][+p.of.charAt(k)] > p.rk[k];
 }
 
+// the effect table of a place in the store on screen: its type's own, or the one every type shares. The first time a table is
+// used it is turned into a list of pieces for each channel, with what each is worth
+function fxTab(id) {
+  var t = kind().fx;
+  var f = t && t[id] || FX[id];
+  if (f && !f.sum) {
+    f.sum = {};
+    f.at.forEach(function (a) { for (var ch in a) f.sum[ch] = (f.sum[ch] || 0) + a[ch]; });
+    f.ch = {};
+    f.at.forEach(function (a, k) {
+      for (var ch in a) {
+        if (!a[ch]) continue;
+        (f.ch[ch] = f.ch[ch] || []).push([k, f.tot[ch] * a[ch] / f.sum[ch], Math.pow(f.tot[ch], a[ch] / f.sum[ch])]);
+      }
+    });
+  }
+  return f;
+}
+
+// what the pieces a place has add up to in a channel: the share of the place's total they carry, times it
+function fxPart(id, ch, mul) {
+  var f = fxTab(id);
+  var n = mul ? 1 : 0;
+  var list = f && f.ch[ch];
+  if (!list) return n;
+  var p = PL[id];
+  var pi = S.pi[id];
+  for (var i = 0; i < list.length; i++) {
+    var e = list[i];
+    if (pi[p.oi[e[0]]] <= p.rk[e[0]]) continue;
+    if (mul) n *= e[2];
+    else n += e[1];
+  }
+  return n;
+}
+
+function fxAdd(id, ch) {
+  return fxPart(id, ch, false);
+}
+
+function fxMul(id, ch) {
+  return fxPart(id, ch, true);
+}
+
+// what the Head Office adds to income
+function headMul() {
+  return 1 + fxAdd('head', 'h');
+}
+
 // the levels in a department's items of one stat
 function statLv(id, stat) {
   var e = S.b[id];
@@ -291,7 +332,7 @@ function drawLv() {
 }
 
 function gmul() {
-  return here().m * (1 + HALL_BOOST * S.pl.hall) * (1 + REST * S.pl.rest) * pv('sales') * regMul() * achMul();
+  return here().m * (1 + fxAdd('hall', 's')) * (1 + fxAdd('rest', 's')) * pv('sales') * regMul() * achMul();
 }
 
 // the regulars owned, each adding a little to sales and the whole set a little more
@@ -307,7 +348,7 @@ function regMul() {
 }
 
 function bmul() {
-  return (S.x2 > 0 ? 2 : 1) * (S.iap.x2 ? 2 : 1) * (1 + HEAD * S.pl.head);
+  return (S.x2 > 0 ? 2 : 1) * (S.iap.x2 ? 2 : 1) * headMul();
 }
 
 function maxAway() {
@@ -316,13 +357,13 @@ function maxAway() {
 
 // what the break room does to the time a till or a stocker takes
 function pace() {
-  return Math.pow(LOUNGE, S.pl.lounge) * pv('pace');
+  return fxMul('lounge', 'p') * pv('pace');
 }
 
 // what each sales level adds to a shopper's basket: a full department sells what UPS levels of sales used to, however
 // many of its upgrades are sales ones
 function perSell(id) {
-  return BZ[id].s * UPS / BZ[id].sn * Math.pow(STAR_MUL, deptStars(id)) * gmul();
+  return BZ[id].sn ? BZ[id].s * UPS / BZ[id].sn * Math.pow(STAR_MUL, deptStars(id)) * gmul() : 0;
 }
 
 function spendAt(id) {
@@ -407,7 +448,7 @@ function started() {
 
 function flow() {
   var p = S.pl;
-  var m = 1 + SERV * p.serv;
+  var m = 1 + fxAdd('serv', 'd') + fxAdd('rest', 'd');
   return { walk: (WALK0 + PER_DEPT * opened() + DRAW * drawLv() + PER_GARDEN * p.garden + PER_PATIO * p.patio) * m, car: PER_LOT * p.lot * m, taxi: PER_TAXI * p.taxi * m, garden: GARDEN_IN * p.garden };
 }
 
@@ -418,10 +459,9 @@ function inRate() {
 
 // seconds to serve one at a till of kind k; i is the till's number in TILLS, and a trained cashier is faster
 function svc(k, i) {
-  var l = S.pl.hall;
   var so = i === undefined ? -1 : staffOf(i);
   var tr = so >= 0 ? Math.pow(TRAIN.cut, staffLv(so) - 1) : 1;
-  return (k === 'lane' ? LANE_T * Math.pow(0.9, l) * tr : k === 'self' ? SELF_T * Math.pow(0.93, l) * tr : PLANT_T) * pace();
+  return (k === 'lane' ? LANE_T * fxMul('hall', 'tl') * tr : k === 'self' ? SELF_T * fxMul('hall', 'ts') * tr : PLANT_T) * pace();
 }
 
 // the number of the till whose staff serve at till i, or -1 when nobody there can be trained: a cashier at a lane, and in the
@@ -477,12 +517,8 @@ function capacity() {
 // half load, then it climbs, and past full load the tills take what they can and some of the rest wait out their patience
 var WALK = [[0.5, 0], [0.65, 0.015], [0.85, 0.04], [1, 0.09], [1.08, 0.14], [1.36, 0.24], [2.5, 0.55], [6, 0.73], [20, 0.88]];
 
-function walkouts() {
-  var c = capacity();
-  var a = inRate();
-  if (a <= 0) return 0;
-  if (!(c > 0)) return 1;
-  var r = a / c;
+// the walk-outs of a load r, the shoppers who come against what can take them
+function loadLoss(r) {
   if (r <= WALK[0][0]) return 0;
   for (var i = 1; i < WALK.length; i++) {
     if (r <= WALK[i][0]) return WALK[i - 1][1] + (WALK[i][1] - WALK[i - 1][1]) * (r - WALK[i - 1][0]) / (WALK[i][0] - WALK[i - 1][0]);
@@ -490,9 +526,81 @@ function walkouts() {
   return WALK[WALK.length - 1][1];
 }
 
-// shoppers a second the tills serve: those who come and do not walk out, never more than the tills can take
+function walkouts() {
+  var c = capacity();
+  var a = inRate();
+  if (a <= 0) return 0;
+  if (!(c > 0)) return 1;
+  return loadLoss(a / c);
+}
+
+// the share of shoppers who leave without buying, because the lines are full or, in a diner, there is no seat
+function lostShare() {
+  var a = inRate();
+  if (a <= 0) return 0;
+  var w = walkouts();
+  return 1 - (1 - w) * (1 - seatBlock(Math.min(a * (1 - w), capacity())));
+}
+
+// A diner's guests sit to eat, so the seats can be the limit as well as the waiters. A waiter's section is SEATS.lane seats at
+// the bar or tables and a pair of stools SEATS.self each, a Dining Room booth seats one, a row of its tables and chairs
+// SEATS.row and a patio row SEATS.patio. A guest has a seat from the moment they join a line until EAT_T seconds after
+// paying; each star of the Dining Room refits it for SEAT_STAR times the seats
+var SEATS = { lane: 4, self: 1, booth: 1, row: 4, patio: 8 };
+var SEAT_STAR = 1.25;
+var EAT_T = 24;
+// seats' worth of guests that wait for a seat at the front instead of being turned away at once
+var SEAT_WAIT = 0;
+// a guest also sits in the line for the guests ahead, which takes about this many times what a till needs
+var SEAT_Q = 1.3;
+var eating = [];
+
+// the seats of the store on screen, or Infinity for a store where nobody sits
+function seats() {
+  if (!kind().seated) return Infinity;
+  var n = 0;
+  TILLS.forEach(function (t) { if (placeHas('hall', t.lv - 1)) n += SEATS[t.k]; });
+  var d = S.b.dining;
+  if (d) {
+    var rows = Math.min(d.it[1], d.it[2], 5);
+    n += (d.it[0] * SEATS.booth + rows * SEATS.row + Math.max(0, d.it[2] - 5)) * Math.pow(SEAT_STAR, deptStars('dining'));
+  }
+  if (S.pi.patio && S.pi.patio[0] > 0) n += S.pi.patio[1] * SEATS.patio;
+  return Math.floor(n + 1e-9);
+}
+
+// guests with a seat now: in a line or finishing their meal
+function seatsUsed() {
+  var n = eating.length;
+  tills.forEach(function (t) { if (t.k !== 'garden') n += t.q.length; });
+  return n;
+}
+
+// the share of arrivals who find every seat taken, by the seats the guests ask for against the seats there are: a guest
+// keeps a seat for the time a till takes plus EAT_T, and arrivals come in steps as at the tills
+function seatBlock(a) {
+  var m = seats();
+  if (m === Infinity || a <= 0) return 0;
+  var c = capacity();
+  var open = 0;
+  TILLS.forEach(function (t) { if (placeHas('hall', t.lv - 1)) open++; });
+  return loadLoss(a * (SEAT_Q * open / c + EAT_T) / (m + SEAT_WAIT));
+}
+
+// guests a second the seats can take, when each keeps a seat for the time a till takes plus EAT_T
+function seatCap() {
+  var m = seats();
+  if (m === Infinity) return Infinity;
+  var open = 0;
+  TILLS.forEach(function (t) { if (placeHas('hall', t.lv - 1)) open++; });
+  return m / (SEAT_Q * open / capacity() + EAT_T);
+}
+
+// shoppers a second the tills serve: those who come and do not walk out, never more than the tills can take, and in a diner
+// those who find a seat
 function served() {
-  return Math.min(inRate() * (1 - walkouts()), capacity());
+  var s = Math.min(inRate() * (1 - walkouts()), capacity());
+  return s * (1 - seatBlock(s));
 }
 
 function gardenServed() {
@@ -534,8 +642,14 @@ function lift(id) {
 // shoppers a second the stockers can keep every open department full for
 function stockCap() {
   var t = 0;
-  BIZ.forEach(function (b) { t += need(b.id, 1); });
-  return crewAt()[0] / t;
+  var l = 0;
+  var d = dolly();
+  BIZ.forEach(function (b) {
+    if (!spendAt(b.id)) return;
+    t += trip(b.id) / d * Math.pow(STAFF, statLv(b.id, 'staff'));
+    l += 1 / (d * lift(b.id));
+  });
+  return Math.min(crewAt()[0] / t, l > 0 ? supplyEff() / l : Infinity);
 }
 
 // the departments with goods to sell, best first by what a stocker's second there earns. The stockers serve them in
@@ -552,12 +666,18 @@ function ranked() {
 function sold() {
   var n = served();
   var left = crewAt()[0];
+  // loads a second the stockroom can give out, shared the same way: what runs short is what earns least per load
+  var loads = supplyEff();
+  var d = dolly();
   var v = 0;
   ranked().forEach(function (b) {
     var t = need(b.id, n);
     if (!t) return;
-    v += n * spendAt(b.id) * Math.min(1, left / t);
-    left = Math.max(0, left - t);
+    var ln = n / (d * lift(b.id));
+    var f = Math.min(1, left / t, loads / ln);
+    v += n * spendAt(b.id) * f;
+    left = Math.max(0, left - t * f);
+    loads = Math.max(0, loads - ln * f);
   });
   return v;
 }
@@ -581,7 +701,7 @@ function chainBase() {
 // the best Head Office of the chain, which sets how long the stores keep earning while away
 function headTop() {
   var h = 0;
-  S.cs.forEach(function (r) { h = Math.max(h, r.pl.head); });
+  S.cs.forEach(function (r, i) { h = Math.max(h, atStore(i, function () { return fxAdd('head', 'hr'); })); });
   return h;
 }
 
@@ -760,6 +880,62 @@ var offFrac = 0;
 var offEarned = 0;
 var offServedN = 0;
 
+// The stockroom. Goods come in on trucks and leave on the stockers' dollies: each trip takes one load out of the stockroom
+// and puts it on a department's shelves. A truck comes before the store opens, with what the stockroom lacks, and again when
+// it runs below the line; it takes eta seconds to arrive and then unloads at the dock's speed. More stockers unload faster,
+// bigger dollies mean bigger trucks and every third level of the place is another dock door. Supply is meant to be well ahead of
+// the shoppers, so it is a soft limit: with the stockroom empty the stockers have nothing to carry and the shelves run down
+var STOCK = { cap: 24, per: 3, call: 0.4, eta: 60, unload: 2, truck: 14, boxes: 0.5, hands: 0.1, hour: 4.5 };
+var stockLoads = 0;
+var truck = null;
+var onTruck = null;
+
+function doors() {
+  return 1 + Math.floor(S.pl.dock / 3);
+}
+
+// loads the stockroom holds
+function roomCap() {
+  return STOCK.cap + STOCK.per * S.pl.dock + fxAdd('rest', 'k');
+}
+
+// loads a truck brings
+function truckSize() {
+  return Math.round(STOCK.truck * (1 + STOCK.boxes * S.pi.dock[1]));
+}
+
+// loads a second the dock takes off a truck
+function unloadRate() {
+  return doors() * (1 + STOCK.hands * S.pi.dock[0]) / STOCK.unload;
+}
+
+// loads a second the trucks can bring when each is called as soon as the one before is gone
+function supply() {
+  var q = truckSize();
+  return q / (STOCK.eta + q / unloadRate());
+}
+
+// loads a second the stockroom can give out over a day: what the trucks bring, and what it holds at opening spread over the open hours
+function supplyEff() {
+  return supply() + roomCap() / (CLOCK * openShare());
+}
+
+// loads a second the stockers take out for n shoppers a second
+function loadsNeed(n) {
+  var v = 0;
+  BIZ.forEach(function (b) { if (spendAt(b.id) > 0) v += n / (dolly() * lift(b.id)); });
+  return v;
+}
+
+// the stockroom of the store on screen starts as its save left it, or full
+function stockInit() {
+  var k = here().sk;
+  var cap = roomCap();
+  stockLoads = k >= 0 ? Math.min(cap, k) : cap;
+  here().sk = -1;
+  truck = null;
+}
+
 function clearShoppers() {
   clearFloor();
   perkOff();
@@ -775,7 +951,9 @@ function clearFloor() {
   lostT = 0;
   BIZ.forEach(function (b) { fill[b.id] = 1; });
   crew = [];
+  eating = [];
   outT = 0;
+  stockInit();
 }
 clearShoppers();
 
@@ -785,7 +963,7 @@ function tillOpen(t) {
 
 function come(by) {
   var c = { id: ++sid, by: by, garden: by === 'garden', t: by === 'garden' ? SHOP_T / 2 : SHOP_T, age: 0, v: false, here: false, front: false, wait: 0,
-    at: null, done: false, reg: null, tipped: false };
+    at: null, done: false, reg: null, tipped: false, trip: by === 'garden' ? null : rollTrip() };
   // now and then the shopper is one of the regulars
   if (by !== 'garden' && speed === 1) {
     if (S.vt <= 0 && !vipIn()) {
@@ -815,9 +993,19 @@ function join(c) {
   var t = lane;
   if (free.length && (!lane || lane.q.length > 0 || Math.random() < 0.35)) t = free[Math.floor(Math.random() * free.length)];
   if (!t) return false;
+  // a diner with every seat taken has nowhere to sit
+  if (!c.garden && kind().seated && seatsUsed() >= seats()) return false;
+  if (!c.garden && c.bk === undefined) {
+    c.bk = take(c);
+    // every shelf on the trip was bare: nothing to pay for, and the shopper leaves
+    if (!(c.bk > 0) && c.trip.length) {
+      c.empty = true;
+      lose(c);
+      return true;
+    }
+  }
   t.q.push(c);
   c.at = t;
-  if (!c.garden) c.bk = take();
   c.here = false;
   if (onShopper) onShopper('till', c);
   return true;
@@ -837,18 +1025,91 @@ function gone(c) {
   if (i >= 0) shoppers.splice(i, 1);
 }
 
-// what a shopper has in the basket by the time it goes to a till: a shopper's worth from every department with goods
-// left on its shelves
-function take() {
+// A shopper does not walk every department. A trip is 2 to 4 of the store's departments with goods to sell (a diner's guest
+// orders a main, a side and a drink, and now and then something to go), picked by how many draw levels a department has.
+// Each department on the trip sells 1 / its chance of being on a trip, so the average basket is the whole basket of
+// basket() however the trips fall. The trips follow low discrepancy sequences, not dice, so a short stretch of shoppers
+// visits each department about as often as the chances say and the money earned stays close to the model's
+var TRIP_K = [3, 2, 4, 3, 2, 4, 3, 3, 3, 3];
+var TRIP_DRAW = 0.15;
+var TRIP_PHI = [0.6180339887498949, 0.4142135623730951, 0.7320508075688772, 0.2360679774997897];
+var tripN = 0;
+
+function sortKey(id) {
+  var h = 7;
+  for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973;
+  return h;
+}
+
+// the chance each of weights ws has of being among k picked without replacement, in proportion to its weight and never
+// above 1 (one that would be above it is always picked and the rest share what is left)
+function tripShare(ws, k) {
+  var pi = ws.map(function () { return 0; });
+  var free = ws.map(function (w, i) { return i; });
+  var left = Math.min(k, ws.length);
+  while (free.length && left > 0) {
+    var tot = 0;
+    free.forEach(function (i) { tot += ws[i]; });
+    var over = free.filter(function (i) { return left * ws[i] / tot >= 1; });
+    if (!over.length) {
+      free.forEach(function (i) { pi[i] = left * ws[i] / tot; });
+      break;
+    }
+    over.forEach(function (i) { pi[i] = 1; left--; });
+    free = free.filter(function (i) { return over.indexOf(i) < 0; });
+  }
+  return pi;
+}
+
+// the members of ids a trip of size k visits, by systematic sampling from the point u; each comes with the chance of it
+function tripPicks(ids, k, u, scale) {
+  var ws = ids.map(function (id) { return 1 + TRIP_DRAW * statLv(id, 'draw'); });
+  var pi = tripShare(ws, k);
+  var out = [];
+  var c = 0;
+  ids.forEach(function (id, i) {
+    var a = c;
+    c += pi[i];
+    // a point u + j falls in (a, c] for the j that has one; pi is never above 1
+    if (pi[i] > 0 && Math.floor(c - u + 1e-12) > Math.floor(a - u + 1e-12) || pi[i] >= 1) out.push({ id: id, u: 1 / (pi[i] * scale) });
+  });
+  return out;
+}
+
+// the trip of the next shopper: [{ id, u }], u the units of that department's goods the shopper takes and pays for
+function rollTrip() {
+  var n = ++tripN;
+  var t = kind();
+  var open = BIZ.filter(function (b) { return spendAt(b.id) > 0; }).map(function (b) { return b.id; });
+  var point = function (g) { return (n * TRIP_PHI[g % TRIP_PHI.length] + g * 0.37) % 1; };
+  if (!t.trip) {
+    var ids = open.sort(function (a, b) { return sortKey(a) - sortKey(b); });
+    return tripPicks(ids, TRIP_K[n % TRIP_K.length], point(0), 1);
+  }
+  var out = [];
+  t.trip.forEach(function (g, gi) {
+    var ids = g.of.filter(function (id) { return open.indexOf(id) >= 0; });
+    if (!ids.length) return;
+    // a group that only some of the guests use is visited when the second sequence comes under its share
+    if (g.p < 1 && (n * TRIP_PHI[3] + gi * 0.21) % 1 >= g.p) return;
+    out = out.concat(tripPicks(ids, 1, point(gi + 1), g.p));
+  });
+  return out;
+}
+
+// what a shopper has in the basket by the time it goes to a till: the goods of the departments on its trip that are still
+// on the shelves
+function take(c) {
   var v = 0;
   var full = SHELF * dolly();
-  BIZ.forEach(function (b) {
-    var id = b.id;
+  (c.trip || []).forEach(function (x) {
+    var id = x.id;
     var sp = spendAt(id);
     if (!sp) return;
     if (fill[id] > 0) {
-      v += sp * Math.min(1, fill[id] * full);
-      fill[id] = Math.max(0, fill[id] - 1 / full);
+      var got = Math.min(x.u, fill[id] * full);
+      v += sp * got;
+      fill[id] = Math.max(0, fill[id] - got / full);
     } else if (!rush && calmT <= 0) outT = 20;
   });
   return v;
@@ -861,6 +1122,7 @@ function pay(c, t) {
   else inc += v;
   S.st.srv++;
   S.st.sr++;
+  if (!c.garden && kind().seated) eating.push(EAT_T);
   mis('serve', 1);
   mis('earn', v);
   gone(c);
@@ -871,7 +1133,8 @@ function lose(c) {
   // a rush's walk-outs are a passing spike: no warning, and they do not count
   if (!rush && calmT <= 0) {
     S.st.lost++;
-    lostT = 20;
+    if (c.empty) outT = 20;
+    else lostT = 20;
   }
   c.lost = true;
   gone(c);
@@ -926,8 +1189,11 @@ function stockStep(dt) {
     var left = dt;
     while (left > 0) {
       if (!w.id) {
-        w.id = pickDept(r);
-        if (!w.id) return;
+        var pick = pickDept(r);
+        // with the stockroom empty there is nothing to carry until a truck unloads
+        if (!pick || stockLoads < 1) return;
+        stockLoads--;
+        w.id = pick;
         w.t = 0;
         w.out = walkT(w.id);
         w.T = trip(w.id);
@@ -941,6 +1207,29 @@ function stockStep(dt) {
       if (w.t >= w.T) w.id = null;
     }
   });
+}
+
+// the trucks: one before the store opens, one when the stockroom runs below the line, and the unloading of the one that is here
+function deliverStep(dt, crossed) {
+  var cap = roomCap();
+  if (stockLoads > cap) stockLoads = cap;
+  if (crossed && stockLoads < cap) truck = { eta: truck ? Math.min(truck.eta, STOCK.eta / 2) : STOCK.eta / 2, left: Math.max(truck ? truck.left : 0, cap - stockLoads) };
+  else if (!truck && stockLoads < STOCK.call * cap) truck = { eta: STOCK.eta, left: Math.min(truckSize(), cap - stockLoads) };
+  if (!truck) return;
+  var d = dt;
+  if (truck.eta > 0) {
+    if (truck.eta > dt) {
+      truck.eta -= dt;
+      return;
+    }
+    d = dt - truck.eta;
+    truck.eta = 0;
+    if (onTruck) onTruck(doors());
+  }
+  var got = Math.min(truck.left, unloadRate() * d);
+  stockLoads = Math.min(cap, stockLoads + got);
+  truck.left -= got;
+  if (truck.left < 1e-6) truck = null;
 }
 
 // runs f with store i of the chain as the one on screen, then puts the real one back. S.run and S.st.sr are put back too,
@@ -979,7 +1268,7 @@ function atStore(i, f) {
 
 // what store i earns a second at its steady rate, before the x2 boost
 function storeRate(i) {
-  return atStore(i, function () { return baseRate() * (S.iap.x2 ? 2 : 1) * (1 + HEAD * S.pl.head); });
+  return atStore(i, function () { return baseRate() * (S.iap.x2 ? 2 : 1) * headMul(); });
 }
 
 // the same for every store but the one on screen
@@ -1006,7 +1295,10 @@ function offRefresh() {
 function tick(dt) {
   dt *= speed;
   // the clock waits for the first purchase, so the opening never meets a closing
+  var clk0 = S.clk;
   if (started()) S.clk = (S.clk + dt) % CLOCK;
+  var morn = STOCK.hour * CLOCK / 24;
+  var crossed = started() && (clk0 < morn ? S.clk >= morn || S.clk < clk0 : S.clk >= morn && S.clk < clk0);
   if (S.ot && !nightHours()) S.ot = 0;
   var off = shut();
   var boosted = S.x2 > 0;
@@ -1083,6 +1375,8 @@ function tick(dt) {
     }
   }
   tills.forEach(function (t) { serve(t, dt); });
+  for (var e = eating.length - 1; e >= 0; e--) if ((eating[e] -= dt) <= 0) eating.splice(e, 1);
+  deliverStep(dt, crossed);
   stockStep(dt);
   perkStep(dt);
 }
@@ -1362,7 +1656,7 @@ function away(sec) {
   var cur = S.cur;
   S.cs.forEach(function (r, i) {
     atStore(i, function () {
-      var g = baseRate() * (open + xs) * (S.iap.x2 ? 2 : 1) * (1 + HEAD * S.pl.head) * AWAY_SHARE;
+      var g = baseRate() * (open + xs) * (S.iap.x2 ? 2 : 1) * headMul() * AWAY_SHARE;
       var k = Math.ceil((served() + gardenServed()) * open * AWAY_SHARE - 1e-9);
       gain += g;
       n += k;
@@ -1373,6 +1667,9 @@ function away(sec) {
     });
   });
   if (started()) S.clk = (S.clk + sec) % CLOCK;
+  // the trucks came while the player was away
+  stockLoads = roomCap();
+  truck = null;
   if (sec >= morn) S.ot = 0;
   shutNow = shut();
   S.x2 -= xs;
@@ -1734,7 +2031,7 @@ function adsOpen() {
 // a new store of the chain, shown at once. It shares the wallet; the old store keeps what it has built
 function openStore(t) {
   if (nStores() >= MAX_STORES) return false;
-  var r = { t: t.id, m: t.mul, c: t.cost, run: 0, sr: 0, b: startBiz(t), ms: {}, pl: {}, pi: {}, tr: {} };
+  var r = { t: t.id, m: t.mul, c: t.cost, run: 0, sr: 0, b: startBiz(t), ms: {}, pl: {}, pi: {}, tr: {}, sk: -1 };
   noPlaces(r);
   ownStuff(r);
   // stars the start already has pay their gems, as if earned
@@ -1828,7 +2125,7 @@ function upsLeft() {
 function missionPool() {
   var pool = [
     { k: 'serve', n: Math.max(10, nice((served() + gardenServed()) * 600)) },
-    { k: 'earn', n: Math.max(20, nice(baseRate() * (1 + HEAD * S.pl.head) * 600)) },
+    { k: 'earn', n: Math.max(20, nice(baseRate() * headMul() * 600)) },
     { k: 'gift', n: 4 }, { k: 'rush', n: 12 }
   ];
   if (upsLeft() >= 6) pool.push({ k: 'buy', n: 6 });
@@ -1997,7 +2294,7 @@ function num(v, d) {
 
 // one store's places, departments and stars as a save holds them, in src; t is its type
 function readStore(src, t) {
-  var r = { t: t.id, m: t.mul, c: t.cost, run: Math.max(0, num(src.run, 0)), sr: Math.max(0, num(src.sr, 0)), b: {}, ms: {}, pl: {}, pi: {}, tr: {} };
+  var r = { t: t.id, m: t.mul, c: t.cost, run: Math.max(0, num(src.run, 0)), sr: Math.max(0, num(src.sr, 0)), b: {}, ms: {}, pl: {}, pi: {}, tr: {}, sk: -1 };
   noPlaces(r);
   ownStuff(r);
   var pl = src.pl && typeof src.pl === 'object' ? src.pl : {};
@@ -2118,6 +2415,8 @@ function validate(o) {
     var r = readStore(i === cur ? o : e || {}, t);
     r.m = num(e && e.m, t.mul);
     r.c = num(e && e.c, t.cost);
+    // loads in the stockroom when it was saved; a save from before it was kept starts with a full one
+    r.sk = e && num(e.sk, -1) >= 0 ? +e.sk : -1;
     // trained cashiers, by the number of their till in TILLS; a save from before training has none
     var tr = e && e.tr;
     if (tr && typeof tr === 'object') TILLS.forEach(function (x, ti) { if (tr[ti] > 0) r.tr[ti] = Math.min(TRAIN.max - 1, Math.floor(num(tr[ti], 0))); });
@@ -2274,6 +2573,7 @@ function load() {
     if (!o && !mall) S = fresh();
     if (o) {
       S = o;
+      stockInit();
       offRefresh();
       var edited = cloudSig(o) !== o.cl.sig;
       var sec = (clock() - o.ts) / 1000;
@@ -2563,7 +2863,7 @@ function saved() {
   var c = S.cash;
   if (FREE !== null) S.cash = FREE;
   // the store on screen is saved at the top, like the single store of the saves before the chain
-  var cs = S.cs.map(function (r, i) { return i === S.cur ? { t: r.t, m: r.m, c: r.c, lk: r.lk, ac: r.ac, tr: r.tr } : r; });
+  var cs = S.cs.map(function (r, i) { return i === S.cur ? { t: r.t, m: r.m, c: r.c, lk: r.lk, ac: r.ac, tr: r.tr, sk: Math.round(stockLoads * 100) / 100 } : r; });
   var ru = rush ? { kind: rush.kind, left: rush.left, len: rush.len, got: rush.got, base: rush.base || 0, ir: incRate } : null;
   var out = JSON.stringify(Object.assign({}, S, { cs: cs, ru: ru }));
   S.cash = c;

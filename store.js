@@ -3802,6 +3802,31 @@ function whLot() {
   pl.pick = addPick('lot', 0, mid, X1 - X0, z1 - z0);
 }
 
+// a forklift built from blocks, as the plan's: its rear at (x, z), forks pointing to +z; the third, sixth and ninth levels of a
+// Stockroom put a pallet jack and then forklifts by the docks
+function forklift(b, x, z) {
+  var x0 = x - 0.25;
+  var z0 = z - 0.3;
+  b.block(flat(0xf2c230), x0, x0 + 0.5, z0, z0 + 0.6, 0.06, 0.3);
+  b.block(flat(0x3a3d4a), x0, x0 + 0.5, z0 - 0.2, z0, 0.06, 0.36);
+  b.block(flat(0x3a3d4a), x0, x0 + 0.5, z0 + 0.15, z0 + 0.45, 0.55, 0.58);
+  b.block(flat(0x3a3d4a), x0, x0 + 0.03, z0 + 0.2, z0 + 0.4, 0.3, 0.55);
+  b.block(flat(0x3a3d4a), x0 + 0.47, x0 + 0.5, z0 + 0.2, z0 + 0.4, 0.3, 0.55);
+  b.block(flat(0x50566a), x0 + 0.05, x0 + 0.45, z0 + 0.62, z0 + 0.67, 0.06, 0.7);
+  b.block(flat(0x8d93a6), x0 + 0.07, x0 + 0.13, z0 + 0.65, z0 + 1.1, 0.06, 0.1);
+  b.block(flat(0x8d93a6), x0 + 0.37, x0 + 0.43, z0 + 0.65, z0 + 1.1, 0.06, 0.1);
+}
+
+// the dock gear of a Stockroom: the third level a pallet jack, the sixth a forklift and the ninth a second one
+function dockGear(lv, l, x, z) {
+  if (l === 3) lv[l].add('pw/PalletJack_01', x, z, 0.3);
+  else if (l === 6 || l === 9) {
+    var fb = new Batch();
+    forklift(fb, x, z);
+    lv[l].take(fb);
+  }
+}
+
 // the stockroom: pallets of boxes at each dock, one more pile at every level of the place, and the racking from the plan
 function whDock() {
   var e = SH.edge;
@@ -3820,6 +3845,7 @@ function whDock() {
     var x = d + (round ? 0.8 : -0.8);
     lv[l].take(fixture(['stock', x, pz - 0.3, 's', 'boxes'], 0).b);
     for (var i = 0; i < 3 + l; i++) lv[l].add(PARCEL, x + (i % 3 - 1) * 0.28, pz + 0.45 + (i >> 2) * 0.3, (i % 3 - 1) * 0.15, (i >> 2) * 0.1);
+    dockGear(lv, l, x + (round ? 1.0 : -1.0), pz + 1.4);
   }
   var pl = finishPlace('dock', lv);
   pl.add = true;
@@ -4809,6 +4835,7 @@ function boxDock() {
   var lv = levels(10);
   [[3, -14.0], [6, -13.3], [9, -12.6]].forEach(function (p) {
     for (var i = 0; i < 6; i++) lv[p[0]].add(PARCEL, p[1] + (i % 2 - 0.5) * 0.3, -26.2 + (i % 3 - 1) * 0.1, (i % 3 - 1) * 0.15, (i >> 1) * 0.1);
+    dockGear(lv, p[0], p[1] + 1.2, -25.4);
   });
   var pl = finishPlace('dock', lv);
   pl.add = true;
@@ -5618,12 +5645,13 @@ var trafficT = 0;
 var carT = 4;
 var taxiT = 8;
 var truckQ = 0;
-var truckT = 25;
 var docked = 0;
 
 function truckFor() {
   truckQ = Math.min(2, truckQ + 1);
 }
+// the sim sends a truck when the stockroom needs one: before the store opens, and when it runs low
+window.onTruck = truckFor;
 
 // the entrance nearest an x, which is also the walkway that leads to it
 function entranceAt(x) {
@@ -5652,7 +5680,6 @@ function trafficStep(dt) {
   winDelay = Math.max(0, winDelay - dt);
   carT -= dt;
   taxiT -= dt;
-  truckT -= dt;
   bays.forEach(function (b) {
     if (b.gap > 0 && (b.gap -= dt) <= 0 && b.car === b.left) b.car = null;
   });
@@ -5683,10 +5710,6 @@ function trafficStep(dt) {
     taxiT = 6;
   }
   if (taxiQ.length && taxiQ[0].age > 25) onFoot(taxiQ.shift());
-  if (truckT <= 0) {
-    truckFor();
-    truckT = 60;
-  }
   if (truckQ > 0 && !cars.some(function (c) { return c.kind === 'truck'; })) {
     truckQ--;
     // down the service road to the yard, then backing into a dock
@@ -6361,18 +6384,19 @@ function roomVisit(pts, wcOnly) {
 
 // the walk from an entrance to a basket, round one or two areas and down to the front aisle, where the shopper
 // picks a checkout
-function storeRoute(pts, ei) {
+function storeRoute(pts, ei, cu) {
   var en = PLAN.entrances[ei];
   var jx = (Math.random() - 0.5) * 0.4;
   pts.push({ x: en.x + jx, z: SH.front + 0.4 }, { x: en.x + jx, z: SH.front - 0.7, door: true });
   // a diner comes in with nothing in its hands and waits at the lobby for a seat
   if (!PLAN.bar) {
     pts.push({ x: en.basket[0] + 0.45, z: en.basket[1], wait: 0.7, act: 'pick-up', face: -Math.PI / 2, basket: true });
-    var s = pickShop();
-    visit(s, pts);
-    if (Math.random() < 0.4) {
-      var t = pickShop(s.id);
-      if (t) visit(t, pts);
+    // the departments on the shopper's trip, in the order of the shelves along the walk; one that cannot be reached is skipped
+    var trip = cu && cu.trip && cu.trip.filter(function (x) { return shops[x.id] && has(x.id); });
+    if (trip && trip.length) trip.forEach(function (x) { visit(shops[x.id], pts); });
+    else {
+      var s = pickShop();
+      visit(s, pts);
     }
     roomVisit(pts);
   }
@@ -6763,12 +6787,12 @@ function done(p, t) {
   if (t.seats) {
     p.basket.visible = false;
     p.bag.visible = false;
-    // having paid at the stool they finish their coffee a little before they go
+    // having paid at the seat they finish their meal, as long as the sim keeps the seat
     if (p.seat && speed === 1) {
       p.seat.guest = p;
       p.seat.who = null;
       p.hold = true;
-      p.linger = 2.5 + Math.random() * 5;
+      p.linger = EAT_T * (0.8 + Math.random() * 0.4);
       return;
     }
     var from = p.seat && p.seat.appr;
@@ -6813,7 +6837,7 @@ function giveUp(p) {
   p.hold = false;
   p.lane = null;
   p.i = 1;
-  say(p, tl(PLAN.bar ? 'tag.no_seat' : tk('tag.lines_too_long')));
+  say(p, tl(p.cust.empty ? 'tag.shelves_empty' : PLAN.bar ? 'tag.no_seat' : tk('tag.lines_too_long')));
   if (p.cust.garden) {
     p.plant.visible = false;
     p.path = [{ x: o.x, z: o.z }].concat(p.after(0));
@@ -6943,7 +6967,7 @@ function spawnFrom(kind, c, n, cu) {
       return out;
     };
   }
-  storeRoute(pts, ei);
+  storeRoute(pts, ei, cu);
   start(p, pts, { car: kind === 'car' ? c : null, cust: cu });
   cu.p = p;
   p.after = back;
@@ -8609,6 +8633,7 @@ function buildDinerDock() {
   var lv = levels(10);
   [[3, -1], [6, 0], [9, 1]].forEach(function (p) {
     for (var i = 0; i < 6; i++) lv[p[0]].add(PARCEL, docks[0] + p[1] * 0.4 + (i % 2 - 0.5) * 0.3, SH.sb + 0.6 + (i % 3 - 1) * 0.1, (i % 3 - 1) * 0.15, (i >> 1) * 0.1);
+    dockGear(lv, p[0], docks[0] + p[1] * 0.9, SH.sb + 1.4);
   });
   var pl = finishPlace('dock', lv);
   pl.add = true;

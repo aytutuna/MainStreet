@@ -798,18 +798,63 @@ function room(id) {
   return BZ[id] ? has(id) : !!PL[id].open || S.pl[id] > 0;
 }
 
-// what a level of each room of the east wing does, and what the room does in all
-var ROOMFX = {
-  serv: function (n) { return tl(tk('fx.shoppers_min'), { v: perMin(inRate() / (1 + SERV * S.pl.serv) * SERV * (n || 1)) }); },
-  rest: function (n) { return tl(tk('fx.rest'), { n: Math.round(REST * 100 * (n || 1)) }); },
-  lounge: function (n) { return tl(tk('fx.lounge'), { n: Math.round((1 - Math.pow(LOUNGE, n || 1)) * 100) }); },
-  head: function (n) { return tl('fx.head', { n: Math.round(HEAD * 100 * (n || 1)), h: n || 1 }); }
-};
+// what the pieces of a place with an effect table (data.js FX) do. A piece's share of a channel is its weight over all the
+// weights, and a total that is a time left, as for the lanes, spreads as a power of it
+var FXTEXT = { s: 'fx.sales_pct', d: 'fx.shoppers_pct', tl: 'fx.lane_pct', ts: 'fx.self_pct', p: 'fx.lounge', k: 'fx.stock_loads' };
+var FXTIME = { tl: 1, ts: 1, p: 1 };
+
+// a percent to read: one decimal under 10 when it needs one
+function pct(v) {
+  v *= 100;
+  var r = Math.round(v * 10) / 10;
+  return r >= 10 || r === Math.round(r) ? Math.round(r) : r;
+}
+
+// the effect of pieces ks of place id as text: each channel they move, once
+function fxPieces(id, ks) {
+  var f = fxTab(id);
+  if (!f) return '';
+  var out = [];
+  ['s', 'd', 'tl', 'ts', 'p', 'h', 'k'].forEach(function (ch) {
+    if (f.tot[ch] === undefined) return;
+    var v = FXTIME[ch] ? 1 : 0;
+    ks.forEach(function (k) {
+      var w = f.at[k] && f.at[k][ch];
+      if (!w) return;
+      if (FXTIME[ch]) v *= Math.pow(f.tot[ch], w / f.sum[ch]);
+      else v += f.tot[ch] * w / f.sum[ch];
+    });
+    var hr = 0;
+    if (ch === 'h') ks.forEach(function (k) { hr += f.tot.hr * (f.at[k] && f.at[k].hr || 0) / f.sum.hr; });
+    if (FXTIME[ch] ? v >= 1 : !(v > 0) && !hr) return;
+    if (ch === 'h') out.push(tl('fx.head', { n: pct(v), h: numFmt(1).format(hr) }));
+    else out.push(tl(tk(id === 'rest' && ch === 'd' ? 'fx.pros_pct' : FXTEXT[ch]), { n: FXTIME[ch] ? pct(1 - v) : ch === 'k' ? Math.round(v) : pct(v) }));
+  });
+  return out.join(tl('common.list_sep'));
+}
+
+// everything the pieces a place has do, and what its next piece in item j does
+function placeFx(id) {
+  var ks = [];
+  PL[id].next.forEach(function (n, k) { if (placeHas(id, k)) ks.push(k); });
+  return fxPieces(id, ks);
+}
+
+// the effect of a place's next piece on the stockroom and the dock: the dolly boxes and the stockers, doors and room
+function dockFx(j) {
+  var out = [];
+  var up = Math.round(STOCK.hands * 100);
+  out.push(tl('fx.stock_loads', { n: STOCK.per }));
+  if (j === 0) out.push(tl('fx.unload_pct', { n: up }));
+  else out.push(tl('fx.truck_loads', { n: Math.round(STOCK.truck * STOCK.boxes) }));
+  if ((S.pl.dock + 1) % 3 === 0) out.push(tl('fx.dock_door'));
+  return out.join(tl('common.list_sep'));
+}
 
 // what one more level of an item does, as the one thing it changes
 function effect(id, x, j) {
   if (BZ[id]) return stat(id, x);
-  if (ROOMFX[id]) return ROOMFX[id]();
+  var k = placePiece(id, j);
   var was = [inRate(), capacity(), stockCap()];
   S.pi[id][j]++;
   S.pl[id]++;
@@ -819,20 +864,38 @@ function effect(id, x, j) {
   // past the shoppers who come there is nothing more for tills or stockers to do
   var want = id === 'hall' ? inRate() : served();
   var up = Math.min(want, id === 'hall' ? now[1] : now[2]) - Math.min(want, id === 'hall' ? was[1] : was[2]);
-  if (id === 'hall' && up > 0) return tl(tk('fx.shoppers_min'), { v: perMin(up) });
-  if (id === 'dock' && up > 0) return tl('fx.restocked_min', { v: perMin(up) });
-  if (id === 'dock' && now[2] > was[2]) return tl('fx.restocked_min', { v: perMin(now[2] - was[2]) });
+  if (FX[id] && k >= 0) {
+    // a new till takes shoppers too
+    var fxt = fxPieces(id, [k]);
+    return id === 'hall' && up > 0 ? tl(tk('fx.shoppers_min'), { v: perMin(up) }) + (fxt ? tl('common.list_sep') + fxt : '') : fxt;
+  }
+  if (id === 'dock') {
+    var more = up > 0 ? up : now[2] > was[2] ? now[2] - was[2] : 0;
+    return (more > 0 ? tl('fx.restocked_min', { v: perMin(more) }) + tl('common.list_sep') : '') + dockFx(j);
+  }
   if (now[0] > was[0]) return tl(tk('fx.shoppers_min'), { v: perMin(now[0] - was[0]) });
   var g = gains[id + ':' + j];
   if (g > 0.005) return tl('fx.money_s', { v: money(g) });
-  return id === 'hall' ? tl('fx.sales_pct', { n: HALL_BOOST * 100 }) : '';
+  return '';
+}
+
+// the seats the next piece of a Dining Room item adds
+function seatsMore(id, x) {
+  var j = BZ[id].items.indexOf(x);
+  var e = S.b[id];
+  var was = seats();
+  e.it[j]++;
+  var now = seats();
+  e.it[j]--;
+  return Math.max(0, now - was);
 }
 
 // what a department item's level changes for each shopper or stocker
 function stat(id, x) {
   if (x.stat === 'sell') return tl(tk('fx.per_shopper'), { v: money(perSell(id) * bmul()) });
+  if (x.stat === 'seat') return tl('fx.seats', { n: seatsMore(id, x) });
   if (x.stat === 'draw') {
-    var n = DRAW * 60 * (1 + SERV * S.pl.serv);
+    var n = DRAW * 60 * (1 + fxAdd('serv', 'd') + fxAdd('rest', 'd'));
     return tl(tk('fx.shoppers_min'), { v: numFmt(n < 1 ? 2 : 1).format(n) });
   }
   return tl('fx.stocking', { n: Math.round((1 - STAFF) * 100) });
@@ -955,6 +1018,16 @@ function train(i) {
   nudge();
 }
 
+// what n stars multiply in a department: its sales, or the seats of the Dining Room, which sells nothing itself
+function starMul(id, n) {
+  return Math.pow(BZ[id].sn ? STAR_MUL : SEAT_STAR, n);
+}
+
+// the text of a star for the department id: the seats' own where it has no sales
+function starKey(key, id) {
+  return BZ[id].sn ? key : key + '.seats';
+}
+
 // the header of a department's card: its level and stars, and the way to the next star
 function deptHead(r) {
   var id = r.id;
@@ -964,8 +1037,15 @@ function deptHead(r) {
   var from = n ? STAR_AT[n - 1] : 0;
   set(k, 'lv', r.lv, 'innerHTML', tl('card.lv', { n: e.l, max: UPS }) + ' ' + starRow(n));
   r.fill.style.width = (n >= STAR_AT.length ? 100 : (e.l - from) / (STAR_AT[n] - from) * 100) + '%';
-  set(k, 'bt', r.bt, 'textContent', n >= STAR_AT.length ? tl('card.sales_x', { mul: Math.pow(STAR_MUL, n) }) :
-    tl('card.next_star', { n: STAR_AT[n] - e.l, star: n + 1, mul: Math.pow(STAR_MUL, n + 1) }));
+  set(k, 'bt', r.bt, 'textContent', n >= STAR_AT.length ? tl(starKey('card.sales_x', id), { mul: starMul(id, n) }) :
+    tl(starKey('card.next_star', id), { n: STAR_AT[n] - e.l, star: n + 1, mul: starMul(id, n + 1) }));
+}
+
+// the Stockroom card's line: loads in the room, and the truck on its way or unloading
+function stockLine() {
+  var t = tl('card.stock', { n: Math.round(stockLoads), cap: Math.round(roomCap()) });
+  if (!truck) return t;
+  return t + tl('common.list_sep') + (truck.eta > 0 ? tl('card.stock.truck', { s: Math.ceil(truck.eta) }) : tl('card.stock.unloading'));
 }
 
 // the header of a place's card; Checkouts and the Stockroom show how loaded they are
@@ -977,9 +1057,12 @@ function placeHead(r) {
   set(k, 'lv', r.lv, 'textContent', tl('card.lv', { n: S.pl[id], max: p.cost.length }));
   flag(k, 'nobar', box, 'nobar', id !== 'hall' && id !== 'dock');
   loadBar(r, box, id);
-  var hint = ROOMFX[id] && S.pl[id] ? tl('card.now', { fx: ROOMFX[id](S.pl[id]) }) : '';
+  var hint = FX[id] && id !== 'hall' && S.pl[id] ? tl('card.now', { fx: placeFx(id) }) : '';
+  // the stockroom shows what is in it and the truck that is bringing more
+  if (id === 'dock') hint = stockLine();
   // what the checkouts cost in shoppers who gave up, and how many have so far
-  if (id === 'hall' && (S.st.lost > 0 || walkouts() >= 0.005)) hint = tl(tk('card.walkouts'), { p: Math.round(walkouts() * 100), n: short(S.st.lost) });
+  if (id === 'hall' && (S.st.lost > 0 || lostShare() >= 0.005)) hint = tl(tk('card.walkouts'), { p: Math.round(lostShare() * 100), n: short(S.st.lost) });
+  else if (id === 'hall' && kind().seated) hint = tl('card.seats', { n: seatsUsed(), cap: seats() });
   set(k, 'hh', r.hint, 'hidden', !hint);
   set(k, 'ht', r.hint, 'textContent', hint);
 }
@@ -1119,8 +1202,8 @@ function upRow(r) {
   var n = deptStars(id);
   var from = n ? STAR_AT[n - 1] : 0;
   set(k, 'lv', r.lv, 'innerHTML', tl('card.lv', { n: e.l, max: UPS }) + ' ' + starRow(n));
-  set(k, 'ms', r.ms, 'textContent', n >= STAR_AT.length ? tl('card.stars_all', { mul: Math.pow(STAR_MUL, n) }) :
-    tl('card.star_at', { star: n + 1, level: STAR_AT[n], mul: Math.pow(STAR_MUL, n + 1) }));
+  set(k, 'ms', r.ms, 'textContent', n >= STAR_AT.length ? tl(starKey('card.stars_all', id), { mul: starMul(id, n) }) :
+    tl(starKey('card.star_at', id), { star: n + 1, level: STAR_AT[n], mul: starMul(id, n + 1) }));
   if (set(k, 'nxk', r.nx, 'title', '')) r.nx.removeAttribute('src');
   set(k, 'up', r.up, 'innerHTML', tl('card.items'));
   set(k, 'upd', r.up, 'disabled', false);
@@ -1221,7 +1304,7 @@ function afterBuy(res) {
     View.punch();
     pulse(0.9);
     want('stars');
-    banner('<b>' + tl('banner.star', { name: name, n: res.star, mul: Math.pow(STAR_MUL, res.star) }) + '</b>' + (res.gems ? '<small>' + tl('common.gems_plus', { n: res.gems }) + '</small>' : ''),
+    banner('<b>' + tl(starKey('banner.star', res.id), { name: name, n: res.star, mul: starMul(res.id, res.star) }) + '</b>' + (res.gems ? '<small>' + tl('common.gems_plus', { n: res.gems }) + '</small>' : ''),
       t + 0.3, res.star === STAR_AT.length, false, { fx: function () { if (res.gems) flyGems(innerWidth / 2, innerHeight * 0.3, Math.min(6, res.gems)); } });
     View.burst(res.id, t, [30, 44, 50][res.star - 1]);
     if (res.star === STAR_AT.length) View.burst(res.id, t + 0.4, 30);
@@ -1445,8 +1528,8 @@ function drawLeft() {
 // the three meters live in the Stats sheet; the main screen only warns when one is red
 var METERS = [
   { id: 'st-in', h: 'w-in', warn: 'hud.warn.in', left: drawLeft, go: function () { openDraw(); } },
-  { id: 'st-tills', h: 'w-tills', warn: 'hud.warn.tills', left: function () { return firstLeft('hall') >= 0 || firstLeft('lounge') >= 0; },
-    go: function () { tapMeter('hall', capacity); } },
+  { id: 'st-tills', h: 'w-tills', warn: 'hud.warn.tills', left: function () { return firstLeft('hall') >= 0 || firstLeft('lounge') >= 0 || seatLimited(); },
+    go: function () { if (seatLimited()) openPlace('dining'); else tapMeter('hall', capacity); } },
   { id: 'st-shelf', h: 'w-shelf', warn: 'hud.warn.shelves', left: function () { return firstLeft('dock') >= 0 || firstLeft('lounge') >= 0; },
     go: function () { tapMeter('dock', stockCap); } }
 ];
@@ -1581,9 +1664,21 @@ function tonightOpen() {
   if (!$('boost').hidden) paintBoost();
 }
 
+// whether a diner's seats are what holds it back, and the Dining Room has seats left to add
+function seatLimited() {
+  return kind().seated && seatCap() < capacity() && avail('dining') && S.b.dining ? deptItemsLeft('dining') : false;
+}
+
+function deptItemsLeft(id) {
+  return BZ[id].items.some(function (x, j) { return x.stat === 'seat' && nextPiece(id, j) >= 0; });
+}
+
 function updateMeters() {
   var k = shown;
   var cap = capacity();
+  // in a diner the seats can be a tighter limit than the waiters
+  var bound = kind().seated && seatCap() < cap;
+  if (bound) cap = seatCap();
   var inr = inRate();
   var st = stockCap();
   var srv = served();
@@ -1592,7 +1687,7 @@ function updateMeters() {
   for (var i = 0; i < 3; i++) if (v[i] < 0.5 && (bad < 0 || v[i] < v[bad]) && METERS[i].left()) bad = i;
   set(k, 'wh', $('warn'), 'hidden', bad < 0);
   if (bad >= 0) {
-    set(k, 'wt', $('warn'), 'textContent', tl('hud.warn', { t: tl(tk(METERS[bad].warn)) }));
+    set(k, 'wt', $('warn'), 'textContent', tl('hud.warn', { t: tl(bad === 1 && bound ? 'hud.warn.seats' : tk(METERS[bad].warn)) }));
     meterHint(bad);
   }
   if ($('stats').hidden) return;
@@ -1607,7 +1702,7 @@ function updateMeters() {
   set(k, 'ml2', $('st-shelf').querySelector('.sl b'), 'textContent', tl(tk('stats.shelves')));
   set(k, 'sf2', $('st-shelf').querySelector('.fix'), 'textContent', tl(tk('stats.fix.shelf')));
   set(k, 'sps', $('stats').querySelector('h3'), 'textContent', tl(tk('stats.spent')));
-  set(k, 'tf', $('st-tills').querySelector('.fix'), 'textContent', tl(tk('stats.fix.tills')));
+  set(k, 'tf', $('st-tills').querySelector('.fix'), 'textContent', tl(tkk('stats.fix.tills')));
   meter('st-shelf', v[2], k, tl('stats.per_min', { v: more }), tl(tk(v[2] < 0.8 ? 'stats.shelf.low' : 'stats.shelf.ok')),
     tl(tk('stats.shelf.more'), { cap: more, need: perMin(srv) }));
 }
@@ -1702,10 +1797,10 @@ function openStats() {
 function drawPlace() {
   var pick = null;
   var best = 0;
-  var sm = 1 + SERV * S.pl.serv;
+  var sm = 1 + fxAdd('serv', 'd');
   var sc = placeCost('serv');
   if (sc && firstLeft('serv') >= 0) {
-    best = inRate() / sm * SERV / sc;
+    best = inRate() / sm * fxAdd('serv', 'd') / Math.max(1, S.pl.serv) / sc;
     pick = 'serv';
   }
   [['lot', PER_LOT], ['taxi', PER_TAXI]].forEach(function (p) {
