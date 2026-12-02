@@ -154,6 +154,13 @@ function kind() {
   return TY[here().t];
 }
 
+// each store type words the game in its own way: a text with a version for the type (key.diner, key.hw) is read as that
+// version in that store, the supercenter's words are the key itself
+function tk(key) {
+  var v = kind().voc;
+  return v && LANG.en[key + '.' + v] !== undefined ? key + '.' + v : key;
+}
+
 // whether the store on screen is built with this department
 function built(id) {
   return kind().di[id] !== undefined;
@@ -1553,7 +1560,9 @@ function gEarn(n, gems, x2) {
   return gl(tl('goal.earn', { amount: short(n, 1) }), gems, n, function () { return S.all; }, x2);
 }
 function gServe(n, gems, x2) {
-  return gl(tl('goal.serve', { n: n }), gems, n, function () { return S.st.srv; }, x2);
+  var g = gl(tl('goal.serve', { n: n }), gems, n, function () { return S.st.srv; }, x2);
+  g.tf = function () { return tl(tk('goal.serve'), { n: n }); };
+  return g;
 }
 function gPl(id, n, t, gems) {
   return goTo(gl(t, gems, n, function () { return S.cs[homeIndex(id)].pl[id] || 0; }), id);
@@ -1583,7 +1592,9 @@ function goals() {
     var v = Math.min(g.n, g.f());
     // a goal that was done stays done
     if (v >= g.n) S.gd[i] = 1;
-    return { i: i, t: g.t, n: g.n, v: v, done: v >= g.n || !!S.gd[i], gems: g.g, x2: g.x2, to: g.to, j: g.j };
+    // a goal about a department or place that this store type lacks belongs to the store that has it
+    var far = !!g.to && g.to !== 'sell' && homeIndex(g.to) !== S.cur;
+    return { i: i, t: g.tf ? g.tf() : g.t, n: g.n, v: v, done: v >= g.n || !!S.gd[i], gems: g.g, x2: g.x2, to: g.to, j: g.j, far: far, store: far ? S.cs[homeIndex(g.to)].t : '' };
   });
 }
 
@@ -1887,10 +1898,10 @@ function missions() {
 
 function missionText(m) {
   switch (m.k) {
-    case 'serve': return tl('goal.serve', { n: m.n });
+    case 'serve': return tl(tk('goal.serve'), { n: m.n });
     case 'earn': return tl('mission.earn', { amount: short(m.n, 1) });
     case 'gift': return tl('mission.gift', { n: m.n });
-    case 'rush': return tl(kind().staff === 'waiter' ? 'mission.rush.waiter' : 'mission.rush', { n: m.n });
+    case 'rush': return tl(tk('mission.rush'), { n: m.n });
     case 'buy': return tl('mission.buy', { n: m.n });
     case 'open': return tl('goal.open', { dept: BZ[m.id].name });
   }

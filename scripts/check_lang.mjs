@@ -105,6 +105,7 @@ const SAME_WORD = {
   'sell.extra': '*', 'shop.badge_bonus': '*', 'perk.line.max': '*',
   'sign.market': 'cs hr pl sk tr', 'sign.sale': 'de', 'sign.open': 'nl', 'sign.half_off': 'pt-BR',
   'dept.auto': 'de fr-CA fr-FR it nl pt-PT ro', 'dept.pets': 'pt-BR', 'look.rustic.name': 'ro',
+  'stats.checkouts.diner': 'da de fr-FR fr-CA sv', 'type.diner': 'da de id ms nl no sv', 'type.super': 'de', 'ach.all2.name': 'de',
   'place.lot': 'fr-FR pl', 'banner.open': 'nl', 'card.open': 'nl', 'goal.open': 'nl'
 };
 // Texts still in English in these languages, to be translated (key: language codes).
