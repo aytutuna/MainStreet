@@ -195,7 +195,7 @@ LANG['te'] = {
   'card.per_shopper.hw': 'కస్టమర్‌కు {v}',
   'card.now': 'ఇప్పుడు: {fx}',
   'card.load.tills': 'కస్టమర్లు {n}/ని · కౌంటర్లు {cap}/ని',
-  'board.restrooms': 'RESTROOMS',
+  'board.restrooms': 'టాయిలెట్లు',
   'place.bus': 'బస్ స్టాప్',
   'place.bus.next.0': 'బస్సులో వచ్చే కస్టమర్ల కోసం స్టాప్',
   'place.bus.next.1': 'బెంచీతో గాజు షెల్టర్',
