@@ -41,8 +41,8 @@ var LOUNGE = 0.96;
 // each Head Office level adds this much income and an hour of time away that still pays
 var HEAD = 0.02;
 // seconds at the till for one shopper at Checkouts level 0, each level a little faster; GAP is the walk up to it
-var LANE_T = 9;
-var SELF_T = 14;
+var LANE_T = 7;
+var SELF_T = 11;
 var PLANT_T = 3;
 var GAP = { lane: 1, self: 2, garden: 1.5 };
 var CAP = 4;
@@ -464,30 +464,28 @@ function capacity() {
   return c;
 }
 
-// the places the shoppers can wait in: a line holds CAP, a self checkout one
-function lineRoom() {
-  var n = 0;
-  TILLS.forEach(function (t) { if (placeHas('hall', t.lv - 1)) n += t.k === 'lane' ? CAP : 1; });
-  return n;
-}
+// The share of shoppers who find every line full and walk out, by how loaded the tills are (the shoppers who come against what
+// the tills take). Measured with shoppers on screen in every store type, along a buy-best game and in stores with a few
+// cashiers (scripts/check_walkouts.mjs): the shoppers do not come at random but in steps, so almost nobody leaves below about
+// half load, then it climbs, and past full load the tills take what they can and some of the rest wait out their patience
+var WALK = [[0.5, 0], [0.65, 0.015], [0.85, 0.04], [1, 0.09], [1.08, 0.14], [1.36, 0.24], [2.5, 0.55], [6, 0.73], [20, 0.88]];
 
-// the share of shoppers who find every line full and walk out, from the tills' capacity against the shoppers who come
-// (the chance a queue with room for K is full, at one server as fast as all the tills)
 function walkouts() {
   var c = capacity();
   var a = inRate();
   if (a <= 0) return 0;
   if (!(c > 0)) return 1;
   var r = a / c;
-  // a third of the room is what the shoppers measure against: they come in bunches, so lines fill before the average says so
-  var K = lineRoom() / 3;
-  // past full load the tills take what they can and some of the rest wait out the patience
-  var b = r >= 1 ? Math.max(0.9 * (1 - 1 / r), 1 / (K + 1)) : (1 - r) * Math.pow(r, K) / (1 - Math.pow(r, K + 1));
-  return Math.min(1, Math.max(0, b));
+  if (r <= WALK[0][0]) return 0;
+  for (var i = 1; i < WALK.length; i++) {
+    if (r <= WALK[i][0]) return WALK[i - 1][1] + (WALK[i][1] - WALK[i - 1][1]) * (r - WALK[i - 1][0]) / (WALK[i][0] - WALK[i - 1][0]);
+  }
+  return WALK[WALK.length - 1][1];
 }
 
+// shoppers a second the tills serve: those who come and do not walk out, never more than the tills can take
 function served() {
-  return inRate() * (1 - walkouts());
+  return Math.min(inRate() * (1 - walkouts()), capacity());
 }
 
 function gardenServed() {
