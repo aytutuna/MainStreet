@@ -166,6 +166,12 @@ LANG['mr'] = {
   'card.sales_x.seats': 'Seats x{mul}',
   'card.next_star.seats': '{n} more to ★{star} · seats x{mul}',
   'card.stars_all.seats': 'All three stars: seats here x{mul}',
+  'hud.warn.seats': 'No free seats',
+  'stats.seats': 'Seats',
+  'stats.fix.tills.seats': 'Add seats',
+  'stats.tills.low.seats': 'The seats are the limit',
+  'stats.tills.ok.seats': 'There are seats enough',
+  'stats.tills.more.seats': 'They seat {cap} a minute, customers come at {come}',
   'card.star_at.seats': 'Star {star} at level {level}: seats here x{mul}',
   'banner.star.seats': '{name}: star {n}, seats here x{mul}',
 

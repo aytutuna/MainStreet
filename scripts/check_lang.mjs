@@ -85,7 +85,7 @@ for (const code of codes) {
 if (args.includes('--all')) {
   const all = codes.map(load);
   const same = Object.keys(en).filter(k => !CHAIN.test(k) && /\p{L}{3}/u.test(JSON.stringify(en[k]).replace(/\{\w+\}/g, ''))
-    && !/^(native\.|intro\.|fx\.(shoppers_pct|lane_pct|self_pct|stock_loads|unload_pct|truck_loads|dock_door|seats)$|card\.(stock|seats)|card\.\w+\.seats$|banner\.star\.seats$|sell\.soon$|boost\.night\.|ads\.night|app\.title$|reg\.vip\.name$|cloud\.(sign_in|taken_title|taken_line|play_here)$|menu\.remind_(on|off|denied)$)/.test(k) && all.every(t => t && JSON.stringify(t[k]) === JSON.stringify(en[k])));
+    && !/^(native\.|intro\.|fx\.(shoppers_pct|lane_pct|self_pct|stock_loads|unload_pct|truck_loads|dock_door|seats)$|card\.(stock|seats)|card\.\w+\.seats$|banner\.star\.seats$|hud\.warn\.seats$|stats\.(seats|fix\.tills\.seats|tills\.\w+\.seats)$|sell\.soon$|boost\.night\.|ads\.night|app\.title$|reg\.vip\.name$|cloud\.(sign_in|taken_title|taken_line|play_here)$|menu\.remind_(on|off|denied)$)/.test(k) && all.every(t => t && JSON.stringify(t[k]) === JSON.stringify(en[k])));
   for (const k of same) console.log(`untranslated in every language: ${k}`);
   if (same.length) bad++;
 }
@@ -153,6 +153,12 @@ const PENDING = {
   'card.stars_all.seats': '*',
   'card.star_at.seats': '*',
   'banner.star.seats': '*',
+  'hud.warn.seats': '*',
+  'stats.seats': '*',
+  'stats.fix.tills.seats': '*',
+  'stats.tills.low.seats': '*',
+  'stats.tills.ok.seats': '*',
+  'stats.tills.more.seats': '*',
   'banner.flash': 'id vi',
   'banner.jackpot': 'cs da de fi hr id it ms nl no pl pt-PT ro sk sl sv tr vi',
   'banner.place_level': 'id',
