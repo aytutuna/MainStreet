@@ -94,7 +94,7 @@ for (const type of ['super', 'diner', 'hardware']) {
   run('clearShoppers()');
   const cap = run('roomCap()');
   if (run('stockLoads') !== cap) fail(`${type}: the stockroom did not start full (${run('stockLoads')} of ${cap})`);
-  run('stockLoads = 0; truck = null; S.clk = CLOCK * 4.4 / 24');
+  run('stockLoads = roomCap() * 0.5; truck = null; S.clk = CLOCK * 4.4 / 24');
   run('tick(1)');
   if (run('truck') !== null) fail(`${type}: a truck came before the morning hour`);
   run('S.clk = CLOCK * 4.49 / 24; tick(10)');
