@@ -2785,6 +2785,7 @@ function buildBar(hall) {
       hall.staff.push(f);
       f.plate = carried(f, PLATES[i % PLATES.length], 0.8);
       f.home = [home, lane ? B.aisle : B.z - 0.4];
+      f.owner = i;
       server = f;
     }
     hall.tills.push({ k: t.k, staff: lane ? 1 : 0, idx: i, x: xm, z: B.walk, till: [xm, 0.6, B.z + 0.05], cashier: server, seats: seats, hx: server.home[0] });
@@ -6461,6 +6462,14 @@ function pathAt(pts, u) {
 // The waiters and servers of the bar follow the sim's clock for the customer they serve: the waiter comes to the stool and
 // takes the order, walks to the nearest kitchen, takes the plate from the pass, brings it back and puts it down, and the
 // customer pays when the sim says so. Between customers a waiter clears the stool that was left dirty, or waits in the section
+// the customer a till is serving, if it has one at a stool, and how far on the service is
+function serving(t, i) {
+  var st = tills[i];
+  var c0 = st && st.q[0];
+  var c = c0 && c0.here && !c0.done && c0.seat && t.seats.indexOf(c0.seat) >= 0 ? c0 : null;
+  return { c: c, u: c ? Math.min(1, st.t / Math.max(0.01, svc(t.k, i))) : -1 };
+}
+
 function barStep(dt) {
   var B = PLAN.bar;
   if (!B) return;
@@ -6480,15 +6489,25 @@ function barStep(dt) {
         if (q.dirty <= 0) q.plate.visible = false;
       }
     });
-    var c0 = st && st.q[0];
-    var c = c0 && c0.here && !c0.done && c0.seat && t.seats.indexOf(c0.seat) >= 0 ? c0 : null;
-    var u = c ? Math.min(1, st.t / Math.max(0.01, svc(t.k, i))) : -1;
+    var sv = serving(t, i);
+    var c = sv.c;
+    var u = sv.u;
     t.seats.forEach(function (q) {
       if (c && q === c.seat && u >= 0.85) {
         q.plate.visible = true;
         q.dirty = 0;
       } else if (q.plate.visible && !q.dirty && !q.guest) q.plate.visible = false;
     });
+    // a pair of stools shares one server, who is moved once, by whichever of the two is being served
+    if (!lane) {
+      if (f.owner !== i) return;
+      var pt = places.hall.tills[i + 1];
+      if (!c && pt && pt.cashier === f) {
+        var p2 = serving(pt, i + 1);
+        c = p2.c;
+        u = p2.u;
+      }
+    }
     var pose = f.pose || (f.pose = { x: f.home[0], z: f.home[1] });
     var tx = f.home[0];
     var tz = f.home[1];
@@ -6619,17 +6638,18 @@ function shopperEvent(ev, c, t) {
   else if (ev === 'paid') {
     var tt = places.hall.tills[t.i];
     // the coin pops at the stool the customer paid at
-    if (p.seat) tt.till = [p.seat.x, 0.6, PLAN.bar.z + 0.05];
+    var at = p.seat ? [p.seat.x, 0.6, PLAN.bar.z + 0.05] : null;
     done(p, tt);
-    return payPop(tt);
+    return payPop(tt, at);
   }
   return null;
 }
 
 // the coin off the till, and where it is on screen if it shows
-function payPop(tt) {
-  paid(tt.till, performance.now());
-  toScreen(tt.till[0], tt.till[1] + 0.45, tt.till[2], sp);
+function payPop(tt, at) {
+  var pt = at || tt.till;
+  paid(pt, performance.now());
+  toScreen(pt[0], pt[1] + 0.45, pt[2], sp);
   if (focus.dist < 45 && sp.z < 1 && sp.x > 20 && sp.x < cw - 20 && sp.y > IT + 20 && sp.y < ch - IB) return { x: sp.x, y: sp.y };
   return null;
 }
@@ -9231,7 +9251,7 @@ function bars() {
     var c = p.cust;
     if (p.lane || p.hold) {
       var t = c && c.at;
-      if (t && c.here && t.q[0] === c) draw(o.x, 1.15, o.z, t.t / Math.max(0.01, svc(t.k)), '#f0c040');
+      if (t && c.here && t.q[0] === c) draw(o.x, 1.15, o.z, t.t / Math.max(0.01, svc(t.k, t.i)), '#f0c040');
     } else if (p.path && p.trip > 0 && c) {
       var a = p.path[p.i - 1];
       var b = p.path[p.i] || a;
@@ -9243,7 +9263,7 @@ function bars() {
   places.hall.tills.forEach(function (t, i) {
     var st = tills[i];
     if (!t.head || !st || !st.q.length || !st.q[0].here) return;
-    draw(t.head[0], 1.15, t.head[1], st.t / Math.max(0.01, svc(st.k)), '#f0c040');
+    draw(t.head[0], 1.15, t.head[1], st.t / Math.max(0.01, svc(st.k, st.i)), '#f0c040');
   });
   places.hall.tills.forEach(function (t, i) {
     if (!t.cashier || !t.staff) return;

@@ -922,6 +922,8 @@ function upStaff(r) {
     var next = sec * TRAIN.cut;
     set(qk, 'fx', q.fx, 'textContent', c ? tl('staff.fx', { n: TRAIN.sales * 100, a: numFmt(1).format(sec), b: numFmt(1).format(next) }) : tl('staff.max'));
     flag(qk, 'done', q.el, 'done', !c);
+    var hl = !!c && !!bestOpt && bestOpt.k === 'train' && bestOpt.slot === i;
+    flag(qk, 'best', q.el, 'best', hl);
     if (!c) {
       set(qk, 'up', q.up, 'innerHTML', '✓');
       set(qk, 'upd', q.up, 'disabled', true);
