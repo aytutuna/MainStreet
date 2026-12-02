@@ -3689,7 +3689,7 @@ function buildAutoBlock() {
     b.block(flat(WH.blue), gx - 0.08, gx + 0.08, sb - 0.4, sb - 0.2, 0, 1.2);
     b.block(flat(WH.band), gx - 0.1, gx + 0.1, sb - 0.42, sb - 0.18, 1.2, 1.3);
   });
-  // trailers at the docks the delivery trucks do not use, a trailer park in the west of the court, containers in the east
+  // containers along the back fence of the court
   [0xe8821a, 0x2f6fa8, 0xc8412e, 0x4a8a4a, 0xe8821a, 0x2f6fa8].forEach(function (c, i) {
     var cx = 8.5 + i * 3.2;
     b.block(flat(c), cx, cx + 3.0, ct[2] + 0.3, ct[2] + 2.0, 0.05, 0.95);
@@ -3697,7 +3697,7 @@ function buildAutoBlock() {
   });
   whBox(b, SH.road - 3.4, SH.road - 2.0, sb - 3.4, sb - 1.8, 0.9, 0xe9edf1, WH.blue);
   [[-8, sb - 4], [8, sb - 4], [20, sb - 4], [27, sb - 4]].forEach(function (p) { b.block(flat(0x4f5864), p[0] - 0.05, p[0] + 0.05, p[1] - 0.05, p[1] + 0.05, 0, 2.2); b.bulb(p[0], 2.25, p[1]); });
-  // the lumber canopy against the east wall
+  // the waste oil and battery pad, the fenced tire yard north of the wing, trailers in the east of the court and a lawn strip by the street
   var cn = W.canopy;
   autoPad(b, cn);
   var ty = W.tireYard;
@@ -3735,7 +3735,7 @@ function buildAutoBlock() {
   var eb = new Batch();
   var nb = new Batch();
   var fb = new Batch();
-  whWallZ(wb, -e, sb, f, 1.3, []);
+  whWallZ(wb, -e, sb, f, 1.3, W.westDoor ? [W.westDoor] : []);
   whWallZ(eb, e, sb, f, 1.3, W.eastDoor ? [W.eastDoor] : []);
   whWallX(nb, sb, -e, e, 2.4, PLAN.docks.map(function (d) { return [d, 2.4]; }));
   autoFront(fb, f, e, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
@@ -4003,7 +4003,6 @@ function whYard(lv, slab, text) {
   whFence(fb, x0, z0, x1, z0);
   whFence(fb, x0, z0, x0, z1);
   var cg = SH.garden.carGap;
-  if (cg) whFence(fb, x1, z0, x1, z1);
   whFence(fb, x0, z1, x1, z1, [[x0 + 2 * step, x0 + 3 * step]].concat(cg ? [cg] : []));
   if (cg) lv[1].slab(flat(ASPHALT), cg[0], cg[1], z1, SH.lot[0], 0.01, 0.02);
   lv[1].take(fb);
@@ -4146,14 +4145,14 @@ function buildService() {
   var wb = new Batch();
   whWallX(wb, z0, x0, x1, 1.0, []);
   whWallZ(wb, x0, z0, bz, 1.0, []);
-  whWallZ(wb, x1, z0, bz, 1.0, []);
   var step = (x1 - x0) / 4;
   var doors = [];
   for (var i = 0; i < 4; i++) {
     var bx = x0 + (i + 0.5) * step;
     if (i) whWallZ(wb, x0 + i * step, z0, bz - 0.6, 0.9, []);
     // the pier either side of each door and the red lintel over it
-    wb.block(flat(WH.steel), x0 + i * step - 0.12, x0 + i * step + 0.12, bz - 0.12, bz + 0.12, 0, 1.95);
+    // the pier between the third and fourth doors is left out: the service door for people stands there
+    if (i !== 3) wb.block(flat(WH.steel), x0 + i * step - 0.12, x0 + i * step + 0.12, bz - 0.12, bz + 0.12, 0, 1.95);
     wb.block(flat(WH.band), bx - step / 2, bx + step / 2, bz - 0.14, bz + 0.14, 1.7, 1.95);
     var dm = mesh('pw/SM_RollUpDoor_Closed_01', bx, bz, 0);
     dm.scale.set((step - 0.5) / 1.31, 1.35, 1);
@@ -4203,12 +4202,26 @@ function svcRoute(i) {
   var B = SH.bay;
   var R = SH.garden.rect;
   var lx = B.x[i];
-  var rz = R[3] - 2.4;
+  var rz = R[3] - 3.2;
   var ex = B.entry;
   return {
     inn: [{ x: STREET, z: LANE_W }, { x: ex + 0.6, z: LANE_W }, { x: ex, z: SH.curb }, { x: ex, z: R[3] + 0.8 }, { x: ex, z: rz }, { x: lx, z: rz }, { x: lx, z: B.door + 0.7 }, { x: lx, z: B.lift, stop: 11 }],
     out: [{ x: lx, z: rz, rev: true }, { x: ex, z: rz }, { x: ex, z: R[3] + 0.8 }, { x: ex, z: SH.curb }, { x: ex + 0.6, z: LANE_W }, { x: -STREET, z: LANE_W }]
   };
+}
+
+// the cars of the service bays go when the store leaves the screen
+function bayClear(w) {
+  if (!w) return;
+  w.cars.forEach(function (c) { if (c.o.parent) c.o.parent.remove(c.o); });
+  w.cars = [];
+  w.doors.forEach(function (d) {
+    d.car = null;
+    d.o = 0;
+    d.g.scale.y = 1.35;
+    d.g.position.y = 0;
+  });
+  w.techs.forEach(function (f) { f.obj.visible = false; });
 }
 
 function svcBusy(x, z, r) {
@@ -4225,12 +4238,19 @@ function svcStep(dt) {
     var free = [];
     for (var i = 0; i < 4; i++) if (lv >= SVC_LEVEL[i] && !bayWork.doors[i].car) free.push(i);
     var corridor = bayWork.cars.some(function (c) { return c.o.position.x < B.entry + 3 && c.o.position.z > B.door - 8 || c.o.position.z > 9; });
-    if (free.length && !corridor && !calm()) {
+    if (free.length && (calm() || !corridor)) {
       var bi = free[Math.floor(Math.random() * free.length)];
       var route = svcRoute(bi);
       var o = vehicle(SVC_CARS[Math.floor(Math.random() * SVC_CARS.length)]);
       o.position.set(route.inn[0].x, 0, route.inn[0].z);
       var car = { o: o, pts: route.inn, out: route.out, i: 1, bay: bi, wait: 0, speed: 0, phase: 0 };
+      if (calm()) {
+        o.position.set(B.x[bi], 0, B.lift);
+        o.rotation.y = Math.PI;
+        car.cut = true;
+        car.phase = 1;
+        car.wait = 11;
+      }
       bayWork.doors[bi].car = car;
       bayWork.cars.push(car);
     }
@@ -4270,7 +4290,8 @@ function svcMove(c, dt) {
   var o = c.o;
   if (c.wait > 0) {
     c.wait -= dt;
-    if (c.wait <= 0) {
+    if (c.wait <= 0 && c.cut) c.done = true;
+    else if (c.wait <= 0) {
       c.pts = c.out;
       c.i = 0;
       c.phase = 2;
@@ -6102,7 +6123,8 @@ function trafficStep(dt) {
   // the truck is the sim's: it sets out so as to dock as the sim's arrives, and stays while the sim unloads
   if (truck && !cars.some(function (c) { return c.kind === 'truck'; }) && truck.eta <= (truckDrive || 55)) {
     // down the service road to the yard, then backing into a dock
-    var dx = PLAN.docks[2 + (docked++ & 1)];
+    // the warehouse backs trucks into its third and fourth docks; a store with fewer docks takes them in turn
+    var dx = PLAN.docks.length > 3 ? PLAN.docks[2 + (docked++ & 1)] : PLAN.docks[docked++ % PLAN.docks.length];
     var dz = SH.sb - 1.95;
     var tx = SH.truckX === undefined ? SH.road : SH.truckX;
     var vr = SH.vanRoad;
@@ -6189,6 +6211,19 @@ function blocked(c) {
   var d = Math.hypot(dx, dz) || 1;
   var fx = dx / d;
   var fz = dz / d;
+  // a service car on the shared drive has the way: lot cars hold back for it
+  if (bayWork) {
+    for (var q = 0; q < bayWork.cars.length; q++) {
+      var sp = bayWork.cars[q].o.position;
+      var sx = sp.x - o.x;
+      var sz = sp.z - o.z;
+      var sa = sx * fx + sz * fz;
+      if (sa > 0.2 && sa < 2.2 && Math.abs(sx * fz - sz * fx) < 0.9) {
+        c.by = null;
+        return true;
+      }
+    }
+  }
   // near a corner the way past it counts as well
   var q2 = PLAN.drive && c.path[c.i + 1];
   var next = q2 && d < 1.2;
@@ -7403,7 +7438,7 @@ function gardenRoute(c) {
   var sd = Math.random() < 0.5 ? -1 : 1;
   // the patio and the yard have their gate in the middle of the fence gap, the garden center's is off to one side
   var gx = PLAN.patio || PLAN.yard ? SH.garden.rect[0] + (SH.garden.rect[1] - SH.garden.rect[0]) / 2 : SH.garden.gate;
-  var rows = [0.86, 2.26, 3.66].map(function (o) { return SH.garden.rect[3] - o; }).slice(0, Math.min(3, S.pl.garden));
+  var rows = (PLAN.svc ? [0.7, 1.3, 1.9] : [0.86, 2.26, 3.66]).map(function (o) { return SH.garden.rect[3] - o; }).slice(0, Math.min(3, S.pl.garden));
   var z = rows[Math.floor(Math.random() * rows.length)];
   var west = Math.random() < 0.5;
   var ex = sd * (16 + Math.random() * 4) - 2;
@@ -9231,6 +9266,7 @@ function useType() {
   }
   loadOthers();
   if (ctx) {
+    bayClear(bayWork);
     bays.forEach(function (b) {
       b.car = null;
       b.gap = 0;
