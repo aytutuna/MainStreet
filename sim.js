@@ -551,6 +551,8 @@ var SEAT_STAR = 1.25;
 var EAT_T = 24;
 // seats' worth of guests that wait for a seat at the front instead of being turned away at once
 var SEAT_WAIT = 0;
+// a guest also sits in the line for the guests ahead, which takes about this many times what a till needs
+var SEAT_Q = 1.3;
 var eating = [];
 
 // the seats of the store on screen, or Infinity for a store where nobody sits
@@ -582,7 +584,7 @@ function seatBlock(a) {
   var c = capacity();
   var open = 0;
   TILLS.forEach(function (t) { if (placeHas('hall', t.lv - 1)) open++; });
-  return loadLoss(a * (open / c + EAT_T) / (m + SEAT_WAIT));
+  return loadLoss(a * (SEAT_Q * open / c + EAT_T) / (m + SEAT_WAIT));
 }
 
 // guests a second the seats can take, when each keeps a seat for the time a till takes plus EAT_T
@@ -591,7 +593,7 @@ function seatCap() {
   if (m === Infinity) return Infinity;
   var open = 0;
   TILLS.forEach(function (t) { if (placeHas('hall', t.lv - 1)) open++; });
-  return m / (open / capacity() + EAT_T);
+  return m / (SEAT_Q * open / capacity() + EAT_T);
 }
 
 // shoppers a second the tills serve: those who come and do not walk out, never more than the tills can take, and in a diner
