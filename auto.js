@@ -541,6 +541,7 @@ var stockRacks = [];
 [-26.4].forEach(function (rz, i) {
   for (var sx = -6.6; sx < 7; sx += 1.85) if ([-4, 0, 4].every(function (a) { return Math.abs(sx - a) > (a ? 2.4 : 1.3); })) stockRacks.push({ m: 'pw/SM_Shelving_HD_Loaded_01', x: sx, z: rz, r: i ? Math.PI : 0, k: 2 });
 });
+stockRacks.push({ m: 'pw/SM_Shelving_HD_Loaded_01', x: 6.6, z: -26.4, r: 0, k: 2 });
 DECOR.stock = stockRacks.concat([
   { m: 'car/tractor-shovel', x: 0.0, z: -22.5, r: 0, k: 1 },
   pw('Pallet_01', -1.7, -23.6, 's', { spots: 0 }), pw('Tire_Stack_01', -1.9, -23.6, 's', { spots: 0, n: 2 }),
@@ -584,7 +585,7 @@ Object.assign(SHELL_AUTO, {
     // the hall's walls, the entrance tower, the wing's walls and fence (its gate on the lot, the service door in the front wall) and
     // the hall's west door onto the apron
     walls: [[-15.6, -14.4, -21.5, -3.5], [14.4, 15.6, -21.5, -3.5], [-13.9, -12.5, -4.9, -3.8], [-27.4, -15.0, -14.6, -14.2], [-27.4, -27.0, -14.6, -3.0],
-      [-27.4, -15.0, -9.8, -9.2], [-27.4, -15.0, -3.4, -3.0]],
+      [-27.4, -15.0, -9.8, -9.2], [-27.4, -15.0, -3.4, -3.0], [-24.3, -24.1, -14.4, -11.0], [-21.3, -21.1, -14.4, -11.0], [-18.3, -18.1, -14.4, -11.0]],
     back: [-15.6, 15.6, 99], front: [-15.4, 15.4, 15.4],
     gaps: [[14.2, 15.8, -6.7, -5.5], [-15.8, -14.2, -6.7, -5.3], [-18.7, -17.7, -9.9, -9.1], [-22.0, -20.4, -3.5, -2.9]]
   },
@@ -625,7 +626,7 @@ export var AUTO = Object.assign({}, HARDWARE, {
   shell: SHELL_AUTO,
   home: { x: -6, z: -11, w: 42 },
   hall: [-15, 15, -21, -4], stock: [-15, 15, -27, -21], doors: DOORS, docks: DOCKS,
-  idle: [-7.4, -6.2, -2.4, -1.2, 1.2, 2.4, 6.2, 7.4].map(function (x) { return [x, -22.6]; }),
+  idle: [-7.4, -6.2, -2.4, -1.2, 1.2, 9.0, 6.2, 7.4].map(function (x) { return [x, -22.6]; }),
   areas: AREAS,
   cards: cards(),
   order: Object.keys(AREAS),
