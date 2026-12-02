@@ -18,7 +18,6 @@ const code = [
   /function nextBanner[\s\S]*?\r?\n\}\r?\n/,
   /function veilUp[\s\S]*?\r?\n\}\r?\n/,
   /function covered[\s\S]*?\r?\n\}\r?\n/,
-  /function tk\([\s\S]*?\r?\n\}\r?\n/,
   /var INTRO = \{[\s\S]*?\r?\n\};/,
   /var introQ = \[\];/,
   /function introLive[\s\S]*?\r?\n\}\r?\n/,
@@ -27,7 +26,7 @@ const code = [
   /function want[\s\S]*?\r?\n\}\r?\n/,
   /function pumpIntro[\s\S]*?\r?\n\}\r?\n/,
   /function paintNight[\s\S]*?\r?\n\}\r?\n/
-].map(grab).join('\n') + '\nvar WAITER_TEXT = {}; function kind() { return {}; }\n';
+].map(grab).join('\n') + '\nfunction tk(k) { return k; }\n';
 
 // timers on a clock of our own
 let t = 0;

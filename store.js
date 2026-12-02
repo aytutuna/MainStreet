@@ -6813,7 +6813,7 @@ function giveUp(p) {
   p.hold = false;
   p.lane = null;
   p.i = 1;
-  say(p, tl(PLAN.bar ? 'tag.no_seat' : 'tag.lines_too_long'));
+  say(p, tl(PLAN.bar ? 'tag.no_seat' : tk('tag.lines_too_long')));
   if (p.cust.garden) {
     p.plant.visible = false;
     p.path = [{ x: o.x, z: o.z }].concat(p.after(0));
@@ -8169,7 +8169,7 @@ function bstate(id) {
     var out = id === 'hall' ? linesFull() : id === 'dock' && shelvesOut();
     if (PLAN.wing[id]) busy = S.pl[id] / p.cost.length;
     return { name: p.name, lv: S.pl[id], own: S.pl[id] > 0 || !!p.open, price: placeCost(id), avail: has(p.after), frac: busy, alert: out,
-      said: tl(id === 'dock' ? 'tag.shelves_empty' : PLAN.bar ? 'tag.lines_full.waiter' : 'tag.lines_full') };
+      said: tl(tk(id === 'dock' ? 'tag.shelves_empty' : 'tag.lines_full')) };
   }
   var e = S.b[id];
   var l = e ? e.l : 0;

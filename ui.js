@@ -800,8 +800,8 @@ function room(id) {
 
 // what a level of each room of the east wing does, and what the room does in all
 var ROOMFX = {
-  serv: function (n) { return tl('fx.shoppers_min', { v: perMin(inRate() / (1 + SERV * S.pl.serv) * SERV * (n || 1)) }); },
-  rest: function (n) { return tl('fx.rest', { n: Math.round(REST * 100 * (n || 1)) }); },
+  serv: function (n) { return tl(tk('fx.shoppers_min'), { v: perMin(inRate() / (1 + SERV * S.pl.serv) * SERV * (n || 1)) }); },
+  rest: function (n) { return tl(tk('fx.rest'), { n: Math.round(REST * 100 * (n || 1)) }); },
   lounge: function (n) { return tl(tk('fx.lounge'), { n: Math.round((1 - Math.pow(LOUNGE, n || 1)) * 100) }); },
   head: function (n) { return tl('fx.head', { n: Math.round(HEAD * 100 * (n || 1)), h: n || 1 }); }
 };
@@ -819,10 +819,10 @@ function effect(id, x, j) {
   // past the shoppers who come there is nothing more for tills or stockers to do
   var want = id === 'hall' ? inRate() : served();
   var up = Math.min(want, id === 'hall' ? now[1] : now[2]) - Math.min(want, id === 'hall' ? was[1] : was[2]);
-  if (id === 'hall' && up > 0) return tl('fx.shoppers_min', { v: perMin(up) });
+  if (id === 'hall' && up > 0) return tl(tk('fx.shoppers_min'), { v: perMin(up) });
   if (id === 'dock' && up > 0) return tl('fx.restocked_min', { v: perMin(up) });
   if (id === 'dock' && now[2] > was[2]) return tl('fx.restocked_min', { v: perMin(now[2] - was[2]) });
-  if (now[0] > was[0]) return tl('fx.shoppers_min', { v: perMin(now[0] - was[0]) });
+  if (now[0] > was[0]) return tl(tk('fx.shoppers_min'), { v: perMin(now[0] - was[0]) });
   var g = gains[id + ':' + j];
   if (g > 0.005) return tl('fx.money_s', { v: money(g) });
   return id === 'hall' ? tl('fx.sales_pct', { n: HALL_BOOST * 100 }) : '';
@@ -830,10 +830,10 @@ function effect(id, x, j) {
 
 // what a department item's level changes for each shopper or stocker
 function stat(id, x) {
-  if (x.stat === 'sell') return tl('fx.per_shopper', { v: money(perSell(id) * bmul()) });
+  if (x.stat === 'sell') return tl(tk('fx.per_shopper'), { v: money(perSell(id) * bmul()) });
   if (x.stat === 'draw') {
     var n = DRAW * 60 * (1 + SERV * S.pl.serv);
-    return tl('fx.shoppers_min', { v: numFmt(n < 1 ? 2 : 1).format(n) });
+    return tl(tk('fx.shoppers_min'), { v: numFmt(n < 1 ? 2 : 1).format(n) });
   }
   return tl('fx.stocking', { n: Math.round((1 - STAFF) * 100) });
 }
@@ -993,11 +993,11 @@ function loadBar(r, box, id) {
   var n = hall ? inRate() : served();
   var cap = hall ? capacity() : stockCap();
   r.fill.style.width = Math.min(100, n / cap * 100) + '%';
-  set(k, 'bt', r.bt, 'textContent', tl(hall ? tk('card.load.tills') : 'card.load.restock', { n: perMin(n), cap: perMin(cap) }));
+  set(k, 'bt', r.bt, 'textContent', tl(tk(hall ? 'card.load.tills' : 'card.load.restock'), { n: perMin(n), cap: perMin(cap) }));
   flag(k, 'rd', box, 'rd', hall && linesFull() || !hall && shelvesOut());
   var lim = cap < n;
   flag(k, 'lim', box, 'lim', lim);
-  return lim ? tl(hall ? tk('card.fix.lanes') : 'card.fix.stockers') : '';
+  return lim ? tl(tk(hall ? 'card.fix.lanes' : 'card.fix.stockers')) : '';
 }
 
 // the piece an item adds next, or -1 when it is done
@@ -1128,7 +1128,7 @@ function upRow(r) {
   flag(k, 'poor', r.up, 'poor', false);
   flag(k, 'uphl', r.up, 'hl', hl);
   r.fill.style.width = (n >= STAR_AT.length ? 100 : (e.l - from) / (STAR_AT[n] - from) * 100) + '%';
-  set(k, 'bt', r.bt, 'textContent', tl('card.per_shopper', { v: money(spendAt(id) * bmul()) }));
+  set(k, 'bt', r.bt, 'textContent', tl(tk('card.per_shopper'), { v: money(spendAt(id) * bmul()) }));
 }
 
 function buildList() {
@@ -1428,7 +1428,7 @@ function updateHud() {
   var r = $('rush');
   set(shown, 'rh', r, 'hidden', !rush);
   if (rush) {
-    set(shown, 'rt', r.firstChild, 'textContent', tl(rush.kind === 'bus' ? 'hud.rush.bus' : 'hud.rush.flash'));
+    set(shown, 'rt', r.firstChild, 'textContent', tl(tk(rush.kind === 'bus' ? 'hud.rush.bus' : 'hud.rush.flash')));
     set(shown, 'rw', r.querySelector('u').style, 'width', Math.round(rush.left / rush.len * 100) + '%');
   }
   duckMusic();
@@ -1440,13 +1440,6 @@ function drawLeft() {
     return has(z.id) && z.items.some(function (x, j) { return x.stat === 'draw' && nextPiece(z.id, j) >= 0; });
   });
   return open || firstLeft('serv') >= 0 || firstLeft('lot') >= 0 || firstLeft('taxi') >= 0;
-}
-
-// the diner's service is waiters at a bar, not checkouts: these texts have a waiter version
-var WAITER_TEXT = { 'fx.lounge': 1, 'intro.rush': 1, 'banner.bus.line': 1, 'banner.flash.line': 1, 'card.walkouts': 1, 'card.load.tills': 1, 'card.fix.lanes': 1, 'hud.warn.tills': 1, 'stats.checkouts': 1, 'stats.fix.tills': 1, 'stats.tills.low': 1, 'stats.tills.ok': 1, 'stats.tills.more': 1, 'stats.in.low': 1, 'stats.in.ok': 1 };
-
-function tk(key) {
-  return kind().staff === 'waiter' && WAITER_TEXT[key] ? key + '.waiter' : key;
 }
 
 // the three meters live in the Stats sheet; the main screen only warns when one is red
@@ -1559,7 +1552,7 @@ function pumpIntro() {
   var id = introQ.shift();
   var d = INTRO[id];
   S.intro[id] = 1;
-  $('intro-h').textContent = tl(d[0]);
+  $('intro-h').textContent = tl(tk(d[0]));
   $('intro-txt').textContent = tl(tk(d[1]), d[2] ? d[2]() : undefined);
   $('intro-night').hidden = id !== 'night';
   paintNight();
@@ -1610,9 +1603,13 @@ function updateMeters() {
   meter('st-tills', v[1], k, tl('stats.per_min', { v: perMin(cap) }), tl(tk(v[1] < 0.8 ? 'stats.tills.low' : 'stats.tills.ok')),
     tl(tk('stats.tills.more'), { cap: perMin(cap), come: perMin(inr) }));
   set(k, 'tn', $('st-tills').querySelector('.sl b'), 'textContent', tl(tk('stats.checkouts')));
+  set(k, 'ml0', $('st-in').querySelector('.sl b'), 'textContent', tl(tk('stats.shoppers')));
+  set(k, 'ml2', $('st-shelf').querySelector('.sl b'), 'textContent', tl(tk('stats.shelves')));
+  set(k, 'sf2', $('st-shelf').querySelector('.fix'), 'textContent', tl(tk('stats.fix.shelf')));
+  set(k, 'sps', $('stats').querySelector('h3'), 'textContent', tl(tk('stats.spent')));
   set(k, 'tf', $('st-tills').querySelector('.fix'), 'textContent', tl(tk('stats.fix.tills')));
-  meter('st-shelf', v[2], k, tl('stats.per_min', { v: more }), tl(v[2] < 0.8 ? 'stats.shelf.low' : 'stats.shelf.ok'),
-    tl('stats.shelf.more', { cap: more, need: perMin(srv) }));
+  meter('st-shelf', v[2], k, tl('stats.per_min', { v: more }), tl(tk(v[2] < 0.8 ? 'stats.shelf.low' : 'stats.shelf.ok')),
+    tl(tk('stats.shelf.more'), { cap: more, need: perMin(srv) }));
 }
 
 // the figures of the Stats sheet, in the order they show
@@ -1645,7 +1642,7 @@ function playTime(s) {
 }
 
 function buildStats() {
-  $('st-grid').innerHTML = STATS.map(function (x) { return '<div><span>' + tl(x[0]) + '</span><b></b></div>'; }).join('');
+  $('st-grid').innerHTML = STATS.map(function (x) { return '<div><span>' + tl(tk(x[0])) + '</span><b></b></div>'; }).join('');
   BIZ.forEach(function (b) {
     var el = document.createElement('div');
     el.innerHTML = '<span></span><em></em><i class="bar"><u></u></i>';
@@ -1665,7 +1662,11 @@ function buildStats() {
 function paintStats() {
   var k = shown;
   var vals = $('st-grid').querySelectorAll('b');
-  STATS.forEach(function (x, i) { set(k, 'sg' + i, vals[i], 'textContent', x[1]()); });
+  var names = $('st-grid').querySelectorAll('span');
+  STATS.forEach(function (x, i) {
+    set(k, 'sn' + i, names[i], 'textContent', tl(tk(x[0])));
+    set(k, 'sg' + i, vals[i], 'textContent', x[1]());
+  });
   var open = BIZ.filter(function (b) { return spendAt(b.id) > 0; });
   var spend = {};
   open.forEach(function (b) { spend[b.id] = spendAt(b.id) * bmul(); });
@@ -1835,7 +1836,8 @@ function pickGoal(gs) {
   var at = 0;
   var best = -1;
   gs.forEach(function (g, i) {
-    var s = g.done ? 2 : g.v / g.n;
+    // a goal of the store on screen comes before one of another store
+    var s = g.done ? 3 : g.v / g.n + (g.far ? 0 : 1);
     if (s > best) {
       best = s;
       at = i;
@@ -1859,7 +1861,7 @@ function updateGoals() {
     flag(c.k, 'dr', d, 'rdy', g && g.done);
     if (!g) return;
     c.el.dataset.i = g.i;
-    set(c.k, 't', c.t, 'textContent', g.t);
+    set(c.k, 't', c.t, 'textContent', g.far ? tl('goal.at', { store: tl('type.' + g.store), goal: g.t }) : g.t);
     flag(c.k, 'd', c.el, 'done', g.done);
     c.bar.style.width = (g.v / g.n * 100) + '%';
     set(c.k, 'g', c.tag, 'textContent', g.done ? tl('goal.claim', { n: g.gems }) : plus(g.gems));
@@ -2237,7 +2239,7 @@ function regProg(r) {
 // the regulars met, with a portrait and the feat for each one still to come
 function paintRegs() {
   var n = regOwned();
-  $('regs-txt').textContent = tl('regs.intro', { a: n, b: REGS.length, pct: Math.round((regMul() - 1) * 100), each: Math.round(REGC.sales * 100), set: Math.round(REGC.set * 100) });
+  $('regs-txt').textContent = tl(tk('regs.intro'), { a: n, b: REGS.length, pct: Math.round((regMul() - 1) * 100), each: Math.round(REGC.sales * 100), set: Math.round(REGC.set * 100) });
   $('reg-list').innerHTML = REGS.map(function (r, i) {
     var met = S.rg.o[r.id];
     return '<div class="offer reg' + (met ? '' : ' lock') + '"><img src="' + View.regIcon(i) + '" alt=""><div><b>' + (met ? r.name : tl('regs.unknown')) + '</b>' +
@@ -2785,7 +2787,7 @@ function onPerkEvent(ev, o) {
   else if (ev === 'rush') {
     View.rush(o.kind);
     want('rush');
-    banner('<b>' + tl(o.kind === 'bus' ? 'banner.bus' : 'banner.flash') + '</b><small>' + tl(tk(o.kind === 'bus' ? 'banner.bus.line' : 'banner.flash.line')) + '</small>', 0, false, false, { live: function () { return !!rush; } });
+    banner('<b>' + tl(tk(o.kind === 'bus' ? 'banner.bus' : 'banner.flash')) + '</b><small>' + tl(tk(o.kind === 'bus' ? 'banner.bus.line' : 'banner.flash.line')) + '</small>', 0, false, false, { live: function () { return !!rush; } });
     sfx(buf.rush ? 'rush' : 'done');
     buzz('medium');
   } else if (ev === 'rushend') {
@@ -2794,10 +2796,10 @@ function onPerkEvent(ev, o) {
     sfx('done');
   } else if (ev === 'close') {
     want('night');
-    banner('<b>' + tl('banner.close') + '</b><small>' + tl('banner.close.line', { t: fmtClock(SHUT[1] * 60) }) + '</small>', 0);
+    banner('<b>' + tl('banner.close') + '</b><small>' + tl(tk('banner.close.line'), { t: fmtClock(SHUT[1] * 60) }) + '</small>', 0);
     sfx('done');
   } else if (ev === 'open') {
-    banner('<b>' + tl('banner.open') + '</b><small>' + tl('banner.open.line') + '</small>', 0);
+    banner('<b>' + tl('banner.open') + '</b><small>' + tl(tk('banner.open.line')) + '</small>', 0);
     sfx('done');
   } else {
     View.giftOff();
@@ -2811,7 +2813,7 @@ function tapReg(h) {
   if (!v) return;
   ring(h.x, h.y);
   var vip = h.c.reg === 'vip';
-  popAt(vip ? tl('hud.vip_tip') : RG[h.c.reg].name, h.x, h.y - 46, 'small');
+  popAt(vip ? tl(tk('hud.vip_tip')) : RG[h.c.reg].name, h.x, h.y - 46, 'small');
   popAt(plus(money(v)), h.x, h.y - 20, 'big');
   flyCoins(h.x, h.y, vip ? 14 : 5);
   if (h.c.gems) flyGems(h.x, h.y, h.c.gems);
