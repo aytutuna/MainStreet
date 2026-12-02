@@ -5,6 +5,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { PLAN as SUPER, PW, NATURE, HOMES } from './plan.js';
 import { DINER } from './diner.js';
 import { HARDWARE } from './hardware.js';
+import { AUTO } from './auto.js';
 import * as LAND from './land.js';
 import { buildWalls } from './walls.js';
 import { buildDinerWalls } from './dinerwalls.js';
@@ -23,7 +24,7 @@ var STREET = 75;
 // the type on screen: its plan, and the shell round its interior
 var PLAN = SUPER;
 var SH = SUPER.shell;
-var PLANS = { super: SUPER, diner: DINER, hardware: HARDWARE };
+var PLANS = { super: SUPER, diner: DINER, hardware: HARDWARE, auto: AUTO };
 // the kits are drawn at different sizes; these bring them to the shop kit's people
 var SCALE = { car: 0.47, roads: 3, nature: 1.4, furn: 0.9, food: 0.5, sub: 3.2, toy: 1.1, forest: 0.9, golf: 0.45, pets: 0.08, tool: 0.03, pw: PW, pizza: 0.5 };
 
@@ -1906,7 +1907,7 @@ var DEPT = { produce: '#3f9e47', bakery: '#d98a3d', dairy: '#4a8fd6', meat: '#c8
   snacks: '#e0592f', toys: '#e04a8e', tech: '#5d6ad6', kitchen: '#d9a21f', clothes: '#a05cc4', home: '#7a9a5a', office: '#3a7a9a',
   pets: '#e8855a', sports: '#2f9e8a', tools: '#d96a20', auto: '#5c6270', seasonal: '#c43a4a', grill: '#c8453d', fry: '#e08a1e', soda: '#3f9ed8',
   pizza: '#d6402f', coffee: '#8a5a3c', salad: '#4f9a40', takeout: '#d9a21f', dining: '#a8453f', hand: '#d98a1f', paint: '#2f9e9a', oil: '#8a9a2a', batt: '#c8453d', lawn: '#4f9a40',
-  power: '#6a5acd', tires: '#4a4f5a', storage: '#b0703c', plumb: '#b8602a', elec: '#d9b92e', kbath: '#3a9fa0' };
+  power: '#6a5acd', tires: '#4a4f5a', storage: '#b0703c', plumb: '#b8602a', elec: '#d9b92e', kbath: '#3a9fa0', care: '#2f8fc8', parts: '#c8372d', acc: '#e0873a', gear: '#6a7080', bays: '#3a4a6a' };
 var signIcons = {};
 
 function star(g, x, y, r) {
@@ -3422,6 +3423,9 @@ function buildBox() {
 // wall, loading docks and a fenced truck court behind, and a low front with the name on its kerb. Everything is laid out from the
 // shell's numbers; the lot, the docks, the yards and the signs take nothing from the supercenter
 var WH = { base: 0x8e939c, steel: 0xaab5c3, band: 0xe8821a, cap: 0x5d6672, blue: 0x2f56a8, rib: 0x8d99a9, deck: 0xcfc9bd };
+// the parts depot is a white block with a red band
+var WH_HW = Object.assign({}, WH);
+var WH_AUTO = { base: 0x8e939c, steel: 0xe6e8ec, band: 0xc8372d, cap: 0x6a6f78, blue: 0xc8372d, rib: 0xc3c8d0, deck: 0xcfcdc8 };
 
 function whCuts(a, c, gaps) {
   var cuts = [a];
@@ -3530,6 +3534,7 @@ function buildWarehouse() {
   var sb = SH.sb;
   var W = SH.warehouse;
   var ct = W.court;
+  Object.assign(WH, W.auto ? WH_AUTO : WH_HW);
   var b = new Batch();
   // paving: the whole site is concrete behind the lot, with asphalt for the court, the drives and the service road
   b.slab(flat(WH.deck), -31, 31, sb - 0.3, f, 0.002, 0.012);
@@ -3576,7 +3581,8 @@ function buildWarehouse() {
   whFence(b, SH.garden.rect[0], sb - 0.3, SH.garden.rect[0], SH.garden.rect[2]);
   // the lumber canopy against the east wall
   var cn = W.canopy;
-  whCanopy(b, cn[0], cn[1], cn[2], cn[3], 1.7);
+  if (W.auto) autoPad(b, cn);
+  else whCanopy(b, cn[0], cn[1], cn[2], cn[3], 1.7);
   // the windbreak behind the court: pines in a regular row, and the neighbours' sheds at either side
   var pines = ['flora/mk-pine-1-lo*0.4', 'flora/mk-pine-2-lo*0.4', 'flora/mk-pine-3-lo*0.4'];
   var tb = new Batch();
@@ -3605,7 +3611,8 @@ function buildWarehouse() {
   whWallZ(wb, -e, sb, f, 1.3, [W.westDoor]);
   whWallZ(eb, e, sb, f, 1.3, W.eastDoor ? [W.eastDoor] : []);
   whWallX(nb, sb, -e, e, 2.4, PLAN.docks.map(function (d) { return [d, 2.4]; }));
-  whWallX(fb, f, -e, e, 1.7, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
+  if (W.auto) autoFront(fb, f, e, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
+  else whWallX(fb, f, -e, e, 1.7, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
   [[-e, f], [e, f]].forEach(function (c) { fb.block(flat(WH.cap), c[0] - 0.2, c[0] + 0.2, c[1] - 0.2, c[1] + 0.2, 0, 1.9); });
   [[-e, sb], [e, sb]].forEach(function (c) { nb.block(flat(WH.cap), c[0] - 0.2, c[0] + 0.2, c[1] - 0.2, c[1] + 0.2, 0, 2.6); });
   PLAN.docks.forEach(function (d) {
@@ -3670,12 +3677,12 @@ function whName() {
   var tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   var x = c.getContext('2d');
-  x.fillStyle = '#2f56a8';
+  x.fillStyle = SH.warehouse.auto ? '#c8372d' : '#2f56a8';
   x.fillRect(0, 0, 1024, 80);
   dir(x);
   x.textAlign = 'center';
   x.textBaseline = 'middle';
-  var word = tl('sign.hardware_big');
+  var word = tl(SH.warehouse.auto ? 'sign.a_auto_big' : 'sign.hardware_big');
   x.fillStyle = '#fff';
   fitFont(x, [word], 960, 62);
   x.fillText(word, 512, 42, 960);
@@ -3727,23 +3734,26 @@ function whLot() {
   var mid = (z0 + z1) / 2;
   var rows = SH.warehouse.bays;
   var wk = SH.walks[0];
-  lv[0].slab(flat(GRAVEL), X0, X1, z0, z1, 0.006, 0.02);
-  for (var fx = X0 + 0.6; fx < X1; fx += 1.15) {
+  var au = SH.warehouse.auto;
+  lv[0].slab(flat(au ? ASPHALT : GRAVEL), X0, X1, z0, z1, 0.006, 0.02);
+  for (var fx = X0 + 0.6; au ? false : fx < X1; fx += 1.15) {
     if (Math.abs(fx - wk) < 1.6) continue;
     lv[0].add('roads/construction-fence', fx, z0 + 0.25, Math.PI / 2);
     lv[0].add('roads/construction-fence', fx, z1 - 0.25, Math.PI / 2);
   }
-  for (var fz = z0 + 0.85; fz < z1 - 0.4; fz += 1.15) {
+  for (var fz = z0 + 0.85; au ? false : fz < z1 - 0.4; fz += 1.15) {
     lv[0].add('roads/construction-fence', X0 + 0.2, fz, 0);
     lv[0].add('roads/construction-fence', X1 - 0.2, fz, 0);
   }
-  lv[0].add('car/tractor-shovel', -3.5, mid - 0.8, 1.2);
-  lv[0].add('car/truck-flat', 3.2, mid - 0.5, -Math.PI / 2);
-  lv[0].add('car/box', 3.0, mid - 0.5, 0.1, 0.3);
-  lv[0].add('car/box', 3.5, mid - 0.5, -0.2, 0.3);
-  lv[0].add('roads/construction-light', -5.9, z0 + 0.3, 0);
-  lv[0].add('roads/construction-light', 5.9, z1 - 0.3, 0);
-  [[-6.6, z0 + 1.2], [-13.2, z1 - 1.1], [6.8, z1 - 1.0], [-7.4, mid + 0.5], [14.4, mid]].forEach(function (c) { lv[0].add('roads/construction-cone', c[0], c[1], 0); });
+  if (!au) {
+    lv[0].add('car/tractor-shovel', -3.5, mid - 0.8, 1.2);
+    lv[0].add('car/truck-flat', 3.2, mid - 0.5, -Math.PI / 2);
+    lv[0].add('car/box', 3.0, mid - 0.5, 0.1, 0.3);
+    lv[0].add('car/box', 3.5, mid - 0.5, -0.2, 0.3);
+    lv[0].add('roads/construction-light', -5.9, z0 + 0.3, 0);
+    lv[0].add('roads/construction-light', 5.9, z1 - 0.3, 0);
+    [[-6.6, z0 + 1.2], [-13.2, z1 - 1.1], [6.8, z1 - 1.0], [-7.4, mid + 0.5], [14.4, mid]].forEach(function (c) { lv[0].add('roads/construction-cone', c[0], c[1], 0); });
+  }
   var isle = rows[1][1];
   for (var l = 1; l <= 4; l++) {
     lv[l].slab(flat(ASPHALT), X0, X1, z0, z1, 0.008, 0.02);
@@ -3934,6 +3944,112 @@ function buildNursery() {
   lamp(lv[4], 'roads/light-square', x1 - 0.2, z0 + 0.3, Math.PI);
   var pl = finishYard(lv);
   pl.items[2].g.add(panes);
+}
+
+// The parts depot's front: a low white sill and a red band with the glass storefront above it, posts at the doors, and the
+// red entrance tower with its name on the west side of the doors
+function autoFront(b, z, e, gaps) {
+  whCuts(-e, e, gaps).forEach(function (s) {
+    b.block(flat(WH.base), s[0] - 0.03, s[1] + 0.03, z - 0.15, z + 0.15, 0, 0.3);
+    b.block(flat(WH.steel), s[0], s[1], z - 0.12, z + 0.12, 0.3, 0.7);
+    b.block(flat(WH.band), s[0] - 0.02, s[1] + 0.02, z - 0.13, z + 0.13, 0.7, 0.86);
+    for (var x = Math.ceil(s[0] / 3) * 3; x < s[1]; x += 3) b.block(flat(WH.rib), x - 0.05, x + 0.05, z - 0.1, z + 0.1, 0.86, 1.8);
+    b.block(flat(WH.cap), s[0] - 0.06, s[1] + 0.06, z - 0.14, z + 0.14, 1.8, 1.9);
+    var gp = new THREE.Mesh(new THREE.PlaneGeometry(s[1] - s[0], 0.94), glass);
+    gp.position.set((s[0] + s[1]) / 2, 1.33, z + 0.13);
+    root.add(gp);
+  });
+  gaps.forEach(function (g) {
+    [-1, 1].forEach(function (sd) {
+      var x = g[0] + sd * (g[1] / 2 + 0.2);
+      b.block(flat(WH.blue), x - 0.14, x + 0.14, z - 0.14, z + 0.14, 0, 2.1);
+    });
+  });
+  var tx = -17.2;
+  b.block(flat(WH.band), tx - 0.85, tx + 0.85, z - 0.9, z + 0.2, 0, 3.6);
+  b.block(flat(WH.steel), tx - 0.9, tx + 0.9, z - 0.95, z + 0.25, 3.6, 3.8);
+  var c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  var cx = c.getContext('2d');
+  cx.fillStyle = '#c8372d';
+  cx.fillRect(0, 0, 256, 128);
+  dir(cx);
+  cx.textAlign = 'center';
+  cx.textBaseline = 'middle';
+  var word = tl('sign.a_tower');
+  cx.fillStyle = '#fff';
+  fitFont(cx, [word], 224, 90);
+  cx.fillText(word, 128, 66, 224);
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  var sg = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshBasicMaterial({ map: tex }));
+  sg.position.set(tx, 2.7, z + 0.26);
+  root.add(sg);
+}
+
+// the pad east of the building where the shop keeps its waste oil and used batteries: paved, fenced, with two tanks
+function autoPad(b, r) {
+  b.slab(flat(WH.deck), r[0], r[1], r[2], r[3], 0.01, 0.014);
+  whFence(b, r[0], r[2], r[1], r[2]);
+  whFence(b, r[1], r[2], r[1], r[3]);
+  whFence(b, r[0], r[3], r[1], r[3]);
+  whFence(b, r[0], r[2], r[0], r[3], [[-9.6, -7.4]]);
+  [[r[1] - 1.1, r[2] + 1.0, 0xe9c13a], [r[1] - 1.1, r[2] + 2.5, 0x4a8a4a]].forEach(function (t) {
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.3, 14), flat(t[2]));
+    m.position.set(t[0], 0.65, t[1]);
+    m.castShadow = true;
+    root.add(m);
+  });
+}
+
+// the service bays: a low building of four bays along the north of the west yard, each under a roll-up door, and an apron
+// in front with a gate on the lot. The bays are there from the first day, since the Service Bays department stands in them
+function buildService() {
+  var lv = levels(4);
+  var R = SH.garden.rect;
+  var x0 = R[0];
+  var x1 = R[1];
+  var z0 = R[2];
+  var bz = z0 + 4.6;
+  lv[0].slab(flat(0x6f747d), x0, x1, z0, R[3], 0.003, 0.012);
+  var wb = new Batch();
+  [[x0, z0, x1, z0], [x0, z0, x0, bz], [x1, z0, x1, bz]].forEach(function (w) {
+    if (w[1] === w[3]) whWallX(wb, w[1], w[0], w[2], 1.3, []);
+    else whWallZ(wb, w[0], w[1], w[3], 1.3, []);
+  });
+  var step = (x1 - x0) / 4;
+  for (var i = 0; i < 4; i++) {
+    var bx = x0 + (i + 0.5) * step;
+    if (i) whWallZ(wb, x0 + i * step, z0, bz - 1.0, 0.9, []);
+    // the pier either side of each door, the red lintel and the rolled-up door above it
+    wb.block(flat(WH.steel), x0 + i * step - 0.12, x0 + i * step + 0.12, bz - 0.12, bz + 0.12, 0, 1.7);
+    wb.block(flat(WH.band), bx - step / 2, bx + step / 2, bz - 0.14, bz + 0.14, 1.7, 1.95);
+    wb.block(flat(0xaeb4ba), bx - step / 2 + 0.2, bx + step / 2 - 0.2, bz - 0.1, bz + 0.1, 1.95, 2.15);
+  }
+  wb.block(flat(WH.steel), x1 - 0.12, x1 + 0.12, bz - 0.12, bz + 0.12, 0, 1.7);
+  lv[0].take(wb);
+  whYard(lv, 0x6f747d, 'board.a_service');
+  // lane lines on the apron, a pair of lanes for each level
+  var paint = flat(PAINT);
+  var yel = flat(0xe9b83a);
+  for (var l = 1; l <= 4; l++) {
+    for (var k = 0; k < 4; k++) {
+      var lx = x0 + (k + 0.5) * step;
+      if (l <= 2 && k % 2 !== l - 1) continue;
+      lv[l].slab(paint, lx - step / 2 + 0.1, lx - step / 2 + 0.16, bz + 0.3, R[3] - 0.3, 0.014, 0.006);
+      lv[l].slab(yel, lx - 0.04, lx + 0.04, bz + 0.4, bz + 2.2, 0.014, 0.006);
+    }
+  }
+  // the red drop-off canopy over the doors, a frame of posts and beams that leaves the apron in view
+  var cb = new Batch();
+  [x0, x0 + step * 2, x1].forEach(function (px) { cb.block(flat(0x6b7480), px - 0.1, px + 0.1, bz + 2.2, bz + 2.4, 0, 2.2); });
+  cb.block(flat(WH.band), x0 - 0.2, x1 + 0.2, bz + 2.15, bz + 2.45, 2.2, 2.45);
+  [x0, x1].forEach(function (bx) { cb.block(flat(0x4f5864), bx - 0.07, bx + 0.07, bz, bz + 2.4, 2.2, 2.34); });
+  lv[3].take(cb);
+  [[x0 + 0.3, R[3] - 0.5], [x1 - 0.3, R[3] - 0.5], [x0 + 0.3, bz + 1.3], [x1 - 0.3, bz + 1.3]].forEach(function (p) { lamp(lv[4], 'roads/light-square', p[0], p[1], Math.PI); });
+  [[x0 + 0.6, R[3] - 1.2], [x1 - 0.6, R[3] - 1.2], [x0 + 0.6, bz + 2.8], [x1 - 0.6, bz + 2.8]].forEach(function (p) { lv[2].add('roads/construction-cone', p[0], p[1], 0); });
+  finishYard(lv);
 }
 
 var SHELLS = { box: buildBox, warehouse: buildWarehouse, diner: buildDiner };
@@ -6131,13 +6247,15 @@ function arrive(c) {
 function carShare() {
   var t = PLAN.type || 'super';
   if (carRush) return 0.95;
-  return t === 'hardware' ? 0.8 : t === 'diner' ? 0.35 : 0.7;
+  return t === 'hardware' || t === 'auto' ? 0.8 : t === 'diner' ? 0.35 : 0.7;
 }
 
 // the cars of a store: contractors drive trucks and vans
 var WORK_CARS = ['car/truck-flat', 'car/van', 'car/truck-flat', 'car/suv', 'car/delivery'];
 function shopCar() {
   if (PLAN.type === 'hardware') return WORK_CARS[Math.floor(Math.random() * (carRush ? 3 : WORK_CARS.length))];
+  // a fleet's trucks and vans come in a rush at the parts depot
+  if (PLAN.type === 'auto' && carRush) return WORK_CARS[Math.floor(Math.random() * 3)];
   return CARS[Math.floor(Math.random() * CARS.length)];
 }
 
@@ -8797,6 +8915,7 @@ function buildType(key) {
     SHELLS[SH.kind]();
     buildAreas();
     if (PLAN.patio) buildPatio();
+    else if (PLAN.svc) buildService();
     else if (PLAN.yard) buildNursery();
     else if (PLAN.drive) buildDrive();
     else buildGarden();
