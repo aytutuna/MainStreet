@@ -727,7 +727,7 @@ LANG['en'] = {
   'goal.store': 'Open store {n}',
   // Goal chip when the goal belongs to another store than the one on screen. {store} is a store name (Supercenter, Diner, Hardware), {goal} the goal text. Max about 40 characters in all.
   'goal.at': '{store}: {goal}',
-  // Short names of the three store types, used in the goal chip. One word, max about 14 characters.
+  // Short names of the four store types, used in the goal chip. One word, max about 14 characters.
   'type.super': 'Supercenter',
   'type.diner': 'Diner',
   'type.hardware': 'Hardware',
@@ -1231,7 +1231,7 @@ LANG['en'] = {
   'ach.st1.name': 'Second Location',
   'ach.st1.text': 'Open your second store',
   'ach.st2.name': 'Small Chain',
-  'ach.st2.text': 'Open all three stores',
+  'ach.st2.text': 'Open your third store',
   'ach.dep1.name': 'Growing Store',
   'ach.dep1.text': 'Open 6 departments',
   'ach.dep2.name': 'Big Box',
@@ -2324,6 +2324,7 @@ LANG['en'] = {
   'aplace.rest.next.5': 'A table with chairs',
   'aplace.rest.next.6': 'A parts catalog stand',
   'aplace.rest.next.7': 'Plants and a rug',
+  'fx.pros_pct.auto': '+{n}% fleet customers',
   'stats.shoppers.auto': 'Customers',
   'stats.fix.shelf.auto': 'Hire parts clerks',
   'stats.spent.auto': 'Spent per customer',
