@@ -46,6 +46,8 @@ jobs:
         run: node scripts/check_audio.mjs
       - name: Language pick dropped when its panel closes
         run: node scripts/check_lang_wait.mjs
+      - name: Walk-outs match the shoppers
+        run: node scripts/check_walkouts.mjs
       - name: No interstitials
         run: |
           if git grep -n -i -E 'interstitial|5084191623|6205701600' -- . ':!.github/workflows/check.yml' ':!vendor'; then
