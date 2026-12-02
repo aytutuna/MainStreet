@@ -104,7 +104,7 @@ var ITEMS = {
     of: '020030120532110221132023544443' },
   takeout: { it: [[tl('item.takeout.0'), 'sell'], [tl('item.takeout.1'), 'sell'], [tl('item.takeout.2'), 'sell'], [tl('item.takeout.3'), 'draw'], [tl('item.takeout.4'), 'draw'], [tl('item.takeout.5'), 'staff']],
     of: '020030120532110221132023544443' },
-  dining: { it: [[tl('item.dining.0'), 'sell'], [tl('item.dining.1'), 'sell'], [tl('item.dining.2'), 'sell'], [tl('item.dining.3'), 'draw'], [tl('item.dining.4'), 'draw'], [tl('item.dining.5'), 'staff']],
+  dining: { it: [[tl('item.dining.0'), 'seat'], [tl('item.dining.1'), 'seat'], [tl('item.dining.2'), 'seat'], [tl('item.dining.3'), 'draw'], [tl('item.dining.4'), 'draw'], [tl('item.dining.5'), 'staff']],
     of: '020030120532110221132023544443' },
   hand: { it: [[tl('item.hand.0'), 'sell'], [tl('item.hand.1'), 'sell'], [tl('item.hand.2'), 'sell'], [tl('item.hand.3'), 'draw'], [tl('item.hand.4'), 'draw'], [tl('item.hand.5'), 'staff']],
     of: '020030120532110221132023544443' },
@@ -217,7 +217,7 @@ var FX = {
 var TYPES = [
   { id: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 7 },
   {
-    id: 'diner', mul: 10, cost: 100, staff: 'waiter', sign: ['sign.diner', 'sign.diner_big'],
+    id: 'diner', mul: 10, cost: 100, staff: 'waiter', seated: true, sign: ['sign.diner', 'sign.diner_big'],
     depts: ['grill', 'fry', 'soda', 'pizza', 'coffee', 'salad', 'takeout', 'dining'],
     // a guest orders a main, a side and a drink, and one in two something to go
     trip: [{ of: ['grill', 'pizza'], p: 1 }, { of: ['fry', 'salad'], p: 1 }, { of: ['soda', 'coffee'], p: 1 }, { of: ['takeout'], p: 0.5 }],

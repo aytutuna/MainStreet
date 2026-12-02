@@ -510,13 +510,8 @@ function capacity() {
 // cashiers (scripts/check_walkouts.mjs): the shoppers do not come at random but in steps, so almost nobody leaves below about
 // half load, then it climbs, and past full load the tills take what they can and some of the rest wait out their patience
 var WALK = [[0.5, 0], [0.65, 0.015], [0.85, 0.04], [1, 0.09], [1.08, 0.14], [1.36, 0.24], [2.5, 0.55], [6, 0.73], [20, 0.88]];
-
-function walkouts() {
-  var c = capacity();
-  var a = inRate();
-  if (a <= 0) return 0;
-  if (!(c > 0)) return 1;
-  var r = a / c;
+// the walk-outs of a load r, the shoppers who come against what can take them
+function loadLoss(r) {
   if (r <= WALK[0][0]) return 0;
   for (var i = 1; i < WALK.length; i++) {
     if (r <= WALK[i][0]) return WALK[i - 1][1] + (WALK[i][1] - WALK[i - 1][1]) * (r - WALK[i - 1][0]) / (WALK[i][0] - WALK[i - 1][0]);
@@ -524,9 +519,80 @@ function walkouts() {
   return WALK[WALK.length - 1][1];
 }
 
-// shoppers a second the tills serve: those who come and do not walk out, never more than the tills can take
+
+function walkouts() {
+  var c = capacity();
+  var a = inRate();
+  if (a <= 0) return 0;
+  if (!(c > 0)) return 1;
+  return loadLoss(a / c);
+}
+
+// the share of shoppers who leave without buying, because the lines are full or, in a diner, there is no seat
+function lostShare() {
+  var a = inRate();
+  if (a <= 0) return 0;
+  var w = walkouts();
+  return 1 - (1 - w) * (1 - seatBlock(Math.min(a * (1 - w), capacity())));
+}
+
+// A diner's guests sit to eat, so the seats can be the limit as well as the waiters. A waiter's section is SEATS.lane seats at
+// the bar or tables and a pair of stools SEATS.self each, a Dining Room booth seats one, a row of its tables and chairs
+// SEATS.row and a patio row SEATS.patio. A guest has a seat from the moment they join a line until EAT_T seconds after
+// paying; each star of the Dining Room refits it for SEAT_STAR times the seats
+var SEATS = { lane: 4, self: 1, booth: 1, row: 4, patio: 8 };
+var SEAT_STAR = 1.25;
+var EAT_T = 24;
+// seats' worth of guests that wait for a seat at the front instead of being turned away at once
+var SEAT_WAIT = 0;
+var eating = [];
+
+// the seats of the store on screen, or Infinity for a store where nobody sits
+function seats() {
+  if (!kind().seated) return Infinity;
+  var n = 0;
+  TILLS.forEach(function (t) { if (placeHas('hall', t.lv - 1)) n += SEATS[t.k]; });
+  var d = S.b.dining;
+  if (d) {
+    var rows = Math.min(d.it[1], d.it[2], 5);
+    n += (d.it[0] * SEATS.booth + rows * SEATS.row + Math.max(0, d.it[2] - 5)) * Math.pow(SEAT_STAR, deptStars('dining'));
+  }
+  if (S.pi.patio && S.pi.patio[0] > 0) n += S.pi.patio[1] * SEATS.patio;
+  return Math.floor(n + 1e-9);
+}
+
+// guests with a seat now: in a line or finishing their meal
+function seatsUsed() {
+  var n = eating.length;
+  tills.forEach(function (t) { if (t.k !== 'garden') n += t.q.length; });
+  return n;
+}
+
+// the share of arrivals who find every seat taken, by the seats the guests ask for against the seats there are: a guest
+// keeps a seat for the time a till takes plus EAT_T, and arrivals come in steps as at the tills
+function seatBlock(a) {
+  var m = seats();
+  if (m === Infinity || a <= 0) return 0;
+  var c = capacity();
+  var open = 0;
+  TILLS.forEach(function (t) { if (placeHas('hall', t.lv - 1)) open++; });
+  return loadLoss(a * (open / c + EAT_T) / (m + SEAT_WAIT));
+}
+
+// guests a second the seats can take, when each keeps a seat for the time a till takes plus EAT_T
+function seatCap() {
+  var m = seats();
+  if (m === Infinity) return Infinity;
+  var open = 0;
+  TILLS.forEach(function (t) { if (placeHas('hall', t.lv - 1)) open++; });
+  return m / (open / capacity() + EAT_T);
+}
+
+// shoppers a second the tills serve: those who come and do not walk out, never more than the tills can take, and in a diner
+// those who find a seat
 function served() {
-  return Math.min(inRate() * (1 - walkouts()), capacity());
+  var s = Math.min(inRate() * (1 - walkouts()), capacity());
+  return s * (1 - seatBlock(s));
 }
 
 function gardenServed() {
@@ -876,6 +942,7 @@ function gone(c) {
 // basket() however the trips fall. The trips follow low discrepancy sequences, not dice, so a short stretch of shoppers
 // visits each department about as often as the chances say and the money earned stays close to the model's
 var TRIP_K = [3, 2, 4, 3, 2, 4, 3, 3, 3, 3];
+  eating = [];
 var TRIP_DRAW = 0.15;
 var TRIP_PHI = [0.6180339887498949, 0.4142135623730951, 0.7320508075688772, 0.2360679774997897];
 var tripN = 0;
@@ -917,6 +984,17 @@ function tripPicks(ids, k, u, scale) {
     c += pi[i];
     // a point u + j falls in (a, c] for the j that has one; pi is never above 1
     if (pi[i] > 0 && Math.floor(c - u + 1e-12) > Math.floor(a - u + 1e-12) || pi[i] >= 1) out.push({ id: id, u: 1 / (pi[i] * scale) });
+  // a diner with every seat taken has nowhere to sit
+  if (!c.garden && kind().seated && seatsUsed() >= seats()) return false;
+  if (!c.garden && c.bk === undefined) {
+    c.bk = take(c);
+    // every shelf on the trip was bare: nothing to pay for, and the shopper leaves
+    if (!(c.bk > 0) && c.trip.length) {
+      c.empty = true;
+      lose(c);
+      return true;
+    }
+  }
   });
   return out;
 }
@@ -1035,6 +1113,7 @@ function stockStep(dt) {
         w.id = pickDept(r);
         if (!w.id) return;
         w.t = 0;
+  if (!c.garden && kind().seated) eating.push(EAT_T);
         w.out = walkT(w.id);
         w.T = trip(w.id);
       }
@@ -1056,17 +1135,6 @@ function atStore(i, f) {
   var b = S.b;
   var pl = S.pl;
   var pi = S.pi;
-  // a diner with every seat taken has nowhere to sit
-  if (!c.garden && kind().seated && seatsUsed() >= seats()) return false;
-  if (!c.garden && c.bk === undefined) {
-    c.bk = take(c);
-    // every shelf on the trip was bare: nothing to pay for, and the shopper leaves
-    if (!(c.bk > 0) && c.trip.length) {
-      c.empty = true;
-      lose(c);
-      return true;
-    }
-  }
   var ms = S.ms;
   var run = S.run;
   var sr = S.st.sr;
@@ -1298,6 +1366,8 @@ function takeGift() {
   gift = null;
   giftT = rnd(GIFT.gap);
   S.rg.gifts++;
+  for (var e = eating.length - 1; e >= 0; e--) if ((eating[e] -= dt) <= 0) eating.splice(e, 1);
+  deliverStep(dt, crossed);
   mis('gift', 1);
   return r;
 }

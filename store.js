@@ -6691,12 +6691,12 @@ function done(p, t) {
   if (t.seats) {
     p.basket.visible = false;
     p.bag.visible = false;
-    // having paid at the stool they finish their coffee a little before they go
+    // having paid at the seat they finish their meal, as long as the sim keeps the seat
     if (p.seat && speed === 1) {
       p.seat.guest = p;
       p.seat.who = null;
       p.hold = true;
-      p.linger = 2.5 + Math.random() * 5;
+      p.linger = EAT_T * (0.8 + Math.random() * 0.4);
       return;
     }
     var from = p.seat && p.seat.appr;
@@ -6741,7 +6741,7 @@ function giveUp(p) {
   p.hold = false;
   p.lane = null;
   p.i = 1;
-  say(p, tl(PLAN.bar ? 'tag.no_seat' : 'tag.lines_too_long'));
+  say(p, tl(p.cust.empty ? 'tag.shelves_empty' : PLAN.bar ? 'tag.no_seat' : 'tag.lines_too_long'));
   if (p.cust.garden) {
     p.plant.visible = false;
     p.path = [{ x: o.x, z: o.z }].concat(p.after(0));
