@@ -166,6 +166,7 @@ LANG['el'] = {
   'card.per_shopper': '{v} ανά πελάτη',
   'card.now': 'Τώρα: {fx}',
   'card.load.tills': 'Πελάτες {n}/λ · ταμεία {cap}/λ',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',

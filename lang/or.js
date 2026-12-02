@@ -166,6 +166,7 @@ LANG['or'] = {
   'card.per_shopper': 'ଗ୍ରାହକ ପିଛା {v}',
   'card.now': 'ଏବେ: {fx}',
   'card.load.tills': 'ଗ୍ରାହକ {n}/ମିନିଟ୍ · କାଉଣ୍ଟର {cap}/ମିନିଟ୍',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',

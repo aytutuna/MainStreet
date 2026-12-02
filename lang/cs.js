@@ -166,6 +166,7 @@ LANG['cs'] = {
   'card.per_shopper': '{v} na zákazníka',
   'card.now': 'Teď: {fx}',
   'card.load.tills': 'Zákazníci {n}/min · pokladny {cap}/min',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',

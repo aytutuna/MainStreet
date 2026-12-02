@@ -1548,5 +1548,38 @@ function renew(list, by, victims, swap, name) {
   u.rep = victims.map(function (v) { return list[v]; });
 }
 
+// Customer restrooms off a side wall of the sales floor, with a door of their own: a small block outside the wall at x
+// `ox`, running `dir` (1 east, -1 west) for 4.2, from z0 to z1, its door in the wall at `dz`. A vestibule, then a women's
+// room and a men's room. Returns what the plan needs: the room's pieces, where shoppers stand, the doorway and the board
+function wc(ox, dir, z0, z1, dz) {
+  var D = 4.2;
+  function X(v) {
+    return ox + dir * v;
+  }
+  function wall(v0, v1, a, b, h) {
+    var xa = Math.min(X(v0), X(v1));
+    var xb = Math.max(X(v0), X(v1));
+    return hi(xa, xb, a, b, 0, h || 0.8, 0xc3c9d6);
+  }
+  var zm = (z0 + z1) / 2;
+  var za = (z0 + zm) / 2;
+  var zb = (zm + z1) / 2;
+  var toHall = dir > 0 ? 'k' : 'b';
+  var out = [room(Math.min(X(0), X(D)), Math.max(X(0), X(D)), z0, z1, 'tile'),
+    wall(0, D, z0 - 0.05, z0 + 0.05), wall(0, D, z1 - 0.05, z1 + 0.05), wall(D - 0.05, D + 0.05, z0, z1),
+    // the vestibule's wall, open at the door of each room, and the wall between the rooms
+    wall(1.0, 1.1, z0, za - 0.5), wall(1.0, 1.1, za + 0.5, zb - 0.5), wall(1.0, 1.1, zb + 0.5, z1), wall(1.1, D, zm - 0.04, zm + 0.04, 0.7),
+    // women: two stalls at the far wall, a sink on the side wall
+    pw('Toilet_01', X(D - 0.3), za - 0.5, toHall, { spots: 0 }), pw('Toilet_01', X(D - 0.3), za + 0.5, toHall, { spots: 0 }),
+    wall(D - 0.9, D, za - 0.02, za + 0.02, 0.55), pw('Vanity_Sink_01', X(1.9), z0 + 0.3, 's', { spots: 0 }), wp('MirrorCabinet_01', X(1.9), z0 + 0.13, 's', 0.42),
+    // men: two urinals and a stall
+    wp('Urinal_01', X(D - 0.13), zb - 0.55, toHall, 0.22), wp('Urinal_01', X(D - 0.13), zb - 0.1, toHall, 0.22), pw('Toilet_01', X(D - 0.3), zb + 0.55, toHall, { spots: 0 }),
+    wall(D - 0.9, D, zb + 0.25, zb + 0.29, 0.55), pw('Vanity_Sink_01', X(1.9), z1 - 0.3, 'n', { spots: 0 }), wp('MirrorCabinet_01', X(1.9), z1 - 0.13, 'n', 0.42),
+    // the board over the door, on the hall side of the wall
+    { text: 'board.restrooms', x: ox - dir * 0.42, z: dz, r: dir > 0 ? -Math.PI / 2 : Math.PI / 2, y: 0.95, w: 1.1, h: 0.3 }];
+  var face = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+  return { decor: out, door: { out: [ox - dir * 1.3, dz], in: [X(0.6), dz] }, visit: [[X(2.9), za, face], [X(2.9), zb, face]] };
+}
+
 // the helpers other store types lay out their plans with
-export var KIT = { renew: renew, copy: copy, up: up, pw: pw, m: m, on: on, mat: mat, wp: wp, room: room, low: low, hi: hi, det: det, cab: cab, rbox: rbox, lights: lights, SIGN: SIGN, HELP: HELP, pack: pack, rug: rug, cat: cat, bd: bd, clerk: clerk };
+export var KIT = { wc: wc, renew: renew, copy: copy, up: up, pw: pw, m: m, on: on, mat: mat, wp: wp, room: room, low: low, hi: hi, det: det, cab: cab, rbox: rbox, lights: lights, SIGN: SIGN, HELP: HELP, pack: pack, rug: rug, cat: cat, bd: bd, clerk: clerk };

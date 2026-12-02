@@ -166,6 +166,7 @@ LANG['te'] = {
   'card.per_shopper': 'కస్టమర్‌కు {v}',
   'card.now': 'ఇప్పుడు: {fx}',
   'card.load.tills': 'కస్టమర్లు {n}/ని · కౌంటర్లు {cap}/ని',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',

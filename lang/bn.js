@@ -166,6 +166,7 @@ LANG['bn'] = {
   'card.per_shopper': 'ক্রেতাপ্রতি {v}',
   'card.now': 'এখন: {fx}',
   'card.load.tills': 'ক্রেতা {n}/মি · কাউন্টার {cap}/মি',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',

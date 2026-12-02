@@ -166,6 +166,7 @@ LANG['vi'] = {
   'card.per_shopper': '{v} mỗi khách',
   'card.now': 'Hiện tại: {fx}',
   'card.load.tills': 'Khách {n}/phút · quầy {cap}/phút',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',

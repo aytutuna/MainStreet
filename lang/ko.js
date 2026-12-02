@@ -160,6 +160,7 @@ LANG['ko'] = {
   'card.per_shopper': '손님당 {v}',
   'card.now': '현재: {fx}',
   'card.load.tills': '손님 {n}/분 · 계산대 {cap}/분',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',

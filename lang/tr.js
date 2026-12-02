@@ -166,6 +166,7 @@ LANG['tr'] = {
   'card.per_shopper': 'müşteri başı {v}',
   'card.now': 'Şu an: {fx}',
   'card.load.tills': 'Müşteri {n}/dk · kasa {cap}/dk',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',

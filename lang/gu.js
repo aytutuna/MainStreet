@@ -166,6 +166,7 @@ LANG['gu'] = {
   'card.per_shopper': 'ગ્રાહક દીઠ {v}',
   'card.now': 'હમણાં: {fx}',
   'card.load.tills': 'ગ્રાહક {n}/મિ · ચેકઆઉટ {cap}/મિ',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',

@@ -708,19 +708,22 @@ var dry = strip('k', 4.85, -14.35, [
 ]);
 // The building: a rounded shell 20 x 9.5 with the service annex behind it, the lot in front with the drive-up lane down the
 // east side, the fenced yard behind. Every nested object is the diner's own
+// the customer restrooms: a block outside the west wall near the front, its door in the wall at z -2.45
+var WC = KIT.wc(-10.18, -1, -4.3, -0.6, -2.45);
 var SHELL = {
   kind: 'diner',
   front: -0.5, back: -10, edge: 10, wing: 10.4, sb: -14.5, lane: -10.55, annex: 5, corner: 0.8,
   nav: {
-    grid: [-10, -10.1, 86, 40],
-    walls: [[-11, -9.7, -11, 0], [9.7, 11, -11, 0], [-9.75, -9.5, -0.9, -0.4], [9.5, 9.75, -0.9, -0.4], [-9.75, -9.5, -9.9, -9.5], [9.5, 9.75, -9.9, -9.5]],
-    back: [-10.3, 10.3, 99], front: [-10.3, 10.3, 10.3], gaps: []
+    grid: [-15, -10.1, 106, 40],
+    walls: [[-10.3, -9.7, -11, 0], [9.7, 11, -11, 0], [-9.75, -9.5, -0.9, -0.4], [9.5, 9.75, -0.9, -0.4], [-9.75, -9.5, -9.9, -9.5], [9.5, 9.75, -9.9, -9.5]],
+    back: [-10.3, 10.3, 99], front: [-10.3, 10.3, 10.3], gaps: [[-10.5, -9.5, -3.0, -1.9]]
   },
   lot: [1.3, 9.0], lotX: [-11.6, 9.4], walks: [0], aisle: 5.15, drive: -12.8, exit: -14.4, road: 12.4, curb: 10.2, yard: -18.8, lobby: 1.2,
   yardRect: [-6.0, 10.3, -23.0], yardGate: [-20.8, -16.8], window: [-4.8, -1.2], pylon: [-10.2, 9.3],
   stand: 0, busX: 6.5,
   // the rooms are in the annex behind the back wall, so nobody walks in from the floor
-  wingDoor: { out: [0, -10.55], in: [0, -11.4] },
+  wingDoor: { out: [0, -10.55], in: [0, -11.4], wc: WC.door },
+  wcDoor: [-2.45, 1.0],
   spots: { lot: [0, 6.8], taxi: [0, 10], dock: [3.85, -12.5] },
   tags: { hall: [0, 1.3, -1.0], lot: [-4, 0.8, 6.8], taxi: [0, 1.2, 10.2], dock: [3.85, 1.0, -12.5], patio: [6.8, 0.6, 3.7] },
   patio: PT,
@@ -740,7 +743,7 @@ var SHELL = {
       { r: [-30, 30, -39, -26], tr: ['pine', 'col'], t: 16, b: 0, g: 0, f: 0, k: 0 },
       { r: [-30, -14.5, -26, -7], tr: ['pine', 'oak'], t: 5, b: 0, g: 0, f: 0, k: 0 }
     ],
-    clear: [[13.8, 23, -9, 10.5], [13.6, 31, -10, -6.8], [-17, -12, 4, 10.5]]
+    clear: [[13.8, 23, -9, 10.5], [13.6, 31, -10, -6.8], [-17, -12, 4, 10.5], [-15.5, -10, -5, 1.6]]
   }
 };
 
@@ -767,7 +770,7 @@ var DECOR = {
       pw('SM_TrashBin_Wheeled_01', -5.0, -21.0, 's', { spots: 0 }), pw('SM_RecycleBin_01', -4.3, -21.0, 's', { spots: 0 }), pw('Pallet_01', -3.0, -17.5, 's', { spots: 0 })]
   ),
   side: [],
-  wing: cat(
+  wing: cat(WC.decor,
     [room(-5, -2.8, -14.5, -11, 'tile'), room(-2.8, -0.2, -14.5, -11, 'tile'), room(-0.2, 2.7, -14.5, -11, 'boards'), room(2.7, 5, -14.5, -11, 'cream'), room(-5, 5, -11, -10, 'cream')],
     low(-2.9, -2.7, -14.5, -11.4), low(-0.3, -0.1, -14.5, -11.4), low(2.6, 2.8, -14.5, -11.4),
     low(-5, -4.25, -11.1, -10.9), low(-3.55, -1.85, -11.1, -10.9), low(-1.15, 0.9, -11.1, -10.9), low(1.6, 3.5, -11.1, -10.9), low(4.2, 5, -11.1, -10.9),
@@ -805,9 +808,11 @@ export var DINER = Object.assign({}, PLAN, {
   areas: AREAS,
   order: Object.keys(AREAS),
   wing: WING,
+  wc: WC,
   decor: DECOR,
   front: FRONT,
   drive: true,
+  busser: true,
   openHall: true,
   plainLanes: true,
   hall: [-10, 10, -10, -0.5],

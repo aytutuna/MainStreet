@@ -166,7 +166,11 @@ export function buildDinerWalls(o) {
   corner('fl', -hw + R, F - R, Math.PI / 2, HS);
   corner('fr', hw - R, F - R, 0, HS);
   // a long side from the back corner to the front one
-  prof('west', -hw, B + R, -hw, F - R, -1, 0, HS);
+  if (o.westDoor) {
+    // a doorway to the restrooms: a gap [middle, width] in the west wall
+    prof('west', -hw, B + R, -hw, o.westDoor[0] - o.westDoor[1] / 2, -1, 0, HS);
+    prof('west', -hw, o.westDoor[0] + o.westDoor[1] / 2, -hw, F - R, -1, 0, HS);
+  } else prof('west', -hw, B + R, -hw, F - R, -1, 0, HS);
   prof('east', hw, B + R, hw, F - R, 1, 0, HS);
 
   // the annex: plain stucco with a chrome cap, the dock doors open in its far wall

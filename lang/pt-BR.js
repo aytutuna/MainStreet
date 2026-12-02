@@ -166,6 +166,7 @@ LANG['pt-BR'] = {
   'card.per_shopper': '{v} por cliente',
   'card.now': 'Agora: {fx}',
   'card.load.tills': 'Clientes {n}/min · caixas {cap}/min',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',

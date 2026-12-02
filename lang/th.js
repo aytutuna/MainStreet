@@ -166,6 +166,7 @@ LANG['th'] = {
   'card.per_shopper': '{v}/คน',
   'card.now': 'ตอนนี้: {fx}',
   'card.load.tills': 'ลูกค้า {n}/นาที · ช่องจ่ายเงิน {cap}/นาที',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',

@@ -166,6 +166,7 @@ LANG['ja'] = {
   'card.per_shopper': '{v}/人',
   'card.now': '今: {fx}',
   'card.load.tills': 'お客さん {n}/分 · レジ {cap}/分',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',

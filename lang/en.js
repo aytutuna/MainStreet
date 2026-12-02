@@ -298,6 +298,7 @@ LANG['en'] = {
   'card.now': 'Now: {fx}',
   // Checkouts: shoppers coming against what the tills can take. Both numbers are per minute.
   'card.load.tills': 'Shoppers {n}/min · checkouts {cap}/min',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',
@@ -2111,7 +2112,7 @@ LANG['en'] = {
   'hplace.garden.next.1': 'A greenhouse and a second row of tables',
   'hplace.garden.next.2': 'A shade roof and potted plants',
   'hplace.garden.next.3': 'Trees and lamps',
-  'hplace.rest': 'Welding Corner',
+  'hplace.rest': 'Pro Services',
   'hplace.rest.it.0': 'Welders',
   'hplace.rest.it.1': 'Tables & carts',
   'hplace.rest.it.2': 'Safety & heat',

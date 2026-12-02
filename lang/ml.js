@@ -166,6 +166,7 @@ LANG['ml'] = {
   'card.per_shopper': 'ഒരാൾക്ക് {v}',
   'card.now': 'ഇപ്പോൾ: {fx}',
   'card.load.tills': 'കസ്റ്റമർ {n}/മിനിറ്റ് · കൗണ്ടർ {cap}/മിനിറ്റ്',
+  'board.restrooms': 'RESTROOMS',
   'place.bus': 'Bus Stop',
   'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
   'place.bus.next.1': 'A glass shelter with a bench',
