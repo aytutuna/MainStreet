@@ -3793,6 +3793,31 @@ function whLot() {
   pl.pick = addPick('lot', 0, mid, X1 - X0, z1 - z0);
 }
 
+// a forklift built from blocks, as the plan's: its rear at (x, z), forks pointing to +z; the third, sixth and ninth levels of a
+// Stockroom put a pallet jack and then forklifts by the docks
+function forklift(b, x, z) {
+  var x0 = x - 0.25;
+  var z0 = z - 0.3;
+  b.block(flat(0xf2c230), x0, x0 + 0.5, z0, z0 + 0.6, 0.06, 0.3);
+  b.block(flat(0x3a3d4a), x0, x0 + 0.5, z0 - 0.2, z0, 0.06, 0.36);
+  b.block(flat(0x3a3d4a), x0, x0 + 0.5, z0 + 0.15, z0 + 0.45, 0.55, 0.58);
+  b.block(flat(0x3a3d4a), x0, x0 + 0.03, z0 + 0.2, z0 + 0.4, 0.3, 0.55);
+  b.block(flat(0x3a3d4a), x0 + 0.47, x0 + 0.5, z0 + 0.2, z0 + 0.4, 0.3, 0.55);
+  b.block(flat(0x50566a), x0 + 0.05, x0 + 0.45, z0 + 0.62, z0 + 0.67, 0.06, 0.7);
+  b.block(flat(0x8d93a6), x0 + 0.07, x0 + 0.13, z0 + 0.65, z0 + 1.1, 0.06, 0.1);
+  b.block(flat(0x8d93a6), x0 + 0.37, x0 + 0.43, z0 + 0.65, z0 + 1.1, 0.06, 0.1);
+}
+
+// the dock gear of a Stockroom: the third level a pallet jack, the sixth a forklift and the ninth a second one
+function dockGear(lv, l, x, z) {
+  if (l === 3) lv[l].add('pw/PalletJack_01', x, z, 0.3);
+  else if (l === 6 || l === 9) {
+    var fb = new Batch();
+    forklift(fb, x, z);
+    lv[l].take(fb);
+  }
+}
+
 // the stockroom: pallets of boxes at each dock, one more pile at every level of the place, and the racking from the plan
 function whDock() {
   var e = SH.edge;
@@ -3811,6 +3836,7 @@ function whDock() {
     var x = d + (round ? 0.8 : -0.8);
     lv[l].take(fixture(['stock', x, pz - 0.3, 's', 'boxes'], 0).b);
     for (var i = 0; i < 3 + l; i++) lv[l].add(PARCEL, x + (i % 3 - 1) * 0.28, pz + 0.45 + (i >> 2) * 0.3, (i % 3 - 1) * 0.15, (i >> 2) * 0.1);
+    dockGear(lv, l, x + (round ? 1.0 : -1.0), pz + 1.4);
   }
   var pl = finishPlace('dock', lv);
   pl.add = true;
@@ -4786,6 +4812,7 @@ function boxDock() {
   var lv = levels(10);
   [[3, -14.0], [6, -13.3], [9, -12.6]].forEach(function (p) {
     for (var i = 0; i < 6; i++) lv[p[0]].add(PARCEL, p[1] + (i % 2 - 0.5) * 0.3, -26.2 + (i % 3 - 1) * 0.1, (i % 3 - 1) * 0.15, (i >> 1) * 0.1);
+    dockGear(lv, p[0], p[1] + 1.2, -25.4);
   });
   var pl = finishPlace('dock', lv);
   pl.add = true;
@@ -6737,7 +6764,7 @@ function giveUp(p) {
   p.hold = false;
   p.lane = null;
   p.i = 1;
-  say(p, tl(p.cust.empty ? 'tag.shelves_empty' : PLAN.bar ? 'tag.no_seat' : 'tag.lines_too_long'));
+  say(p, tl(p.cust.empty ? 'tag.shelves_empty' : PLAN.bar ? 'tag.no_seat' : tk('tag.lines_too_long')));
   if (p.cust.garden) {
     p.plant.visible = false;
     p.path = [{ x: o.x, z: o.z }].concat(p.after(0));
@@ -7854,7 +7881,7 @@ function bstate(id) {
     var out = id === 'hall' ? linesFull() : id === 'dock' && shelvesOut();
     if (PLAN.wing[id]) busy = S.pl[id] / p.cost.length;
     return { name: p.name, lv: S.pl[id], own: S.pl[id] > 0 || !!p.open, price: placeCost(id), avail: has(p.after), frac: busy, alert: out,
-      said: tl(id === 'dock' ? 'tag.shelves_empty' : PLAN.bar ? 'tag.lines_full.waiter' : 'tag.lines_full') };
+      said: tl(tk(id === 'dock' ? 'tag.shelves_empty' : 'tag.lines_full')) };
   }
   var e = S.b[id];
   var l = e ? e.l : 0;
@@ -8294,6 +8321,7 @@ function buildDinerDock() {
   var lv = levels(10);
   [[3, -1], [6, 0], [9, 1]].forEach(function (p) {
     for (var i = 0; i < 6; i++) lv[p[0]].add(PARCEL, docks[0] + p[1] * 0.4 + (i % 2 - 0.5) * 0.3, SH.sb + 0.6 + (i % 3 - 1) * 0.1, (i % 3 - 1) * 0.15, (i >> 1) * 0.1);
+    dockGear(lv, p[0], docks[0] + p[1] * 0.9, SH.sb + 1.4);
   });
   var pl = finishPlace('dock', lv);
   pl.add = true;

@@ -85,7 +85,7 @@ for (const code of codes) {
 if (args.includes('--all')) {
   const all = codes.map(load);
   const same = Object.keys(en).filter(k => !CHAIN.test(k) && /\p{L}{3}/u.test(JSON.stringify(en[k]).replace(/\{\w+\}/g, ''))
-    && !/^(native\.|intro\.|fx\.(shoppers_pct|lane_pct|self_pct|stock_loads|unload_pct|truck_loads|dock_door|seats)$|card\.(stock|seats)|card\.\w+\.seats$|banner\.star\.seats$|hud\.warn\.seats$|stats\.(seats|fix\.tills\.seats|tills\.\w+\.seats)$|sell\.soon$|boost\.night\.|ads\.night|app\.title$|reg\.vip\.name$|cloud\.(sign_in|taken_title|taken_line|play_here)$|menu\.remind_(on|off|denied)$)/.test(k) && all.every(t => t && JSON.stringify(t[k]) === JSON.stringify(en[k])));
+    && !/^(native\.|intro\.|sell\.soon$|boost\.night\.|ads\.night|app\.title$|reg\.vip\.name$|cloud\.(sign_in|taken_title|taken_line|play_here)$|menu\.remind_(on|off|denied)$)/.test(k) && all.every(t => t && JSON.stringify(t[k]) === JSON.stringify(en[k])));
   for (const k of same) console.log(`untranslated in every language: ${k}`);
   if (same.length) bad++;
 }
@@ -105,6 +105,7 @@ const SAME_WORD = {
   'sell.extra': '*', 'shop.badge_bonus': '*', 'perk.line.max': '*',
   'sign.market': 'cs hr pl sk tr', 'sign.sale': 'de', 'sign.open': 'nl', 'sign.half_off': 'pt-BR',
   'dept.auto': 'de fr-CA fr-FR it nl pt-PT ro', 'dept.pets': 'pt-BR', 'look.rustic.name': 'ro',
+  'stats.checkouts.diner': 'da de fr-FR fr-CA sv', 'type.diner': 'da de id ms nl no sv', 'type.super': 'de', 'ach.all2.name': 'de',
   'place.lot': 'fr-FR pl', 'banner.open': 'nl', 'card.open': 'nl', 'goal.open': 'nl'
 };
 // Texts still in English in these languages, to be translated (key: language codes).
@@ -135,30 +136,6 @@ const PENDING = {
   'boost.night.day': '*',
   'ads.night': '*',
   'ads.night_note': '*',
-  // place effects, the stockroom and the Dining Room's seats (English until the words pass)
-  'fx.shoppers_pct': '*',
-  'fx.lane_pct': '*',
-  'fx.self_pct': '*',
-  'fx.stock_loads': '*',
-  'fx.unload_pct': '*',
-  'fx.truck_loads': '*',
-  'fx.dock_door': '*',
-  'fx.seats': '*',
-  'card.stock': '*',
-  'card.stock.truck': '*',
-  'card.stock.unloading': '*',
-  'card.seats': '*',
-  'card.sales_x.seats': '*',
-  'card.next_star.seats': '*',
-  'card.stars_all.seats': '*',
-  'card.star_at.seats': '*',
-  'banner.star.seats': '*',
-  'hud.warn.seats': '*',
-  'stats.seats': '*',
-  'stats.fix.tills.seats': '*',
-  'stats.tills.low.seats': '*',
-  'stats.tills.ok.seats': '*',
-  'stats.tills.more.seats': '*',
   'banner.flash': 'id vi',
   'banner.jackpot': 'cs da de fi hr id it ms nl no pl pt-PT ro sk sl sv tr vi',
   'banner.place_level': 'id',

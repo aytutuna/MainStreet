@@ -395,7 +395,8 @@ for (const [v, dir, want] of [[11.65, 1, '12'], [11.4, -1, '11'], [1236, -1, '1.
   run('S.cs[0].run = 2e7');
   run('S.gems = 0');
   const got = run('achieve().map(function (a) { return a.id; })');
-  if (got.join() !== 'all1' || run('S.gems') !== 5) fail('the store off screen earned ' + got.join() + ' for ' + run('S.gems') + ' gems');
+  // opening the second store earned st1 as well
+  if (got.join() !== 'all1,st1' || run('S.gems') !== 10) fail('the store off screen earned ' + got.join() + ' for ' + run('S.gems') + ' gems');
   if (run('achDone(ACH.all1)') || run('atStore(0, function () { return achDone(ACH.all1); })') !== true) fail('an achievement went to the wrong store');
   run('S.run = 2e7');
   run('S.gems = 0');

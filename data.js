@@ -217,7 +217,7 @@ var FX = {
 var TYPES = [
   { id: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 7 },
   {
-    id: 'diner', mul: 10, cost: 100, staff: 'waiter', seated: true, sign: ['sign.diner', 'sign.diner_big'],
+    id: 'diner', mul: 10, cost: 100, staff: 'waiter', voc: 'diner', seated: true, sign: ['sign.diner', 'sign.diner_big'],
     depts: ['grill', 'fry', 'soda', 'pizza', 'coffee', 'salad', 'takeout', 'dining'],
     // a guest orders a main, a side and a drink, and one in two something to go
     trip: [{ of: ['grill', 'pizza'], p: 1 }, { of: ['fry', 'salad'], p: 1 }, { of: ['soda', 'coffee'], p: 1 }, { of: ['takeout'], p: 0.5 }],
@@ -240,7 +240,7 @@ var TYPES = [
     }
   },
   {
-    id: 'hardware', mul: 30, cost: 900, sign: ['sign.hardware', 'sign.hardware_big'],
+    id: 'hardware', mul: 30, cost: 900, voc: 'hw', sign: ['sign.hardware', 'sign.hardware_big'],
     depts: ['hand', 'paint', 'plumb', 'elec', 'lawn', 'power', 'kbath', 'storage'],
     places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
     pl: {
@@ -413,9 +413,8 @@ var ACHS = [
   { id: 'all1', t: 0, k: 'all', n: 1e7, name: tl('ach.all1.name'), text: tl('ach.all1.text') },
   { id: 'all2', t: 1, k: 'all', n: 1e12, name: tl('ach.all2.name'), text: tl('ach.all2.text') },
   { id: 'all3', t: 2, k: 'all', n: 1e18, name: tl('ach.all3.name'), text: tl('ach.all3.text') },
-  { id: 'st1', t: 0, k: 'store', n: 5, name: tl('ach.st1.name'), text: tl('ach.st1.text') },
-  { id: 'st2', t: 1, k: 'store', n: 10, name: tl('ach.st2.name'), text: tl('ach.st2.text') },
-  { id: 'st3', t: 2, k: 'store', n: 20, name: tl('ach.st3.name'), text: tl('ach.st3.text') },
+  { id: 'st1', t: 0, k: 'store', n: 2, name: tl('ach.st1.name'), text: tl('ach.st1.text') },
+  { id: 'st2', t: 1, k: 'store', n: 3, name: tl('ach.st2.name'), text: tl('ach.st2.text') },
   { id: 'dep1', t: 0, k: 'dep', n: 6, name: tl('ach.dep1.name'), text: tl('ach.dep1.text') },
   { id: 'dep2', t: 1, k: 'dep', n: 12, name: tl('ach.dep2.name'), text: tl('ach.dep2.text') },
   { id: 'dep3', t: 2, k: 'dep', n: 18, name: tl('ach.dep3.name'), text: tl('ach.dep3.text') },
