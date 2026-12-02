@@ -6301,18 +6301,19 @@ function roomVisit(pts) {
 
 // the walk from an entrance to a basket, round one or two areas and down to the front aisle, where the shopper
 // picks a checkout
-function storeRoute(pts, ei) {
+function storeRoute(pts, ei, cu) {
   var en = PLAN.entrances[ei];
   var jx = (Math.random() - 0.5) * 0.4;
   pts.push({ x: en.x + jx, z: SH.front + 0.4 }, { x: en.x + jx, z: SH.front - 0.7, door: true });
   // a diner comes in with nothing in its hands and waits at the lobby for a seat
   if (!PLAN.bar) {
     pts.push({ x: en.basket[0] + 0.45, z: en.basket[1], wait: 0.7, act: 'pick-up', face: -Math.PI / 2, basket: true });
-    var s = pickShop();
-    visit(s, pts);
-    if (Math.random() < 0.4) {
-      var t = pickShop(s.id);
-      if (t) visit(t, pts);
+    // the departments on the shopper's trip, in the order of the shelves along the walk; one that cannot be reached is skipped
+    var trip = cu && cu.trip && cu.trip.filter(function (x) { return shops[x.id] && has(x.id); });
+    if (trip && trip.length) trip.forEach(function (x) { visit(shops[x.id], pts); });
+    else {
+      var s = pickShop();
+      visit(s, pts);
     }
     roomVisit(pts);
   }
@@ -6870,7 +6871,7 @@ function spawnFrom(kind, c, n, cu) {
       return out;
     };
   }
-  storeRoute(pts, ei);
+  storeRoute(pts, ei, cu);
   start(p, pts, { car: kind === 'car' ? c : null, cust: cu });
   cu.p = p;
   p.after = back;

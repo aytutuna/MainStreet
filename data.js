@@ -219,6 +219,8 @@ var TYPES = [
   {
     id: 'diner', mul: 10, cost: 100, staff: 'waiter', sign: ['sign.diner', 'sign.diner_big'],
     depts: ['grill', 'fry', 'soda', 'pizza', 'coffee', 'salad', 'takeout', 'dining'],
+    // a guest orders a main, a side and a drink, and one in two something to go
+    trip: [{ of: ['grill', 'pizza'], p: 1 }, { of: ['fry', 'salad'], p: 1 }, { of: ['soda', 'coffee'], p: 1 }, { of: ['takeout'], p: 0.5 }],
     places: ['lot', 'hall', 'dock', 'garden', 'patio', 'rest', 'lounge'],
     pl: {
       lot: { name: tl('place.lot'), after: 'fry', next: [tl('dplace.lot.next.0'), tl('place.lot.next.1'), tl('place.lot.next.2'), tl('place.lot.next.3')], it: [tl('place.lot.it.0')] },

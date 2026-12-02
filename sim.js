@@ -819,7 +819,7 @@ function tillOpen(t) {
 
 function come(by) {
   var c = { id: ++sid, by: by, garden: by === 'garden', t: by === 'garden' ? SHOP_T / 2 : SHOP_T, age: 0, v: false, here: false, front: false, wait: 0,
-    at: null, done: false, reg: null, tipped: false };
+    at: null, done: false, reg: null, tipped: false, trip: by === 'garden' ? null : rollTrip() };
   // now and then the shopper is one of the regulars
   if (by !== 'garden' && speed === 1) {
     if (S.vt <= 0 && !vipIn()) {
@@ -851,7 +851,6 @@ function join(c) {
   if (!t) return false;
   t.q.push(c);
   c.at = t;
-  if (!c.garden) c.bk = take();
   c.here = false;
   if (onShopper) onShopper('till', c);
   return true;
@@ -871,18 +870,91 @@ function gone(c) {
   if (i >= 0) shoppers.splice(i, 1);
 }
 
-// what a shopper has in the basket by the time it goes to a till: a shopper's worth from every department with goods
-// left on its shelves
-function take() {
+// A shopper does not walk every department. A trip is 2 to 4 of the store's departments with goods to sell (a diner's guest
+// orders a main, a side and a drink, and now and then something to go), picked by how many draw levels a department has.
+// Each department on the trip sells 1 / its chance of being on a trip, so the average basket is the whole basket of
+// basket() however the trips fall. The trips follow low discrepancy sequences, not dice, so a short stretch of shoppers
+// visits each department about as often as the chances say and the money earned stays close to the model's
+var TRIP_K = [3, 2, 4, 3, 2, 4, 3, 3, 3, 3];
+var TRIP_DRAW = 0.15;
+var TRIP_PHI = [0.6180339887498949, 0.4142135623730951, 0.7320508075688772, 0.2360679774997897];
+var tripN = 0;
+
+function sortKey(id) {
+  var h = 7;
+  for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973;
+  return h;
+}
+
+// the chance each of weights ws has of being among k picked without replacement, in proportion to its weight and never
+// above 1 (one that would be above it is always picked and the rest share what is left)
+function tripShare(ws, k) {
+  var pi = ws.map(function () { return 0; });
+  var free = ws.map(function (w, i) { return i; });
+  var left = Math.min(k, ws.length);
+  while (free.length && left > 0) {
+    var tot = 0;
+    free.forEach(function (i) { tot += ws[i]; });
+    var over = free.filter(function (i) { return left * ws[i] / tot >= 1; });
+    if (!over.length) {
+      free.forEach(function (i) { pi[i] = left * ws[i] / tot; });
+      break;
+    }
+    over.forEach(function (i) { pi[i] = 1; left--; });
+    free = free.filter(function (i) { return over.indexOf(i) < 0; });
+  }
+  return pi;
+}
+
+// the members of ids a trip of size k visits, by systematic sampling from the point u; each comes with the chance of it
+function tripPicks(ids, k, u, scale) {
+  var ws = ids.map(function (id) { return 1 + TRIP_DRAW * statLv(id, 'draw'); });
+  var pi = tripShare(ws, k);
+  var out = [];
+  var c = 0;
+  ids.forEach(function (id, i) {
+    var a = c;
+    c += pi[i];
+    // a point u + j falls in (a, c] for the j that has one; pi is never above 1
+    if (pi[i] > 0 && Math.floor(c - u + 1e-12) > Math.floor(a - u + 1e-12) || pi[i] >= 1) out.push({ id: id, u: 1 / (pi[i] * scale) });
+  });
+  return out;
+}
+
+// the trip of the next shopper: [{ id, u }], u the units of that department's goods the shopper takes and pays for
+function rollTrip() {
+  var n = ++tripN;
+  var t = kind();
+  var open = BIZ.filter(function (b) { return spendAt(b.id) > 0; }).map(function (b) { return b.id; });
+  var point = function (g) { return (n * TRIP_PHI[g % TRIP_PHI.length] + g * 0.37) % 1; };
+  if (!t.trip) {
+    var ids = open.sort(function (a, b) { return sortKey(a) - sortKey(b); });
+    return tripPicks(ids, TRIP_K[n % TRIP_K.length], point(0), 1);
+  }
+  var out = [];
+  t.trip.forEach(function (g, gi) {
+    var ids = g.of.filter(function (id) { return open.indexOf(id) >= 0; });
+    if (!ids.length) return;
+    // a group that only some of the guests use is visited when the second sequence comes under its share
+    if (g.p < 1 && (n * TRIP_PHI[3] + gi * 0.21) % 1 >= g.p) return;
+    out = out.concat(tripPicks(ids, 1, point(gi + 1), g.p));
+  });
+  return out;
+}
+
+// what a shopper has in the basket by the time it goes to a till: the goods of the departments on its trip that are still
+// on the shelves
+function take(c) {
   var v = 0;
   var full = SHELF * dolly();
-  BIZ.forEach(function (b) {
-    var id = b.id;
+  (c.trip || []).forEach(function (x) {
+    var id = x.id;
     var sp = spendAt(id);
     if (!sp) return;
     if (fill[id] > 0) {
-      v += sp * Math.min(1, fill[id] * full);
-      fill[id] = Math.max(0, fill[id] - 1 / full);
+      var got = Math.min(x.u, fill[id] * full);
+      v += sp * got;
+      fill[id] = Math.max(0, fill[id] - got / full);
     } else if (!rush && calmT <= 0) outT = 20;
   });
   return v;
@@ -984,6 +1056,17 @@ function atStore(i, f) {
   var b = S.b;
   var pl = S.pl;
   var pi = S.pi;
+  // a diner with every seat taken has nowhere to sit
+  if (!c.garden && kind().seated && seatsUsed() >= seats()) return false;
+  if (!c.garden && c.bk === undefined) {
+    c.bk = take(c);
+    // every shelf on the trip was bare: nothing to pay for, and the shopper leaves
+    if (!(c.bk > 0) && c.trip.length) {
+      c.empty = true;
+      lose(c);
+      return true;
+    }
+  }
   var ms = S.ms;
   var run = S.run;
   var sr = S.st.sr;
