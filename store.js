@@ -4715,25 +4715,39 @@ function boxLot() {
 }
 
 // the taxi stand on the curb in the middle of the lot
+// the bus stop at the curb: a bus lane marked in white, a pole sign, then a glass shelter with a bench, a timetable and a
+// second shelter bay. (The place is still called taxi in the saves.)
 function boxTaxi() {
   var lv = levels(4);
+  var steel = flat(0x50566a);
+  var glass = flat(0xbfe6f2);
   for (var l = 1; l <= 4; l++) {
-    lv[l].add('roads/road-sign-street', 1.4, 10.3, Math.PI);
-    lv[l].slab(flat(0xf2c230), -1.3, 1.3, 10.55, 10.62, 0.02, 0.008);
-    lv[l].slab(flat(0xf2c230), -1.3, -1.23, 10.55, 11.95, 0.02, 0.008);
-    lv[l].slab(flat(0xf2c230), 1.23, 1.3, 10.55, 11.95, 0.02, 0.008);
+    // the stop's pole and its blue sign
+    lv[l].block(steel, 2.2, 2.26, 9.95, 10.01, 0, 2.2);
+    lv[l].block(flat(0x2a6fb8), 2.0, 2.46, 9.93, 9.97, 1.7, 2.2);
+    lv[l].block(flat(0xffffff), 2.1, 2.36, 9.92, 9.93, 1.9, 2.0);
+    lv[l].slab(flat(0xf4f4f0), -2.8, 2.8, 10.55, 10.62, 0.02, 0.008);
+    lv[l].slab(flat(0xf4f4f0), -2.8, -2.73, 10.55, 11.95, 0.02, 0.008);
+    lv[l].slab(flat(0xf4f4f0), 2.73, 2.8, 10.55, 11.95, 0.02, 0.008);
   }
   for (var u = 2; u <= 4; u++) {
-    lv[u].add('furn/bench', -0.5, 9.95, Math.PI);
-    lv[u].add('furn/trashcan', 0.6, 9.95, 0);
+    // a glass shelter with a bench under its roof
+    lv[u].block(steel, -1.9, -1.84, 9.7, 9.76, 0, 2.1);
+    lv[u].block(steel, -0.1, -0.04, 9.7, 9.76, 0, 2.1);
+    lv[u].block(steel, -1.9, -0.04, 9.68, 10.3, 2.1, 2.16);
+    lv[u].block(glass, -1.84, -0.1, 9.7, 9.73, 0.4, 2.0);
+    lv[u].add('furn/bench', -1.0, 9.95, Math.PI);
+    lv[u].add('furn/trashcan', 0.5, 9.95, 0);
   }
   for (var w = 3; w <= 4; w++) {
-    lv[w].add('furn/bench', -1.6, 9.95, Math.PI);
+    lv[w].block(flat(0xffffff), -1.6, -0.4, 9.74, 9.76, 1.0, 1.5);
+    lv[w].block(steel, -0.1, 1.5, 9.68, 9.74, 0, 0.05);
+    lv[w].add('furn/bench', 0.9, 9.95, Math.PI);
     lamp(lv[w], 'roads/light-curved', -2.4, 9.85, Math.PI);
   }
-  lv[4].add('sub/planter', 2.4, 9.95, 0);
-  lv[4].add('nature/flower_purpleA', 2.2, 9.95, 0, 0.18);
-  lv[4].add('nature/flower_yellowA', 2.6, 9.95, 0, 0.18);
+  lv[4].add('sub/planter', 3.0, 9.95, 0);
+  lv[4].add('nature/flower_purpleA', 2.8, 9.95, 0, 0.18);
+  lv[4].add('nature/flower_yellowA', 3.2, 9.95, 0, 0.18);
   var pl = finishPlace('taxi', lv);
   pl.pick = addPick('taxi', 0, 10.4, 3.4, 1.6);
 }
@@ -5650,21 +5664,23 @@ function trafficStep(dt) {
   }
   // no more than a few cars at a time between the street and the bays, so the aisle never backs up into the road
   var coming = cars.filter(function (c) { return c.inn; }).length;
-  if (carT <= 0 && carQ.length && coming < 8) {
+  if (carRush) carT -= dt;
+  if (carT <= 0 && carQ.length && coming < (carRush ? 12 : 8)) {
     var bay = freeBay();
     if (bay) {
       var p = [{ x: STREET, z: LANE_W }, { x: SH.drive + 0.6, z: LANE_W, lane: -1 }, { x: SH.drive, z: SH.curb }, { x: SH.drive, z: aisleOf(bay) + 0.4 }, { x: SH.drive - 0.6, z: aisleOf(bay) },
         { x: bay.x + 0.6, z: aisleOf(bay) }, { x: bay.x, z: aisleOf(bay) + bay.nose * 0.6 }, { x: bay.x, z: bay.z, park: true }];
-      bay.car = addCar(CARS[Math.floor(Math.random() * CARS.length)], p, 'shop', { bay: bay, lane: -1, cust: carQ.shift(), inn: true });
+      bay.car = addCar(shopCar(), p, 'shop', { bay: bay, lane: -1, cust: carQ.shift(), inn: true });
     }
     carT = 1.2 + Math.random();
   }
   // with no bay free the driver parks down the street and walks over
   if (carQ.length && carQ[0].age > 15) onFoot(carQ.shift());
-  if (taxiT <= 0 && taxiQ.length && cars.filter(function (c) { return c.kind === 'taxi'; }).length < 3) {
-    addCar('car/taxi', [{ x: STREET, z: LANE_W }, { x: SH.stand, z: LANE_W, stop: 2.2, drop: taxiQ.splice(0, 2), lane: -1 }, { x: -STREET, z: LANE_W, lane: -1 }],
-      'taxi', { lane: -1 });
-    taxiT = 3;
+  // a city bus pulls up at the stop once a few riders are waiting, or one has waited a while
+  if (taxiT <= 0 && taxiQ.length && (taxiQ.length >= 3 || taxiQ[0].age > 8) && !cars.some(function (c) { return c.kind === 'taxi'; })) {
+    addCar(busUp(0x2a6fb8), [{ x: STREET, z: LANE_W }, { x: SH.stand, z: LANE_W, stop: 4, drop: taxiQ.splice(0, 6), lane: -1 }, { x: -STREET, z: LANE_W, lane: -1 }],
+      'taxi', { lane: -1, transit: true });
+    taxiT = 6;
   }
   if (taxiQ.length && taxiQ[0].age > 25) onFoot(taxiQ.shift());
   if (truckT <= 0) {
@@ -6063,10 +6079,25 @@ var seed = 0;
 function arrive(c) {
   if (!ready || speed !== 1) return;
   c.v = true;
+  // most of a big store's shoppers drive; the diner has a mix. A parked car needs a bay free
+  if (c.by === 'walk' && !c.garden && S.pl.lot >= 1 && Math.random() < carShare() && bays.some(function (b) { return b.lv <= S.pl.lot && !b.car; })) c.by = 'car';
   if (c.garden) PLAN.drive ? driveIn(c) : gardenRoute(c);
   else if (c.by === 'car' && !(mad && Math.random() < 0.6)) carQ.push(c);
   else if (c.by === 'taxi') taxiQ.push(c);
   else onFoot(c);
+}
+
+function carShare() {
+  var t = PLAN.type || 'super';
+  if (carRush) return 0.95;
+  return t === 'hardware' ? 0.8 : t === 'diner' ? 0.35 : 0.7;
+}
+
+// the cars of a store: contractors drive trucks and vans
+var WORK_CARS = ['car/truck-flat', 'car/van', 'car/truck-flat', 'car/suv', 'car/delivery'];
+function shopCar() {
+  if (PLAN.type === 'hardware') return WORK_CARS[Math.floor(Math.random() * (carRush ? 3 : WORK_CARS.length))];
+  return CARS[Math.floor(Math.random() * CARS.length)];
 }
 
 function onFoot(c) {
@@ -6874,7 +6905,7 @@ function spawnFrom(kind, c, n, cu) {
         { x: ex, z: tz }, { x: ex, z: b.z }];
     };
   } else if (kind === 'taxi') {
-    var tx = SH.stand - 0.4 + n * 0.5;
+    var tx = SH.stand + (c && c.transit ? -1.1 : -0.4) + n * 0.5;
     ei = Math.floor(Math.random() * PLAN.entrances.length);
     pts.push({ x: tx, z: 10.9 }, { x: tx, z: WALK_N }, { x: SH.walks[ei], z: WALK_N }, { x: SH.walks[ei], z: SH.lot[0] - 0.2 });
     var gone2 = 16 + Math.random() * 4;
@@ -7336,7 +7367,8 @@ function giftLeaves() {
 // Rush events: a tour bus that stops in the street and lets its crowd out, or a banner over each entrance for a flash
 // sale. The extra shoppers come from the sim; this only dresses the street and the doors
 var busC = null;
-var busGeo = null;
+var busGeos = {};
+var carRush = false;
 var saleBan = null;
 var banGeo;
 var banMat;
@@ -7362,10 +7394,12 @@ function busStopped() {
   return !!busC && !!busC.docked && busC.wait > 0 && cars.indexOf(busC) >= 0;
 }
 
-function busUp() {
-  if (!busGeo) {
-    busGeo = mergeGeometries([
-      tinted(new THREE.BoxGeometry(1.05, 0.7, 3.6), 0xe8553a, 0, 0.58, 0, 1, 1, 1),
+// a coach or a city bus, its body in one colour
+function busUp(body) {
+  body = body || 0xe8553a;
+  if (!busGeos[body]) {
+    busGeos[body] = mergeGeometries([
+      tinted(new THREE.BoxGeometry(1.05, 0.7, 3.6), body, 0, 0.58, 0, 1, 1, 1),
       tinted(new THREE.BoxGeometry(1.07, 0.24, 3.2), 0x24323f, 0, 0.82, -0.05, 1, 1, 1),
       tinted(new THREE.BoxGeometry(1.1, 0.07, 3.62), 0xf6f0e0, 0, 0.5, 0, 1, 1, 1),
       tinted(new THREE.BoxGeometry(0.96, 0.05, 3.5), 0xf6f0e0, 0, 0.96, 0, 1, 1, 1),
@@ -7376,7 +7410,7 @@ function busUp() {
     ], false);
   }
   var g = new THREE.Group();
-  g.add(new THREE.Mesh(busGeo, vcMat));
+  g.add(new THREE.Mesh(busGeos[body], vcMat));
   return g;
 }
 
@@ -7490,8 +7524,16 @@ function frenzyStep(dt, now) {
 
 function rushStart(kind) {
   if (!ready) return;
-  if (kind === 'bus') {
-    busC = addCar(busUp(), [{ x: STREET, z: LANE_W }, { x: SH.busX, z: LANE_W, stop: 20, bus: true, lane: -1 }, { x: -STREET, z: LANE_W, lane: -1 }], 'bus', { lane: -1, bus: true });
+  var type = PLAN.type || 'super';
+  if (kind === 'bus' && type !== 'diner') {
+    // a flyer sale fills the lot at the supercenter, a contractors' crew brings its trucks to the hardware store
+    carRush = true;
+    if (type === 'super') {
+      if (!saleBan) saleUp();
+      saleBan.forEach(function (m) { m.visible = !m.userData.off; });
+    }
+  } else if (kind === 'bus') {
+    busC = addCar(busUp([0xe8553a, 0x2e6fd0, 0x3a9a5b][Math.floor(Math.random() * 3)]), [{ x: STREET, z: LANE_W }, { x: SH.busX, z: LANE_W, stop: 20, bus: true, lane: -1 }, { x: -STREET, z: LANE_W, lane: -1 }], 'bus', { lane: -1, bus: true });
     var sh = busC.o.children[busC.o.children.length - 1];
     sh.scale.set(1.4, 2.6, 1);
   } else {
@@ -7502,6 +7544,7 @@ function rushStart(kind) {
 
 // the sale is over, or the store was reset: the banners come down and a bus still on the way drives past without stopping
 function rushEnd() {
+  carRush = false;
   if (saleBan) saleBan.forEach(function (m) { m.visible = false; });
   if (busC && cars.indexOf(busC) >= 0 && !busC.docked) {
     delete busC.path[1].stop;
@@ -7824,6 +7867,7 @@ function resetCrowd() {
   });
   carQ = [];
   taxiQ = [];
+  carRush = false;
   says.forEach(function (w) { w.el.remove(); });
   says = [];
   cars.forEach(function (c) {

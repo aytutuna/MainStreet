@@ -298,6 +298,12 @@ LANG['en'] = {
   'card.now': 'Now: {fx}',
   // Checkouts: shoppers coming against what the tills can take. Both numbers are per minute.
   'card.load.tills': 'Shoppers {n}/min · checkouts {cap}/min',
+  'place.bus': 'Bus Stop',
+  'place.bus.next.0': 'A bus stop for shoppers who ride the bus',
+  'place.bus.next.1': 'A glass shelter with a bench',
+  'place.bus.next.2': 'A timetable and a second bench',
+  'place.bus.next.3': 'A bus every few minutes',
+  'place.bus.it.0': 'Buses',
   'piece.rn_produce_cases': 'Refrigerated produce cases',
   'piece.rn_bakery_cases': 'Glass bakery cases',
   'piece.rn_dairy_doors': 'Glass doors on the dairy coolers',
@@ -409,7 +415,7 @@ LANG['en'] = {
   'stats.in.low': 'Too few shoppers for the checkouts',
   'stats.in.ok': 'Enough shoppers for the checkouts',
   // Shoppers per minute by how they arrive.
-  'stats.in.more': 'On foot {walk}, by car {car}, by taxi {taxi} a minute',
+  'stats.in.more': 'On foot {walk}, by car {car}, by bus {taxi} a minute',
   'stats.tills.low': 'The checkouts are the limit',
   'stats.tills.ok': 'The checkouts keep up',
   // {cap} is what the checkouts take per minute, {come} how many shoppers come per minute.
@@ -612,7 +618,7 @@ LANG['en'] = {
   // The stocker is the worker who restocks shelves from the stockroom.
   'goal.stocker': 'Hire a second stocker',
   'goal.parking': 'Build the parking lot',
-  'goal.taxi': 'Open the Taxi Stand',
+  'goal.taxi': 'Open the Bus Stop',
   // Self checkouts are the machines where shoppers scan and pay themselves.
   'goal.self': 'Put in self checkouts',
   'goal.stockroom_level': 'Stockroom to level {n}',
