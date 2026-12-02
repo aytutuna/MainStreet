@@ -5296,9 +5296,9 @@ function syncArea(s, animate, now) {
     s.glow = glow;
     s.gold = gold;
   }
-  if (animate && s.shown >= 0 && n > s.shown) truckFor();
   s.shown = n;
   s.key = key;
+  helpersC = null;
   nav.dirty = true;
   if (first) grandOpening(s, now);
   // placed once every piece of the area is in, or the route grid misses the later ones
@@ -5657,14 +5657,8 @@ function road(dir) {
 var trafficT = 0;
 var carT = 4;
 var taxiT = 8;
-var truckQ = 0;
 var docked = 0;
-
-function truckFor() {
-  truckQ = Math.min(2, truckQ + 1);
-}
-// the sim sends a truck when the stockroom needs one: before the store opens, and when it runs low
-window.onTruck = truckFor;
+var truckDrive = 0;
 
 // the entrance nearest an x, which is also the walkway that leads to it
 function entranceAt(x) {
@@ -5723,8 +5717,8 @@ function trafficStep(dt) {
     taxiT = 6;
   }
   if (taxiQ.length && taxiQ[0].age > 25) onFoot(taxiQ.shift());
-  if (truckQ > 0 && !cars.some(function (c) { return c.kind === 'truck'; })) {
-    truckQ--;
+  // the truck is the sim's: it sets out so as to dock as the sim's arrives, and stays while the sim unloads
+  if (truck && !cars.some(function (c) { return c.kind === 'truck'; }) && truck.eta <= (truckDrive || 55)) {
     // down the service road to the yard, then backing into a dock
     var dx = PLAN.docks[2 + (docked++ & 1)];
     var dz = SH.sb - 1.95;
@@ -5736,7 +5730,7 @@ function trafficStep(dt) {
       { x: tx + 1.1, z: bz }, { x: tx + 0.4, z: bz - 0.2 }, { x: tx, z: bz - 1.2 }] : [{ x: STREET, z: LANE_W }, { x: tx + 0.6, z: LANE_W, lane: -1 }, { x: tx, z: SH.curb }];
     var back = vr ? [{ x: tx, z: bz - 1.2 }, { x: tx + 0.4, z: bz - 0.2 }, { x: tx + 1.1, z: bz }, { x: vr.x - 1.2, z: bz }, { x: vr.x - 0.5, z: bz + 0.4 }, { x: vr.x, z: bz + 1.6 }, { x: vr.x, z: 9.0 }, { x: vr.x - 0.6, z: LANE_W, lane: -1 }] : [{ x: tx, z: SH.curb }, { x: tx - 0.6, z: LANE_W, lane: -1 }];
     var van = addCar('car/delivery', way.concat([{ x: tx, z: SH.yard }, { x: dx, z: SH.yard },
-      { x: dx, z: dz, rev: true, stop: 5, unload: true }, { x: dx, z: SH.yard }, { x: tx, z: SH.yard }], back, [{ x: -STREET, z: LANE_W, lane: -1 }]), 'truck', { lane: 0 });
+      { x: dx, z: dz, rev: true, stop: 1e9, hold: true, unload: true }, { x: dx, z: SH.yard }, { x: tx, z: SH.yard }], back, [{ x: -STREET, z: LANE_W, lane: -1 }]), 'truck', { lane: 0 });
     van.o.scale.setScalar(1.7);
   }
   for (var i = cars.length - 1; i >= 0; i--) {
@@ -5879,9 +5873,14 @@ function pullOk(c) {
 
 function carStep(c, dt) {
   if (c.parked) return false;
+  if (c.kind === 'truck' && !c.atDock) c.drove = (c.drove || 0) + dt;
   if (c.wait > 0) {
-    c.wait -= dt;
-    return false;
+    // a truck at the dock waits for the sim's to be unloaded
+    if (c.hold && !truck) c.wait = 0;
+    else {
+      c.wait -= dt;
+      return false;
+    }
   }
   if (c.out === 1) {
     c.jam += dt;
@@ -5958,10 +5957,16 @@ function carStep(c, dt) {
     }
     if (q.stop) {
       c.wait = q.stop;
+      c.hold = !!q.hold;
       c.speed = 0;
       if (q.bus) c.docked = true;
       if (q.drop) q.drop.forEach(function (r, n) { spawnFrom('taxi', c, n, r); });
-      if (q.unload) shadowDirty = true;
+      if (q.unload) {
+        shadowDirty = true;
+        // the next truck sets out this long before the sim's arrives
+        c.atDock = true;
+        truckDrive = c.drove + 1;
+      }
     }
     return c.i >= c.path.length;
   }
@@ -7263,8 +7268,11 @@ function busserStep(dt) {
 
 // where shoppers have walked, in cells of 2 m: the cleaner goes where the traffic has been
 var heat = {};
+function heatKey(x, z) {
+  return (Math.round(x / 2) + 100) * 1000 + Math.round(z / 2) + 100;
+}
 function heatAt(x, z, dt) {
-  var k = Math.round(x / 2) + ',' + Math.round(z / 2);
+  var k = heatKey(x, z);
   heat[k] = (heat[k] || 0) + dt;
 }
 
@@ -7303,12 +7311,12 @@ function janBody(dt) {
     });
     var door = PLAN.doors[Math.floor(Math.random() * PLAN.doors.length)];
     // the spots are weighted by the traffic that has passed them since the last round
-    var wts = spots.map(function (q) { return 0.3 + (heat[Math.round(q.at[0] / 2) + ',' + Math.round(q.at[1] / 2)] || 0); });
+    var wts = spots.map(function (q) { return 0.3 + (heat[heatKey(q.at[0], q.at[1])] || 0); });
     var wsum = wts.reduce(function (a, b) { return a + b; }, 0) * Math.random();
     var pick = 0;
     while (pick < spots.length - 1 && (wsum -= wts[pick]) > 0) pick++;
     var sp = spots.length ? spots[pick] : null;
-    if (sp) heat[Math.round(sp.at[0] / 2) + ',' + Math.round(sp.at[1] / 2)] = 0;
+    if (sp) heat[heatKey(sp.at[0], sp.at[1])] = 0;
     Object.keys(heat).forEach(function (k) { heat[k] *= 0.8; });
     var r = sp && route(door, SH.back + 0.6, sp.at[0], sp.at[1]);
     if (!r) {
@@ -7802,6 +7810,9 @@ function staffStep(s, h, dt) {
 var breakT = 30;
 var breakAt = 0;
 var shiftDone = false;
+// the clerks at their posts, looked up twice a second rather than every frame; anything that changes the store drops it
+var helpersC = null;
+var helpersT = 0;
 var shiftTint = 0xe8d8c0;
 
 function helperList() {
@@ -7859,7 +7870,12 @@ function staffShifts(dt) {
     });
   }
   if (speed !== 1) return;
-  var list = helperList();
+  helpersT -= dt;
+  if (!helpersC || helpersT <= 0) {
+    helpersC = helperList();
+    helpersT = 0.5;
+  }
+  var list = helpersC;
   var closed = shut();
   var hr = dayHour();
   list.forEach(function (e) {
@@ -8137,6 +8153,7 @@ function crewStep(dt, now) {
 }
 
 function resetCrowd() {
+  helpersC = null;
   stockN = -1;
   allSeats().forEach(function (q) {
     q.who = q.guest = null;
@@ -8164,7 +8181,7 @@ function resetCrowd() {
     b.car = null;
     b.gap = 0;
   });
-  truckQ = 0;
+  truckDrive = 0;
 }
 
 // the tags over what the store on screen has: its areas and its places
@@ -9422,6 +9439,7 @@ function event(res, now) {
 
 function refresh() {
   rising.length = 0;
+  helpersC = null;
   order.forEach(function (id) {
     var s = shops[id];
     s.pcs.forEach(function (pc) {
