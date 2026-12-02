@@ -156,7 +156,7 @@ AREAS.produce = {
     tbl(tl('piece.tomato_table'), 13.9, -3.7, 'k', ['Tomatoes', 'Tomatoes', 'Peppers', 'Tomatoes', 'Peppers', 'Tomatoes']),
     tbl(tl('piece.lemon_table'), 10.7, -4.7, 'b', ['Lemons', 'Oranges', 'Lemons', 'Oranges', 'Lemons', 'Oranges']),
     tbl(tl('piece.pepper_table'), 13.9, -4.7, 'k', ['Peppers', 'Peppers', 'Peppers', 'Tomatoes', 'Peppers', 'Peppers']),
-    up(tl('piece.pumpkin_barrel'), pw('ProduceBin_Round_01', 14.4, -0.9, 'k', { on: [['food/pumpkin', -0.05, 0.03, 0, 0.13], ['food/pumpkin', 0.07, -0.04, 1, 0.13], ['food/pumpkin', 0, 0.02, 2, 0.28]] })),
+    up(tl('piece.pumpkin_barrel'), pw('ProduceBin_Round_01', 14.4, -2.15, 'k', { on: [['food/pumpkin', -0.05, 0.03, 0, 0.13], ['food/pumpkin', 0.07, -0.04, 1, 0.13], ['food/pumpkin', 0, 0.02, 2, 0.28]] })),
     tbl(tl('piece.avocado_table'), 10.7, -5.7, 'b', ['Avocados', 'Avocados', 'Bananas', 'Avocados', 'Avocados', 'Avocados']),
     up(tl('piece.tall_planter'), pw('Planter_Tall_01', 12.3, -3.9, 0, { spots: 0 })),
     up(tl('piece.watermelon_bin'), pw('ProduceBin_Round_01', 13.9, -5.7, 'k', { on: [['food/watermelon', -0.07, 0.04, 0, 0.17], ['food/watermelon', 0.07, 0.03, 1, 0.17], ['food/watermelon', 0, -0.07, 2, 0.17]] })),
@@ -173,7 +173,7 @@ AREAS.produce = {
     up(tl('piece.basket_stack'), pw('Basket_Stack_01', 13.05, -9.8, 's', { spots: 0 })),
     mat(tl('piece.floor_mat'), 11.7, 12.9, -6.6, -5.4, 0xe3e8c4),
     up(tl('piece.bench'), pw('DiningBench_01', 10.15, -1.7, 'b', { spots: 0 })),
-    up(tl('piece.potted_palm'), pw('Planter_Tall_01', 14.45, -1.65, 0, { spots: 0 }))
+    up(tl('piece.potted_palm'), pw('Planter_Tall_01', 10.0, -0.45, 0, { spots: 0 }))
   ], [SIGN, counter(tl('piece.produce_desk'), 12.5, -9.8, 's', 12.5, -10.25),
     up(tl('piece.fruit_island'), pw('ProduceTable_15', 12.3, -6.0, 'b', { stock: 'Apples' })),
     lights([[12.2, -4.0], [12.2, -7.4]]), HELP,
@@ -251,6 +251,17 @@ function pwrun(list, x, z, face, dir) {
     return up(it[0], pw(it[1], cx, z, face, it[3]));
   });
 }
+// the same, each piece a run of ks[i] units side by side: a longer run with the same pieces in the same order
+function pwrunk(list, ks, x, z, face) {
+  return list.map(function (it, i) {
+    var o = {};
+    Object.keys(it[3] || {}).forEach(function (key) { o[key] = it[3][key]; });
+    o.n = (o.n || 1) * ks[i];
+    var w = it[2] * ks[i];
+    x -= w;
+    return up(it[0], pw(it[1], x + w / 2, z, face, o));
+  });
+}
 function gond(name, model, on) {
   return [name, model, 0.5, { stock: 1, spots: 2, on: on }];
 }
@@ -263,44 +274,44 @@ AREAS.pantry = {
   cx: 4.05, cz: -6.6, vacant: [1.25, 6.9, -8.9, -3.3], sign: [4.0, -6.6, 1.9],
   floor: [{ poly: rbox(1.25, 6.9, -8.9, -3.3, 0.5), finish: 'quarry' }],
   ups: ups(runs(
-    pwrun([gond(tl('piece.cereal_gondola'), 'Gondola_Island_10'), gond(tl('piece.pasta_gondola'), 'Gondola_Island_10'),
+    pwrunk([gond(tl('piece.cereal_gondola'), 'Gondola_Island_10'), gond(tl('piece.pasta_gondola'), 'Gondola_Island_10'),
       [tl('piece.rice_rack'), 'BulkBins_Gravity_10', 0.5, { spots: 2 }],
       gond(tl('piece.soup_gondola'), 'Gondola_Island_10'), gond(tl('piece.canned_veg_gondola'), 'Gondola_Island_10'),
-      [tl('piece.flour_rack'), 'BulkBins_Gravity_10', 0.5, { spots: 2 }]], 5.5, -5.5, 's'),
-    pwrun([gond(tl('piece.sauce_gondola'), 'Gondola_Island_10'), gond(tl('piece.baking_gondola'), 'Gondola_Island_10'),
+      [tl('piece.flour_rack'), 'BulkBins_Gravity_10', 0.5, { spots: 2 }]], [2, 2, 1, 2, 1, 2], 6.55, -5.5, 's'),
+    pwrunk([gond(tl('piece.sauce_gondola'), 'Gondola_Island_10'), gond(tl('piece.baking_gondola'), 'Gondola_Island_10'),
       gond(tl('piece.oil_rack'), 'Gondola_Island_Low_10', tops([['Jug_CookingOil_01', -0.15, 0.7], ['Jug_CookingOil_01', 0.1, 0.7]])),
       gond(tl('piece.spice_pegs'), 'Gondola_Island_Peg_10'), gond(tl('piece.coffee_gondola'), 'Gondola_Island_10'),
-      gond(tl('piece.tea_rack'), 'Gondola_Island_Low_10')], 5.5, -7.7, 's'),
-    [up(tl('piece.soup_end_cap'), pw('Gondola_EndCap_10', 5.68, -5.5, 'b', { stock: 1 })), up(tl('piece.jar_end_cap'), pw('Gondola_EndCap_10', 2.37, -5.5, 'k', { stock: 1 })),
-      up(tl('piece.ketchup_end_cap'), pw('Gondola_EndCap_10', 5.68, -7.7, 'b', { stock: 1 })), up(tl('piece.cereal_end_cap'), pw('Gondola_EndCap_10', 2.37, -7.7, 'k', { stock: 1 }))],
-    [up(tl('piece.can_bin'), pw('DumpBin_Wire_01', 2.4, -3.65, 's', { stock: 1 })), up(tl('piece.flour_table'), pw('Table_Promo_Tiered_01', 6.65, -5.55, 'b', { stock: 1 })), up(tl('piece.wire_bin'), pw('DumpBin_Wire_01', 6.05, -6.65, 's', { spots: 0, stock: 1 })),
-      up(tl('piece.jar_table'), pw('Table_Promo_Tiered_01', 6.65, -7.75, 'b', { stock: 1 })), mat(tl('piece.entry_mat'), 6.2, 7.0, -5.0, -4.7, 0xf0e3bc),
-      up(tl('piece.pasta_table'), pw('Table_Promo_Tiered_01', 1.45, -5.6, 'k', { stock: 1 })), up(tl('piece.bean_table'), pw('Table_Promo_Tiered_01', 1.45, -8.5, 'k', { stock: 1 })),
-      up(tl('piece.soup_table'), pw('Table_Promo_Tiered_01', 1.45, -4.9, 'k', { stock: 1 }))]),
-    [SIGN, counter(tl('piece.pantry_desk'), 6.7, -8.5, 'b', 6.25, -8.5), up(tl('piece.promo_table'), pw('Table_Promo_Tiered_01', 1.45, -6.65, 'k', { stock: 1 })), lights([[3, -6.6], [5.2, -6.6]]), HELP,
-      up(tl('piece.bulk_bins'), { sign: 'gold' }, pw('BulkBins_Gravity_10', 1.45, -7.7, 'k', {}))])
+      gond(tl('piece.tea_rack'), 'Gondola_Island_Low_10')], [2, 1, 2, 2, 1, 2], 6.55, -7.7, 's'),
+    [up(tl('piece.soup_end_cap'), pw('Gondola_EndCap_10', 6.73, -5.5, 'b', { stock: 1 })), up(tl('piece.jar_end_cap'), pw('Gondola_EndCap_10', 1.42, -5.5, 'k', { stock: 1 })),
+      up(tl('piece.ketchup_end_cap'), pw('Gondola_EndCap_10', 6.73, -7.7, 'b', { stock: 1 })), up(tl('piece.cereal_end_cap'), pw('Gondola_EndCap_10', 1.42, -7.7, 'k', { stock: 1 }))],
+    [up(tl('piece.can_bin'), pw('DumpBin_Wire_01', 2.4, -3.65, 's', { stock: 1 })), up(tl('piece.flour_table'), pw('Table_Promo_Tiered_01', 7.4, -5.55, 'b', { stock: 1 })), up(tl('piece.wire_bin'), pw('DumpBin_Wire_01', 7.35, -6.65, 's', { spots: 0, stock: 1 })),
+      up(tl('piece.jar_table'), pw('Table_Promo_Tiered_01', 7.4, -7.75, 'b', { stock: 1 })), mat(tl('piece.entry_mat'), 6.2, 7.0, -5.0, -4.7, 0xf0e3bc),
+      up(tl('piece.pasta_table'), pw('Table_Promo_Tiered_01', 0.7, -5.6, 'k', { stock: 1 })), up(tl('piece.bean_table'), pw('Table_Promo_Tiered_01', 0.7, -8.5, 'k', { stock: 1 })),
+      up(tl('piece.soup_table'), pw('Table_Promo_Tiered_01', 0.7, -4.9, 'k', { stock: 1 }))]),
+    [SIGN, counter(tl('piece.pantry_desk'), 7.4, -8.5, 'b', 6.95, -8.5), up(tl('piece.promo_table'), pw('Table_Promo_Tiered_01', 0.7, -6.65, 'k', { stock: 1 })), lights([[3, -6.6], [5.2, -6.6]]), HELP,
+      up(tl('piece.bulk_bins'), { sign: 'gold' }, pw('BulkBins_Gravity_10', 0.7, -7.7, 'k', {}))])
 };
 
 AREAS.snacks = {
   cx: 4.05, cz: -11.0, vacant: [1.25, 6.9, -13.2, -8.9], sign: [4.0, -10.9, 2.2],
   floor: [{ poly: rbox(1.25, 6.9, -13.2, -8.9, 0.5), finish: 'checker' }],
   ups: ups(runs(
-    pwrun([gond(tl('piece.chip_gondola'), 'Gondola_Island_10'), [tl('piece.chip_racks'), 'WireRack_Chips_01', 0.6, { stock: 1, n: 2 }],
+    pwrunk([gond(tl('piece.chip_gondola'), 'Gondola_Island_10'), [tl('piece.chip_racks'), 'WireRack_Chips_01', 0.6, { stock: 1, n: 2 }],
       [tl('piece.candy_spinners'), 'SpinnerRack_01', 0.5, { stock: 1, n: 2 }], [tl('piece.soda_cooler'), 'DrinkCooler_GrabGo_10', 0.5, { stock: 1 }],
-      [tl('piece.juice_cooler'), 'DrinkCooler_GrabGo_10', 0.5, { stock: 1 }], [tl('piece.water_cooler'), 'DrinkCooler_Upright_01', 0.325, { stock: 1 }]], 5.5, -9.9, 's'),
-    pwrun([gond(tl('piece.cracker_gondola'), 'Gondola_Island_10'), gond(tl('piece.nut_rack'), 'Gondola_Island_Low_10'),
+      [tl('piece.juice_cooler'), 'DrinkCooler_GrabGo_10', 0.5, { stock: 1 }], [tl('piece.water_cooler'), 'DrinkCooler_Upright_01', 0.325, { stock: 1 }]], [2, 1, 2, 2, 1, 2], 6.55, -9.9, 's'),
+    pwrunk([gond(tl('piece.cracker_gondola'), 'Gondola_Island_10'), gond(tl('piece.nut_rack'), 'Gondola_Island_Low_10'),
       [tl('piece.energy_cooler'), 'DrinkCooler_GrabGo_10', 0.5, { stock: 1 }], [tl('piece.tea_cooler'), 'DrinkCooler_GrabGo_10', 0.5, { stock: 1 }],
-      [tl('piece.sports_cooler'), 'DrinkCooler_Upright_01', 0.325, { stock: 1 }], [tl('piece.mint_spinners'), 'SpinnerRack_01', 0.6, { stock: 1, n: 2 }]], 5.5, -12.1, 's'),
-    [up(tl('piece.chocolate_end_cap'), pw('Gondola_EndCap_10', 5.68, -9.9, 'b', { stock: 1 })), up(tl('piece.candy_end_cap'), pw('Gondola_EndCap_10', 2.45, -9.9, 'k', { stock: 1 })),
-      up(tl('piece.cola_end_cap'), pw('Gondola_EndCap_10', 5.68, -12.1, 'b', { stock: 1, on: tops([['Bottle_Soda_2L_01', -0.1, 0.9], ['Bottle_Soda_2L_01', 0, 0.9], ['Bottle_Soda_2L_01', 0.1, 0.9]]) })),
-      up(tl('piece.pretzel_end_cap'), pw('Gondola_EndCap_10', 2.45, -12.1, 'k', { stock: 1 }))],
+      [tl('piece.sports_cooler'), 'DrinkCooler_Upright_01', 0.325, { stock: 1 }], [tl('piece.mint_spinners'), 'SpinnerRack_01', 0.6, { stock: 1, n: 2 }]], [2, 2, 2, 1, 2, 1], 6.55, -12.1, 's'),
+    [up(tl('piece.chocolate_end_cap'), pw('Gondola_EndCap_10', 6.73, -9.9, 'b', { stock: 1 })), up(tl('piece.candy_end_cap'), pw('Gondola_EndCap_10', 1.67, -9.9, 'k', { stock: 1 })),
+      up(tl('piece.cola_end_cap'), pw('Gondola_EndCap_10', 6.73, -12.1, 'b', { stock: 1, on: tops([['Bottle_Soda_2L_01', -0.1, 0.9], ['Bottle_Soda_2L_01', 0, 0.9], ['Bottle_Soda_2L_01', 0.1, 0.9]]) })),
+      up(tl('piece.pretzel_end_cap'), pw('Gondola_EndCap_10', 1.67, -12.1, 'k', { stock: 1 }))],
     [up(tl('piece.soda_table'), pw('Table_Promo_Tiered_01', 4.05, -9.1, 's', { stock: 1, on: tops([['Can_Soda_6Pack_01', -0.15, 0.56], ['Can_Soda_6Pack_01', 0.15, 0.56]]) })),
-      up(tl('piece.water_table'), pw('Table_Promo_Tiered_01', 6.65, -9.9, 'b', { stock: 1, on: tops([['Bottle_Water_01', 0, 0.56]]) })), up(tl('piece.recycling'), pw('TrashRecycle_Station_01', 6.05, -11.0, 's', { spots: 0 })),
-      up(tl('piece.juice_table'), pw('Table_Promo_Tiered_01', 6.65, -12.1, 'b', { stock: 1, on: tops([['Bottle_Juice_01', 0, 0.56]]) })), up(tl('piece.chips_table'), pw('Table_Promo_Tiered_01', 1.45, -9.9, 'k', { stock: 1 })),
+      up(tl('piece.water_table'), pw('Table_Promo_Tiered_01', 7.4, -9.9, 'b', { stock: 1, on: tops([['Bottle_Water_01', 0, 0.56]]) })), up(tl('piece.recycling'), pw('TrashRecycle_Station_01', 7.35, -11.0, 's', { spots: 0 })),
+      up(tl('piece.juice_table'), pw('Table_Promo_Tiered_01', 7.4, -12.1, 'b', { stock: 1, on: tops([['Bottle_Juice_01', 0, 0.56]]) })), up(tl('piece.chips_table'), pw('Table_Promo_Tiered_01', 0.7, -9.9, 'k', { stock: 1 })),
       mat(tl('piece.entry_mat'), 6.2, 7.0, -9.5, -8.9, 0xf0d98a), mat(tl('piece.back_mat'), 1.25, 1.9, -9.5, -8.9, 0xf0d98a),
-      up(tl('piece.candy_table'), pw('Table_Promo_Tiered_01', 1.45, -12.85, 'k', { stock: 1 }))]),
-    [SIGN, counter(tl('piece.snack_desk'), 6.7, -12.85, 'b', 6.25, -12.85), up(tl('piece.gum_spinner'), pw('SpinnerRack_01', 1.45, -11.0, 'k', { stock: 1 })), lights([[3, -11], [5.2, -11]]), HELP,
-      up(tl('piece.drink_machine'), { sign: 'gold' }, pw('VendingMachine_Drink_01', 1.45, -12.1, 'k'))])
+      up(tl('piece.candy_table'), pw('Table_Promo_Tiered_01', 0.7, -12.85, 'k', { stock: 1 }))]),
+    [SIGN, counter(tl('piece.snack_desk'), 7.4, -12.85, 'b', 6.95, -12.85), up(tl('piece.gum_spinner'), pw('SpinnerRack_01', 0.7, -11.0, 'k', { stock: 1 })), lights([[3, -11], [5.2, -11]]), HELP,
+      up(tl('piece.drink_machine'), { sign: 'gold' }, pw('VendingMachine_Drink_01', 0.7, -12.1, 'k'))])
 };
 
 var FISH = [['pets/animal-fish*2.2', 'pets/animal-fish*2.2'], ['pets/animal-fish*2.2', 'pets/animal-fish*2.2']];
@@ -1029,14 +1040,51 @@ function grow(a, x0, x1, z0, z1) {
   a.vacant = [x0, x1, z0, z1];
   a.floor[0].poly = rbox(x0, x1, z0, z1, 0.5);
 }
-grow(AREAS.pantry, 0.9, 7.5, -8.9, -2.7);
-grow(AREAS.snacks, 0.9, 7.5, -13.2, -8.9);
-grow(AREAS.toys, 0.9, 7.5, -16.4, -13.2);
+grow(AREAS.pantry, 0.4, 7.9, -8.9, -2.7);
+grow(AREAS.snacks, 0.4, 7.9, -14.6, -8.9);
+grow(AREAS.toys, 0.4, 7.9, -16.4, -13.2);
+// toys moves up to the dairy aisle, so the cross aisle between it and snacks is a real one and no floor is left bare
+move(AREAS.toys, 0, -2, 0);
+AREAS.toys.vacant = [0.4, 7.9, -18.6, -14.6];
 grow(AREAS.kitchen, -4.4, -0.9, -9.6, -3.6);
 grow(AREAS.tech, -4.4, -0.9, -15.1, -9.6);
 grow(AREAS.frozen, -4.4, -0.9, -22.2, -15.1);
 // the sign of the electronics lot hangs at its south end, clear of the freezer lot's tag
 AREAS.tech.sign = [-4.0, -11.0, 2.4];
+// a third run of the same fixtures at nz, the pitch the other two keep: each piece of a row places its copy with it
+function rowCopy(a, z, nz, x0, x1) {
+  a.ups.forEach(function (u) {
+    u.piece.slice().forEach(function (e) {
+      if (e.pw && Math.abs(e.z - z) < 0.001 && e.x > x0 && e.x < x1 && !/Table_Promo/.test(e.m)) {
+        var c = copy(e);
+        c.z = nz;
+        u.piece.push(c);
+      }
+    });
+  });
+}
+rowCopy(AREAS.pantry, -5.5, -3.3, 1, 7);
+rowCopy(AREAS.snacks, -9.9, -14.3, 1, 7);
+// the kitchen run is turned to stand along the west wall, so its second run is a column
+AREAS.kitchen.ups.forEach(function (u) {
+  u.piece.slice().forEach(function (e) {
+    if (e.pw && Math.abs(e.x + 3.3) < 0.001 && /Gondola_(Island|EndCap)/.test(e.m)) {
+      var c = copy(e);
+      c.x = -1.5;
+      u.piece.push(c);
+    }
+  });
+});
+AREAS.pantry.ups.forEach(function (u) {
+  u.piece.forEach(function (e) { if (e.pw && /DumpBin/.test(e.m) && Math.abs(e.z + 3.65) < 0.001) e.x = 7.4; });
+});
+// one floor for the whole sales floor: departments are told apart by their fixtures, goods and signs, and a mat is a mat
+Object.keys(AREAS).forEach(function (id) {
+  AREAS[id].floor = [];
+  AREAS[id].ups.forEach(function (u) {
+    u.piece.forEach(function (p) { if (p.patch) p.finish = 0x6b7280; });
+  });
+});
 
 // what stands in the front, the stockroom and outside from the first day: the same entries as an upgrade, plus
 //   { slab: [x0, x1, z0, z1, y, h], c }   paint or paving of one colour
@@ -1154,8 +1202,8 @@ DECOR.out = cat(
 );
 
 // The east wing: four rooms along the east wall, x 15.3 to 21.5 inside, the store's wall at x 15 and the wing's own at
-// x 21.8. Customer service and the Restrooms open from the front band of the sales floor through a doorway in the wall at
-// z 1; the break room and the head office are reached from the stockroom by a door at z -23. Each room is a place whose
+// x 21.8. Customer service and the Restrooms open from the front band of the sales floor through a doorway each in the wall, at z 1 and z -1; the restrooms' goes down a short corridor.
+// The break room and the head office are reached from the stockroom by a door at z -23. Each room is a place whose
 // levels are the ups below; visit lists the spots where a shopper stands and the piece that has to be in for it.
 // walls between the rooms stay low so the camera sees in
 function low(x0, x1, z0, z1) {
@@ -1218,7 +1266,7 @@ var WING = {
       pack('Second desk', pw('ServiceDesk_20', 19.0, -1.5, 's', { spots: 0 }), pw('Shelving_HD_01', 19.0, -2.75, 's', { spots: 0, on: boxes })),
       pack(tl('piece.second_clerk'), { staff: [19.0, -2.15, 's'] }),
       pack('Parcel lockers and a returns counter', pw('Locker_Double_01', 19.95, -2.75, 's', { spots: 0 }), pw('Locker_Double_01', 20.35, -2.75, 's', { spots: 0 }), pw('Locker_Double_01', 20.75, -2.75, 's', { spots: 0 }),
-        pw('Kiosk_Cash_01', 20.3, -1.8, 's', { spots: 0 }), pw('UBoat_Cart_01', 16.85, -2.2, 's', { spots: 0, on: [['furn/cardboardBoxClosed', 0, 0, 0, 0.3, 0.9]] })),
+        pw('Kiosk_Cash_01', 20.3, -1.8, 's', { spots: 0 }), pw('UBoat_Cart_01', 17.4, -2.2, 's', { spots: 0, on: [['furn/cardboardBoxClosed', 0, 0, 0, 0.3, 0.9]] })),
       pack('A planter and an information stand', pw('Planter_Tall_01', 17.0, 1.5, 's', { spots: 0 }), pw('HostStand_01', 20.3, 0.1, 's', { spots: 0, on: [['furn/televisionModern', 0, 0, 0, 0.58, 0.9]] })),
       pack('Waiting table, plants and a water cooler', pw('Table_Cafe_Round_01', 16.7, 0.55, 's', { spots: 0, on: [['furn/books', 0, 0, 0, 0.375, 0.9]] }), pw('Chair_Metal_Cafe_01', 16.7, 1.05, 'n', { spots: 0 }),
         pw('DrinkCooler_Upright_01', 21.15, -0.9, 'k', { spots: 0 }), pw('Planter_Tall_01', 15.9, 2.0, 's', { spots: 0 }), wp('Menu_Board_Wall_01', 21.46, 0.4, 'k', 0.3))
@@ -1294,7 +1342,7 @@ var WING = {
 DECOR.wing = cat(
   [room(15.3, 21.5, -2.9, 2.2, 'lino'), room(15.3, 21.5, -7.9, -3.1, 'tile'), room(15.3, 21.5, -13.9, -8.1, 'boards'), room(15.3, 21.5, -28.2, -14.1, 'carpet')],
   // dividers: a door at the west end of the first and the third, the head office split into a meeting room, an open office and the manager's
-  low(15.3, 15.9, -3.1, -2.9), low(17.1, 21.5, -3.1, -2.9), low(15.3, 21.5, -8.1, -7.9), low(15.3, 15.9, -14.1, -13.9), low(17.1, 21.5, -14.1, -13.9),
+  low(16.5, 21.5, -3.1, -2.9), low(16.5, 16.7, -2.9, -0.1), low(15.3, 16.5, -0.2, 0), low(15.3, 21.5, -8.1, -7.9), low(15.3, 15.9, -14.1, -13.9), low(17.1, 21.5, -14.1, -13.9),
   low(17.1, 21.5, -18.6, -18.4), low(17.1, 21.5, -24.6, -24.4)
 );
 
@@ -1418,8 +1466,8 @@ export var SHELL = {
   // walls (x0, x1, z0, z1), the back wall's reach [from, to, end marker] and the front's, and the gaps carved through them
   // (the doorway into the wing)
   // the doorway into the wing shoppers carry nothing through: the spot outside it and the spot just inside
-  wingDoor: { out: [14.2, 1], in: [15.6, 1] },
-  nav: { grid: [-5.1, -22.5, 111, 100], walls: [[-5.6, -4.3, -23, 3], [14.7, 15.3, -23, 3], [21.5, 22.4, -23, 3]], back: [-5.6, 16, 16.5], front: [-5.6, 17.5, 22.4], gaps: [[14.3, 15.9, 0.55, 1.45]] },
+  wingDoor: { out: [14.2, 1], in: [15.6, 1], rest: { out: [14.2, -1], in: [15.6, -1] } },
+  nav: { grid: [-5.1, -22.5, 111, 100], walls: [[-5.6, -4.3, -23, 3], [14.7, 15.3, -23, 3], [21.5, 22.4, -23, 3]], back: [-5.6, 16, 16.5], front: [-5.6, 17.5, 22.4], gaps: [[14.3, 15.9, 0.55, 1.45], [14.3, 15.9, -1.45, -0.55]] },
   // the lot between the front and the sidewalk: its z range, the walkways' x, the aisle behind the bays, the drives' x,
   // the service road's x, where the drives and the service road meet the street, and the yard line trucks turn on
   lot: [4, 9.6], lotX: [-12.5, 17], walks: [9.5], aisle: 6.8, drive: 18, exit: -13.2, road: 24.8, curb: 10.2, yard: -37,
