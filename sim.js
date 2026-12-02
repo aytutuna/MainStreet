@@ -41,11 +41,12 @@ var LOUNGE = 0.96;
 // each Head Office level adds this much income and an hour of time away that still pays
 var HEAD = 0.02;
 // seconds at the till for one shopper at Checkouts level 0, each level a little faster; GAP is the walk up to it
-var LANE_T = 5;
-var SELF_T = 8;
+var LANE_T = 9;
+var SELF_T = 14;
 var PLANT_T = 3;
 var GAP = { lane: 1, self: 2, garden: 1.5 };
 var CAP = 4;
+var TRAIN_ITEM = 100;
 var PATIENCE = 6;
 var SHOP_T = 30;
 var PLANT = 0.3;
@@ -134,7 +135,7 @@ function fresh() {
   noPlaces(s);
   s.b.produce = atLevel('produce', 1);
   // the stores of the chain. The one on screen is cs[cur] and S.b, S.pl, S.pi and S.ms are its own objects
-  s.cs = [{ t: TYPES[0].id, m: TYPES[0].mul, c: TYPES[0].cost, run: 0, sr: 0, b: s.b, pl: s.pl, pi: s.pi, ms: s.ms }];
+  s.cs = [{ t: TYPES[0].id, m: TYPES[0].mul, c: TYPES[0].cost, run: 0, sr: 0, b: s.b, pl: s.pl, pi: s.pi, ms: s.ms, tr: {} }];
   ownStuff(s.cs[0]);
   s.cur = 0;
   return s;
@@ -408,20 +409,85 @@ function inRate() {
   return f.walk + f.car + f.taxi;
 }
 
-function svc(k) {
+// seconds to serve one at a till of kind k; i is the till's number in TILLS, and a trained cashier is faster
+function svc(k, i) {
   var l = S.pl.hall;
-  return (k === 'lane' ? LANE_T * Math.pow(0.9, l) : k === 'self' ? SELF_T * Math.pow(0.93, l) : PLANT_T) * pace();
+  var so = i === undefined ? -1 : staffOf(i);
+  var tr = so >= 0 ? Math.pow(TRAIN.cut, staffLv(so) - 1) : 1;
+  return (k === 'lane' ? LANE_T * Math.pow(0.9, l) * tr : k === 'self' ? SELF_T * Math.pow(0.93, l) * tr : PLANT_T) * pace();
+}
+
+// the number of the till whose staff serve at till i, or -1 when nobody there can be trained: a cashier at a lane, and in the
+// diner the server of a pair of stools, who is trained under the first stool of the pair
+function staffOf(i) {
+  var t = TILLS[i];
+  if (!t) return -1;
+  if (t.k === 'lane') return i;
+  if (t.k !== 'self' || kind().staff !== 'waiter') return -1;
+  return i > 0 && TILLS[i - 1].k === 'self' && TILLS[i - 1].lv === t.lv ? i - 1 : i;
+}
+
+// a staffed till's cashier is at level 1 until trained, up to TRAIN.max; each store keeps its own
+function staffLv(i) {
+  var t = here().tr;
+  return 1 + Math.min(TRAIN.max - 1, t && t[i] || 0);
+}
+
+// what the Checkouts piece that added till i cost to hire; the first cashier counts as the first piece
+function hireCost(i) {
+  return PL.hall.cost[Math.max(0, TILLS[i].lv - 1)] * (1 - pv('cheap')) * storeCost();
+}
+
+// the price of training till i's cashier one level, or 0 when there is none to train or none to pay for
+function trainCost(i) {
+  var t = TILLS[i];
+  var n = staffLv(i);
+  if (staffOf(i) !== i || n >= TRAIN.max || !placeHas('hall', t.lv - 1) || !kind().pd.hall) return 0;
+  return hireCost(i) * TRAIN.price[n - 1];
+}
+
+function buyTrain(i) {
+  var c = trainCost(i);
+  if (!c || S.cash < c) return null;
+  S.cash -= c;
+  var r = here();
+  if (!r.tr) r.tr = {};
+  r.tr[i] = (r.tr[i] || 0) + 1;
+  mis('buy', 1);
+  return { id: 'hall', item: i, train: true, level: staffLv(i) };
 }
 
 // shoppers a second the open tills can take
 function capacity() {
   var c = 0;
-  TILLS.forEach(function (t) { if (placeHas('hall', t.lv - 1)) c += 1 / (svc(t.k) + GAP[t.k]); });
+  TILLS.forEach(function (t, i) { if (placeHas('hall', t.lv - 1)) c += 1 / (svc(t.k, i) + GAP[t.k]); });
   return c;
 }
 
+// the places the shoppers can wait in: a line holds CAP, a self checkout one
+function lineRoom() {
+  var n = 0;
+  TILLS.forEach(function (t) { if (placeHas('hall', t.lv - 1)) n += t.k === 'lane' ? CAP : 1; });
+  return n;
+}
+
+// the share of shoppers who find every line full and walk out, from the tills' capacity against the shoppers who come
+// (the chance a queue with room for K is full, at one server as fast as all the tills)
+function walkouts() {
+  var c = capacity();
+  var a = inRate();
+  if (a <= 0) return 0;
+  if (!(c > 0)) return 1;
+  var r = a / c;
+  // a third of the room is what the shoppers measure against: they come in bunches, so lines fill before the average says so
+  var K = lineRoom() / 3;
+  // past full load the tills take what they can and some of the rest wait out the patience
+  var b = r >= 1 ? Math.max(0.9 * (1 - 1 / r), 1 / (K + 1)) : (1 - r) * Math.pow(r, K) / (1 - Math.pow(r, K + 1));
+  return Math.min(1, Math.max(0, b));
+}
+
 function served() {
-  return Math.min(inRate(), capacity());
+  return inRate() * (1 - walkouts());
 }
 
 function gardenServed() {
@@ -812,7 +878,7 @@ function serve(t, dt) {
     var c = t.q[0];
     // a shopper in a drive-through car is served on the sim's clock, whatever the traffic does
     if (c.v && !c.here && speed === 1 && !c.timed) return;
-    var need = svc(t.k) + (c.v && !c.timed ? 0 : GAP[t.k]) - t.t;
+    var need = svc(t.k, t.i) + (c.v && !c.timed ? 0 : GAP[t.k]) - t.t;
     if (dt < need) {
       t.t += dt;
       return;
@@ -1119,7 +1185,7 @@ function rushTap(i, n) {
   var t = tills[i];
   if (!rush || !t || !t.q.length || (t.q[0].v && !t.q[0].here && !t.q[0].timed)) return false;
   var was = t.t;
-  t.t = Math.min(t.t + RUSH.tap * (1 + RUSH.combo * Math.min(n - 1, RUSH.top)), svc(t.k) + (t.q[0].v && !t.q[0].timed ? 0 : GAP[t.k]) - 0.05);
+  t.t = Math.min(t.t + RUSH.tap * (1 + RUSH.combo * Math.min(n - 1, RUSH.top)), svc(t.k, t.i) + (t.q[0].v && !t.q[0].timed ? 0 : GAP[t.k]) - 0.05);
   if (t.t > was) mis('rush', 1);
   S.rg.combo = Math.max(S.rg.combo, n);
   return true;
@@ -1403,6 +1469,11 @@ function options() {
       if (c) add({ k: 'place', id: p.id, item: j, cost: c, gain: placeGain(p.id, j, r0) });
     });
   });
+  // training a cashier: item numbers from TRAIN_ITEM up, so no card row takes it for one of the place's items
+  TILLS.forEach(function (t, i) {
+    var c = trainCost(i);
+    if (c) add({ k: 'train', id: 'hall', item: TRAIN_ITEM + i, slot: i, cost: c, gain: trainGain(i, r0) });
+  });
   return out;
 }
 
@@ -1425,6 +1496,15 @@ function levelGain(id, j, r0) {
   }, r0);
 }
 
+function trainGain(i, r0) {
+  return trial(function (d) {
+    var r = here();
+    if (!r.tr) r.tr = {};
+    r.tr[i] = (r.tr[i] || 0) + d;
+    if (!r.tr[i]) delete r.tr[i];
+  }, r0);
+}
+
 function placeGain(id, j, r0) {
   return trial(function (d) {
     S.pi[id][j] += d;
@@ -1441,7 +1521,7 @@ function best(opts) {
 }
 
 function doOption(o) {
-  return o.k === 'lv' ? buy(o.id, o.item) : buyPlace(o.id, o.item);
+  return o.k === 'lv' ? buy(o.id, o.item) : o.k === 'train' ? buyTrain(o.slot) : buyPlace(o.id, o.item);
 }
 
 function buyBest() {
@@ -1645,7 +1725,7 @@ function adsOpen() {
 // a new store of the chain, shown at once. It shares the wallet; the old store keeps what it has built
 function openStore(t) {
   if (nStores() >= MAX_STORES) return false;
-  var r = { t: t.id, m: t.mul, c: t.cost, run: 0, sr: 0, b: startBiz(t), ms: {}, pl: {}, pi: {} };
+  var r = { t: t.id, m: t.mul, c: t.cost, run: 0, sr: 0, b: startBiz(t), ms: {}, pl: {}, pi: {}, tr: {} };
   noPlaces(r);
   ownStuff(r);
   // stars the start already has pay their gems, as if earned
@@ -1812,7 +1892,7 @@ function missionText(m) {
     case 'serve': return tl('goal.serve', { n: m.n });
     case 'earn': return tl('mission.earn', { amount: short(m.n, 1) });
     case 'gift': return tl('mission.gift', { n: m.n });
-    case 'rush': return tl('mission.rush', { n: m.n });
+    case 'rush': return tl(kind().staff === 'waiter' ? 'mission.rush.waiter' : 'mission.rush', { n: m.n });
     case 'buy': return tl('mission.buy', { n: m.n });
     case 'open': return tl('goal.open', { dept: BZ[m.id].name });
   }
@@ -1908,7 +1988,7 @@ function num(v, d) {
 
 // one store's places, departments and stars as a save holds them, in src; t is its type
 function readStore(src, t) {
-  var r = { t: t.id, m: t.mul, c: t.cost, run: Math.max(0, num(src.run, 0)), sr: Math.max(0, num(src.sr, 0)), b: {}, ms: {}, pl: {}, pi: {} };
+  var r = { t: t.id, m: t.mul, c: t.cost, run: Math.max(0, num(src.run, 0)), sr: Math.max(0, num(src.sr, 0)), b: {}, ms: {}, pl: {}, pi: {}, tr: {} };
   noPlaces(r);
   ownStuff(r);
   var pl = src.pl && typeof src.pl === 'object' ? src.pl : {};
@@ -2029,6 +2109,9 @@ function validate(o) {
     var r = readStore(i === cur ? o : e || {}, t);
     r.m = num(e && e.m, t.mul);
     r.c = num(e && e.c, t.cost);
+    // trained cashiers, by the number of their till in TILLS; a save from before training has none
+    var tr = e && e.tr;
+    if (tr && typeof tr === 'object') TILLS.forEach(function (x, ti) { if (tr[ti] > 0) r.tr[ti] = Math.min(TRAIN.max - 1, Math.floor(num(tr[ti], 0))); });
     return r;
   });
   // the stars earned for good: what a save holds, and the stars every store has now, which were paid when they were earned
@@ -2249,7 +2332,8 @@ var cloudTook = false;
 function cloudSig(o) {
   var rg = o.rg && [o.rg.o, o.rg.days, o.rg.gifts, o.rg.combo];
   var mi = o.mi && [o.mi.b, o.mi.m.map(function (m) { return m.c; })];
-  return JSON.stringify([o.gems, o.rep, o.cur, o.cs && o.cs.map(function (r) { return [r.t, r.m, r.c, r.b, r.pl, r.pi, r.ms, r.lk, r.ac]; }), o.goal, o.gn, o.gd, o.ac, o.pk, o.iap, o.ads && o.ads.n, rg, mi, o.day && o.day.n]);
+  // the trained cashiers count only once there are any, so a game with none is signed as it was before
+  return JSON.stringify([o.gems, o.rep, o.cur, o.cs && o.cs.map(function (r) { var a = [r.t, r.m, r.c, r.b, r.pl, r.pi, r.ms, r.lk, r.ac]; if (r.tr && Object.keys(r.tr).length) a.push(r.tr); return a; }), o.goal, o.gn, o.gd, o.ac, o.pk, o.iap, o.ads && o.ads.n, rg, mi, o.day && o.day.n]);
 }
 
 function cloudSigBefore(o) {
@@ -2470,7 +2554,7 @@ function saved() {
   var c = S.cash;
   if (FREE !== null) S.cash = FREE;
   // the store on screen is saved at the top, like the single store of the saves before the chain
-  var cs = S.cs.map(function (r, i) { return i === S.cur ? { t: r.t, m: r.m, c: r.c, lk: r.lk, ac: r.ac } : r; });
+  var cs = S.cs.map(function (r, i) { return i === S.cur ? { t: r.t, m: r.m, c: r.c, lk: r.lk, ac: r.ac, tr: r.tr } : r; });
   var ru = rush ? { kind: rush.kind, left: rush.left, len: rush.len, got: rush.got, base: rush.base || 0, ir: incRate } : null;
   var out = JSON.stringify(Object.assign({}, S, { cs: cs, ru: ru }));
   S.cash = c;

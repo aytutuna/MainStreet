@@ -192,7 +192,7 @@ PLACES.forEach(function (p) { PL[p.id] = p; });
 var TYPES = [
   { id: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 7 },
   {
-    id: 'diner', mul: 10, cost: 100, sign: ['sign.diner', 'sign.diner_big'],
+    id: 'diner', mul: 10, cost: 100, staff: 'waiter', sign: ['sign.diner', 'sign.diner_big'],
     depts: ['grill', 'fry', 'soda', 'pizza', 'coffee', 'salad', 'takeout', 'dining'],
     places: ['lot', 'hall', 'dock', 'garden', 'patio', 'rest', 'lounge'],
     pl: {
@@ -225,6 +225,11 @@ TYPES.forEach(function (t) { TY[t.id] = t; });
 // the tills in the order they open, with the Checkouts level whose piece adds each: staffed lanes and self checkouts
 var TILLS = [{ k: 'lane', lv: 0 }, { k: 'lane', lv: 1 }, { k: 'self', lv: 3 }, { k: 'self', lv: 3 }, { k: 'lane', lv: 5 },
   { k: 'self', lv: 6 }, { k: 'self', lv: 6 }, { k: 'self', lv: 9 }, { k: 'self', lv: 9 }];
+
+// A cashier (a waiter in the diner) can be trained. Each of the max - 1 trainings cuts the service time of that staffed till by
+// cut; training to level n + 1 costs price[n - 1]
+// times what the till's Checkouts piece cost to hire
+var TRAIN = { max: 5, cut: 0.85, price: [0.5, 1.5, 4, 12] };
 
 // Things to tap: one shows up every gap seconds of play and stays life seconds. A tap pays cash worth cash seconds of
 // income, or now and then gems or a minute of x2. They add up to roughly a tenth more income for a player who taps all

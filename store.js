@@ -1566,12 +1566,12 @@ function finishMat(f) {
     }
     return VINYL;
   }
-  if (f === 'quarry' || f === 'checker' || f === 'redtile' || f === 'greentile' || f === 'amber' || f === 'cream' || f === 'quarrybw' || f === 'quarryslate' || f === 'dinerbw') {
+  if (f === 'quarry' || f === 'checker' || f === 'redtile' || f === 'greentile' || f === 'amber' || f === 'cream' || f === 'quarrybw' || f === 'quarryslate' || f === 'dinerrc') {
     if (!ROOMMAT[f]) {
       var tc = document.createElement('canvas');
       tc.width = tc.height = 128;
       var t = tc.getContext('2d');
-      var pair = { quarry: ['#8e4a32', '#7b3d29'], checker: ['#f6efdf', '#6fbdb3'], redtile: ['#f6efdf', '#d4574d'], greentile: ['#f6efdf', '#7db36b'], amber: ['#f6efdf', '#e6b04a'], cream: ['#efe5cf', '#e9dec6'], quarrybw: ['#f1eee6', '#33353b'], quarryslate: ['#8a909c', '#767c88'], dinerbw: ['#f3f0e8', '#25272c'] }[f];
+      var pair = { quarry: ['#8e4a32', '#7b3d29'], checker: ['#f6efdf', '#6fbdb3'], redtile: ['#f6efdf', '#d4574d'], greentile: ['#f6efdf', '#7db36b'], amber: ['#f6efdf', '#e6b04a'], cream: ['#efe5cf', '#e9dec6'], quarrybw: ['#f1eee6', '#33353b'], quarryslate: ['#8a909c', '#767c88'], dinerrc: ['#f3e8d0', '#cc8478'] }[f];
       t.fillStyle = pair[0];
       t.fillRect(0, 0, 128, 128);
       t.fillStyle = pair[1];
@@ -1584,7 +1584,7 @@ function finishMat(f) {
         t.fillRect(0, 0, 128, 2);
         t.fillRect(0, 0, 2, 128);
       }
-      ROOMMAT[f] = tiled(tc, f === 'quarry' ? 0.8 : f === 'cream' ? 1.6 : f === 'dinerbw' ? 0.6 : 0.9);
+      ROOMMAT[f] = tiled(tc, f === 'quarry' ? 0.8 : f === 'cream' ? 1.6 : f === 'dinerrc' ? 1.1 : 0.9);
     }
     return ROOMMAT[f];
   }
@@ -2533,7 +2533,7 @@ function lane(hall, li, lv, x) {
   hall.staff.push(cashier);
   hall.solids.push({ r: [x - 0.45, x + 0.05, zc - 1.15, zc + 0.75], lv: lv }, { r: [x + 0.25, x + 0.6, zc - 0.3, zc + 0.2], lv: lv });
   var qx = x - 0.72;
-  return { k: 'lane', x: qx, till: [x - 0.15, 0.5, zc + 0.1], cashier: cashier, head: [x + 0.4, zc - 0.1],
+  return { k: 'lane', staff: 1, x: qx, till: [x - 0.15, 0.5, zc + 0.1], cashier: cashier, head: [x + 0.4, zc - 0.1],
     spot: function (n) { return n ? [qx, zc - 0.85 - 0.5 * (n - 1), 0] : [qx, zc + 0.15, Math.PI / 2]; } };
 }
 
@@ -2728,70 +2728,106 @@ function boxWallArt() {
     ['fruit', 14.2, 0.74, 0.4, 0.4]], wallSheet());
 }
 
-// The diner's checkout is one long counter across the hall with a register and stools at each till, built a till at a time
-// from the east end. The shopper pays on its north side and the cashier stands behind it; two gaps let the ones who have paid
-// through to the front aisle. Lines stand in a column north of each register, with a walkway between the one paying and the rest
-var counterGaps = [];
+// The diner serves at a bar across the middle of the hall, facing the kitchen line, and at two sections of tables between the bar
+// and the windows. Both grow a section at a time in the order of TILLS. A waiter's section is four seats, at the bar or at two
+// tables; a pair of stools has a server who works the pair. Customers sit, a waiter takes the order, fetches the plate from the
+// nearest kitchen along the aisle behind the bar (round the end of the bar to the tables) and puts it down, and the customer eats
+// and pays at the seat
+var PLATES = ['pw/SM_Plate_Burger_01', 'pw/SM_Plate_Salad_01', 'pw/SM_Plate_Steak_01'];
 
-function buildCounter(hall) {
-  var C = PLAN.counter;
-  var zc = C.z;
-  var x = C.east;
-  counterGaps = [];
+function buildBar(hall) {
+  var B = PLAN.bar;
+  var x = B.east;
+  var server = null;
   TILLS.forEach(function (t, i) {
-    var w = C.w[t.k];
+    var lane = t.k === 'lane';
+    var tables = B.tables[i];
+    var n = lane ? B.sec : 1;
+    var w = n * B.pitch;
     var x0 = Math.round((x - w) * 100) / 100;
+    if (!tables) x = x0;
     var xm = x0 + w / 2;
-    x = x0;
     var b = hall.lv[t.lv] = hall.lv[t.lv] || new Batch();
-    var pos = x0;
-    var rem = w;
-    while (rem > 0.49) {
-      var sec = rem > 0.99 ? 1.0 : 0.5;
-      b.add(sec === 1 ? 'pw/SM_Bar_Section_20' : 'pw/SM_Bar_Section_10', pos + sec / 2, zc, Math.PI);
-      pos += sec;
-      rem -= sec;
+    var seats = [];
+    var stand;
+    if (tables) {
+      // two tables with a chair either side of each; the waiter stands on the walk behind them
+      var th = lib.model('pw/Table_Cafe_Round_01').box.h;
+      tables.forEach(function (q, k) {
+        b.add('pw/Table_Cafe_Round_01', q[0], q[1], 0);
+        hall.solids.push({ r: [q[0] - 0.22, q[0] + 0.22, q[1] - 0.22, q[1] + 0.22], lv: t.lv });
+        [-1, 1].forEach(function (d) {
+          var cx = q[0] + d * 0.42;
+          b.add('pw/Chair_Metal_Cafe_01', cx, q[1], d < 0 ? Math.PI / 2 : -Math.PI / 2);
+          hall.solids.push({ r: [cx - 0.15, cx + 0.15, q[1] - 0.15, q[1] + 0.15], lv: t.lv });
+          var plate = mesh(PLATES[(i + k + d + 1) % PLATES.length], q[0] + d * 0.12, q[1], 0, th);
+          plate.traverse(function (o) { o.castShadow = false; });
+          plate.visible = false;
+          root.add(plate);
+          seats.push({ x: cx, z: q[1], who: null, plate: plate, dirty: 0, appr: [cx, B.walk], face: d < 0 ? Math.PI / 2 : -Math.PI / 2, at: [q[0], B.walk], lv: t.lv });
+        });
+      });
+      xm = tables.reduce(function (a, q) { return a + q[0]; }, 0) / tables.length;
+      stand = [xm, B.walk];
+    } else {
+      // the counter in runs of 1: two for a section, and one for a pair of stools, laid by the first of the pair
+      var pair = t.k === 'self' && (i === 0 || TILLS[i - 1].k !== 'self' || TILLS[i - 1].lv !== t.lv);
+      if (lane) {
+        b.add('pw/SM_Bar_Section_20', x0 + 0.5, B.z, 0);
+        b.add('pw/SM_Bar_Section_20', x0 + 1.5, B.z, 0);
+      } else if (pair) b.add('pw/SM_Bar_Section_20', x0, B.z, 0);
+      hall.solids.push({ r: [x0, x0 + w, B.z - 0.2, B.z + 0.2], lv: t.lv });
+      for (var s = 0; s < n; s++) {
+        var sx = x0 + (s + 0.5) * B.pitch;
+        b.add('pw/SM_BarStool_Diner_01', sx, B.stool, 0);
+        hall.solids.push({ r: [sx - 0.12, sx + 0.12, B.stool - 0.12, B.stool + 0.12], lv: t.lv });
+        var plate = mesh(PLATES[(i + s) % PLATES.length], sx, B.z + 0.02, 0, 0.55);
+        plate.traverse(function (o) { o.castShadow = false; });
+        plate.visible = false;
+        root.add(plate);
+        seats.push({ x: sx, z: B.stool, who: null, plate: plate, dirty: 0, appr: [sx, B.walk], face: Math.PI, at: [sx, B.aisle], lv: t.lv });
+      }
+      // napkins and condiments along the counter, one set to a pair of stools
+      for (var k2 = 0; k2 < n; k2 += 2) b.add(k2 % 4 ? 'pw/SM_NapkinDispenser_01' : 'pw/SM_CondimentCaddy_01', x0 + (k2 + 1) * B.pitch, B.z - 0.03, 0, 0.55);
+      stand = [lane ? xm : x0, B.aisle];
     }
-    b.add('pw/SM_POS_Terminal_01', xm, zc, Math.PI, 0.55);
-    var stools = t.k === 'lane' ? [x0 + 0.28, x0 + w - 0.28] : [x0 + 0.25];
-    stools.forEach(function (sx) {
-      b.add('pw/SM_BarStool_Diner_01', sx, zc - 0.3, 0);
-      hall.solids.push({ r: [sx - 0.1, sx + 0.1, zc - 0.4, zc - 0.2], lv: t.lv });
-    });
-    hall.solids.push({ r: [x0, x0 + w, zc - 0.2, zc + 0.2], lv: t.lv });
-    var spot = function (n) { return [xm, n ? C.queue - 0.5 * (n - 1) : C.spot, 0]; };
-    if (t.k === 'lane') {
-      var cashier = crew('shop/character-employee', 'idle');
-      cashier.obj.position.set(xm, 0, zc + 0.42);
-      cashier.obj.rotation.y = Math.PI;
-      var m = new THREE.Group();
-      m.add(cashier.obj);
-      m.visible = false;
-      root.add(m);
-      hall.items.push({ g: m, lv: t.lv });
-      hall.staff.push(cashier);
-      hall.solids.push({ r: [xm - 0.2, xm + 0.2, zc + 0.25, zc + 0.6], lv: t.lv });
-      hall.tills.push({ k: 'lane', x: xm, z: C.spot, till: [xm, 0.6, zc], cashier: cashier, head: [xm, zc], spot: spot });
-    } else hall.tills.push({ k: 'self', x: xm, z: C.spot, till: [xm, 0.65, zc] });
-    if (C.gaps.indexOf(i) >= 0) {
-      counterGaps.push(x - C.gap / 2);
-      x -= C.gap;
+    // the waiter of a section and the server of a pair of stools work the aisle; the server's second stool shares them
+    var first = lane || i === 0 || TILLS[i - 1].k !== 'self' || TILLS[i - 1].lv !== t.lv;
+    if (first) {
+      var f = crew('shop/character-employee', 'idle');
+      f.obj.position.set(stand[0], 0, stand[1]);
+      f.obj.rotation.y = 0;
+      var g = new THREE.Group();
+      g.add(f.obj);
+      g.visible = false;
+      root.add(g);
+      hall.items.push({ g: g, lv: t.lv });
+      hall.staff.push(f);
+      f.plate = carried(f, PLATES[i % PLATES.length], 0.8);
+      f.home = stand;
+      f.owner = i;
+      server = f;
     }
+    seats.forEach(function (q) { hall.seats.push(q); });
+    var staffed = i === server.owner;
+    hall.tills.push({ k: t.k, staff: staffed ? 1 : 0, idx: i, x: xm, z: B.walk, till: [xm, 0.6, tables ? tables[0][1] : B.z + 0.05], cashier: server, seats: seats });
   });
 }
 
-// the way out for one who has paid: along the walkway to the nearest gap, through it and along the front aisle to the door
-function outPath(x, z, en) {
-  if (!PLAN.counter) return [{ x: x, z: z }, { x: x, z: PLAN.bank.exit }, { x: en.x, z: PLAN.bank.exit }, { x: en.x, z: SH.front + 0.4 }];
-  var g = counterGaps.reduce(function (a, c) { return Math.abs(c - x) < Math.abs(a - x) ? c : a; }, counterGaps[0]);
-  var w = PLAN.counter.walk;
-  return [{ x: x, z: z }, { x: x, z: w }, { x: g, z: w }, { x: g, z: PLAN.bank.exit }, { x: en.x, z: PLAN.bank.exit }, { x: en.x, z: SH.front + 0.4 }];
+// the way out for one who has paid: from the seat back to the walk and out to the door
+function outPath(x, z, en, from) {
+  if (!PLAN.bar) return [{ x: x, z: z }, { x: x, z: PLAN.bank.exit }, { x: en.x, z: PLAN.bank.exit }, { x: en.x, z: SH.front + 0.4 }];
+  var pts = [{ x: x, z: z }];
+  if (from) pts.push({ x: from[0], z: from[1] });
+  if (!walkTo(pts, en.x, SH.front - 0.7)) pts.push({ x: en.x, z: SH.front - 0.7 });
+  pts.push({ x: en.x, z: SH.front + 0.4 });
+  return pts;
 }
 
 function buildFront() {
   var bk = PLAN.bank;
   var b = new Batch();
-  var hall = { items: [], shown: -1, add: true, tills: [], staff: [], solids: [], lv: {} };
+  var hall = { items: [], shown: -1, add: true, tills: [], staff: [], solids: [], lv: {}, seats: [] };
   PLAN.entrances.forEach(function (en) {
     [-0.5, 0.5].forEach(function (o) { b.add('furn/rugDoormat', en.x + o, SH.front - 0.45, 0, 0.004); });
     b.add(PLAN.stackM || 'pw/Basket_Stack_01', en.basket[0], en.basket[1], 0);
@@ -2814,7 +2850,7 @@ function buildFront() {
   var gap = bk.gap;
   var TW = PLAN.tillW || { lane: 1.9, self: 1.3 };
   var cx = bk.x + TILLS.reduce(function (w, t) { return w + TW[t.k]; }, 0) + (gap ? gap[1] - gap[0] : 0);
-  if (PLAN.counter) buildCounter(hall);
+  if (PLAN.bar) buildBar(hall);
   else TILLS.forEach(function (t) {
     var tw = TW[t.k];
     cx -= tw;
@@ -2827,7 +2863,7 @@ function buildFront() {
   hall.tills.push(gardenTill);
   hall.staff.push(gardenTill.cashier);
   // the attendant who watches the self checkouts, and the service desk by the grocery entrance
-  if (!PLAN.counter) {
+  if (!PLAN.bar) {
     var att = crew('shop/character-employee', 'idle');
     att.obj.position.set(bk.x - 0.25, 0, bz + 0.3);
     att.obj.rotation.y = Math.PI / 2;
@@ -6268,15 +6304,18 @@ function roomVisit(pts) {
 function storeRoute(pts, ei) {
   var en = PLAN.entrances[ei];
   var jx = (Math.random() - 0.5) * 0.4;
-  pts.push({ x: en.x + jx, z: SH.front + 0.4 }, { x: en.x + jx, z: SH.front - 0.7 });
-  pts.push({ x: en.basket[0] + 0.45, z: en.basket[1], wait: 0.7, act: 'pick-up', face: -Math.PI / 2, basket: true });
-  var s = pickShop();
-  visit(s, pts);
-  if (Math.random() < 0.4) {
-    var t = pickShop(s.id);
-    if (t) visit(t, pts);
+  pts.push({ x: en.x + jx, z: SH.front + 0.4 }, { x: en.x + jx, z: SH.front - 0.7, door: true });
+  // a diner comes in with nothing in its hands and waits at the lobby for a seat
+  if (!PLAN.bar) {
+    pts.push({ x: en.basket[0] + 0.45, z: en.basket[1], wait: 0.7, act: 'pick-up', face: -Math.PI / 2, basket: true });
+    var s = pickShop();
+    visit(s, pts);
+    if (Math.random() < 0.4) {
+      var t = pickShop(s.id);
+      if (t) visit(t, pts);
+    }
+    roomVisit(pts);
   }
-  roomVisit(pts);
   var ax = Math.max(-PLAN.bank.span, Math.min(PLAN.bank.span, pts[pts.length - 1].x)) + (Math.random() - 0.5) * 1.2;
   ax = Math.max(westX() + 0.8, ax);
   if (!walkTo(pts, ax, PLAN.bank.cross)) pts.push({ x: ax, z: PLAN.bank.cross });
@@ -6285,6 +6324,7 @@ function storeRoute(pts, ei) {
 }
 
 function start(p, pts, extra) {
+  p.seat = null;
   p.path = pts;
   p.i = 1;
   p.wait = 0;
@@ -6311,10 +6351,10 @@ function start(p, pts, extra) {
 
 // where a shopper who has paid walks out: down the lane or past the kiosk to the front, along it to the nearest
 // entrance and out the way it came
-function leave(p, x, z) {
+function leave(p, x, z, from) {
   var ei = entranceAt(x);
   var en = PLAN.entrances[ei];
-  p.path = outPath(x, z, en).concat(p.after(ei));
+  p.path = outPath(x, z, en, from).concat(p.after(ei));
   p.i = 1;
   act(p.f, 'walk', 0.2);
 }
@@ -6326,16 +6366,111 @@ function front(p) {
   p.trip = 0;
   if (c.lost) return giveUp(p);
   if (c.done) return outWith(p);
-  p.path = [{ x: o.x, z: o.z }, c.garden ? { x: o.x, z: o.z, stop: true, face: Math.PI / 2 } : { x: o.x, z: PLAN.bank.cross - 0.45, stop: true, face: 0 }];
+  p.path = [{ x: o.x, z: o.z }, c.garden ? { x: o.x, z: o.z, stop: true, face: Math.PI / 2 } : { x: o.x, z: PLAN.bank.cross - 0.45, stop: true, face: PLAN.bar ? Math.PI : 0 }];
   p.i = 1;
   if (c.at) toTill(p);
   else atFront(c);
+}
+
+// to a stool of the bar: the first free one of the till's seats, along the walk behind the stools and in from there
+// the Dining Room's seats: a booth's bench, and the chairs of a row once its tables are in, made the first time they are looked for
+function diningSeats() {
+  var h = places.hall;
+  if (h.dseats) return h.dseats;
+  h.dseats = [];
+  var s = shops.dining;
+  if (!s) return h.dseats;
+  s.a.ups.forEach(function (u, k) {
+    (u.seats || []).forEach(function (q) {
+      var plate = mesh(PLATES[h.dseats.length % PLATES.length], q.plate[0], q.plate[1], 0, 0.4);
+      plate.traverse(function (o) { o.castShadow = false; });
+      plate.visible = false;
+      root.add(plate);
+      h.dseats.push({ x: q.x, z: q.z, who: null, guest: null, plate: plate, dirty: 0, appr: q.appr, face: q.face, at: q.at || q.appr, up: k, table: q.table ? s.a.ups.indexOf(q.table) : -1 });
+    });
+  });
+  return h.dseats;
+}
+
+// every seat a customer can take: the stools and tables of the bar that are in, and a Dining Room seat once its booth or its
+// table and chairs are built. Whoever the sim gave the customer serves them, wherever they sit
+function openSeats() {
+  var h = places.hall;
+  var out = h.seats.filter(function (q) { return placeHas('hall', q.lv - 1); });
+  if (has('dining')) {
+    var have = pieces('dining');
+    diningSeats().forEach(function (q) { if (have.indexOf(q.up) >= 0 && (q.table < 0 || have.indexOf(q.table) >= 0)) out.push(q); });
+  }
+  return out;
+}
+
+function allSeats() {
+  return places.hall.seats.concat(places.hall.dseats || []);
+}
+
+function seatTo(p, t) {
+  var c = p.cust;
+  var o = p.f.obj.position;
+  var pool = openSeats();
+  var free = pool.filter(function (q) { return !q.who && !q.guest; });
+  // with every seat taken, one who has paid and is finishing their coffee gets up for the next
+  if (!free.length) {
+    var stay = pool.filter(function (q) { return q.guest; })[0];
+    if (stay) leaveSeat(stay.guest);
+    free = stay ? [stay] : [];
+  }
+  // none to be had yet: stand at the host's until one is
+  if (!free.length) {
+    p.seatWait = true;
+    return false;
+  }
+  var seat = free[Math.floor(Math.random() * free.length)];
+  p.seatWait = false;
+  seat.who = c;
+  seat.dirty = 0;
+  seat.by = c.at.i;
+  p.seat = c.seat = seat;
+  var pts = [{ x: o.x, z: o.z }];
+  if (!walkTo(pts, seat.appr[0], seat.appr[1])) pts.push({ x: seat.appr[0], z: seat.appr[1] });
+  pts.push({ x: seat.x, z: seat.z, stop: true, here: true, face: seat.face, act: p.f.acts.sit ? 'sit' : 'idle' });
+  p.path = pts;
+  p.i = 1;
+  p.hold = false;
+  p.lane = null;
+  act(p.f, 'walk', 0.2);
+  return true;
+}
+
+// the one at a stool has paid and gets up to go
+function leaveSeat(p) {
+  var o = p.f.obj.position;
+  var from = p.seat && p.seat.appr;
+  seatFree(p);
+  p.hold = false;
+  leave(p, o.x, o.z, from);
+}
+
+function seatFree(p) {
+  var q = p.seat;
+  if (!q) return;
+  if (q.guest === p) q.guest = null;
+  if (q.who === p.cust || q.who === null || (q.who && q.who.done)) {
+    q.who = null;
+    // what is left on the counter is cleared by whoever serves the stool next, or in a few seconds
+    if (q.plate.visible) q.dirty = 4;
+  }
+  p.seat = null;
 }
 
 function toTill(p) {
   var c = p.cust;
   var t = places.hall.tills[c.at.i];
   var o = p.f.obj.position;
+  if (t.seats) {
+    seatFree(p);
+    seatTo(p, t);
+    return;
+  }
   p.hold = false;
   p.path = null;
   if (t.k !== 'self') {
@@ -6343,7 +6478,7 @@ function toTill(p) {
     if (p.f.cur !== p.f.acts.walk) act(p.f, 'walk', 0.2);
     return;
   }
-  p.path = [{ x: o.x, z: o.z }, { x: t.x, z: PLAN.bank.cross }, { x: t.x, z: t.z, stop: true, here: true, face: PLAN.counter ? 0 : -Math.PI / 2, act: 'pick-up' }];
+  p.path = [{ x: o.x, z: o.z }, { x: t.x, z: PLAN.bank.cross }, { x: t.x, z: t.z, stop: true, here: true, face: -Math.PI / 2, act: 'pick-up' }];
   p.i = 1;
   act(p.f, 'walk', 0.2);
 }
@@ -6379,12 +6514,176 @@ function queueStep(p, dt) {
   }
 }
 
+var WAITER_V = 3.2;
+
+// the kitchen that hands over nearest to x
+function passNear(x) {
+  return PLAN.bar.pass.reduce(function (a, c) { return Math.abs(c - x) < Math.abs(a - x) ? c : a; }, PLAN.bar.pass[0]);
+}
+
+// the point a fraction k of the way along a polyline of [x, z] corners
+function polyAt(pts, k) {
+  var len = [0];
+  for (var i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  var d = Math.max(0, Math.min(1, k)) * len[len.length - 1];
+  for (var j = 1; j < pts.length; j++) {
+    if (d <= len[j] || j === pts.length - 1) {
+      var f = len[j] > len[j - 1] ? (d - len[j - 1]) / (len[j] - len[j - 1]) : 1;
+      return [pts[j - 1][0] + (pts[j][0] - pts[j - 1][0]) * f, pts[j - 1][1] + (pts[j][1] - pts[j - 1][1]) * f];
+    }
+  }
+  return pts[0];
+}
+
+// the way from the waiter's place by a seat to the pass: along the aisle behind the bar, and for a table out round the end of
+// the bar and across the walk
+function aisleRoute(seat, px) {
+  var B = PLAN.bar;
+  if (seat.at[1] > B.walk + 0.2) {
+    // a seat in the Dining Room: step out between the tables first
+    var lo = B.bend[seat.x < 0 ? 0 : 1];
+    return [seat.at, [seat.at[0] + 0.45, seat.at[1]], [seat.at[0] + 0.45, B.walk], [lo, B.walk], [lo, B.aisle], [px, B.aisle], [px, B.passz]];
+  }
+  if (seat.at[1] > B.aisle + 0.5 && seat.z > B.walk - 0.3) {
+    var lo2 = B.bend[seat.x < 0 ? 0 : 1];
+    return [seat.at, [lo2, B.walk], [lo2, B.aisle], [px, B.aisle], [px, B.passz]];
+  }
+  return [seat.at, [px, B.aisle], [px, B.passz]];
+}
+
+// the customer a till is serving, if it has one at a seat, and how far on the service is
+function serving(t, i) {
+  var st = tills[i];
+  var c0 = st && st.q[0];
+  var c = c0 && c0.here && !c0.done && c0.seat ? c0 : null;
+  return { c: c, u: c ? Math.min(1, st.t / Math.max(0.01, svc(t.k, i))) : -1 };
+}
+
+// The waiters and servers follow the sim's clock for the customer they serve: the waiter comes to the seat and takes the order,
+// walks to the nearest kitchen, takes the plate from the pass, brings it back and puts it down, and the customer pays when the
+// sim says so. Between customers a waiter clears the seat that was left dirty, or waits in the section
+function barStep(dt) {
+  var B = PLAN.bar;
+  if (!B) return;
+  // the seats, all of them whoever serves: guests get up, stale claims lapse, what is left is cleared, and a plate shows once the
+  // customer's plate has been brought
+  var plated = [];
+  places.hall.tills.forEach(function (t, i) {
+    if (!t.seats || !t.cashier || !t.cashier.obj.parent.visible) return;
+    var sv = serving(t, i);
+    if (sv.c && sv.u >= 0.85) plated.push(sv.c.seat);
+  });
+  allSeats().forEach(function (q) {
+    if (q.guest && (q.guest.linger -= dt) <= 0) leaveSeat(q.guest);
+    if (q.who && (q.who.done || q.who.lost)) q.who = null;
+    if (q.dirty > 0) {
+      q.dirty -= dt;
+      if (q.dirty <= 0) q.plate.visible = false;
+    }
+    if (plated.indexOf(q) >= 0) {
+      q.plate.visible = true;
+      q.dirty = 0;
+    } else if (q.plate.visible && !q.dirty && !q.guest) q.plate.visible = false;
+  });
+  // the staff, once each: the waiter of a section, and the server of a pair of stools for both of them
+  places.hall.tills.forEach(function (t, i) {
+    var f = t.cashier;
+    if (!t.seats || !f || f.owner !== i || !f.obj.parent.visible) return;
+    var mine = [t];
+    var at = [i];
+    for (var j = i + 1; j < places.hall.tills.length && places.hall.tills[j].cashier === f; j++) {
+      mine.push(places.hall.tills[j]);
+      at.push(j);
+    }
+    var c = null;
+    var u = -1;
+    var seat = null;
+    mine.forEach(function (m, k) {
+      var sv = serving(m, at[k]);
+      if (sv.c && !c) {
+        c = sv.c;
+        u = sv.u;
+      }
+    });
+    var pose = f.pose || (f.pose = { x: f.home[0], z: f.home[1] });
+    var tx = f.home[0];
+    var tz = f.home[1];
+    var mode = 'idle';
+    var carrying = false;
+    if (c) {
+      seat = c.seat;
+      if (c.pass === undefined) c.pass = passNear(seat.at[0]);
+      var route = aisleRoute(seat, c.pass);
+      var a;
+      if (u < 0.28) a = route[0];
+      else if (u < 0.55) a = polyAt(route, (u - 0.28) / 0.27);
+      else if (u < 0.6) a = route[route.length - 1];
+      else if (u < 0.78) a = polyAt(route.slice().reverse(), (u - 0.6) / 0.18);
+      else a = route[0];
+      tx = a[0];
+      tz = a[1];
+      mode = u < 0.12 ? 'idle' : u < 0.28 ? 'pick-up' : u > 0.5 && u < 0.6 ? 'pick-up' : u >= 0.78 ? 'pick-up' : 'walk';
+      carrying = u >= 0.58 && u < 0.85;
+    } else {
+      var dirty = null;
+      allSeats().forEach(function (q) { if (q.dirty > 0 && !dirty && at.indexOf(q.by) >= 0) dirty = q; });
+      if (dirty) {
+        tx = dirty.at[0];
+        tz = dirty.at[1];
+        mode = 'pick-up';
+      }
+    }
+    var dx = tx - pose.x;
+    var dz = tz - pose.z;
+    var d = Math.hypot(dx, dz);
+    var step = WAITER_V * dt;
+    var walking = d > 0.05;
+    var want = 0;
+    if (walking) {
+      want = Math.atan2(dx, dz);
+      pose.x += d > step ? dx / d * step : dx;
+      pose.z += d > step ? dz / d * step : dz;
+    } else if (c && u > 0.5 && u < 0.6) want = Math.PI;
+
+    var o = f.obj;
+    o.position.set(pose.x, 0, pose.z);
+    o.rotation.y += Math.atan2(Math.sin(want - o.rotation.y), Math.cos(want - o.rotation.y)) * Math.min(1, dt * 10);
+    act(f, walking ? 'walk' : mode === 'pick-up' ? 'pick-up' : 'idle', 0.15);
+    if (f.plate) f.plate.visible = carrying;
+  });
+  // a customer who found no seat tries again
+  people.forEach(function (p) {
+    if (!p.seatWait || !p.cust || p.cust.done || !p.cust.at) {
+      p.seatWait = false;
+      return;
+    }
+    seatTo(p, places.hall.tills[p.cust.at.i]);
+  });
+}
+
 // paid: a bag instead of the basket (a garden shopper keeps its plant), and out the way it came
 function done(p, t) {
   var o = p.f.obj.position;
   p.lane = null;
   p.hold = false;
   p.i = 1;
+  // a diner leaves from the stool with nothing in its hands
+  if (t.seats) {
+    p.basket.visible = false;
+    p.bag.visible = false;
+    // having paid at the stool they finish their coffee a little before they go
+    if (p.seat && speed === 1) {
+      p.seat.guest = p;
+      p.seat.who = null;
+      p.hold = true;
+      p.linger = 2.5 + Math.random() * 5;
+      return;
+    }
+    var from = p.seat && p.seat.appr;
+    seatFree(p);
+    leave(p, o.x, o.z, from);
+    return;
+  }
   if (t.k === 'garden') {
     act(t.cashier, 'idle', 0.3);
     p.path = [{ x: o.x, z: o.z }].concat(p.after(0));
@@ -6422,10 +6721,12 @@ function giveUp(p) {
   p.hold = false;
   p.lane = null;
   p.i = 1;
-  say(p, tl('tag.lines_too_long'));
+  say(p, tl(PLAN.bar ? 'tag.no_seat' : 'tag.lines_too_long'));
   if (p.cust.garden) {
     p.plant.visible = false;
     p.path = [{ x: o.x, z: o.z }].concat(p.after(0));
+  } else if (PLAN.bar) {
+    leave(p, o.x, o.z);
   } else {
     var ei = entranceAt(o.x);
     var en = PLAN.entrances[ei];
@@ -6448,16 +6749,19 @@ function shopperEvent(ev, c, t) {
   else if (ev === 'lost') giveUp(p);
   else if (ev === 'paid') {
     var tt = places.hall.tills[t.i];
+    // the coin pops at the stool the customer paid at
+    var at = p.seat ? [p.seat.x, 0.6, PLAN.bar.z + 0.05] : null;
     done(p, tt);
-    return payPop(tt);
+    return payPop(tt, at);
   }
   return null;
 }
 
 // the coin off the till, and where it is on screen if it shows
-function payPop(tt) {
-  paid(tt.till, performance.now());
-  toScreen(tt.till[0], tt.till[1] + 0.45, tt.till[2], sp);
+function payPop(tt, at) {
+  var pt = at || tt.till;
+  paid(pt, performance.now());
+  toScreen(pt[0], pt[1] + 0.45, pt[2], sp);
   if (focus.dist < 45 && sp.z < 1 && sp.x > 20 && sp.x < cw - 20 && sp.y > IT + 20 && sp.y < ch - IB) return { x: sp.x, y: sp.y };
   return null;
 }
@@ -6555,7 +6859,7 @@ function spawnFrom(kind, c, n, cu) {
   if (seed > 0) {
     seed--;
     var k = 0;
-    while (!pts[k].basket) k++;
+    while (!pts[k].basket && !pts[k].door) k++;
     k = [pts.length - 2, Math.round((k + pts.length - 2) / 2), k][seed];
     p.i = k + 1;
     p.f.obj.position.set(pts[k].x, 0, pts[k].z);
@@ -6786,7 +7090,8 @@ function janitorStep(dt) {
     jan.sign.position.set(o.x + sx * put[0] + sz * put[1], 0, o.z + sz * put[0] - sx * put[1]);
     jan.sign.rotation.y = jan.face;
     jan.wet.position.set(o.x + sx * 0.4, 0.04, o.z + sz * 0.4);
-    jan.sign.visible = jan.wet.visible = jan.mop.visible = true;
+    // no standing sign: the wet patch and the mop say it
+    jan.wet.visible = jan.mop.visible = true;
     janM.opacity = 0.35;
     act(f, 'pick-up', 0.2);
     jan.t = 0;
@@ -7460,6 +7765,11 @@ function crewStep(dt, now) {
 
 function resetCrowd() {
   stockN = -1;
+  allSeats().forEach(function (q) {
+    q.who = q.guest = null;
+    q.dirty = 0;
+    q.plate.visible = false;
+  });
   people.forEach(function (p) {
     p.path = null;
     p.lane = null;
@@ -8250,6 +8560,7 @@ function draw(now) {
       if (pc.helper && !pc.rising) staffStep(s, pc.helper, dt);
     });
   });
+  barStep(dt);
   places.hall.staff.forEach(function (f) { if (f.mixer && f.obj.parent.visible && f.obj.visible) f.mixer.update(dt); });
   wingIds().forEach(function (id) { places[id].staff.forEach(function (w) { if (w.f.mixer && w.g.visible) w.f.mixer.update(dt); }); });
   crewStep(dt, now);
@@ -9011,6 +9322,20 @@ function placeIcon(id, k) {
 
 var barsCv;
 var barsX;
+var wp = new THREE.Vector3();
+
+// a trained cashier's uniform takes the colour of their level; the level shows as a star chip over them
+var STAFF_TINT = [0xffffff, 0x9be28a, 0x6fd6d0, 0x7fb2ff, 0xffd23a];
+
+function dress(f, n) {
+  f.obj.traverse(function (o) {
+    if (!o.isSkinnedMesh) return;
+    if (!o.userData.mat0) o.userData.mat0 = o.material;
+    var m0 = o.userData.mat0;
+    if (n < 2) o.material = m0;
+    else o.material = new THREE.MeshLambertMaterial({ map: m0.map, color: STAFF_TINT[n - 1] });
+  });
+}
 
 // progress bars over the characters' heads, all on one canvas: a cashier's scan, a shopper's trip, a stocker's trip
 function bars() {
@@ -9037,7 +9362,7 @@ function bars() {
     var c = p.cust;
     if (p.lane || p.hold) {
       var t = c && c.at;
-      if (t && c.here && t.q[0] === c) draw(o.x, 1.15, o.z, t.t / Math.max(0.01, svc(t.k)), '#f0c040');
+      if (t && c.here && t.q[0] === c) draw(o.x, 1.15, o.z, t.t / Math.max(0.01, svc(t.k, t.i)), '#f0c040');
     } else if (p.path && p.trip > 0 && c) {
       var a = p.path[p.i - 1];
       var b = p.path[p.i] || a;
@@ -9049,7 +9374,26 @@ function bars() {
   places.hall.tills.forEach(function (t, i) {
     var st = tills[i];
     if (!t.head || !st || !st.q.length || !st.q[0].here) return;
-    draw(t.head[0], 1.15, t.head[1], st.t / Math.max(0.01, svc(st.k)), '#f0c040');
+    draw(t.head[0], 1.15, t.head[1], st.t / Math.max(0.01, svc(st.k, st.i)), '#f0c040');
+  });
+  places.hall.tills.forEach(function (t, i) {
+    if (!t.cashier || !t.staff) return;
+    var n = staffLv(i);
+    if (t.lvl !== n) {
+      t.lvl = n;
+      dress(t.cashier, n);
+    }
+    if (n < 2 || !t.cashier.obj.parent.visible || !t.cashier.obj.visible) return;
+    t.cashier.obj.getWorldPosition(wp);
+    toScreen(wp.x, 1.55, wp.z, sp);
+    if (sp.z > 1 || sp.x < 14 || sp.x > cw - 14 || sp.y < IT || sp.y > ch - IB) return;
+    barsX.fillStyle = '#14141c';
+    barsX.fillRect(Math.round(sp.x - 13), Math.round(sp.y - 8), 26, 14);
+    barsX.fillStyle = '#' + STAFF_TINT[n - 1].toString(16);
+    barsX.font = 'bold 11px sans-serif';
+    barsX.textAlign = 'center';
+    barsX.textBaseline = 'middle';
+    barsX.fillText('★' + n, Math.round(sp.x), Math.round(sp.y - 1));
   });
   var live = window.crew;
   stockers.forEach(function (k, i) {
@@ -9088,6 +9432,13 @@ window.View = {
   mark: setMark,
   pieceScreen: pieceScreen,
   setBest: function (id) { bestId = id; },
+  staffUp: function (i) {
+    var t = places.hall.tills[i];
+    if (!t || !t.cashier) return;
+    t.cashier.obj.getWorldPosition(wp);
+    popName(wp.x, wp.z, tl('staff.lv', { n: staffLv(i) }));
+    act(t.cashier, 'pick-up', 0.2);
+  },
   shopper: shopperEvent,
   gift: giftStart,
   giftTaken: giftTaken,

@@ -869,7 +869,90 @@ function makeRoom(id) {
     r.its.push(q);
     el.querySelector('.its').appendChild(row);
   });
+  if (id === 'hall') makeStaff(r);
   return r;
+}
+
+// The Checkouts card also trains the staff: a tile for each staffed till that is hired, with the cashier's level, what
+// the next one saves and the price. The first piece of a staffed till hires the cashier, the tile trains them
+function makeStaff(r) {
+  var sh = document.createElement('div');
+  sh.className = 'sh';
+  var box = document.createElement('div');
+  box.className = 'its staff';
+  r.el.appendChild(sh);
+  r.el.appendChild(box);
+  r.staff = { head: sh, box: box, tiles: [] };
+  TILLS.forEach(function (t, i) {
+    // a lane has a cashier, and the first of a pair of self checkouts or stools may have a server of its own
+    if (t.k !== 'lane' && !(t.k === 'self' && !(i > 0 && TILLS[i - 1].k === 'self' && TILLS[i - 1].lv === t.lv))) return;
+    var row = document.createElement('div');
+    row.className = 'biz it';
+    row.hidden = true;
+    row.innerHTML = '<div class="pic"><b class="lvb"></b></div><div class="l1"><b></b></div><div class="segs"></div>' +
+      '<div class="l3 fx"><span></span></div><div class="btns"><button type="button" class="up"></button></div>';
+    var q = { i: i, el: row, k: {}, lvb: row.querySelector('.lvb'), nm: row.querySelector('.l1 b'), n: row.querySelector('.segs'), fx: row.querySelector('.fx span'), up: row.querySelector('.up') };
+    named(q.nm, q.up);
+    for (var s = 0; s < TRAIN.max; s++) q.n.appendChild(document.createElement('i'));
+    q.up.addEventListener('click', function () { train(i); });
+    r.staff.tiles.push(q);
+    box.appendChild(row);
+  });
+}
+
+// the staff tiles of the Checkouts card, in the words of the store's type
+function upStaff(r) {
+  var role = kind().staff || 'cashier';
+  var st = r.staff;
+  var any = false;
+  st.tiles.forEach(function (q) {
+    var i = q.i;
+    var open = placeHas('hall', TILLS[i].lv - 1) && staffOf(i) === i;
+    var qk = q.k;
+    set(qk, 'hid', q.el, 'hidden', !open);
+    if (!open) return;
+    any = true;
+    var n = staffLv(i);
+    var c = trainCost(i);
+    set(qk, 'nm', q.nm, 'textContent', tl('staff.' + role + '.name', { n: TILLS.slice(0, i + 1).filter(function (x, j) { return staffOf(j) === j; }).length }));
+    set(qk, 'lv', q.lvb, 'textContent', tl('staff.lv', { n: n }));
+    if (set(qk, 'n', q.n, 'title', n + '/' + TRAIN.max)) {
+      for (var s = 0; s < q.n.children.length; s++) q.n.children[s].className = s < n ? 'on' : '';
+    }
+    var sec = svc(TILLS[i].k, i) / pace();
+    var next = sec * TRAIN.cut;
+    set(qk, 'fx', q.fx, 'textContent', c ? tl('staff.fx', { a: numFmt(1).format(sec), b: numFmt(1).format(next) }) : tl('staff.max'));
+    flag(qk, 'done', q.el, 'done', !c);
+    var hl = !!c && !!bestOpt && bestOpt.k === 'train' && bestOpt.slot === i;
+    flag(qk, 'best', q.el, 'best', hl);
+    if (!c) {
+      set(qk, 'up', q.up, 'innerHTML', '✓');
+      set(qk, 'upd', q.up, 'disabled', true);
+      flag(qk, 'lk', q.up, 'lk', false);
+      flag(qk, 'poor', q.up, 'poor', false);
+    } else buyBtn(qk, q.up, tl('staff.train'), c, false);
+  });
+  set(st.k || (st.k = {}), 'sh', st.head, 'hidden', !any);
+  set(st.k, 'sht', st.head, 'textContent', tl('staff.head.' + role));
+  set(st.k, 'bx', st.box, 'hidden', !any);
+}
+
+function train(i) {
+  wake();
+  var res = buyTrain(i);
+  if (!res) {
+    sfx('broke');
+    say(tl('buy.broke'));
+    bumpEl('cash-n');
+    buzz('light');
+    return;
+  }
+  sfx('mile', 1 + 0.06 * res.level);
+  pulse(0.5);
+  buzz('medium');
+  say(tl('staff.trained', { n: res.level }));
+  View.staffUp(i);
+  nudge();
 }
 
 // the header of a department's card: its level and stars, and the way to the next star
@@ -895,6 +978,8 @@ function placeHead(r) {
   flag(k, 'nobar', box, 'nobar', id !== 'hall' && id !== 'dock');
   loadBar(r, box, id);
   var hint = ROOMFX[id] && S.pl[id] ? tl('card.now', { fx: ROOMFX[id](S.pl[id]) }) : '';
+  // what the checkouts cost in shoppers who gave up, and how many have so far
+  if (id === 'hall' && (S.st.lost > 0 || walkouts() >= 0.005)) hint = tl(tk('card.walkouts'), { p: Math.round(walkouts() * 100), n: short(S.st.lost) });
   set(k, 'hh', r.hint, 'hidden', !hint);
   set(k, 'ht', r.hint, 'textContent', hint);
 }
@@ -908,11 +993,11 @@ function loadBar(r, box, id) {
   var n = hall ? inRate() : served();
   var cap = hall ? capacity() : stockCap();
   r.fill.style.width = Math.min(100, n / cap * 100) + '%';
-  set(k, 'bt', r.bt, 'textContent', tl(hall ? 'card.load.tills' : 'card.load.restock', { n: perMin(n), cap: perMin(cap) }));
+  set(k, 'bt', r.bt, 'textContent', tl(hall ? tk('card.load.tills') : 'card.load.restock', { n: perMin(n), cap: perMin(cap) }));
   flag(k, 'rd', box, 'rd', hall && linesFull() || !hall && shelvesOut());
   var lim = cap < n;
   flag(k, 'lim', box, 'lim', lim);
-  return lim ? tl(hall ? 'card.fix.lanes' : 'card.fix.stockers') : '';
+  return lim ? tl(hall ? tk('card.fix.lanes') : 'card.fix.stockers') : '';
 }
 
 // the piece an item adds next, or -1 when it is done
@@ -973,6 +1058,7 @@ function upRoom(r) {
     } else buyBtn(qk, q.up, '', c, false);
     flag(qk, 'uphl', q.up, 'hl', hl);
   });
+  if (r.staff) upStaff(r);
 }
 
 function upRow(r) {
@@ -1356,6 +1442,13 @@ function drawLeft() {
   return open || firstLeft('serv') >= 0 || firstLeft('lot') >= 0 || firstLeft('taxi') >= 0;
 }
 
+// the diner's service is waiters at a bar, not checkouts: these texts have a waiter version
+var WAITER_TEXT = { 'intro.rush': 1, 'banner.bus.line': 1, 'banner.flash.line': 1, 'card.walkouts': 1, 'card.load.tills': 1, 'card.fix.lanes': 1, 'hud.warn.tills': 1, 'stats.checkouts': 1, 'stats.fix.tills': 1, 'stats.tills.low': 1, 'stats.tills.ok': 1, 'stats.tills.more': 1, 'stats.in.low': 1, 'stats.in.ok': 1 };
+
+function tk(key) {
+  return kind().staff === 'waiter' && WAITER_TEXT[key] ? key + '.waiter' : key;
+}
+
 // the three meters live in the Stats sheet; the main screen only warns when one is red
 var METERS = [
   { id: 'st-in', h: 'w-in', warn: 'hud.warn.in', left: drawLeft, go: function () { openDraw(); } },
@@ -1394,7 +1487,7 @@ function meterHint(i) {
   var t = $('mtoast');
   var a = $('app').getBoundingClientRect();
   var m = $('warn').getBoundingClientRect();
-  t.innerHTML = '<b>' + tl(METERS[i].warn) + '</b><small>' + tl('hud.warn_tip') + '</small>';
+  t.innerHTML = '<b>' + tl(tk(METERS[i].warn)) + '</b><small>' + tl('hud.warn_tip') + '</small>';
   t.hidden = false;
   say(words(t));
   t.style.left = '0px';
@@ -1467,7 +1560,7 @@ function pumpIntro() {
   var d = INTRO[id];
   S.intro[id] = 1;
   $('intro-h').textContent = tl(d[0]);
-  $('intro-txt').textContent = tl(d[1], d[2] ? d[2]() : undefined);
+  $('intro-txt').textContent = tl(tk(d[1]), d[2] ? d[2]() : undefined);
   $('intro-night').hidden = id !== 'night';
   paintNight();
   sfx('card');
@@ -1506,16 +1599,18 @@ function updateMeters() {
   for (var i = 0; i < 3; i++) if (v[i] < 0.5 && (bad < 0 || v[i] < v[bad]) && METERS[i].left()) bad = i;
   set(k, 'wh', $('warn'), 'hidden', bad < 0);
   if (bad >= 0) {
-    set(k, 'wt', $('warn'), 'textContent', tl('hud.warn', { t: tl(METERS[bad].warn) }));
+    set(k, 'wt', $('warn'), 'textContent', tl('hud.warn', { t: tl(tk(METERS[bad].warn)) }));
     meterHint(bad);
   }
   if ($('stats').hidden) return;
   var f = flow();
   var more = isFinite(st) ? perMin(st) : '-';
-  meter('st-in', v[0], k, tl('stats.per_min', { v: perMin(inr) }), tl(v[0] < 0.8 ? 'stats.in.low' : 'stats.in.ok'),
+  meter('st-in', v[0], k, tl('stats.per_min', { v: perMin(inr) }), tl(tk(v[0] < 0.8 ? 'stats.in.low' : 'stats.in.ok')),
     kind().pd.taxi ? tl('stats.in.more', { walk: perMin(f.walk), car: perMin(f.car), taxi: perMin(f.taxi) }) : tl('dplace.stats_in_more', { walk: perMin(f.walk), car: perMin(f.car) }));
-  meter('st-tills', v[1], k, tl('stats.per_min', { v: perMin(cap) }), tl(v[1] < 0.8 ? 'stats.tills.low' : 'stats.tills.ok'),
-    tl('stats.tills.more', { cap: perMin(cap), come: perMin(inr) }));
+  meter('st-tills', v[1], k, tl('stats.per_min', { v: perMin(cap) }), tl(tk(v[1] < 0.8 ? 'stats.tills.low' : 'stats.tills.ok')),
+    tl(tk('stats.tills.more'), { cap: perMin(cap), come: perMin(inr) }));
+  set(k, 'tn', $('st-tills').querySelector('.sl b'), 'textContent', tl(tk('stats.checkouts')));
+  set(k, 'tf', $('st-tills').querySelector('.fix'), 'textContent', tl(tk('stats.fix.tills')));
   meter('st-shelf', v[2], k, tl('stats.per_min', { v: more }), tl(v[2] < 0.8 ? 'stats.shelf.low' : 'stats.shelf.ok'),
     tl('stats.shelf.more', { cap: more, need: perMin(srv) }));
 }
@@ -2690,7 +2785,7 @@ function onPerkEvent(ev, o) {
   else if (ev === 'rush') {
     View.rush(o.kind);
     want('rush');
-    banner('<b>' + tl(o.kind === 'bus' ? 'banner.bus' : 'banner.flash') + '</b><small>' + tl(o.kind === 'bus' ? 'banner.bus.line' : 'banner.flash.line') + '</small>', 0, false, false, { live: function () { return !!rush; } });
+    banner('<b>' + tl(o.kind === 'bus' ? 'banner.bus' : 'banner.flash') + '</b><small>' + tl(tk(o.kind === 'bus' ? 'banner.bus.line' : 'banner.flash.line')) + '</small>', 0, false, false, { live: function () { return !!rush; } });
     sfx(buf.rush ? 'rush' : 'done');
     buzz('medium');
   } else if (ev === 'rushend') {
