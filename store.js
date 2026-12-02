@@ -5205,6 +5205,7 @@ function syncPlace(id, animate, now) {
   var gone = goneOf(id, pl);
   pl.items.forEach(function (it) {
     var want = (it.only ? l === it.lv : (pl.add ? placeHas(id, it.lv - 1) : it.lv === l)) && !gone[it.lv];
+    it.want = want;
     if (want && !it.g.visible && animate && pl.shown >= 0) {
       rise(it.g, now, 450);
       dustAt(it.g, now, pl.add ? 8 : 20);
@@ -5212,6 +5213,7 @@ function syncPlace(id, animate, now) {
   });
   pl.shown = l;
   pl.key = key;
+  if (id === 'hall') pl.fohSet = null;
   if (id === 'hall' || pl.foot) nav.dirty = true;
   shadowDirty = true;
 }
@@ -7788,7 +7790,7 @@ function staffStep(s, h, dt) {
 // they go home. All of it is show: the sim neither pays for it nor counts it
 var breakT = 30;
 var breakAt = 0;
-var shiftDay = -1;
+var shiftDone = false;
 var shiftTint = 0xe8d8c0;
 
 function helperList() {
@@ -7835,9 +7837,15 @@ function staffShifts(dt) {
   if (!ready) return;
   // the cashiers and waiters go home once the lights are down, and are back at their posts in the morning
   var off = closedK > 0.8;
-  if (off !== fohOff && (off || closedK < 0.3)) {
-    fohOff = off;
-    places.hall.staff.forEach(function (f) { f.obj.visible = !off; });
+  if (off !== fohOff && (off || closedK < 0.3)) fohOff = off;
+  // set again for whichever store is on screen, since it may have been left at the other hour
+  var hl = places.hall;
+  if (hl.fohSet !== fohOff) {
+    hl.fohSet = fohOff;
+    hl.staff.forEach(function (f) {
+      var it = hl.items.find(function (x) { return x.g === f.obj; });
+      f.obj.visible = !fohOff && (!it || !!it.want);
+    });
   }
   if (speed !== 1) return;
   var list = helperList();
@@ -7849,9 +7857,9 @@ function staffShifts(dt) {
   if (closed) return;
   var gone = list.filter(function (e) { return e.h.away; }).length;
   // the shift changes once a day, at 14:00
-  var day = Math.floor(S.clk / CLOCK);
-  if (hr >= 14 && hr < 15 && shiftDay !== day) {
-    shiftDay = day;
+  if (hr < 14) shiftDone = false;
+  if (hr >= 14 && hr < 15 && !shiftDone) {
+    shiftDone = true;
     list.forEach(function (e, i) { if (!e.h.away) awayFor(e.h, e.s, 'shift', 14 + i * 2); });
     return;
   }
