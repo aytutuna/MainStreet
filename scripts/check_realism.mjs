@@ -178,5 +178,28 @@ for (const type of ['super', 'diner', 'hardware']) {
   if (run('fxAdd("rest", "s")') !== 0 || !(run('fxAdd("rest", "d")') > 0)) fail('hardware: pro services raise spend or bring no shoppers');
 }
 
+// the stockroom of a store that is left is kept, runs down while it is off screen and in time away, and is refilled by the
+// morning truck, not given back full on return
+{
+  build('super', 60);
+  run('S.cash = 1e30; openStore(TY.diner); for (var k = 0; k < 60; k++) { var o = best(options()); if (o) doOption(o); }');
+  run('view(0)');
+  run('stockLoads = 3; view(1)');
+  const kept = run('S.cs[0].sk');
+  if (Math.abs(kept - 3) > 1e-6) fail(`leaving a store keeps ${kept} loads, not 3`);
+  run('S.clk = CLOCK / 2; hold = false; tick(0.5)');
+  run('view(0)');
+  const back = run('stockLoads');
+  if (back > 3.5 || back < 0) fail(`a store left with 3 loads is back with ${back}`);
+  run('view(1); stockLoads = roomCap(); view(0)');
+  run('S.cs[0].sk = roomCap(); stockLoads = 0; view(1)');
+  run('S.clk = CLOCK / 2; away(7200)');
+  const off = run('S.cs[0].sk');
+  if (!(off >= 0 && off < run('roomCap()'))) fail(`two hours away leave the off screen stockroom at ${off}, not a model value below full`);
+  // a morning crossing on screen refills the store that is off screen
+  run('S.cs[0].sk = 1; S.clk = STOCK.hour * CLOCK / 24 - 0.2; tick(0.5); tick(1.5)');
+  if (!(run('S.cs[0].sk') > 20)) fail('the morning truck did not fill the stockroom of the store off screen');
+}
+
 if (failed) process.exit(1);
 console.log('realism ok');

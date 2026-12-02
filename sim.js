@@ -936,6 +936,43 @@ function stockInit() {
   truck = null;
 }
 
+// what a stockroom holds after T open seconds with use loads a second going out, from s0 loads. Trucks come when it falls
+// below the call line, so past the line it holds near the line when they keep up and runs down when they do not
+function stockDrain(s0, T, use) {
+  var cap = roomCap();
+  var line = STOCK.call * cap;
+  var t1 = s0 > line && use > 0 ? Math.min(T, (s0 - line) / use) : 0;
+  var v = s0 - use * t1;
+  T -= t1;
+  if (T > 0) {
+    var net = use - supply();
+    v = net <= 0 ? Math.max(v, Math.min(cap, line)) : Math.max(0, v - net * T);
+  }
+  return Math.max(0, Math.min(cap, v));
+}
+
+// the stockrooms of the stores that are not on screen over t seconds of play: the morning truck fills each, then the
+// shoppers they serve empty it
+var offStockT = 0;
+var offStockMorn = false;
+function offStock() {
+  var t = offStockT;
+  var morn = offStockMorn;
+  offStockT = 0;
+  offStockMorn = false;
+  if (t <= 0) return;
+  var closed = shut();
+  S.cs.forEach(function (r, i) {
+    if (i === S.cur) return;
+    atStore(i, function () {
+      var cap = roomCap();
+      var v = r.sk >= 0 ? Math.min(cap, r.sk) : cap;
+      if (morn) v = cap;
+      r.sk = closed ? Math.min(cap, v + supply() * t) : stockDrain(v, t, loadsNeed(served() + gardenServed()));
+    });
+  });
+}
+
 function clearShoppers() {
   clearFloor();
   perkOff();
@@ -1305,7 +1342,12 @@ function tick(dt) {
   if (S.x2 > 0 && !off) S.x2 = Math.max(0, S.x2 - dt);
   if (S.cs.length > 1) {
     // kept up while shut too, so what is sized from the chain's rate is never from before a purchase or a copy
-    if ((offAt -= dt) <= 0) offRefresh();
+    offStockT += dt;
+    if (crossed) offStockMorn = true;
+    if ((offAt -= dt) <= 0) {
+      offStock();
+      offRefresh();
+    }
   }
   if (S.cs.length > 1 && !off) {
     var gain = offBase * dt * (boosted ? 2 : 1);
@@ -1664,11 +1706,16 @@ function away(sec) {
         here = k;
         gainHere = g;
       }
+      // a night in the time away has the morning truck; the open hours empty the stockroom by what is served
+      var cap = roomCap();
+      var v = i === cur ? stockLoads : r.sk >= 0 ? Math.min(cap, r.sk) : cap;
+      if (s - open > 1) v = cap;
+      v = stockDrain(v, open, loadsNeed((served() + gardenServed()) * AWAY_SHARE));
+      if (i === cur) stockLoads = v;
+      else r.sk = v;
     });
   });
   if (started()) S.clk = (S.clk + sec) % CLOCK;
-  // the trucks came while the player was away
-  stockLoads = roomCap();
   truck = null;
   if (sec >= morn) S.ot = 0;
   shutNow = shut();
@@ -1994,6 +2041,7 @@ function view(i) {
   var r = S.cs[i];
   here().run = S.run;
   here().sr = S.st.sr;
+  here().sk = Math.round(stockLoads * 100) / 100;
   S.run = r.run;
   S.st.sr = r.sr;
   S.cur = i;
