@@ -298,6 +298,8 @@ LANG['en'] = {
   'card.now': 'Now: {fx}',
   // Checkouts: shoppers coming against what the tills can take. Both numbers are per minute.
   'card.load.tills': 'Shoppers {n}/min · checkouts {cap}/min',
+  'card.walkouts': '{p}% of shoppers walk out · {n} so far',
+  'card.walkouts.waiter': '{p}% of customers leave without a seat · {n} so far',
   'card.load.tills.waiter': 'Customers {n}/min · service {cap}/min',
   'card.fix.lanes.waiter': 'Add waiters or bar stools',
   'hud.warn.tills.waiter': 'Slow service',
@@ -314,7 +316,7 @@ LANG['en'] = {
   'staff.head.cashier': 'Train a cashier',
   'staff.head.waiter': 'Train a waiter',
   'staff.lv': 'Lv {n}',
-  'staff.fx': '+{n}% sales · {a} s → {b} s',
+  'staff.fx': '{a} s → {b} s each',
   'staff.max': 'Fully trained',
   'staff.train': 'Train',
   'staff.trained': 'Trained to level {n}',

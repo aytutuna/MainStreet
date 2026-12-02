@@ -41,8 +41,8 @@ var LOUNGE = 0.96;
 // each Head Office level adds this much income and an hour of time away that still pays
 var HEAD = 0.02;
 // seconds at the till for one shopper at Checkouts level 0, each level a little faster; GAP is the walk up to it
-var LANE_T = 5;
-var SELF_T = 8;
+var LANE_T = 9;
+var SELF_T = 14;
 var PLANT_T = 3;
 var GAP = { lane: 1, self: 2, garden: 1.5 };
 var CAP = 4;
@@ -284,7 +284,7 @@ function drawLv() {
 }
 
 function gmul() {
-  return here().m * (1 + HALL_BOOST * S.pl.hall) * (1 + TRAIN.sales * trainings()) * (1 + REST * S.pl.rest) * pv('sales') * regMul() * achMul();
+  return here().m * (1 + HALL_BOOST * S.pl.hall) * (1 + REST * S.pl.rest) * pv('sales') * regMul() * achMul();
 }
 
 // the regulars owned, each adding a little to sales and the whole set a little more
@@ -422,14 +422,6 @@ function staffLv(i) {
   return 1 + Math.min(TRAIN.max - 1, t && t[i] || 0);
 }
 
-// the trainings the store's staff have had in all
-function trainings() {
-  var t = here().tr;
-  var n = 0;
-  if (t) for (var i in t) n += Math.min(TRAIN.max - 1, t[i] || 0);
-  return n;
-}
-
 // what the Checkouts piece that added till i cost to hire; the first cashier counts as the first piece
 function hireCost(i) {
   return PL.hall.cost[Math.max(0, TILLS[i].lv - 1)] * (1 - pv('cheap')) * storeCost();
@@ -461,8 +453,30 @@ function capacity() {
   return c;
 }
 
+// the places the shoppers can wait in: a line holds CAP, a self checkout one
+function lineRoom() {
+  var n = 0;
+  TILLS.forEach(function (t) { if (placeHas('hall', t.lv - 1)) n += t.k === 'lane' ? CAP : 1; });
+  return n;
+}
+
+// the share of shoppers who find every line full and walk out, from the tills' capacity against the shoppers who come
+// (the chance a queue with room for K is full, at one server as fast as all the tills)
+function walkouts() {
+  var c = capacity();
+  var a = inRate();
+  if (a <= 0) return 0;
+  if (!(c > 0)) return 1;
+  var r = a / c;
+  // a third of the room is what the shoppers measure against: they come in bunches, so lines fill before the average says so
+  var K = lineRoom() / 3;
+  // past full load the tills take what they can and some of the rest wait out the patience
+  var b = r >= 1 ? Math.max(0.9 * (1 - 1 / r), 1 / (K + 1)) : (1 - r) * Math.pow(r, K) / (1 - Math.pow(r, K + 1));
+  return Math.min(1, Math.max(0, b));
+}
+
 function served() {
-  return Math.min(inRate(), capacity());
+  return inRate() * (1 - walkouts());
 }
 
 function gardenServed() {

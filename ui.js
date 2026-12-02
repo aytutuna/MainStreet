@@ -920,7 +920,7 @@ function upStaff(r) {
     }
     var sec = svc('lane', i) / pace();
     var next = sec * TRAIN.cut;
-    set(qk, 'fx', q.fx, 'textContent', c ? tl('staff.fx', { n: TRAIN.sales * 100, a: numFmt(1).format(sec), b: numFmt(1).format(next) }) : tl('staff.max'));
+    set(qk, 'fx', q.fx, 'textContent', c ? tl('staff.fx', { a: numFmt(1).format(sec), b: numFmt(1).format(next) }) : tl('staff.max'));
     flag(qk, 'done', q.el, 'done', !c);
     var hl = !!c && !!bestOpt && bestOpt.k === 'train' && bestOpt.slot === i;
     flag(qk, 'best', q.el, 'best', hl);
@@ -977,6 +977,8 @@ function placeHead(r) {
   flag(k, 'nobar', box, 'nobar', id !== 'hall' && id !== 'dock');
   loadBar(r, box, id);
   var hint = ROOMFX[id] && S.pl[id] ? tl('card.now', { fx: ROOMFX[id](S.pl[id]) }) : '';
+  // what the checkouts cost in shoppers who gave up, and how many have so far
+  if (id === 'hall' && (S.st.lost > 0 || walkouts() >= 0.005)) hint = tl(tk('card.walkouts'), { p: Math.round(walkouts() * 100), n: short(S.st.lost) });
   set(k, 'hh', r.hint, 'hidden', !hint);
   set(k, 'ht', r.hint, 'textContent', hint);
 }
@@ -1440,7 +1442,7 @@ function drawLeft() {
 }
 
 // the diner's service is waiters at a bar, not checkouts: these texts have a waiter version
-var WAITER_TEXT = { 'card.load.tills': 1, 'card.fix.lanes': 1, 'hud.warn.tills': 1, 'stats.checkouts': 1, 'stats.fix.tills': 1, 'stats.tills.low': 1, 'stats.tills.ok': 1, 'stats.tills.more': 1, 'stats.in.low': 1, 'stats.in.ok': 1 };
+var WAITER_TEXT = { 'card.walkouts': 1, 'card.load.tills': 1, 'card.fix.lanes': 1, 'hud.warn.tills': 1, 'stats.checkouts': 1, 'stats.fix.tills': 1, 'stats.tills.low': 1, 'stats.tills.ok': 1, 'stats.tills.more': 1, 'stats.in.low': 1, 'stats.in.ok': 1 };
 
 function tk(key) {
   return kind().staff === 'waiter' && WAITER_TEXT[key] ? key + '.waiter' : key;
