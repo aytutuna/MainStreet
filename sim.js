@@ -412,8 +412,19 @@ function inRate() {
 // seconds to serve one at a till of kind k; i is the till's number in TILLS, and a trained cashier is faster
 function svc(k, i) {
   var l = S.pl.hall;
-  var tr = k === 'lane' && i !== undefined ? Math.pow(TRAIN.cut, staffLv(i) - 1) : 1;
-  return (k === 'lane' ? LANE_T * Math.pow(0.9, l) * tr : k === 'self' ? SELF_T * Math.pow(0.93, l) : PLANT_T) * pace();
+  var so = i === undefined ? -1 : staffOf(i);
+  var tr = so >= 0 ? Math.pow(TRAIN.cut, staffLv(so) - 1) : 1;
+  return (k === 'lane' ? LANE_T * Math.pow(0.9, l) * tr : k === 'self' ? SELF_T * Math.pow(0.93, l) * tr : PLANT_T) * pace();
+}
+
+// the number of the till whose staff serve at till i, or -1 when nobody there can be trained: a cashier at a lane, and in the
+// diner the server of a pair of stools, who is trained under the first stool of the pair
+function staffOf(i) {
+  var t = TILLS[i];
+  if (!t) return -1;
+  if (t.k === 'lane') return i;
+  if (t.k !== 'self' || kind().staff !== 'waiter') return -1;
+  return i > 0 && TILLS[i - 1].k === 'self' && TILLS[i - 1].lv === t.lv ? i - 1 : i;
 }
 
 // a staffed till's cashier is at level 1 until trained, up to TRAIN.max; each store keeps its own
@@ -431,7 +442,7 @@ function hireCost(i) {
 function trainCost(i) {
   var t = TILLS[i];
   var n = staffLv(i);
-  if (t.k !== 'lane' || n >= TRAIN.max || !placeHas('hall', t.lv - 1) || !kind().pd.hall) return 0;
+  if (staffOf(i) !== i || n >= TRAIN.max || !placeHas('hall', t.lv - 1) || !kind().pd.hall) return 0;
   return hireCost(i) * TRAIN.price[n - 1];
 }
 
@@ -2100,7 +2111,7 @@ function validate(o) {
     r.c = num(e && e.c, t.cost);
     // trained cashiers, by the number of their till in TILLS; a save from before training has none
     var tr = e && e.tr;
-    if (tr && typeof tr === 'object') TILLS.forEach(function (x, ti) { if (x.k === 'lane' && tr[ti] > 0) r.tr[ti] = Math.min(TRAIN.max - 1, Math.floor(num(tr[ti], 0))); });
+    if (tr && typeof tr === 'object') TILLS.forEach(function (x, ti) { if (tr[ti] > 0) r.tr[ti] = Math.min(TRAIN.max - 1, Math.floor(num(tr[ti], 0))); });
     return r;
   });
   // the stars earned for good: what a save holds, and the stars every store has now, which were paid when they were earned

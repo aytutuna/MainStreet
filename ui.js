@@ -884,7 +884,8 @@ function makeStaff(r) {
   r.el.appendChild(box);
   r.staff = { head: sh, box: box, tiles: [] };
   TILLS.forEach(function (t, i) {
-    if (t.k !== 'lane') return;
+    // a lane has a cashier, and the first of a pair of self checkouts or stools may have a server of its own
+    if (t.k !== 'lane' && !(t.k === 'self' && !(i > 0 && TILLS[i - 1].k === 'self' && TILLS[i - 1].lv === t.lv))) return;
     var row = document.createElement('div');
     row.className = 'biz it';
     row.hidden = true;
@@ -906,19 +907,19 @@ function upStaff(r) {
   var any = false;
   st.tiles.forEach(function (q) {
     var i = q.i;
-    var open = placeHas('hall', TILLS[i].lv - 1);
+    var open = placeHas('hall', TILLS[i].lv - 1) && staffOf(i) === i;
     var qk = q.k;
     set(qk, 'hid', q.el, 'hidden', !open);
     if (!open) return;
     any = true;
     var n = staffLv(i);
     var c = trainCost(i);
-    set(qk, 'nm', q.nm, 'textContent', tl('staff.' + role + '.name', { n: TILLS.slice(0, i + 1).filter(function (x) { return x.k === 'lane'; }).length }));
+    set(qk, 'nm', q.nm, 'textContent', tl('staff.' + role + '.name', { n: TILLS.slice(0, i + 1).filter(function (x, j) { return staffOf(j) === j; }).length }));
     set(qk, 'lv', q.lvb, 'textContent', tl('staff.lv', { n: n }));
     if (set(qk, 'n', q.n, 'title', n + '/' + TRAIN.max)) {
       for (var s = 0; s < q.n.children.length; s++) q.n.children[s].className = s < n ? 'on' : '';
     }
-    var sec = svc('lane', i) / pace();
+    var sec = svc(TILLS[i].k, i) / pace();
     var next = sec * TRAIN.cut;
     set(qk, 'fx', q.fx, 'textContent', c ? tl('staff.fx', { a: numFmt(1).format(sec), b: numFmt(1).format(next) }) : tl('staff.max'));
     flag(qk, 'done', q.el, 'done', !c);
@@ -1442,7 +1443,7 @@ function drawLeft() {
 }
 
 // the diner's service is waiters at a bar, not checkouts: these texts have a waiter version
-var WAITER_TEXT = { 'card.walkouts': 1, 'card.load.tills': 1, 'card.fix.lanes': 1, 'hud.warn.tills': 1, 'stats.checkouts': 1, 'stats.fix.tills': 1, 'stats.tills.low': 1, 'stats.tills.ok': 1, 'stats.tills.more': 1, 'stats.in.low': 1, 'stats.in.ok': 1 };
+var WAITER_TEXT = { 'intro.rush': 1, 'banner.bus.line': 1, 'banner.flash.line': 1, 'card.walkouts': 1, 'card.load.tills': 1, 'card.fix.lanes': 1, 'hud.warn.tills': 1, 'stats.checkouts': 1, 'stats.fix.tills': 1, 'stats.tills.low': 1, 'stats.tills.ok': 1, 'stats.tills.more': 1, 'stats.in.low': 1, 'stats.in.ok': 1 };
 
 function tk(key) {
   return kind().staff === 'waiter' && WAITER_TEXT[key] ? key + '.waiter' : key;
@@ -1559,7 +1560,7 @@ function pumpIntro() {
   var d = INTRO[id];
   S.intro[id] = 1;
   $('intro-h').textContent = tl(d[0]);
-  $('intro-txt').textContent = tl(d[1], d[2] ? d[2]() : undefined);
+  $('intro-txt').textContent = tl(tk(d[1]), d[2] ? d[2]() : undefined);
   $('intro-night').hidden = id !== 'night';
   paintNight();
   sfx('card');
@@ -2784,7 +2785,7 @@ function onPerkEvent(ev, o) {
   else if (ev === 'rush') {
     View.rush(o.kind);
     want('rush');
-    banner('<b>' + tl(o.kind === 'bus' ? 'banner.bus' : 'banner.flash') + '</b><small>' + tl(o.kind === 'bus' ? 'banner.bus.line' : 'banner.flash.line') + '</small>', 0, false, false, { live: function () { return !!rush; } });
+    banner('<b>' + tl(o.kind === 'bus' ? 'banner.bus' : 'banner.flash') + '</b><small>' + tl(tk(o.kind === 'bus' ? 'banner.bus.line' : 'banner.flash.line')) + '</small>', 0, false, false, { live: function () { return !!rush; } });
     sfx(buf.rush ? 'rush' : 'done');
     buzz('medium');
   } else if (ev === 'rushend') {

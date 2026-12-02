@@ -732,7 +732,7 @@ var DECOR = {
   front: cat([
     { m: 'sub/planter', x: -2.35, z: -0.95, k: 0.6 }, { m: 'nature/plant_bushLarge', x: -2.35, z: -0.95, y: 0.4, k: 1.1, flat: 1 },
     { m: 'sub/planter', x: 2.25, z: -0.95, k: 0.6 }, { m: 'nature/plant_bushLarge', x: 2.25, z: -0.95, y: 0.4, k: 1.1, flat: 1 }
-  ], [-3.5, -1.5, 0.5, 2.5, 4.0].map(function (x) { return hang('SM_Light_Pendant_Diner_01', x, PLAN_BAR_Z, 0, 1.2); })),
+  ], [-1.5, 0.0, 1.5].map(function (x) { return hang('SM_Light_Pendant_Diner_01', x, PLAN_BAR_Z, 0, 1.2); })),
   // the receiving strip beside the delivery door
   stock: cat(
     [pw('Pallet_01', -0.5, -15.8, 's', { spots: 0 }), pw('Pallet_01', 0.6, -15.8, 's', { spots: 0 }), pw('DeliveryBoxes_Dolly_01', 1.9, -16.1, 's', { spots: 0 }),
@@ -795,12 +795,15 @@ export var DINER = Object.assign({}, PLAN, {
   docks: [3.5, 3.5, 3.5, 3.5],
   idle: [[-4.4, -10.3], [-3.8, -10.45], [-1.9, -10.3], [-0.6, -10.45], [0.3, -10.3], [3.0, -10.45], [3.9, -10.3], [4.6, -10.45]],
   // shoppers wait at the lobby (cross) for a seat; span is how far from the door they spread
-  bank: { x: -6.2, z: -4.5, cross: -2.95, exit: -3.5, span: 2.0 },
-  // The service is one bar across the hall, facing the kitchen line, built a till at a time from the east end in the order of
-  // TILLS: a waiter's section is `sec` stools at `pitch` apart, a till of the other kind one stool. The counter is at z, the stools
-  // south of it, the customers come along the walk behind them, the waiters work the aisle between the bar and the pass, and
-  // `pass` lists where the kitchens hand over, nearest to the seat first
-  bar: { z: PLAN_BAR_Z, east: 4.5, pitch: 0.5, sec: 4, stool: -5.08, walk: -4.5, aisle: -6.0, passz: -6.75, pass: [-8.2, -4.15, -0.05, 4.08, 8.0] },
+  bank: { x: -6.2, z: -4.5, cross: -2.95, exit: -3.5, span: 1.6 },
+  // The service is a bar across the middle of the hall, facing the kitchen line, built a till at a time from the east end in the
+  // order of TILLS, and two sections of tables on the floor between it and the windows. A waiter's section is `sec` seats; a bar
+  // stool is at `pitch` apart. The counter is at z, the stools south of it, the walk behind the stools at `walk`, the waiters work
+  // the aisle between the bar and the pass, and `pass` lists where the kitchens hand over, nearest to the seat first. `tables`
+  // gives, for the till of a waiter with tables, the table centres (two chairs each, east and west of it)
+  bar: { z: PLAN_BAR_Z, east: 2.5, pitch: 0.5, sec: 4, stool: -5.08, walk: -4.5, aisle: -6.0, passz: -6.75, pass: [-8.2, -4.15, -0.05, 4.08, 8.0],
+    bend: [-3.0, 3.0],
+    tables: { 1: [[-4.4, -3.7], [-3.1, -3.7]], 4: [[3.3, -3.7], [4.6, -3.7]] } },
   desk: { x: 8.1, z: -1.0, n: 2 },
   floor: [
     { r: [-10, 10, -10, -0.5], finish: HALL },
@@ -813,6 +816,6 @@ export var DINER = Object.assign({}, PLAN, {
   wingBoard: 'board.d_kitchen',
   bankFloor: HALL,
   carry: { bag: ['pw/SM_TakeoutBag_01*1.4', 0.03], basket: ['pw/SM_TrayStack_01*0.8', 0.07], plant: ['pw/SM_Cup_Paper_Stack_01*1.3', 0.12] },
-  models: ['pw/SM_Patio_Heater_01', 'pw/SM_BarStool_Diner_01', 'pw/SM_Bar_Section_20', 'pw/SM_Bar_Section_10', 'pw/SM_CondimentCaddy_01', 'pw/SM_NapkinDispenser_01', 'pw/SM_Plate_Burger_01', 'pw/SM_Plate_Salad_01', 'pw/SM_Plate_Steak_01', 'pw/SM_POS_Terminal_01', 'pw/SM_TrayStack_01', 'pw/SM_TrayStand_Tray_01',
+  models: ['pw/SM_Patio_Heater_01', 'pw/SM_BarStool_Diner_01', 'pw/SM_Bar_Section_20', 'pw/SM_Bar_Section_10', 'pw/SM_CondimentCaddy_01', 'pw/SM_NapkinDispenser_01', 'pw/SM_Plate_Burger_01', 'pw/SM_Plate_Salad_01', 'pw/SM_Plate_Steak_01', 'pw/Table_Cafe_Round_01', 'pw/Chair_Metal_Cafe_01', 'pw/SM_POS_Terminal_01', 'pw/SM_TrayStack_01', 'pw/SM_TrayStand_Tray_01',
     'pw/SM_ServerStation_01', 'pw/SM_TakeoutBag_01', 'pw/SM_Cup_Paper_Stack_01', 'pw/Table_Cafe_Round_01', 'pw/Chair_Metal_Cafe_01']
 });
