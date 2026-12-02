@@ -391,6 +391,7 @@ LANG['pa'] = {
   'mission.earn': '${amount} ਕਮਾਓ',
   'mission.gift': { one: '{n} ਤੋਹਫ਼ੇ ਤੇ ਟੈਪ ਕਰੋ', other: '{n} ਤੋਹਫ਼ਿਆਂ ਤੇ ਟੈਪ ਕਰੋ' },
   'mission.rush': { one: 'ਭੀੜ ਵਿੱਚ ਚੈੱਕਆਊਟ ਤੇ {n} ਵਾਰ ਟੈਪ ਕਰੋ', other: 'ਭੀੜ ਵਿੱਚ ਚੈੱਕਆਊਟ ਤੇ {n} ਵਾਰ ਟੈਪ ਕਰੋ' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: '{n} ਅੱਪਗ੍ਰੇਡ ਖਰੀਦੋ', other: '{n} ਅੱਪਗ੍ਰੇਡ ਖਰੀਦੋ' },
   'mission.star': '{dept} ਵਿੱਚ ਤਾਰਾ ਕਮਾਓ',
   'notify.full': 'ਤੁਹਾਡੀ ਗ਼ੈਰਹਾਜ਼ਰੀ ਵਿੱਚ ਸਟੋਰ ਨੇ ਸਾਰੀ ਕਮਾਈ ਕਰ ਲਈ ਹੈ। ਆ ਕੇ ਲੈ ਲਓ।',

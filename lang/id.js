@@ -389,6 +389,7 @@ LANG['id'] = {
   'mission.earn': 'Hasilkan ${amount}',
   'mission.gift': { other: 'Ketuk {n} hadiah' },
   'mission.rush': { other: 'Ketuk kasir {n} kali saat serbuan' },
+  'mission.rush.waiter': { other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { other: 'Beli {n} upgrade' },
   'mission.star': 'Raih bintang di {dept}',
   'notify.full': 'Tokomu sudah menghasilkan semua yang bisa selama kamu pergi. Ayo ambil.',

@@ -365,6 +365,7 @@ LANG['ar'] = {
   "mission.earn": "اربح {amount}$",
   "mission.gift": { zero: "اضغط على {n} هدية", one: "اضغط على هدية واحدة", two: "اضغط على هديتين", few: "اضغط على {n} هدايا", many: "اضغط على {n} هدية", other: "اضغط على {n} هدية" },
   "mission.rush": { zero: "اضغط على الكاشيرات {n} مرة أثناء الزحمة", one: "اضغط على الكاشيرات مرة واحدة أثناء الزحمة", two: "اضغط على الكاشيرات مرتين أثناء الزحمة", few: "اضغط على الكاشيرات {n} مرات أثناء الزحمة", many: "اضغط على الكاشيرات {n} مرة أثناء الزحمة", other: "اضغط على الكاشيرات {n} مرة أثناء الزحمة" },
+  "mission.rush.waiter": { "zero": "Tap the bar {n} times in a rush", "one": "Tap the bar {n} time in a rush", "two": "Tap the bar {n} times in a rush", "few": "Tap the bar {n} times in a rush", "many": "Tap the bar {n} times in a rush", "other": "Tap the bar {n} times in a rush" },
   "mission.buy": { zero: "اشترِ {n} ترقية", one: "اشترِ ترقية واحدة", two: "اشترِ ترقيتين", few: "اشترِ {n} ترقيات", many: "اشترِ {n} ترقية", other: "اشترِ {n} ترقية" },
   "mission.star": "احصل على نجمة في {dept}",
   "notify.full": "جنى فرعك كل ما يستطيع أثناء غيابك. تعال واجمع أرباحه.",

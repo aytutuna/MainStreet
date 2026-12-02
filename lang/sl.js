@@ -470,6 +470,12 @@ LANG['sl'] = {
     few: 'Tapkaj blagajne {n}-krat med navalom',
     other: 'Tapkaj blagajne {n}-krat med navalom'
   },
+  'mission.rush.waiter': {
+    one: 'Tap the bar {n} time in a rush',
+    two: 'Tap the bar {n} times in a rush',
+    few: 'Tap the bar {n} times in a rush',
+    other: 'Tap the bar {n} times in a rush'
+  },
   'mission.buy': {
     one: 'Kupi {n} nadgradnjo',
     two: 'Kupi {n} nadgradnji',

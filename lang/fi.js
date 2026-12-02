@@ -391,6 +391,7 @@ LANG['fi'] = {
   'mission.earn': 'Ansaitse {amount} $',
   'mission.gift': { one: 'Napauta {n} lahja', other: 'Napauta {n} lahjaa' },
   'mission.rush': { one: 'Napauta kassoja {n} kerran ruuhkan aikana', other: 'Napauta kassoja {n} kertaa ruuhkan aikana' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Osta {n} päivitys', other: 'Osta {n} päivitystä' },
   'mission.star': 'Hanki tähti: {dept}',
   'notify.full': 'Kauppasi on tienannut kaiken mahdollisen poissa ollessasi. Tule hakemaan tulot.',

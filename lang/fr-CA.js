@@ -393,6 +393,7 @@ LANG['fr-CA'] = {
   'mission.earn': 'Gagner {amount} $',
   'mission.gift': { one: 'Toucher {n} cadeau', many: 'Toucher {n} de cadeaux', other: 'Toucher {n} cadeaux' },
   'mission.rush': { one: 'Toucher les caisses {n} fois pendant une affluence', many: 'Toucher les caisses {n} de fois pendant une affluence', other: 'Toucher les caisses {n} fois pendant une affluence' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', many: 'Tap the bar {n} times in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Acheter {n} amélioration', many: 'Acheter {n} d’améliorations', other: 'Acheter {n} améliorations' },
   'mission.star': 'Gagner une étoile en {dept}',
   'notify.full': 'Ton magasin a gagné tout ce qu’il pouvait pendant ton absence. Viens récupérer ses gains.',

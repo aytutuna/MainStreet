@@ -389,6 +389,7 @@ LANG['th'] = {
   'mission.earn': 'หาเงิน ${amount}',
   'mission.gift': { other: 'แตะของขวัญ {n} กล่อง' },
   'mission.rush': { other: 'แตะแคชเชียร์ {n} ครั้งตอนเร่งด่วน' },
+  'mission.rush.waiter': { other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { other: 'ซื้ออัปเกรด {n} อย่าง' },
   'mission.star': 'รับดาวในแผนก{dept}',
   'notify.full': 'ร้านของคุณหารายได้ได้เต็มที่แล้วระหว่างที่คุณไม่อยู่ มาเก็บเลย',

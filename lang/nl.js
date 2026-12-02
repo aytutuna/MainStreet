@@ -391,6 +391,7 @@ LANG['nl'] = {
   'mission.earn': 'Verdien ${amount}',
   'mission.gift': { one: 'Tik {n} cadeau aan', other: 'Tik {n} cadeaus aan' },
   'mission.rush': { one: 'Tik {n} keer op de kassa in een drukte', other: 'Tik {n} keer op de kassa\'s in een drukte' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Koop {n} upgrade', other: 'Koop {n} upgrades' },
   'mission.star': 'Verdien een ster in {dept}',
   'notify.full': 'Je winkel heeft alles verdiend wat hij kon terwijl je weg was. Kom het ophalen.',

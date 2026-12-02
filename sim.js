@@ -1892,7 +1892,7 @@ function missionText(m) {
     case 'serve': return tl('goal.serve', { n: m.n });
     case 'earn': return tl('mission.earn', { amount: short(m.n, 1) });
     case 'gift': return tl('mission.gift', { n: m.n });
-    case 'rush': return tl('mission.rush', { n: m.n });
+    case 'rush': return tl(kind().staff === 'waiter' ? 'mission.rush.waiter' : 'mission.rush', { n: m.n });
     case 'buy': return tl('mission.buy', { n: m.n });
     case 'open': return tl('goal.open', { dept: BZ[m.id].name });
   }

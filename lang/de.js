@@ -391,6 +391,7 @@ LANG['de'] = {
   'mission.earn': '{amount} $ verdienen',
   'mission.gift': { one: '{n} Geschenk antippen', other: '{n} Geschenke antippen' },
   'mission.rush': { one: 'Im Ansturm {n} Mal auf die Kassen tippen', other: 'Im Ansturm {n} Mal auf die Kassen tippen' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: '{n} Upgrade kaufen', other: '{n} Upgrades kaufen' },
   'mission.star': 'Einen Stern in {dept} holen',
   'notify.full': 'Dein Markt hat verdient, was er konnte, während du weg warst. Hol es dir ab.',

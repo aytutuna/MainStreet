@@ -385,6 +385,7 @@ LANG['ja'] = {
   'mission.earn': '${amount}を稼ぐ',
   'mission.gift': { other: 'プレゼントを{n}個タップ' },
   'mission.rush': { other: 'ラッシュ中にレジを{n}回タップ' },
+  'mission.rush.waiter': { other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { other: 'アップグレードを{n}回購入' },
   'mission.star': '{dept}で星を獲得',
   'notify.full': '留守のあいだにお店が稼げるだけ稼いだよ。受け取りにきて。',

@@ -391,6 +391,7 @@ LANG['ml'] = {
   'mission.earn': '${amount} നേടൂ',
   'mission.gift': { one: '{n} സമ്മാനം ടാപ്പ് ചെയ്യൂ', other: '{n} സമ്മാനങ്ങൾ ടാപ്പ് ചെയ്യൂ' },
   'mission.rush': { one: 'തിരക്കിൽ കൗണ്ടറുകളിൽ {n} തവണ ടാപ്പ് ചെയ്യൂ', other: 'തിരക്കിൽ കൗണ്ടറുകളിൽ {n} തവണ ടാപ്പ് ചെയ്യൂ' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: '{n} അപ്ഗ്രേഡ് വാങ്ങൂ', other: '{n} അപ്ഗ്രേഡുകൾ വാങ്ങൂ' },
   'mission.star': '{dept}-ൽ ഒരു നക്ഷത്രം നേടൂ',
   'notify.full': 'നിങ്ങൾ ഇല്ലാത്തപ്പോൾ കടയ്ക്ക് നേടാവുന്നതെല്ലാം നേടി. വന്ന് എടുക്കൂ.',

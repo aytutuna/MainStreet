@@ -391,6 +391,7 @@ LANG['ur'] = {
   'mission.earn': '${amount} کمائیں',
   'mission.gift': { one: '{n} تحفے پر ٹیپ کریں', other: '{n} تحفوں پر ٹیپ کریں' },
   'mission.rush': { one: 'رش میں کاؤنٹر پر {n} بار ٹیپ کریں', other: 'رش میں کاؤنٹر پر {n} بار ٹیپ کریں' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: '{n} اپ گریڈ خریدیں', other: '{n} اپ گریڈ خریدیں' },
   'mission.star': '{dept} میں ایک ستارہ حاصل کریں',
   'notify.full': 'آپ کی غیر موجودگی میں اسٹور نے جتنا کما سکتا تھا کما لیا۔ آ کر لے لیں۔',

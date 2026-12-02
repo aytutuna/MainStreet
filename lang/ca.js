@@ -393,6 +393,7 @@ LANG['ca'] = {
   'mission.earn': 'Guanya {amount} $',
   'mission.gift': { one: 'Toca {n} regal', many: 'Toca {n} de regals', other: 'Toca {n} regals' },
   'mission.rush': { one: 'Toca les caixes {n} cop en una allau', many: 'Toca les caixes {n} de cops en una allau', other: 'Toca les caixes {n} cops en una allau' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', many: 'Tap the bar {n} times in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Compra {n} millora', many: 'Compra {n} de millores', other: 'Compra {n} millores' },
   'mission.star': 'Aconsegueix una estrella a {dept}',
   'notify.full': 'La teva botiga ha guanyat tot el que podia mentre eres fora. Vine a recollir-ho.',

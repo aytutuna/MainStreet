@@ -373,6 +373,7 @@ LANG['pt-PT'] = {
   'mission.earn': 'Ganha ${amount}',
   'mission.gift': { one: 'Toca em {n} presente', many: 'Toca em {n} de presentes', other: 'Toca em {n} presentes' },
   'mission.rush': { one: 'Toca nas caixas {n} vez numa afluência', many: 'Toca nas caixas {n} de vezes numa afluência', other: 'Toca nas caixas {n} vezes numa afluência' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', many: 'Tap the bar {n} times in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Compra {n} melhoria', many: 'Compra {n} de melhorias', other: 'Compra {n} melhorias' },
   'mission.star': 'Ganha uma estrela em {dept}',
   'notify.full': 'A tua loja ganhou tudo o que podia enquanto estiveste fora. Vem recolher.',

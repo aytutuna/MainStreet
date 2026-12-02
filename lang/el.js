@@ -391,6 +391,7 @@ LANG['el'] = {
   'mission.earn': 'Κέρδισε ${amount}',
   'mission.gift': { one: 'Πάτα {n} δώρο', other: 'Πάτα {n} δώρα' },
   'mission.rush': { one: 'Πάτα τα ταμεία {n} φορά σε ώρα αιχμής', other: 'Πάτα τα ταμεία {n} φορές σε ώρα αιχμής' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Αγόρασε {n} βελτίωση', other: 'Αγόρασε {n} βελτιώσεις' },
   'mission.star': 'Κέρδισε αστέρι στο τμήμα {dept}',
   'notify.full': 'Το μαγαζί σου έβγαλε όσα μπορούσε όσο έλειπες. Έλα να τα μαζέψεις.',

@@ -391,6 +391,7 @@ LANG['tr'] = {
   'mission.earn': '${amount} kazan',
   'mission.gift': { one: '{n} hediyeye dokun', other: '{n} hediyeye dokun' },
   'mission.rush': { one: 'Akın sırasında kasalara {n} kez dokun', other: 'Akın sırasında kasalara {n} kez dokun' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: '{n} geliştirme al', other: '{n} geliştirme al' },
   'mission.star': '{dept} bölümünde yıldız kazan',
   'notify.full': 'Sen yokken mağazan kazanabileceği her şeyi kazandı. Gel ve topla.',

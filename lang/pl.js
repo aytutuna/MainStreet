@@ -470,6 +470,12 @@ LANG['pl'] = {
     many: 'Dotknij kas {n} razy w czasie najazdu',
     other: 'Dotknij kas {n} raza w czasie najazdu'
   },
+  'mission.rush.waiter': {
+    one: 'Tap the bar {n} time in a rush',
+    few: 'Tap the bar {n} times in a rush',
+    many: 'Tap the bar {n} times in a rush',
+    other: 'Tap the bar {n} times in a rush'
+  },
   'mission.buy': {
     one: 'Kup {n} ulepszenie',
     few: 'Kup {n} ulepszenia',

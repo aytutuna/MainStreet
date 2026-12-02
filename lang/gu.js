@@ -391,6 +391,7 @@ LANG['gu'] = {
   'mission.earn': '${amount} કમાઓ',
   'mission.gift': { one: '{n} ભેટ પર ટૅપ કરો', other: '{n} ભેટ પર ટૅપ કરો' },
   'mission.rush': { one: 'ભીડમાં ચેકઆઉટ પર {n} વાર ટૅપ કરો', other: 'ભીડમાં ચેકઆઉટ પર {n} વાર ટૅપ કરો' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: '{n} અપગ્રેડ ખરીદો', other: '{n} અપગ્રેડ ખરીદો' },
   'mission.star': '{dept} માં તારો મેળવો',
   'notify.full': 'તમારી ગેરહાજરીમાં સ્ટોરે બને તેટલી કમાણી કરી લીધી છે. આવીને લઈ લો.',

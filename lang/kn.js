@@ -371,6 +371,7 @@ LANG['kn'] = {
   'mission.earn': '${amount} ಗಳಿಸಿ',
   'mission.gift': { one: '{n} ಉಡುಗೊರೆ ಟ್ಯಾಪ್ ಮಾಡಿ', other: '{n} ಉಡುಗೊರೆಗಳನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ' },
   'mission.rush': { one: 'ರಶ್‌ನಲ್ಲಿ ಕೌಂಟರ್ ಅನ್ನು {n} ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ', other: 'ರಶ್‌ನಲ್ಲಿ ಕೌಂಟರ್‌ಗಳನ್ನು {n} ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: '{n} ಅಪ್‌ಗ್ರೇಡ್ ಖರೀದಿಸಿ', other: '{n} ಅಪ್‌ಗ್ರೇಡ್‌ಗಳನ್ನು ಖರೀದಿಸಿ' },
   'mission.star': '{dept} ನಲ್ಲಿ ನಕ್ಷತ್ರ ಗಳಿಸಿ',
   'notify.full': 'ನೀವು ಇಲ್ಲದಿದ್ದಾಗ ನಿಮ್ಮ ಅಂಗಡಿ ಗಳಿಸಬಹುದಾದಷ್ಟೂ ಗಳಿಸಿದೆ. ಬಂದು ಸಂಗ್ರಹಿಸಿ.',

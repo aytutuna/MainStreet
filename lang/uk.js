@@ -395,6 +395,7 @@ LANG['uk'] = {
   'mission.earn': 'Заробити ${amount}',
   'mission.gift': { one: 'Торкнись {n} подарунка', few: 'Торкнись {n} подарунків', many: 'Торкнись {n} подарунків', other: 'Торкнись {n} подарунка' },
   'mission.rush': { one: 'Торкнись кас {n} раз під час напливу', few: 'Торкнись кас {n} рази під час напливу', many: 'Торкнись кас {n} разів під час напливу', other: 'Торкнись кас {n} раза під час напливу' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', few: 'Tap the bar {n} times in a rush', many: 'Tap the bar {n} times in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Купи {n} покращення', few: 'Купи {n} покращення', many: 'Купи {n} покращень', other: 'Купи {n} покращення' },
   'mission.star': 'Здобудь зірку у відділі «{dept}»',
   'notify.full': 'Поки тебе не було, магазин заробив усе, що міг. Заходь забрати.',

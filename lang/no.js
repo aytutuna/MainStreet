@@ -369,6 +369,7 @@ LANG['no'] = {
   'mission.earn': 'Tjen ${amount}',
   'mission.gift': { one: 'Trykk på {n} gave', other: 'Trykk på {n} gaver' },
   'mission.rush': { one: 'Trykk på kassene {n} gang under en kundestorm', other: 'Trykk på kassene {n} ganger under en kundestorm' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Kjøp {n} oppgradering', other: 'Kjøp {n} oppgraderinger' },
   'mission.star': 'Få en stjerne i {dept}',
   'notify.full': 'Butikken din har tjent alt den kan mens du er borte. Kom og hent det.',

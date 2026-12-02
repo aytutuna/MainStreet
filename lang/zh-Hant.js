@@ -385,6 +385,7 @@ LANG['zh-Hant'] = {
   'mission.earn': '賺 ${amount}',
   'mission.gift': { other: '點 {n} 個禮物' },
   'mission.rush': { other: '人潮時點結帳櫃檯 {n} 次' },
+  'mission.rush.waiter': { other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { other: '購買 {n} 次升級' },
   'mission.star': '在「{dept}」拿到一顆星',
   'notify.full': '你不在時，賣場能賺的都賺滿了，快來領取。',

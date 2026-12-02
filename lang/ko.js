@@ -365,6 +365,7 @@ LANG['ko'] = {
   'mission.earn': '${amount} 벌기',
   'mission.gift': { other: '선물 {n}개 탭' },
   'mission.rush': { other: '러시 중 계산대 {n}번 탭' },
+  'mission.rush.waiter': { other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { other: '업그레이드 {n}번 구매' },
   'mission.star': '{dept}에서 별 얻기',
   'notify.full': '자리를 비운 동안 매장이 벌 수 있는 만큼 다 벌었어요. 와서 받아가세요.',

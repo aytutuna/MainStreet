@@ -389,6 +389,7 @@ LANG['vi'] = {
   'mission.earn': 'Kiếm ${amount}',
   'mission.gift': { other: 'Chạm {n} món quà' },
   'mission.rush': { other: 'Chạm vào quầy {n} lần trong đợt đông khách' },
+  'mission.rush.waiter': { other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { other: 'Mua {n} nâng cấp' },
   'mission.star': 'Đạt một sao ở {dept}',
   'notify.full': 'Siêu thị đã kiếm hết mức có thể khi bạn vắng mặt. Vào thu tiền thôi.',

@@ -395,6 +395,7 @@ LANG['cs'] = {
   'mission.earn': 'Vydělej {amount} $',
   'mission.gift': { one: 'Klepni na {n} dárek', few: 'Klepni na {n} dárky', many: 'Klepni na {n} dárku', other: 'Klepni na {n} dárků' },
   'mission.rush': { one: 'Klepni na pokladny {n}× během návalu', few: 'Klepni na pokladny {n}× během náporu', many: 'Klepni na pokladny {n}× během náporu', other: 'Klepni na pokladny {n}× během náporu' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', few: 'Tap the bar {n} times in a rush', many: 'Tap the bar {n} times in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Kup {n} vylepšení', few: 'Kup {n} vylepšení', many: 'Kup {n} vylepšení', other: 'Kup {n} vylepšení' },
   'mission.star': 'Získej hvězdu: {dept}',
   'notify.full': 'Obchod vydělal všechno, co mohl, během tvé nepřítomnosti. Přijď si to vybrat.',

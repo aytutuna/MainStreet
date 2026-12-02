@@ -395,6 +395,7 @@ LANG['ru'] = {
   'mission.earn': 'Заработай {amount} $',
   'mission.gift': { one: 'Нажми на {n} подарок', few: 'Нажми на {n} подарка', many: 'Нажми на {n} подарков', other: 'Нажми на {n} подарка' },
   'mission.rush': { one: 'Нажми на кассы {n} раз в наплыв', few: 'Нажми на кассы {n} раза в наплыв', many: 'Нажми на кассы {n} раз в наплыв', other: 'Нажми на кассы {n} раза в наплыв' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', few: 'Tap the bar {n} times in a rush', many: 'Tap the bar {n} times in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Купи {n} улучшение', few: 'Купи {n} улучшения', many: 'Купи {n} улучшений', other: 'Купи {n} улучшения' },
   'mission.star': 'Получи звезду в отделе «{dept}»',
   'notify.full': 'Твой магазин заработал всё, что мог, пока тебя не было. Заходи и забирай.',

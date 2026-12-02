@@ -391,6 +391,7 @@ LANG['hu'] = {
   'mission.earn': 'Keress {amount} $-t',
   'mission.gift': { one: 'Koppints {n} ajándékra', other: 'Koppints {n} ajándékra' },
   'mission.rush': { one: 'Koppints a pénztárakra {n}-szer roham közben', other: 'Koppints a pénztárakra {n}-szer roham közben' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Vegyél {n} fejlesztést', other: 'Vegyél {n} fejlesztést' },
   'mission.star': 'Szerezz csillagot: {dept}',
   'notify.full': 'Az áruházad mindent megkeresett, amit tudott, amíg távol voltál. Gyere, és vedd át.',

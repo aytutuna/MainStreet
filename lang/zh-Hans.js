@@ -389,6 +389,7 @@ LANG['zh-Hans'] = {
   'mission.earn': '赚到 ${amount}',
   'mission.gift': { other: '点按{n}个礼物' },
   'mission.rush': { other: '人潮中点按收银台{n}次' },
+  'mission.rush.waiter': { other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { other: '购买{n}次升级' },
   'mission.star': '在{dept}获得一颗星',
   'notify.full': '你不在时，店里能赚的都赚满了，快来收下吧。',

@@ -391,6 +391,7 @@ LANG['or'] = {
   'mission.earn': '${amount} ଆୟ କର',
   'mission.gift': { one: '{n} ଉପହାରରେ ଟ୍ୟାପ୍ କର', other: '{n} ଉପହାରରେ ଟ୍ୟାପ୍ କର' },
   'mission.rush': { one: 'ଭିଡ଼ରେ କାଉଣ୍ଟରରେ {n} ଥର ଟ୍ୟାପ୍ କର', other: 'ଭିଡ଼ରେ କାଉଣ୍ଟରରେ {n} ଥର ଟ୍ୟାପ୍ କର' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: '{n} ଉନ୍ନତି କିଣ', other: '{n} ଉନ୍ନତି କିଣ' },
   'mission.star': '{dept} ରେ ତାରା ପାଅ',
   'notify.full': 'ତୁମେ ନଥିବା ବେଳେ ତୁମ ଦୋକାନ ସବୁ ଆୟ କରିସାରିଛି। ଆସି ନିଅ।',

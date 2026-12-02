@@ -391,6 +391,7 @@ LANG['ta'] = {
   'mission.earn': '${amount} ஈட்டு',
   'mission.gift': { one: '{n} பரிசைத் தட்டு', other: '{n} பரிசுகளைத் தட்டு' },
   'mission.rush': { one: 'கூட்டத்தில் பில்லிங்கை {n} முறை தட்டு', other: 'கூட்டத்தில் பில்லிங்கை {n} முறை தட்டு' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: '{n} மேம்பாடு வாங்கு', other: '{n} மேம்பாடுகள் வாங்கு' },
   'mission.star': '{dept}-ல் நட்சத்திரம் பெறு',
   'notify.full': 'நீங்கள் இல்லாதபோது கடை சம்பாதிக்கக்கூடியதை எல்லாம் சம்பாதித்துவிட்டது. வந்து எடுங்கள்.',

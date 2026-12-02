@@ -393,6 +393,7 @@ LANG['hr'] = {
   'mission.earn': 'Zaradi ${amount}',
   'mission.gift': { one: 'Dodirni {n} dar', few: 'Dodirni {n} dara', other: 'Dodirni {n} darova' },
   'mission.rush': { one: 'Dodirni blagajne {n} put u gužvi', few: 'Dodirni blagajne {n} puta u gužvi', other: 'Dodirni blagajne {n} puta u gužvi' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', few: 'Tap the bar {n} times in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Kupi {n} nadogradnju', few: 'Kupi {n} nadogradnje', other: 'Kupi {n} nadogradnji' },
   'mission.star': 'Osvoji zvjezdicu: {dept}',
   'notify.full': 'Tvoja je trgovina zaradila sve što može dok te nema. Dođi po zaradu.',

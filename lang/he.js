@@ -393,6 +393,7 @@ LANG['he'] = {
   'mission.earn': 'הרוויחו ${amount}',
   'mission.gift': { one: 'הקישו על מתנה אחת', two: 'הקישו על {n} מתנות', other: 'הקישו על {n} מתנות' },
   'mission.rush': { one: 'הקישו על הקופות פעם אחת בגל קונים', two: 'הקישו על הקופות {n} פעמים בגל קונים', other: 'הקישו על הקופות {n} פעמים בגל קונים' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', two: 'Tap the bar {n} times in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'קנו שדרוג אחד', two: 'קנו {n} שדרוגים', other: 'קנו {n} שדרוגים' },
   'mission.star': 'השיגו כוכב במחלקת {dept}',
   'notify.full': 'החנות שלכם הרוויחה כל מה שאפשר בזמן שלא הייתם. בואו לאסוף.',

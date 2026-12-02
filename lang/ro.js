@@ -393,6 +393,7 @@ LANG['ro'] = {
   'mission.earn': 'Câștigă {amount} $',
   'mission.gift': { one: 'Atinge {n} cadou', few: 'Atinge {n} cadouri', other: 'Atinge {n} de cadouri' },
   'mission.rush': { one: 'Atinge casele de {n} dată într-o aglomerație', few: 'Atinge casele de {n} ori într-o aglomerație', other: 'Atinge casele de {n} de ori într-o aglomerație' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', few: 'Tap the bar {n} times in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Cumpără {n} îmbunătățire', few: 'Cumpără {n} îmbunătățiri', other: 'Cumpără {n} de îmbunătățiri' },
   'mission.star': 'Câștigă o stea la {dept}',
   'notify.full': 'Magazinul tău a câștigat tot ce putea cât ai lipsit. Vino să ridici.',

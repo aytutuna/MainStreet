@@ -610,6 +610,7 @@ LANG['en'] = {
   'mission.gift': { one: 'Tap {n} gift', other: 'Tap {n} gifts' },
   // Rush is a burst of shoppers; checkouts are the cash register lanes.
   'mission.rush': { one: 'Tap checkouts {n} time in a rush', other: 'Tap checkouts {n} times in a rush' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: 'Buy {n} upgrade', other: 'Buy {n} upgrades' },
   // {dept} is a department name. A star is a department's rating star.
   'mission.star': 'Earn a star in {dept}',

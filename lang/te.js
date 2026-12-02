@@ -391,6 +391,7 @@ LANG['te'] = {
   'mission.earn': '${amount} సంపాదించండి',
   'mission.gift': { one: '{n} బహుమతిని నొక్కండి', other: '{n} బహుమతులను నొక్కండి' },
   'mission.rush': { one: 'రద్దీలో కౌంటర్లను {n} సారి నొక్కండి', other: 'రద్దీలో కౌంటర్లను {n} సార్లు నొక్కండి' },
+  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
   'mission.buy': { one: '{n} అప్‌గ్రేడ్ కొనండి', other: '{n} అప్‌గ్రేడ్‌లు కొనండి' },
   'mission.star': '{dept} లో స్టార్ సాధించండి',
   'notify.full': 'మీరు లేనప్పుడు మీ స్టోర్ సంపాదించగలదంతా సంపాదించింది. వచ్చి తీసుకోండి.',
