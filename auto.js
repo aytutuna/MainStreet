@@ -462,8 +462,8 @@ var bay2 = [
   put('Service writer desk', 'ServiceDesk_20', -19.6, -3.9, 'n', { spots: 1 }),
   put('Air hose reels', 'SM_AirHoseReel_01', -26.9, -10.9, 'b', { spots: 0, n: 2 }),
   put('Creepers', 'SM_Creeper_01', -21.2, -8.9, 's', { spots: 0, n: 2 }),
-  put('Tire rack for the bays', 'TireRack_Wall_01', -15.55, -6.4, 'k', { spots: 0 }),
-  put('Brake lathe bench', 'SM_Workbench_Steel_01', -15.9, -8.3, 'k', { spots: 0 }),
+  put('Tire rack for the bays', 'TireRack_Wall_01', -15.55, -7.7, 'k', { spots: 0 }),
+  put('Brake lathe bench', 'SM_Workbench_Steel_01', -15.9, -8.9, 'k', { spots: 0 }),
   put('Battery charger cart', 'SM_ToolCart_01', -18.0, -3.85, 's', { spots: 0, on: [['pw/SM_BatteryCharger_01', 0, 0, 0, 0.47, 2]] }),
   put('Fluid caddy', 'SM_UsedOil_Caddy_01', -16.5, -3.85, 's', { spots: 0 })
 ];
@@ -539,13 +539,14 @@ DECOR.front = [
 ];
 var stockRacks = [];
 [-26.4].forEach(function (rz, i) {
-  for (var sx = -6.6; sx < 7; sx += 1.85) if ([-4, 0, 4].every(function (a) { return Math.abs(sx - a) > 1.3; })) stockRacks.push({ m: 'pw/SM_Shelving_HD_Loaded_01', x: sx, z: rz, r: i ? Math.PI : 0, k: 2 });
+  for (var sx = -6.6; sx < 7; sx += 1.85) if ([-4, 0, 4].every(function (a) { return Math.abs(sx - a) > (a ? 2.4 : 1.3); })) stockRacks.push({ m: 'pw/SM_Shelving_HD_Loaded_01', x: sx, z: rz, r: i ? Math.PI : 0, k: 2 });
 });
 DECOR.stock = stockRacks.concat([
   { m: 'car/tractor-shovel', x: 0.0, z: -22.5, r: 0, k: 1 },
   pw('Pallet_01', -1.7, -23.6, 's', { spots: 0 }), pw('Tire_Stack_01', -1.9, -23.6, 's', { spots: 0, n: 2 }),
   pw('Pallet_01', 1.7, -23.6, 's', { spots: 0 }), pw('SM_Drum_Oil_01', 1.5, -23.6, 's', { spots: 0, n: 2 })
-]);// outside: the small fenced pad east of the hall (waste oil tank, drums, used batteries in a cage), the fenced tire yard north of the
+]);
+// outside: the small fenced pad east of the hall (waste oil tank, drums, used batteries in a cage), the fenced tire yard north of the
 // wing, and the dumpsters and a box truck in the court
 var yardOut = [];
 for (var tx = -28.8; tx < -23.4; tx += 0.9) for (var tz = -23.8; tz < -18.8; tz += 1.1) yardOut.push(pw('Tire_Stack_01', tx, tz, 's', { spots: 0 }));
@@ -565,7 +566,7 @@ DECOR.out = yardOut.concat(padOut, [
   pw('Pallet_01', -14.0, -30.6, 's', { spots: 0 }), pw('Tire_Stack_01', -14.2, -30.6, 's', { spots: 0, n: 2 })
 ]);
 var FRONT = [
-  [2, 'pw/SM_ToolCart_01', 9.6, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', 11.4, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', 6.8, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', 5.6, FRONT_Z - 0.7, 0],
+  [2, 'pw/SM_ToolCart_01', 9.6, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', 11.4, FRONT_Z - 0.7, 0],
   [4, 'pw/SM_HandTruck_01', 13.6, FRONT_Z - 0.5, Math.PI], [4, 'pw/SM_HandTruck_01', 14.2, FRONT_Z - 0.5, Math.PI],
   [8, 'pw/TrashRecycle_Station_01', -11.9, FRONT_Z - 0.55, Math.PI], [8, 'pw/SM_Tote_Stack_01', -11.2, FRONT_Z - 0.55, Math.PI], [8, 'pw/SM_Cooler_01', -10.5, FRONT_Z - 0.55, Math.PI], [8, 'pw/NewspaperRack_01', -9.8, FRONT_Z - 0.55, Math.PI],
   [10, 'pw/DiningBench_01', -8.4, FRONT_Z - 0.55, Math.PI], [10, 'pw/SM_Tire_01', 8.0, FRONT_Z - 0.55, 0], [10, 'pw/Planter_Tall_01', 12.8, FRONT_Z - 0.55, 0]
@@ -585,7 +586,7 @@ Object.assign(SHELL_AUTO, {
     walls: [[-15.6, -14.4, -21.5, -3.5], [14.4, 15.6, -21.5, -3.5], [-13.9, -12.5, -4.9, -3.8], [-27.4, -15.0, -14.6, -14.2], [-27.4, -27.0, -14.6, -3.0],
       [-27.4, -15.0, -9.8, -9.2], [-27.4, -15.0, -3.4, -3.0]],
     back: [-15.6, 15.6, 99], front: [-15.4, 15.4, 15.4],
-    gaps: [[14.2, 15.8, -6.7, -5.5], [-15.8, -14.2, -6.7, -5.3], [-18.55, -17.85, -9.9, -9.1], [-22.0, -20.4, -3.5, -2.9]]
+    gaps: [[14.2, 15.8, -6.7, -5.5], [-15.8, -14.2, -6.7, -5.3], [-18.7, -17.7, -9.9, -9.1], [-22.0, -20.4, -3.5, -2.9]]
   },
   wingDoor: { out: [14.2, -8], in: [15.6, -8], bar: false, wc: WC.door },
   spots: { lot: [0, 3.5], taxi: [0, 10], dock: [0, -28.5] },
