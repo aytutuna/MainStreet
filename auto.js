@@ -78,6 +78,7 @@ Object.assign(SZ, {
   SM_Gondola_Wall_10_Stocked: [1, 0.55, 1.8],
   SM_Gondola_Wall_Peg_10_Stocked: [1, 0.55, 1.8],
   SM_Gondola_Wall_Tall_10_Stocked: [1, 0.55, 2.2],
+  SM_GreaseBin_Outdoor_01: [1.24, 0.94, 1.1],
   SM_HandTruck_01: [0.564, 0.52, 1.275],
   SM_ImpulseRack_10: [1, 0.3, 1.4],
   SM_JackStand_01: [0.28, 0.25, 0.43],
@@ -544,26 +545,24 @@ DECOR.stock = stockRacks.concat([
   pw('PalletJack_01', 3.6, -22.8, 's', { spots: 0 }), pw('Pallet_01', -1.2, -23.6, 's', { spots: 0 }), pw('Tire_Stack_01', -1.5, -23.6, 's', { spots: 0, n: 2 }),
   pw('Pallet_01', 1.6, -23.6, 's', { spots: 0 }), pw('SM_Drum_Oil_01', 1.4, -23.6, 's', { spots: 0, n: 2 })
 ]);
-// outside: the waste oil and battery pad east of the hall, the tire yard behind the wing and the dumpsters
-var padOut = [];
-[19.4, 21.0, 22.6, 24.2].forEach(function (px) {
-  for (var pz = -20.6; pz < -12; pz += 2.6) padOut.push(pw('Pallet_01', px, pz, 's', { spots: 0 }));
-});
-[-20.2, -17.6].forEach(function (pz) {
-  padOut.push(pw('SM_Drum_Oil_01', 19.4, pz, 's', { spots: 0, n: 3 }), pw('SM_Drum_Oil_01', 21.0, pz, 's', { spots: 0, n: 3 }));
-});
-[-15.0, -12.6].forEach(function (pz) {
-  padOut.push(pw('Battery_Car_01', 22.6, pz, 's', { spots: 0, n: 6 }), pw('Battery_Car_01', 24.2, pz, 's', { spots: 0, n: 6 }));
-});
-DECOR.out = padOut.concat([
-  { m: 'car/delivery', x: 26.5, z: -30.0, r: 3.14, k: 1 },
-  pw('Tire_Stack_01', -28.6, -20.0, 's', { spots: 0, n: 3 }), pw('Tire_Stack_01', -26.6, -20.0, 's', { spots: 0, n: 3 }), pw('Tire_Stack_01', -24.6, -20.0, 's', { spots: 0, n: 3 }),
-  pw('Tire_Stack_01', -28.6, -22.0, 's', { spots: 0, n: 3 }), pw('Tire_Stack_01', -26.6, -22.0, 's', { spots: 0, n: 3 }),
-  pw('SM_Dumpster_01', -20.4, -31.6, 'b', { spots: 0 }),
-  { box: [-29.6, -26.0, -35.8, -33.0, 0, 1.0], c: 0x4a8a4a }, { box: [-29.7, -25.9, -35.9, -32.9, 1.0, 1.15], c: 0x2f5f33 },
-  { box: [-24.8, -21.2, -35.8, -33.0, 0, 1.0], c: 0xc8412e }, { box: [-24.9, -21.1, -35.9, -32.9, 1.0, 1.15], c: 0x8f2f20 },
-  pw('Pallet_01', 27.4, -12.0, 's', { spots: 0 }), pw('PalletLoad_Cases_01', 27.4, -12.0, 's', { spots: 0 }),
-  pw('Pallet_01', 27.4, -14.0, 's', { spots: 0 }), pw('PalletLoad_Cases_01', 27.4, -14.0, 's', { spots: 0 })
+// outside: the small fenced pad east of the hall (waste oil tank, drums, used batteries in a cage), the fenced tire yard north of the
+// wing, and the dumpsters and a box truck in the court
+var yardOut = [];
+for (var tx = -28.8; tx < -23.4; tx += 0.9) for (var tz = -23.8; tz < -18.8; tz += 1.1) yardOut.push(pw('Tire_Stack_01', tx, tz, 's', { spots: 0 }));
+var padOut = [
+  pw('Pallet_01', 19.0, -15.4, 's', { spots: 0 }), pw('SM_Drum_Oil_01', 18.7, -15.4, 's', { spots: 0, n: 2 }), pw('SM_Drum_Oil_01', 19.3, -15.4, 's', { spots: 0 }),
+  pw('Pallet_01', 20.6, -15.4, 's', { spots: 0 }), pw('SM_Drum_Oil_01', 20.3, -15.4, 's', { spots: 0, n: 2 }), pw('SM_Drum_Oil_01', 20.9, -15.4, 's', { spots: 0 }),
+  pw('SM_UsedOil_Caddy_01', 19.0, -11.6, 's', { spots: 0 }), pw('SM_GreaseBin_Outdoor_01', 20.9, -11.4, 's', { spots: 0 }),
+  pw('Pallet_01', 22.6, -12.2, 's', { spots: 0 }), pw('Battery_Car_01', 22.6, -12.2, 's', { spots: 0, n: 6 }),
+  pw('Pallet_01', 22.6, -13.6, 's', { spots: 0 }), pw('Battery_Car_01', 22.6, -13.6, 's', { spots: 0, n: 6 }),
+  { box: [21.7, 23.5, -14.4, -14.3, 0, 1.3], c: 0x6b7480 }, { box: [21.7, 23.5, -11.5, -11.4, 0, 1.3], c: 0x6b7480 },
+  { box: [21.7, 21.8, -14.4, -11.4, 0, 1.3], c: 0x6b7480 }, { box: [23.4, 23.5, -14.4, -11.4, 0, 1.3], c: 0x6b7480 }
+];
+DECOR.out = yardOut.concat(padOut, [
+  { m: 'car/delivery', x: 26.0, z: -30.5, r: 3.14, k: 1 },
+  pw('SM_Dumpster_01', -12.0, -29.6, 'b', { spots: 0 }), pw('SM_Dumpster_01', 12.0, -29.6, 'b', { spots: 0 }),
+  pw('Pallet_01', 14.4, -30.6, 's', { spots: 0 }), pw('PalletLoad_Cases_01', 14.4, -30.6, 's', { spots: 0 }),
+  pw('Pallet_01', -14.0, -30.6, 's', { spots: 0 }), pw('Tire_Stack_01', -14.2, -30.6, 's', { spots: 0, n: 2 })
 ]);
 var FRONT = [
   [2, 'pw/SM_ToolCart_01', -10.8, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', -9.6, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', 10.6, FRONT_Z - 0.7, 0], [2, 'pw/SM_ToolCart_01', 12.6, FRONT_Z - 0.7, 0],
@@ -578,25 +577,37 @@ DECOR.wing = DECOR.wing.concat(WC.decor);
 
 var SHELL_AUTO = KIT.copy(SHELL_HW);
 Object.assign(SHELL_AUTO, {
-  kind: 'autoblock', zoom: [5, 150], front: FRONT_Z, back: -21, edge: 15, wing: 15.4, sb: -27, lane: -22.2,
+  kind: 'autoblock', lot: [-2.2, 7.4], front: FRONT_Z, back: -21, edge: 15, wing: 15.4, sb: -27, lane: -22.2,
   nav: { grid: [-31, -21, 200, 72], walls: [[-15.6, -14.4, -21.5, -3.5], [14.4, 15.6, -21.5, -3.5]], back: [-15.6, 15.6, 99], front: [-15.4, 15.4, 15.4], gaps: [[14.2, 15.8, -6.7, -5.5]] },
   wingDoor: { out: [14.2, -8], in: [15.6, -8], bar: false, wc: WC.door },
   spots: { lot: [0, 3.5], taxi: [0, 10], dock: [0, -28.5] },
   tags: { hall: [0, 1.3, -5.2], lot: [-4, 0.8, 3.5], taxi: [0, 1.2, 10.2], dock: [0, 1.0, -27.8] },
   garden: { rect: YR, gate: -22.2, till: [-21.0, -2.45], lane: -29.6, carGap: [-28.0, -26.4] },
-  warehouse: { auto: true, court: [-30.5, 30.8, -40], canopy: [17.4, 29, -22, -9], pylon: [-14, 3.7], eastDoor: [-6.1, 1.0], bays: KIT.copy(SHELL_HW.warehouse.bays) },
+  warehouse: { auto: true, court: [-15.3, 30.8, -40], canopy: [17.8, 23.8, -17, -10], tireYard: [-29.4, -23.0, -24.6, -18.4], pylon: [-14, 3.7], eastDoor: [-6.1, 1.0], bays: KIT.copy(SHELL_HW.warehouse.bays).slice(0, 3) },
+  nature: {
+    zones: SHELL_HW.nature.zones.concat([
+      { r: [-31, -16.5, -26.8, -14.8], tr: ['oak', 'col', 'pine'], t: 9, b: 16, g: 10, f: 8, k: 1.1 },
+      { r: [16, 26.5, -26.8, -3.2], tr: ['oak', 'col'], t: 12, b: 24, g: 14, f: 10, k: 1.1 },
+      { r: [-31, -15.5, -39.5, -28], tr: ['pine', 'oak'], t: 10, b: 10, g: 4, f: 0, k: 1.1 },
+      { r: [-26, 26, 7.7, 9.4], tr: ['col'], t: 5, b: 26, g: 16, f: 12, k: 1 }
+    ]),
+    clear: [[-29.7, -22.7, -24.9, -18.1], [17.3, 24.3, -17.4, -9.6], [14.8, 19.8, -8.4, -4.0], [-28.6, -15.8, -14.8, -3.0]]
+  },
   decor: { out: DECOR.out, stock: DECOR.stock },
   bay: { door: BAY_Z, lift: LIFT_Z, x: LIFT_X, entry: -27.2 }
 });
 
 function cards() {
   var out = { lot: [-15, 15, -2.2, 9.6], dock: [-11, 11, -30.5, -25.5] };
-  ['tires', 'gear', 'oil', 'batt', 'parts', 'care', 'acc'].forEach(function (id) {
+  var zw = { tires: 2.2, gear: 2.2, oil: 2.2, batt: 2.2, care: 7.2, acc: 7.2 };
+  Object.keys(zw).forEach(function (id) {
     var r = AREAS[id].vacant;
-    out[id] = [r[0] - 0.2, r[1] + 0.2, r[2] - 0.2, r[3] + 0.4];
+    var cx = (r[0] + r[1]) / 2;
+    var cz = (r[2] + r[3]) / 2;
+    out[id] = [cx - zw[id] / 2, cx + zw[id] / 2, cz - 1.5, cz + 1.5];
   });
-  out.parts = [-10.5, 10.5, -21.3, -14.6];
-  out.bays = [YR[0], YR[1], YR[2] - 0.3, YR[3] - 0.4];
+  out.parts = [-10.3, 10.3, -21.3, -15.4];
+  out.bays = [-27.3, -17.1, -14.4, -6.0];
   return out;
 }
 
