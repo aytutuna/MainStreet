@@ -298,6 +298,9 @@ LANG['en'] = {
   'card.now': 'Now: {fx}',
   // Checkouts: shoppers coming against what the tills can take. Both numbers are per minute.
   'card.load.tills': 'Shoppers {n}/min · checkouts {cap}/min',
+  'staff.server.name': 'Server {n}',
+  'fx.lounge.waiter': '-{n}% service and stock time',
+  'tag.lines_full.waiter': 'Bar full!',
   'intro.rush.waiter': 'Extra customers are coming for a short while. Tap the bar to serve them sooner.',
   'banner.bus.line.waiter': 'A crowd is coming in. Tap the bar to serve faster',
   'banner.flash.line.waiter': 'Sale signs are up and customers are running in. Tap the bar to serve faster',
