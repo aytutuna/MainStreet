@@ -5257,6 +5257,17 @@ function syncArea(s, animate, now) {
     } else {
       pc.on = false;
       pc.x.visible = false;
+      if (pc.g) {
+        // replaced while still rising: take the half grown copy out too
+        for (var ri = rising.length - 1; ri >= 0; ri--) if (rising[ri].pc === pc) rising.splice(ri, 1);
+        pc.rising = false;
+        pc.g.remove(pc.x);
+        s.group.remove(pc.g);
+        pc.gb.traverse(function (o) { if (o.geometry) o.geometry.dispose(); });
+        pc.g = null;
+        pc.gb = null;
+        shadowDirty = true;
+      }
     }
   }
   var first = animate && s.shown === 0 && n > 0;
