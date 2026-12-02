@@ -854,7 +854,7 @@ function dockFx(j) {
 // what one more level of an item does, as the one thing it changes
 function effect(id, x, j) {
   if (BZ[id]) return stat(id, x);
-  if (ROOMFX[id]) return ROOMFX[id]();
+  var k = placePiece(id, j);
   var was = [inRate(), capacity(), stockCap()];
   S.pi[id][j]++;
   S.pl[id]++;
@@ -1526,7 +1526,7 @@ function drawLeft() {
 }
 
 // the diner's service is waiters at a bar, not checkouts: these texts have a waiter version
-var WAITER_TEXT = { 'fx.lounge': 1, 'intro.rush': 1, 'banner.bus.line': 1, 'banner.flash.line': 1, 'card.walkouts': 1, 'card.load.tills': 1, 'card.fix.lanes': 1, 'hud.warn.tills': 1, 'stats.checkouts': 1, 'stats.fix.tills': 1, 'stats.tills.low': 1, 'stats.tills.ok': 1, 'stats.tills.more': 1, 'stats.in.low': 1, 'stats.in.ok': 1 };
+var WAITER_TEXT = { 'fx.lounge': 1, 'fx.lane_pct': 1, 'fx.self_pct': 1, 'intro.rush': 1, 'banner.bus.line': 1, 'banner.flash.line': 1, 'card.walkouts': 1, 'card.load.tills': 1, 'card.fix.lanes': 1, 'hud.warn.tills': 1, 'stats.checkouts': 1, 'stats.fix.tills': 1, 'stats.tills.low': 1, 'stats.tills.ok': 1, 'stats.tills.more': 1, 'stats.in.low': 1, 'stats.in.ok': 1 };
 
 function tk(key) {
   return kind().staff === 'waiter' && WAITER_TEXT[key] ? key + '.waiter' : key;

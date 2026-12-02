@@ -5578,12 +5578,13 @@ var trafficT = 0;
 var carT = 4;
 var taxiT = 8;
 var truckQ = 0;
-var truckT = 25;
 var docked = 0;
 
 function truckFor() {
   truckQ = Math.min(2, truckQ + 1);
 }
+// the sim sends a truck when the stockroom needs one: before the store opens, and when it runs low
+window.onTruck = truckFor;
 
 // the entrance nearest an x, which is also the walkway that leads to it
 function entranceAt(x) {
@@ -5612,7 +5613,6 @@ function trafficStep(dt) {
   winDelay = Math.max(0, winDelay - dt);
   carT -= dt;
   taxiT -= dt;
-  truckT -= dt;
   bays.forEach(function (b) {
     if (b.gap > 0 && (b.gap -= dt) <= 0 && b.car === b.left) b.car = null;
   });
@@ -5641,10 +5641,6 @@ function trafficStep(dt) {
     taxiT = 3;
   }
   if (taxiQ.length && taxiQ[0].age > 25) onFoot(taxiQ.shift());
-  if (truckT <= 0) {
-    truckFor();
-    truckT = 60;
-  }
   if (truckQ > 0 && !cars.some(function (c) { return c.kind === 'truck'; })) {
     truckQ--;
     // down the service road to the yard, then backing into a dock
