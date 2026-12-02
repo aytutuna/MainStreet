@@ -272,6 +272,28 @@ LANG['en'] = {
   'fx.per_shopper': '+{v}/shopper',
   'fx.sales_pct': '+{n}% sales',
   'fx.stocking': '-{n}% stocking time',
+  // What a place's piece does, from its share of the place's total (FX in data.js); {n} is a percent or a number of loads.
+  'fx.shoppers_pct': '+{n}% shoppers',
+  'fx.lane_pct': '-{n}% lane time',
+  'fx.lane_pct.waiter': '-{n}% waiter time',
+  'fx.self_pct': '-{n}% self checkout time',
+  'fx.self_pct.waiter': '-{n}% service time at the stools',
+  'fx.stock_loads': '+{n} loads in the stockroom',
+  'fx.unload_pct': 'Trucks unload {n}% faster',
+  'fx.truck_loads': '+{n} loads on every truck',
+  'fx.dock_door': 'One more dock door',
+  'fx.seats': '+{n} seats',
+  // The Stockroom card: loads in the room, {s} seconds until the truck backs in.
+  'card.stock': 'Stockroom {n} of {cap} loads',
+  'card.stock.truck': 'A truck is on its way: {s} s',
+  'card.stock.unloading': 'A truck is unloading',
+  // The Dining Room has seats, not sales, so its stars multiply the seats.
+  'card.seats': 'Seats {n} of {cap} taken',
+  'card.sales_x.seats': 'Seats x{mul}',
+  'card.next_star.seats': '{n} more to ★{star} · seats x{mul}',
+  'card.stars_all.seats': 'All three stars: seats here x{mul}',
+  'card.star_at.seats': 'Star {star} at level {level}: seats here x{mul}',
+  'banner.star.seats': '{name}: star {n}, seats here x{mul}',
 
   // Cards of departments and places. Lv is short for Level; {n} is the level, {max} the top level.
   'card.lv': 'Lv {n}/{max}',
