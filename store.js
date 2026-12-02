@@ -3661,10 +3661,9 @@ function buildAutoBlock() {
   Object.assign(WH, WH_AUTO);
   var b = new Batch();
   // paving: the whole site is concrete behind the lot, with asphalt for the court, the drives and the service road
-  b.slab(flat(WH.deck), -31, 31, sb - 0.3, f, 0.002, 0.012);
+  b.slab(flat(WH.deck), -16, 16, sb - 0.3, f, 0.002, 0.012);
   b.slab(flat(PAVE), -31, 31, f, SH.lot[0], 0, 0.02);
-  b.slab(flat(PAVE), -31, SH.lotX[0], SH.lot[0], 10.5, 0.004, 0.012);
-  b.slab(flat(WH.deck), SH.lotX[1], 31, SH.lot[0], 10.5, 0.004, 0.012);
+  b.slab(flat(PAVE), SH.garden.lane - 0.8, SH.garden.lane + 0.8, SH.lot[0], 10.5, 0.004, 0.012);
   [-1, 1].forEach(function (sd) {
     b.slab(flat(ASPHALT), sd * SH.drive - 0.9, sd * SH.drive + 0.9, SH.lot[0], 10.5, 0.008, 0.02);
     b.slab(flat(ASPHALT), sd * SH.drive - 0.9, sd * SH.drive + 0.9, SIDE_N, 10.5, 0.016, 0.01);
@@ -3685,7 +3684,6 @@ function buildAutoBlock() {
   whFence(b, ct[0], ct[2], ct[1], ct[2]);
   whFence(b, ct[0], ct[2], ct[0], sb - 0.3);
   whFence(b, ct[1], ct[2], ct[1], sb - 0.3);
-  whFence(b, ct[0], sb - 0.3, -e - 0.3, sb - 0.3);
   whFence(b, e + 0.3, sb - 0.3, ct[1], sb - 0.3, [gate]);
   [gate[0], gate[1]].forEach(function (gx) {
     b.block(flat(WH.blue), gx - 0.08, gx + 0.08, sb - 0.4, sb - 0.2, 0, 1.2);
@@ -3698,10 +3696,20 @@ function buildAutoBlock() {
     b.block(flat(0x2c3038), cx, cx + 3.0, ct[2] + 0.3, ct[2] + 2.0, 0.95, 1.0);
   });
   whBox(b, SH.road - 3.4, SH.road - 2.0, sb - 3.4, sb - 1.8, 0.9, 0xe9edf1, WH.blue);
-  [[-26, sb - 4], [-18, sb - 4], [14, sb - 4], [24, sb - 4]].forEach(function (p) { b.block(flat(0x4f5864), p[0] - 0.05, p[0] + 0.05, p[1] - 0.05, p[1] + 0.05, 0, 2.2); b.bulb(p[0], 2.25, p[1]); });
+  [[-8, sb - 4], [8, sb - 4], [20, sb - 4], [27, sb - 4]].forEach(function (p) { b.block(flat(0x4f5864), p[0] - 0.05, p[0] + 0.05, p[1] - 0.05, p[1] + 0.05, 0, 2.2); b.bulb(p[0], 2.25, p[1]); });
   // the lumber canopy against the east wall
   var cn = W.canopy;
   autoPad(b, cn);
+  var ty = W.tireYard;
+  whFence(b, ty[0], ty[2], ty[1], ty[2]);
+  whFence(b, ty[0], ty[3], ty[1], ty[3]);
+  whFence(b, ty[0], ty[2], ty[0], ty[3]);
+  whFence(b, ty[1], ty[2], ty[1], ty[3], [[(ty[2] + ty[3]) / 2 - 0.8, (ty[2] + ty[3]) / 2 + 0.8]]);
+  b.slab(flat(WH.deck), ty[0], ty[1], ty[2], ty[3], 0.01, 0.014);
+  // trailers parked in the court beside the dock trucks, and the grass strip between the lot and the sidewalk
+  [16.5, 18.7, 20.9, 23.1, 25.3, 27.5].forEach(function (tx, i) { whTrailer(b, tx, sb - 0.5, 3.6 + (i % 3) * 0.4); });
+  var gr = flat(0x6fae4a);
+  b.slab(gr, SH.lotX[0], SH.lotX[1], SH.lot[1] + 0.1, SIDE_N - 0.1, 0.01, 0.02);
   // the windbreak behind the court: pines in a regular row, and the neighbours' sheds at either side
   var pines = ['flora/mk-pine-1-lo*0.4', 'flora/mk-pine-2-lo*0.4', 'flora/mk-pine-3-lo*0.4'];
   var tb = new Batch();
@@ -4277,6 +4285,19 @@ function svcMove(c, dt) {
   var dx = p.x - o.position.x;
   var dz = p.z - o.position.z;
   var d = Math.hypot(dx, dz);
+  // a lot car in the way on the shared drive: wait for it, but not for good
+  var hx = dx / (d || 1);
+  var hz = dz / (d || 1);
+  var wait = false;
+  for (var k = 0; k < cars.length && c.held < 6; k++) {
+    var e = cars[k].o.position;
+    var rx = e.x - o.position.x;
+    var rz = e.z - o.position.z;
+    var ahead = (rx * hx + rz * hz) * (p.rev ? -1 : 1);
+    if (ahead > 0 && ahead < 2.2 && Math.abs(rx * hz - rz * hx) < 1.0) wait = true;
+  }
+  c.held = wait ? (c.held || 0) + dt : Math.max(0, (c.held || 0) - dt * 2);
+  if (wait) return;
   var sp = c.phase === 2 && c.i === 0 ? 1.6 : 3.6;
   var step = Math.min(d, sp * dt);
   if (d > 0.001) {
