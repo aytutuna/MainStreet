@@ -229,7 +229,8 @@ var SZ = {
   TrashRecycle_Station_01: [1, 0.583, 1.1],
   VendingMachine_Drink_01: [0.95, 0.863, 1.83],
   Workbench_Wood_01: [1.8, 0.644, 0.9],
-  SM_KitTop_20: [2, 0.64, 0.08]
+  SM_KitTop_20: [2, 0.64, 0.08],
+  'SM_Shelving_HD_Loaded_01*1.5': [2.745, 0.915, 2.7]
 };
 
 // a piece's name is a text of its own: piece.hn_ and the words
@@ -362,7 +363,9 @@ var BZF = -11.2;
 var LX = -25.0;
 var LZ0 = -16.8;
 var LZF = -8.6;
-var BAYC = { hand: 0x2f5fa8, paint: 0x1f8f6a, plumb: 0xb8602a, elec: 0xd9b92e, power: 0x6a3f9a, kbath: 'checker', storage: 0x6b4a32, lawn: 0x6d9c4a };
+// the sales floor is one sealed concrete for every department, so the bays are told apart by their fixtures, goods and signs;
+// the garden centre outside is paved the same
+var BAYC = { lawn: 0x8f949d };
 
 // the rows of a bay run across it: the back wall, then a row about every 1.5 further front
 var R0 = BZ0 + 0.06;
@@ -375,7 +378,7 @@ var R3 = BZ0 + 8.3;
 function area(x0, z0, z1, finish, ups) {
   return {
     cx: x0 + 2.2, cz: (z0 + z1) / 2, vacant: [x0, x0 + 4.4, z0, z1], sign: [x0 + 2.2, z1 - 0.7, 1.9],
-    floor: [floor(x0, x0 + 4.4, z0, z1, finish)], ups: ups
+    floor: finish ? [floor(x0, x0 + 4.4, z0, z1, finish)] : [], ups: ups
   };
 }
 function mat(x0, z1) {
@@ -417,7 +420,7 @@ var hand2 = [hb[0], tools(hb[0], 'Screwdriver set', [['SM_SocketSet_Case_01', 0,
   hb[1], tools(hb[1], 'Hex keys and pry bar', [['SM_HexKeys_01', 0, 0, 5], ['SM_PryBar_01', 0, 0, 2.2]]),
   hb[2], tools(hb[2], 'Tape and level', [['SM_TapeMeasure_01', 0, 0, 5], ['SM_Level_Box_01', 0, 0, 2]]),
   tools(hf[0], 'Square and clamps', [['SM_Square_Framing_01', 0, 0, 1.3], ['SM_Clamp_C_01', 0, 0, 3.6], ['SM_Clamp_Bar_01', 0, 0, 2]])];
-AREAS.hand = area(H, BZ0, BZF, BAYC.hand, compose([
+AREAS.hand = area(H, BZ0, BZF, null, compose([
   ha0.concat(hf),
   ha1,
   hand2,
@@ -463,7 +466,7 @@ var pa3 = strip('s', R3, P + 0.2, [
   ['Green can pallet', 'Pallet_01', { gap: 0.3, free: true, on: [can('green', -0.15, -0.09, 2.4, 0.061), can('green', 0.15, -0.09, 2.4, 0.061), can('green', 0, 0.12, 2.4, 0.061)] }],
   ['Orange can pallet', 'Pallet_01', { gap: 0.3, free: true, on: [can('orange', -0.15, -0.09, 2.4, 0.061), can('orange', 0.15, -0.09, 2.4, 0.061), can('orange', 0, 0.12, 2.4, 0.061)] }]
 ], { s: 1 });
-AREAS.paint = area(P, BZ0, BZF, BAYC.paint, compose([
+AREAS.paint = area(P, BZ0, BZF, null, compose([
   [up.apply(null, [nm('Color wall')].concat(chips)), pa0[0], pa0[1], pa0[2], pa0[3], pa0[4], pa1[0]],
   [pa1[1], pa1[2], pa1[3], pa2[0], pa2[1]],
   [pa2[2], pa2[3], pa3[0], pa3[1], pa3[2], put('Caulk bench', 'Workbench_Wood_01', P + 3.6, R3 + 0.2, 's', { spots: 1, on: [g('SM_CaulkGun_01', -0.2, 0, 3), g('SM_DuctTape_01', 0.2, 0, 3.4)] }),
@@ -505,7 +508,7 @@ var pl3 = strip('s', R3, U + 0.3, [
   ['Meter bench', 'SM_Workbench_Steel_01', { gap: 0.2, on: [['pw/SM_GasMeter_01', 0, 0, 3, BT], ['pw/SM_WaterMeter_01', 0, 0, 3.4, BT]] }],
   ['Red coil table', 'SM_Workbench_Steel_01', { gap: 0.2, on: [['pw/SM_PEX_Coil_Red', 0, 0, 2.4, BT]] }]
 ], { s: 1 });
-AREAS.plumb = area(U, BZ0, BZF, BAYC.plumb, compose([
+AREAS.plumb = area(U, BZ0, BZF, null, compose([
   pl0,
   pl1,
   pl2.concat(pl3),
@@ -549,7 +552,7 @@ var el3 = strip('s', R3, E + 0.4, [
   ['Transformer pallet', 'Pallet_01', { free: true, on: [['pw/SM_Transformer_01', -0.12, 0, 1, 0.061], ['pw/SM_Disconnect_01', 0.2, 0, 1.6, 0.061]] }],
   ['Caged lights', 'SM_Workbench_Steel_01', { gap: 0.3, on: [['pw/SM_Light_Caged_01', -0.2, 0, 4, BT], ['pw/SM_Light_Strip_4ft_01', 0.12, 0, 1, BT]] }]
 ], { s: 1 });
-AREAS.elec = area(E, BZ0, BZF, BAYC.elec, compose([
+AREAS.elec = area(E, BZ0, BZF, null, compose([
   el0,
   el1,
   el2.concat(el3),
@@ -588,7 +591,7 @@ var po2 = strip('s', R2, O + 0.1, [
   ['Shop press', 'SM_ShopPress_01', { gap: 0.15 }],
   ['Drum fan', 'SM_FloorFan_Drum_01', { gap: 0.15 }]
 ], { s: 1 });
-AREAS.power = area(O, BZ0, BZF, BAYC.power, compose([
+AREAS.power = area(O, BZ0, BZF, null, compose([
   po0,
   po1,
   po2,
@@ -629,7 +632,7 @@ var kb = [
   put('Washer and dryer', 'SM_WasherDryer_Stacked_01', K + 4.0, R0 + 0.3, 's', { spots: 1 }),
   up(nm('Runner rug'), rug(K + 1.6, K + 3.6, R3 + 0.2, R3 + 0.7, 0xc9503f))
 ];
-AREAS.kbath = area(K, BZ0, BZF, BAYC.kbath, compose([
+AREAS.kbath = area(K, BZ0, BZF, null, compose([
   [ki[0], ki[1], ki[2], ki[3], ki[4], wallcab, hood],
   [ba[0], ba[1], ba[2], shower, mirror],
   kb,
@@ -670,7 +673,7 @@ var st3 = strip('s', R3, S + 0.1, [
   ['Parts drawers', 'SM_GarageCab_Base_Drawers_05', { gap: 0.12, n: 3 }],
   ['Folding chairs', 'SM_FoldingChair_01', { gap: 0.12, n: 2 }]
 ], { s: 1 });
-AREAS.storage = area(S, BZ0, BZF, BAYC.storage, compose([
+AREAS.storage = area(S, BZ0, BZF, null, compose([
   st0.concat([st2[0], st2[1]]),
   st1.concat([st2[2]]),
   st3.concat([st2[3]]),
@@ -723,6 +726,140 @@ AREAS.lawn = area(LX, LZ0, LZF, BAYC.lawn, compose([
   [mat(LX, LZF), bin(LX, LZF, 4.0), put('Broom', 'SM_Broom_Push_01', LX + 0.4, LZF - 0.3, 's', { spots: 0 }), put('Buckets', 'SM_Bucket_01', LX + 1.4, LZF - 0.3, 's', { spots: 0 })],
   [staff('Garden clerk', LX + 1.15, LZF - 1.8, 'b'), HELP]
 ]));
+
+// Stock for every bay, the way a home-improvement warehouse fills it: a gondola run in each aisle between two rows, backed on
+// the row behind it and turned to the aisle, with overstock on top, and a promotion row of pallets along the front. Each
+// group goes into one of the bay's ordinary upgrades, spread over all of them, so a bay fills as it is bought; the
+// pieces take no shoppers of their own.
+// the gondola shelves are the loaded shelving at one and a half times its size
+var SHELF = 'SM_Shelving_HD_Loaded_01*1.5';
+var H15 = 1.35;
+function G(model, o) {
+  return ['Tote island', model, o];
+}
+function sh(n, on) {
+  return G(SHELF, on ? { free: true, n: n, on: on } : { n: n });
+}
+function runW(list) {
+  return list.reduce(function (w, e) { return w + SZ[e[1]][0] * PW * ((e[2] && e[2].n) || 1); }, 0);
+}
+// one run, centred in the bay, in the aisle before row 1, 2 or 3
+function gond(x0, gap, list) {
+  var line = [R1, R2, R3][gap] - 0.15;
+  var out = strip('n', line, x0 + (4.4 - runW(list)) / 2, list, { s: 0 }).reduce(function (a, u) { return a.concat(u.piece); }, []);
+  if (gap) return out;
+  // the run beside the back row is racking two shelves high, with its overstock on the top shelf
+  var top = [];
+  out.forEach(function (e) {
+    if (e.m !== 'pw/' + SHELF) return;
+    top.push({ m: e.m, x: e.x, z: e.z, r: e.r, y: H15, pw: Object.assign({}, e.pw) });
+    e.pw = { spots: 0, n: e.pw.n };
+  });
+  return out.concat(top);
+}
+function ov(model, k, along) {
+  return [model, along || 0, 0, k, H15];
+}
+var CASES = 'pw/PalletLoad_Cases_01';
+function stock(id, groups) {
+  var ups = AREAS[id].ups;
+  var ok = ups.filter(function (u) { return !u.piece.some(function (e) { return e.sign || e.staff || e.lights || e.helper; }); });
+  groups.forEach(function (gr, i) {
+    var u = ok[Math.floor(i * ok.length / groups.length)];
+    gr.forEach(function (e) { u.piece.push(e); });
+  });
+}
+// the service desk at the front of a bay, where the clerk takes the order and rings it up
+function desk(x0, good) {
+  var x = x0 + 2.9;
+  return [pw('Workbench_Wood_01', x, -11.75, 'n', { spots: 0, on: onTop('Workbench_Wood_01', [['pw/Register_Classic_01', 0.2, 0, 1.2, BT], ['pw/' + good, -0.2, 0, 3, BT]]) })];
+}
+// a seasonal table and a pallet of overstock on the floor in front of the desk, between the last row and the front
+function season(x0, good, load) {
+  return [pw('Table_Promo_Tiered_01', x0 + 1.5, -13.3, 's', { spots: 0, on: onTop('Table_Promo_Tiered_01', [['pw/' + good, -0.15, 0, 2, 0.95], ['pw/' + good, 0.15, 0, 2, 0.95]]) }),
+    pw('Pallet_01', x0 + 3.1, -13.3, 's', { spots: 0 }), pw(load, x0 + 3.1, -13.3, 's', { spots: 0 })];
+}
+// the promotion row along the front of a bay, where the main aisle starts
+var PROMO_Z = -9.9;
+var PROMO = {
+  cases: function (x) { return [pw('Pallet_01', x, PROMO_Z, 's', { spots: 0 }), pw('PalletLoad_Cases_01', x, PROMO_Z, 's', { spots: 0 })]; },
+  water: function (x) { return [pw('Pallet_01', x, PROMO_Z, 's', { spots: 0 }), pw('PalletLoad_Water_01', x, PROMO_Z, 's', { spots: 0 })]; },
+  paint: function (x) {
+    return [pw('Pallet_01', x, PROMO_Z, 's', { spots: 0 }), { m: 'pw/PaintCan_01%=e0483f', x: x - 0.2, z: PROMO_Z, r: 0, k: 2.4, y: 0.061, flat: 1 }, { m: 'pw/PaintCan_01%=3f6fe0', x: x + 0.2, z: PROMO_Z, r: 0, k: 2.4, y: 0.061, flat: 1 }];
+  },
+  lumber: function (x) { return [pw('SM_Sawhorse_Wood_01', x, PROMO_Z, 's', { spots: 0, n: 2 }), { m: 'pw/SM_Lumber_Stack_01', x: x, z: PROMO_Z, r: 0, y: 0.38, flat: 1 }]; },
+  propane: function (x) { return [pw('PropaneCage_01', x, PROMO_Z, 's', { spots: 0 })]; },
+  planters: function (x) { return [pw('Planter_Tall_01', x - 0.2, PROMO_Z, 's', { spots: 0 }), pw('Planter_Tall_01', x + 0.2, PROMO_Z, 's', { spots: 0 })]; },
+  totes: function (x) { return [pw('Pallet_01', x, PROMO_Z, 's', { spots: 0 }), pw('SM_Tote_Stack_01', x - 0.16, PROMO_Z, 's', { spots: 0 }), pw('SM_Tote_Stack_01', x + 0.16, PROMO_Z, 's', { spots: 0 })]; }
+};
+var PROMO_W = { cases: 0.62, water: 0.62, paint: 0.62, totes: 0.62, planters: 0.62, propane: 0.75, lumber: 1.2 };
+function promo(x0, kinds) {
+  var at = x0 + 0.1;
+  return kinds.map(function (k) {
+    var w = PROMO_W[k];
+    at += w + 0.1;
+    return PROMO[k](at - w / 2);
+  });
+}
+stock('hand', [
+  gond(H, 0, [G('SM_Workbench_Backboard_01', { on: [g('SM_Hammer_Claw_01', 0, 0, 5)] }), G('SM_Workbench_Backboard_01', { on: [g('SM_Wrench_Combo_01', 0, 0.05, 5), g('SM_Pliers_01', 0.2, 0.05, 3)] }), G('SM_Workbench_Backboard_01', { on: [g('SM_Screwdriver_Phillips_01', 0, 0, 4.6), g('SM_HandSaw_01', 0.2, 0, 3)] })]),
+  gond(H, 1, [sh(1, [ov(CASES, 0.7)]), G('SM_ToolChest_Stack_01', { n: 2 }), G('SM_Tote_Stack_01', { n: 2 })]),
+  gond(H, 2, [sh(1, [ov('pw/SM_Toolbox_01', 2.2)]), G('GarageCab_Tall_05', { n: 2 }), sh(1, [ov('pw/SM_ToolBag_01', 1.8, -0.25), ov('pw/SM_Toolbox_01', 1.6, 0.25)])]),
+  desk(H, 'SM_SocketSet_Case_01'),
+  season(H, 'SM_ToolBag_01', 'PalletLoad_Cases_01')
+].concat(promo(H, ['cases', 'lumber', 'totes', 'cases', 'paint'])));
+stock('paint', [
+  gond(P, 0, [sh(2, [can('red', -0.3, 0, 2.6, H15), can('blue', 0, 0, 2.6, H15), can('yellow', 0.3, 0, 2.6, H15)]), G('SM_Tote_Stack_01', { n: 2 })]),
+  gond(P, 1, [sh(1, [ov(CASES, 0.7)]), G('SM_Tote_Stack_01', { n: 3 }), sh(1, [can('white', -0.2, 0, 2.6, H15), can('teal', 0.2, 0, 2.6, H15)])]),
+  gond(P, 2, [sh(2, [can('green', -0.3, 0, 2.6, H15), can('white', 0, 0, 2.6, H15), can('orange', 0.3, 0, 2.6, H15)]), G('SM_Tote_Stack_01', { n: 2 })]),
+  desk(P, 'SM_PaintCan_Open_01'),
+  season(P, 'SM_PaintCan_Open_01', 'PalletLoad_Water_01')
+].concat(promo(P, ['paint', 'water', 'paint', 'totes', 'cases'])));
+stock('plumb', [
+  gond(U, 0, [G('SM_Pipe_Rack_01', { free: true, n: 2, on: [['pw/SM_Copper60_Straight_20', 0, 0, 0.65, 0.4], ['pw/SM_Copper60_Straight_20', 0, 0.07, 0.65, 0.45]] }), sh(1, [ov('pw/SM_Copper60_Valve_Ball', 3.4)]), G('SM_Pipe_Rack_01', { free: true, on: [['pw/SM_Drain_Straight_20', 0, 0, 0.65, 0.4]] })]),
+  gond(U, 1, [sh(2, [ov('pw/SM_Copper60_Valve_Ball', 4, -0.3), ov('pw/SM_Copper60_Gauge_Pressure', 3.4, 0.3)]), G('SM_Tote_Stack_01', { n: 2 })]),
+  gond(U, 2, [sh(1, [ov(CASES, 0.7)]), G('SM_Tote_Stack_01', { n: 2 }), sh(1, [ov('pw/SM_Drain_PTrap', 2.4)]), G('SM_PressureTank_01')]),
+  desk(U, 'SM_Drain_PTrap'),
+  season(U, 'SM_Faucet_Low_01', 'PalletLoad_Water_01')
+].concat(promo(U, ['water', 'propane', 'cases', 'water', 'totes'])));
+stock('elec', [
+  gond(E, 0, [mesh('Breaker panel', 0, [['pw/SM_Disconnect_AC_01', 0, 0, 3, 0.35]]), mesh('Breaker panel', 0, [['pw/SM_JunctionBox_01', 0, 0, 3, 0.35]]), mesh('Breaker panel', 0, [['pw/SM_Outlet_Box_Surface_01', 0, 0, 4, 0.35]]), mesh('Breaker panel', 0, [['pw/SM_SubPanel_01', 0, 0, 2.4, 0.35]]), sh(1, [ov(CASES, 0.7)])]),
+  gond(E, 1, [sh(2, [ov('pw/SM_Light_Caged_01', 3, -0.3), ov('pw/SM_Light_Strip_4ft_01', 0.7, 0.25)])]),
+  gond(E, 2, [sh(1, [ov('pw/SM_Light_HighBay_01', 1.6)]), G('SM_Crate_Plastic_01', { n: 3 }), G('SM_Tote_Stack_01', { n: 2 })]),
+  desk(E, 'SM_Light_Caged_01'),
+  season(E, 'SM_Light_Caged_01', 'PalletLoad_Cases_01')
+].concat(promo(E, ['cases', 'totes', 'cases', 'paint', 'water'])));
+stock('power', [
+  gond(O, 0, [sh(2, [ov('pw/SM_Drill_Cordless_01', 3.4, -0.3), ov('pw/SM_Jigsaw_01', 3.2, 0.3)])]),
+  gond(O, 1, [sh(1, [ov(CASES, 0.7)]), G('SM_Tote_Stack_01', { n: 2 }), G('SM_Compressor_Pancake_01', { n: 2 })]),
+  gond(O, 2, [sh(1, [ov('pw/SM_CircularSaw_01', 3)]), G('SM_Crate_Wood_01', { n: 2 }), sh(1, [ov('pw/SM_AngleGrinder_01', 3)])]),
+  desk(O, 'SM_Drill_Cordless_01'),
+  season(O, 'SM_Drill_Cordless_01', 'PalletLoad_Cases_01')
+].concat(promo(O, ['lumber', 'cases', 'propane', 'totes', 'cases'])));
+stock('kbath', [
+  gond(K, 0, [G('SM_KitCab_Base_Door_10', { n: 6 })]),
+  gond(K, 1, [G('SM_Vanity_Sink_01', { n: 3 }), G('SM_Toilet_01', { n: 2 }), G('SM_Radiator_Panel_01', { n: 2 })]),
+  gond(K, 2, [G('SM_Shower_Screen_01', { n: 3 }), sh(1, [ov('pw/SM_Faucet_Gooseneck_01', 1.8, -0.25), ov('pw/SM_Faucet_Low_01', 2.4, 0.25)])]),
+  desk(K, 'SM_Faucet_Low_01'),
+  season(K, 'SM_Faucet_Gooseneck_01', 'PalletLoad_Water_01')
+].concat(promo(K, ['planters', 'cases', 'water', 'planters', 'totes'])));
+stock('storage', [
+  gond(S, 0, [sh(2, [ov('pw/SM_Tote_Lidded_01', 1.1, -0.3), ov('pw/SM_Tote_Lidded_01', 1.1, 0.3)])]),
+  gond(S, 1, [G('Locker_Double_01', { n: 4 }), G('SM_Tote_Stack_01', { n: 3 })]),
+  gond(S, 2, [sh(1, [ov(CASES, 0.7)]), G('SM_Crate_Wood_01', { n: 3 }), sh(1, [ov('pw/SM_Tote_Lidded_01', 1.1)])]),
+  desk(S, 'SM_ToolBag_01'),
+  season(S, 'SM_Tote_Lidded_01', 'PalletLoad_Cases_01')
+].concat(promo(S, ['cases', 'water', 'lumber', 'totes', 'cases'])));
+
+// the garden centre: bagged soil and mulch on pallets, stacks of pots and a row of barrows in the open middle of the yard
+stock('lawn', [
+  [pw('Pallet_01', LX + 1.3, LZ0 + 1.3, 's', { spots: 0 }), pw('PalletLoad_Cases_01', LX + 1.3, LZ0 + 1.3, 's', { spots: 0 })],
+  [pw('Pallet_01', LX + 2.1, LZ0 + 1.3, 's', { spots: 0 }), pw('PalletLoad_Water_01', LX + 2.1, LZ0 + 1.3, 's', { spots: 0 })],
+  [pw('Pallet_01', LX + 2.9, LZ0 + 1.3, 's', { spots: 0 }), pw('PalletLoad_Cases_01', LX + 2.9, LZ0 + 1.3, 's', { spots: 0 })],
+  [pw('Planter_Tall_01', LX + 1.3, LZ0 + 2.8, 's', { spots: 0, n: 3 })],
+  [pw('PropaneCage_01', LX + 2.8, LZ0 + 2.8, 's', { spots: 0 })],
+  [pw('SM_Wheelbarrow_01', LX + 1.8, LZ0 + 3.5, 'b', { spots: 0 }), pw('SM_HoseHanger_Garden_01', LX + 2.6, LZ0 + 3.5, 's', { spots: 0, n: 2 })]
+]);
 
 // The wing rooms: the welding corner and the break room are places, built a piece at a time; the returns room and the
 // lumber store beside them are there from the first day
@@ -802,24 +939,15 @@ var DECOR = {
 
 // tall racking across the back of the hall, open at the stock doors, and the front end: mats at the way in, benches, pallet
 // displays in the corners and a yellow line along the aisle
-var promo = [];
-// a promotion row in front of each bay: pallets, paint, lumber and planters between the bay floor and the aisle line
-[['cases', 'water'], ['water', 'lumber'], ['paint', 'cases'], ['lumber', 'paint'], ['propane', 'water'], ['cases', 'propane'], ['planters', 'lumber']].forEach(function (kinds, i) {
-  kinds.forEach(function (k, j) {
-    var x = BX[i] + 1.2 + j * 2.1;
-    var z = -9.9 + (j ? 0.2 : -0.1);
-    if (k === 'cases' || k === 'water') promo.push(pw('Pallet_01', x, z, 's', { spots: 0 }), pw(k === 'cases' ? 'PalletLoad_Cases_01' : 'PalletLoad_Water_01', x, z, 's', { spots: 0 }));
-    else if (k === 'paint') promo.push(pw('Pallet_01', x, z, 's', { spots: 0 }), { m: 'pw/PaintCan_01%=e0483f', x: x - 0.2, z: z, r: 0, k: 2.4, y: 0.061, flat: 1 }, { m: 'pw/PaintCan_01%=3f6fe0', x: x + 0.2, z: z, r: 0, k: 2.4, y: 0.061, flat: 1 });
-    else if (k === 'lumber') promo.push(pw('SM_Sawhorse_Wood_01', x, z, 's', { spots: 0, n: 2 }), { m: 'pw/SM_Lumber_Stack_01', x: x, z: z, r: 0, y: 0.38, flat: 1 });
-    else if (k === 'propane') promo.push(pw('PropaneCage_01', x, z, 's', { spots: 0 }));
-    else promo.push(pw('Planter_Tall_01', x - 0.4, z, 's', { spots: 0 }), pw('Planter_Tall_01', x + 0.4, z, 's', { spots: 0 }));
-  });
-});
 var backRacks = [];
+var overstock = [];
 for (var rx = -16.9; rx < 17; rx += 1.85) {
-  if (DOORS.every(function (d) { return Math.abs(rx - d) > 2.1; })) backRacks.push({ m: 'pw/SM_Shelving_HD_Loaded_01', x: rx, z: -24.6, r: 0, k: 2 });
+  if (DOORS.every(function (d) { return Math.abs(rx - d) > 2.1; })) {
+    backRacks.push({ m: 'pw/SM_Shelving_HD_Loaded_01', x: rx, z: -24.6, r: 0, k: 2 });
+    overstock.push({ m: 'pw/SM_Shelving_HD_Loaded_01', x: rx, z: -24.6, r: 0, k: 2, y: 1.8 });
+  }
 }
-DECOR.front = cat(backRacks, promo, [
+DECOR.front = cat(backRacks, overstock, [
   { patch: rbox(-1.6, 1.6, FRONT_Z - 1.2, FRONT_Z - 0.2, 0.25), finish: 0x5a5f69 },
   pw('Planter_Tall_01', -3.6, FRONT_Z - 0.7, 's', { spots: 0 }), pw('Planter_Tall_01', 3.6, FRONT_Z - 0.7, 's', { spots: 0 }),
   { m: 'furn/bench', x: -4.8, z: FRONT_Z - 0.5, r: Math.PI, k: 1.5 }, { m: 'furn/bench', x: 4.8, z: FRONT_Z - 0.5, r: Math.PI, k: 1.5 },
