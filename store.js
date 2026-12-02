@@ -3987,7 +3987,7 @@ function whDock() {
       x = d + [-1.3, 0, 1.3][round % 3];
       sz = pz + 1.9 * Math.floor(round / 3);
       gx = d + (l === 9 ? 1.9 : l === 6 ? -1.9 : 0);
-      gz = pz + 3.4;
+      gz = pz + (l === 3 ? 3.9 : 3.4);
     }
     lv[l].take(fixture(['stock', x, sz - 0.3, 's', 'boxes'], 0).b);
     for (var i = 0; i < 3 + l; i++) lv[l].add(PARCEL, x + (i % 3 - 1) * 0.28, sz + 0.45 + (i >> 2) * 0.3, (i % 3 - 1) * 0.15, (i >> 2) * 0.1);
