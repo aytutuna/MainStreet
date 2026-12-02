@@ -391,7 +391,7 @@ var LOOKS = [
   { id: 'rustic', name: tl('look.rustic.name'), text: tl('look.rustic.text'), store: 3, floor: 0xf0c890, wall: 0xe8b48a, trim: 0x8a5a30,
     sign: { bg: ['#6a4426', '#45290f'], edge: '#d9a45a', text: '#fbe6bf', shade: '#2b1708' },
     pylon: { panel: ['#f3dcb4', '#d9b684'], band: '#8a4b22', text: '#4a2a12', star: '#e8b04a', post: 0x6a4426, edge: 0x45290f } },
-  { id: 'seaside', name: tl('look.seaside.name'), text: tl('look.seaside.text'), store: 5, gems: 60, floor: 0xbfe6f6, wall: 0xcfeafa, trim: 0x4fa6c8,
+  { id: 'seaside', name: tl('look.seaside.name'), text: tl('look.seaside.text'), store: 3, gems: 60, floor: 0xbfe6f6, wall: 0xcfeafa, trim: 0x4fa6c8,
     sign: { bg: ['#2077aa', '#134868'], edge: '#ffffff', text: '#e8fbff', shade: '#0b2c45' },
     pylon: { panel: ['#f4fcff', '#cce9f4'], band: '#1f8fc0', text: '#15486a', star: '#ffe27a', post: 0x4a7a96, edge: 0x2c5a76 } },
   { id: 'neon', name: tl('look.neon.name'), text: tl('look.neon.text'), ach: 'dep2', gems: 120, floor: 0x8c7cc4, wall: 0x7468b0, trim: 0xff3df0,

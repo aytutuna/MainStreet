@@ -1211,7 +1211,9 @@ function upRow(r) {
   flag(k, 'poor', r.up, 'poor', false);
   flag(k, 'uphl', r.up, 'hl', hl);
   r.fill.style.width = (n >= STAR_AT.length ? 100 : (e.l - from) / (STAR_AT[n] - from) * 100) + '%';
-  set(k, 'bt', r.bt, 'textContent', tl(tk('card.per_shopper'), { v: money(spendAt(id) * bmul()) }));
+  // the dining room sells nothing, it holds the seats
+  set(k, 'bt', r.bt, 'textContent', id === 'dining' && kind().seated ? tl('card.seats', { n: seatsUsed(), cap: seats() }) :
+    tl(tk('card.per_shopper'), { v: money(spendAt(id) * bmul()) }));
 }
 
 function buildList() {
