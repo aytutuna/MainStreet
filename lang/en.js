@@ -21,7 +21,7 @@ LANG['en'] = {
   // Screen reader name of the dots that switch between the shown goals.
   'hud.next_goal.aria': 'Next goal',
   // Screen reader name of the lightning button that calls a rush (a burst of shoppers).
-  'hud.call_rush.aria': 'Call a rush',
+  'hud.call_rush.aria': 'Run a promotion',
   // Screen reader name of the gift button that opens the one-time starter pack offer.
   'hud.starter.aria': 'Starter pack',
   // Screen reader name of the button for the daily discounted gem pack.
@@ -63,7 +63,7 @@ LANG['en'] = {
   // Boost name: instantly gives the income of the next hour.
   'boost.warp.title': 'Time warp',
   // Boost name: the manager calls a rush, a burst of extra shoppers for a short time.
-  'boost.call.title': 'Call a rush',
+  'boost.call.title': 'Run a promotion',
   // Boost name: Regulars are named shoppers who come back and raise sales.
   'boost.regs.title': 'Regulars',
   // Button that opens the list of regulars (meet them). Max about 8 characters.
@@ -93,18 +93,25 @@ LANG['en'] = {
   'stats.title': 'Stats',
   // Meter name: how many shoppers come in.
   'stats.shoppers': 'Shoppers',
+  'stats.shoppers.diner': 'Guests',
+  'stats.shoppers.hw': 'Customers',
   // Meter name: the checkout lanes (tills).
   'stats.checkouts': 'Checkouts',
   // Meter name: how full the shelves are kept by stockers.
   'stats.shelves': 'Shelves',
+  'stats.shelves.diner': 'Supplies',
   // Button next to the Shoppers meter: opens the place to get more shoppers. Max about 14 characters.
   'stats.fix.in': 'Bring more',
   // Button next to the Checkouts meter: opens the checkout upgrades. Max about 14 characters.
   'stats.fix.tills': 'Add checkouts',
   // Button next to the Shelves meter: opens the stockroom upgrades (stockers carry boxes to the shelves). Max about 14 characters.
   'stats.fix.shelf': 'Hire stockers',
+  'stats.fix.shelf.diner': 'Hire runners',
+  'stats.fix.shelf.hw': 'Hire stock clerks',
   // Heading: how much one shopper spends in each department. Read as "Spent per shopper".
   'stats.spent': 'Spent per shopper',
+  'stats.spent.diner': 'Spent per guest',
+  'stats.spent.hw': 'Spent per customer',
   // Shown when no department is open yet.
   'stats.none': 'Nothing is on sale yet.',
   // Title of the sound mixer box.
@@ -116,7 +123,7 @@ LANG['en'] = {
   // Slider label: short sound effects (taps, checkouts, chimes).
   'sound.effects': 'Effects',
   // Small explanation under the three sliders.
-  'sound.note': 'Store sounds are the shoppers and the hum of the store. Effects are the taps, checkouts and chimes.',
+  'sound.note': 'Store sounds are the customers and the hum of the store. Effects are the taps, tills and chimes.',
   // Shown when sound is switched off in the menu.
   'sound.off_note': 'Sound is off. Turn it on in the menu.',
   // Title of the menu box.
@@ -193,12 +200,21 @@ LANG['en'] = {
   // The income boost timer. {t} is minutes:seconds. Keep it short.
   'hud.x2': 'x2  {t}',
   // A rush is a burst of shoppers. The bus brings tourists.
-  'hud.rush.bus': 'Tour bus',
-  'hud.rush.flash': 'Flash sale',
+  'hud.rush.bus': 'Holiday weekend',
+  // Diner version: a sports team or tour group arrives by bus.
+  'hud.rush.bus.diner': 'Team bus',
+  // Hardware store version: a building crew comes in for supplies.
+  'hud.rush.bus.hw': 'Contractor crew',
+  'hud.rush.flash': 'Flyer sale',
+  'hud.rush.flash.diner': 'Lunch crowd',
+  'hud.rush.flash.hw': 'Spring sale',
   // Warning pills when a meter runs low. Keep each under 16 characters.
   'hud.warn.in': 'Few shoppers',
+  'hud.warn.in.diner': 'Few guests',
+  'hud.warn.in.hw': 'Few customers',
   'hud.warn.tills': 'Slow checkouts',
   'hud.warn.shelves': 'Low shelves',
+  'hud.warn.shelves.diner': 'Low on supplies',
   // {t} is one of the three warnings above. The exclamation mark goes where the language puts it.
   'hud.warn': '! {t}',
   // Shown once, under the warning, the first time a meter runs red. Stats is the name of a panel.
@@ -216,11 +232,16 @@ LANG['en'] = {
   'intro.rush.title': 'A rush!',
   'intro.rush': 'Extra shoppers are coming for a short while. Tap a checkout to serve its shopper sooner.',
   // First-time card, shown when the gold shopper first comes in.
-  'intro.vip.title': 'A VIP shopper',
-  'intro.vip': 'The gold shopper leaves a bigger tip. Tap them while they are in the store.',
+  'intro.vip.title': 'A big order',
+  'intro.vip.title.diner': 'A big tipper',
+  'intro.vip.title.hw': 'A contractor',
+  'intro.vip': 'The gold shopper is buying for a party. Tap them while they are in the store for a bulk order bonus.',
+  'intro.vip.diner': 'The gold guest leaves a big tip. Tap them while they are in the diner.',
+  'intro.vip.hw': 'The gold customer has a big contractor order. Tap them while they are in the store.',
   // First-time card, shown when the first regular is met.
   'intro.regs.title': 'Regulars',
-  'intro.regs': 'Regulars come back now and then. Tap one for a tip. Each one you meet adds to your sales.',
+  'intro.regs': 'Regulars come back now and then. Tap one for a bonus. Each one you meet adds to your sales.',
+  'intro.regs.diner': 'Regulars come back now and then. Tap one for a tip. Each one you meet adds to your sales.',
   // First-time card, shown the first time the store shuts for the night.
   'intro.night.title': 'Closing time',
   // {a} and {b} are the closing and opening times, {n} a number of gems.
@@ -254,7 +275,9 @@ LANG['en'] = {
   // Pop-up over a till when the player taps it during a rush: the shopper is served faster.
   'hud.faster': 'Faster!',
   // Pop-up over a regular customer called a VIP who leaves a tip.
-  'hud.vip_tip': 'VIP tip!',
+  'hud.vip_tip': 'Bulk order!',
+  'hud.vip_tip.diner': 'Big tip!',
+  'hud.vip_tip.hw': 'Big order!',
   // Hint before the first purchase.
   'hud.hint.buy': 'Tap the glowing price to buy',
   // {dept} is the name of the first department (Produce).
@@ -262,14 +285,20 @@ LANG['en'] = {
 
   // What one more level of an item does. {v} is a number per minute.
   'fx.shoppers_min': '+{v} shoppers/min',
+  'fx.shoppers_min.diner': '+{v} guests/min',
+  'fx.shoppers_min.hw': '+{v} customers/min',
   'fx.restocked_min': '+{v} restocked/min',
   'fx.rest': '+{n}% spent per shopper',
+  'fx.rest.diner': '+{n}% spent per guest',
+  'fx.rest.hw': '+{n}% spent per customer',
   'fx.lounge': '-{n}% checkout and stock time',
   // {n} is a percent, {h} a number of hours the store keeps earning while the player is away.
   'fx.head': '+{n}% income, {h} h more away',
   // {v} is money earned per second.
   'fx.money_s': '+{v}/s',
   'fx.per_shopper': '+{v}/shopper',
+  'fx.per_shopper.diner': '+{v}/guest',
+  'fx.per_shopper.hw': '+{v}/customer',
   'fx.sales_pct': '+{n}% sales',
   'fx.stocking': '-{n}% stocking time',
 
@@ -294,28 +323,45 @@ LANG['en'] = {
   'card.open': 'Open',
   // {v} is money.
   'card.per_shopper': '{v} per shopper',
+  'card.per_shopper.diner': '{v} per guest',
+  'card.per_shopper.hw': '{v} per customer',
   // {fx} is what a place does at its current level.
   'card.now': 'Now: {fx}',
   // Checkouts: shoppers coming against what the tills can take. Both numbers are per minute.
   'card.load.tills': 'Shoppers {n}/min · checkouts {cap}/min',
   'staff.server.name': 'Server {n}',
-  'fx.lounge.waiter': '-{n}% service and stock time',
-  'tag.lines_full.waiter': 'Bar full!',
-  'intro.rush.waiter': 'Extra customers are coming for a short while. Tap the bar to serve them sooner.',
-  'banner.bus.line.waiter': 'A crowd is coming in. Tap the bar to serve faster',
-  'banner.flash.line.waiter': 'Sale signs are up and customers are running in. Tap the bar to serve faster',
+  'fx.lounge.diner': '-{n}% service and stock time',
+  'fx.lounge.hw': '-{n}% counter and stock time',
+  'tag.lines_full.diner': 'Bar full!',
+  'intro.rush.diner': 'Extra guests are coming for a short while. Tap the bar to serve them sooner.',
+  'intro.rush.hw': 'Extra customers are coming for a short while. Tap a counter to serve its customer sooner.',
+  'banner.bus.line.diner': 'A team bus has pulled in. Tap the bar to serve them faster',
+  'banner.bus.line.hw': 'A crew is here for supplies. Tap the counters to serve faster',
+  'banner.flash.line.diner': 'The lunch crowd is here and guests are lining up. Tap the bar to serve faster',
+  'banner.flash.line.hw': 'Sale signs are up and customers are rushing in. Tap the counters to serve faster',
   'card.walkouts': '{p}% of shoppers walk out · {n} so far',
-  'card.walkouts.waiter': '{p}% of customers leave without a seat · {n} so far',
-  'card.load.tills.waiter': 'Customers {n}/min · service {cap}/min',
-  'card.fix.lanes.waiter': 'Add waiters or bar stools',
-  'hud.warn.tills.waiter': 'Slow service',
-  'stats.checkouts.waiter': 'Service',
-  'stats.fix.tills.waiter': 'Add waiters',
-  'stats.tills.low.waiter': 'The waiters are the limit',
-  'stats.tills.ok.waiter': 'The waiters keep up',
-  'stats.tills.more.waiter': 'They serve {cap} a minute, customers come at {come}',
-  'stats.in.low.waiter': 'Too few customers for the waiters',
-  'stats.in.ok.waiter': 'Enough customers for the waiters',
+  'card.walkouts.diner': '{p}% of guests leave without a seat · {n} so far',
+  'card.walkouts.hw': '{p}% of customers walk out · {n} so far',
+  'card.load.tills.diner': 'Guests {n}/min · service {cap}/min',
+  'card.load.tills.hw': 'Customers {n}/min · counters {cap}/min',
+  'card.fix.lanes.diner': 'Add waiters or bar stools',
+  'card.fix.lanes.hw': 'Add counters or self checkouts',
+  'hud.warn.tills.diner': 'Slow service',
+  'hud.warn.tills.hw': 'Slow counters',
+  'stats.checkouts.diner': 'Service',
+  'stats.checkouts.hw': 'Counters',
+  'stats.fix.tills.diner': 'Add waiters',
+  'stats.fix.tills.hw': 'Add counters',
+  'stats.tills.low.diner': 'The waiters are the limit',
+  'stats.tills.low.hw': 'The counters are the limit',
+  'stats.tills.ok.diner': 'The waiters keep up',
+  'stats.tills.ok.hw': 'The counters keep up',
+  'stats.tills.more.diner': 'They serve {cap} a minute, guests come at {come}',
+  'stats.tills.more.hw': 'They take {cap} a minute, customers come at {come}',
+  'stats.in.low.diner': 'Too few guests for the waiters',
+  'stats.in.low.hw': 'Too few customers for the counters',
+  'stats.in.ok.diner': 'Enough guests for the waiters',
+  'stats.in.ok.hw': 'Enough customers for the counters',
   'tag.no_seat': 'No seat free!',
   'staff.cashier.name': 'Cashier {n}',
   'staff.waiter.name': 'Waiter {n}',
@@ -327,8 +373,12 @@ LANG['en'] = {
   'staff.train': 'Train',
   'staff.trained': 'Trained to level {n}',
   'card.load.restock': 'Shoppers {n}/min · restock {cap}/min',
+  'card.load.restock.diner': 'Guests {n}/min · restock {cap}/min',
+  'card.load.restock.hw': 'Customers {n}/min · restock {cap}/min',
   'card.fix.lanes': 'Add cashiers or self checkouts',
   'card.fix.stockers': 'Hire stockers',
+  'card.fix.stockers.diner': 'Hire runners',
+  'card.fix.stockers.hw': 'Hire stock clerks',
 
   // Banners after a purchase. Each banner has a bold title and a small line under it.
   // {name} is a department, {n} the stars it has, {mul} the sales multiplier.
@@ -352,17 +402,25 @@ LANG['en'] = {
   'banner.double_income': 'Double income',
   // {t} is the time left, minutes:seconds.
   'banner.double_income.line': 'Active for {t}',
-  'banner.bus': 'Tour bus!',
+  'banner.bus': 'Holiday weekend!',
+  'banner.bus.diner': 'Team bus!',
+  'banner.bus.hw': 'Contractor crew!',
   'banner.bus.line': 'A crowd is coming in. Tap the checkouts to serve faster',
-  'banner.flash': 'Flash sale!',
-  'banner.flash.line': 'Sale signs are up and shoppers are running in. Tap the checkouts to serve faster',
+  'banner.flash': 'Flyer sale!',
+  'banner.flash.diner': 'Lunch crowd!',
+  'banner.flash.hw': 'Spring sale!',
+  'banner.flash.line': 'The flyer deals are on and shoppers are running in. Tap the checkouts to serve faster',
   // {v} is the extra money the rush brought.
   'banner.rush_over': 'Rush over: +{v}',
   'banner.close': 'Closing time',
   // {t} is the time of day the store opens again.
   'banner.close.line': 'Open again at {t}. The stockers keep working',
+  'banner.close.line.diner': 'Open again at {t}. The crew keeps cleaning up',
+  'banner.close.line.hw': 'Open again at {t}. The stock clerks keep working',
   'banner.open': 'Open!',
   'banner.open.line': 'Shoppers are coming in',
+  'banner.open.line.diner': 'Guests are coming in',
+  'banner.open.line.hw': 'Customers are coming in',
 
   // Goal chip button when a goal can be claimed. {n} is gems.
   'goal.claim': 'Claim +{n}',
@@ -373,6 +431,8 @@ LANG['en'] = {
   'stats.served_store': 'Served this store',
   'stats.served_all': 'Served in all',
   'stats.lost': 'Lost shoppers',
+  'stats.lost.diner': 'Lost guests',
+  'stats.lost.hw': 'Lost customers',
   'stats.earned_store': 'Earned this store',
   'stats.earned_all': 'Earned in all',
   'stats.stars': 'Stars',
@@ -399,8 +459,13 @@ LANG['en'] = {
   // {cap} is what the checkouts take per minute, {come} how many shoppers come per minute.
   'stats.tills.more': 'They take {cap} a minute, shoppers come at {come}',
   'stats.shelf.low': 'The shelves are the limit',
+  'stats.shelf.low.diner': 'The supplies are the limit',
   'stats.shelf.ok': 'The stockers keep up',
+  'stats.shelf.ok.diner': 'The runners keep up',
+  'stats.shelf.ok.hw': 'The stock clerks keep up',
   'stats.shelf.more': 'They restock {cap} a minute, shoppers need {need}',
+  'stats.shelf.more.diner': 'They restock {cap} a minute, guests need {need}',
+  'stats.shelf.more.hw': 'They restock {cap} a minute, customers need {need}',
 
   'net.retry': 'Retry',
   // Full screen card shown when the game cannot reach the time server (no internet). The Retry button under it is net.retry.
@@ -409,10 +474,7 @@ LANG['en'] = {
   // Away box: what the store earned while the player was away. Keep the <b> tags; {v} is money.
   'away.waiting': 'Earnings from last time are still waiting: <b>{v}</b>.',
   // {time} is a duration such as 2 h 5 min. {n} is a number of shoppers.
-  'away.report': {
-    one: 'You were away for {time}. The store served {n} shopper and took <b>{v}</b>.',
-    other: 'You were away for {time}. The store served {n} shoppers and took <b>{v}</b>.'
-  },
+  'away.report': { one: 'You were away for {time}. The store served {n} customer and took <b>{v}</b>.', other: 'You were away for {time}. The store served {n} customers and took <b>{v}</b>.' },
   // Added after the sentence above, with a space between. Keep the <b> tags.
   'away.before': '<b>{v}</b> from before is still waiting.',
   // Added after the sentence above. {n} is a number of hours.
@@ -445,13 +507,13 @@ LANG['en'] = {
   'boost.x2.idle': 'All income x2 for {t}.',
   // {v} is money.
   'boost.warp.hour': 'Get {v} now, an hour of income.',
-  'boost.call.ready_in': 'Ready in {t}, or call one now.',
+  'boost.call.ready_in': 'Ready in {t}, or run one now.',
   // A rush is a burst of shoppers. {n} is minutes to wait before the next free one.
-  'boost.call.brings': 'Brings a rush now. Then {n} min to wait.',
+  'boost.call.brings': 'Brings extra customers now. Then {n} min to wait.',
   'boost.call.rush_on': 'A rush is on.',
   'boost.call.closed': 'The store is closed.',
   // Button that calls a rush for free. Keep it short.
-  'boost.call.btn': 'Call',
+  'boost.call.btn': 'Run',
   // Regulars are returning customers. {a} met out of {b}, {pct} the extra sales.
   'boost.regs': '{a} of {b} met, sales +{pct}%',
 
@@ -474,7 +536,7 @@ LANG['en'] = {
   'perk.cost': '{n} rep',
   'perk.maxed': 'Maxed',
 
-  // Sell (move to a new store) panel. Store means the player's building.
+  // Panel for opening the next store of the chain. Store means the player's building.
   // The word on the sign over the store, drawn in capital letters.
   'sell.sign': 'STORE',
   // Label under a fraction such as 3/5.
@@ -483,11 +545,11 @@ LANG['en'] = {
   'sell.open_depts': 'Departments open: <b>{a} of {b}</b>',
   // Keep the <b> tags. {a} and {b} are the income multipliers of this store and the next.
   'sell.income': 'Income <b>x{a} → x{b}</b>',
-  'sell.ready': 'Ready to move.',
-  'sell.reach': { one: 'Reach {n} star to move.', other: 'Reach {n} stars to move.' },
+  'sell.ready': 'Ready to open the next store.',
+  'sell.reach': { one: 'Reach {n} star to open the next store.', other: 'Reach {n} stars to open the next store.' },
   // Added after the sentence above, with a space between. {n} are stars above the needed amount.
   'sell.extra': '+{n} extra',
-  'sell.rep_for_move': 'rep for moving now',
+  'sell.rep_for_move': 'rep for opening now',
   // Keep the <i> tags. Rep is short for reputation.
   'sell.rep_have': 'You have <i>{n} rep</i>. One for each star and each open department, more for a bigger store.',
   'sell.you_keep': 'You keep',
@@ -501,11 +563,11 @@ LANG['en'] = {
   'sell.lose.places': 'Its own places, none built',
   'sell.lose.stars': 'Its own stars (they pay gems again)',
   // {n} is the number of the next store.
-  'sell.move': 'Move to store {n}',
+  'sell.move': 'Open store {n}',
   'sell.see': 'See departments',
   'sell.soon': 'More store types are coming.',
   // The button asks for a second tap to confirm.
-  'sell.tap_again': 'Tap again to move',
+  'sell.tap_again': 'Tap again to open',
 
   // Regulars (returning customers)
   // {name} is the regular's name.
@@ -519,7 +581,8 @@ LANG['en'] = {
   'regs.all': 'Every regular is here!',
   'regs.all.line': 'Sales +{n}% more',
   // {a} regulars met out of {b}; {pct} current sales bonus, {each} bonus per regular, {set} bonus for the whole set.
-  'regs.intro': '{a} of {b} met, sales +{pct}%. Each adds {each}%, the whole set {set}% more. Once met they come in now and then: tap one for a tip.',
+  'regs.intro': '{a} of {b} met, sales +{pct}%. Each adds {each}%, the whole set {set}% more. Once met they come in now and then: tap one for a bonus.',
+  'regs.intro.diner': '{a} of {b} met, sales +{pct}%. Each adds {each}%, the whole set {set}% more. Once met they come in now and then: tap one for a tip.',
   // Name shown for a regular not met yet.
   'regs.unknown': '???',
   // {feat} is what the player must do to meet the regular, {v} the progress such as 3/10 or 40%.
@@ -543,7 +606,7 @@ LANG['en'] = {
     one: 'You have {n} gem. A look only changes how the store is painted, and every new store keeps it.',
     other: 'You have {n} gems. A look only changes how the store is painted, and every new store keeps it.'
   },
-  'look.need_store': 'Reach store {n}',
+  'look.need_store': 'Open store {n}',
   // {name} is the name of an achievement.
   'look.need_ach': 'Earn the {name} achievement',
   // Buttons: the look is in use now, or can be picked.
@@ -591,6 +654,8 @@ LANG['en'] = {
   'goal.earn': 'Earn ${amount} in total',
   // {n} is a count of shoppers.
   'goal.serve': { one: 'Serve {n} shopper', other: 'Serve {n} shoppers' },
+  'goal.serve.diner': { one: 'Serve {n} guest', other: 'Serve {n} guests' },
+  'goal.serve.hw': { one: 'Serve {n} customer', other: 'Serve {n} customers' },
   // A lane is one checkout lane (cash register) of the store.
   'goal.lane': 'Open checkout {n}',
   // The stocker is the worker who restocks shelves from the stockroom.
@@ -604,16 +669,23 @@ LANG['en'] = {
   'goal.garden': 'Open the Garden Center',
   'goal.checkouts_level': 'Checkouts to level {n}',
   // Moving to a new store is the game's prestige reset.
-  'goal.move': 'Move to a new store',
+  'goal.move': 'Open your second store',
   // {n} is the number of the store.
-  'goal.store': 'Reach store {n}',
+  'goal.store': 'Open store {n}',
+  // Goal chip when the goal belongs to another store than the one on screen. {store} is a store name (Supercenter, Diner, Hardware), {goal} the goal text. Max about 40 characters in all.
+  'goal.at': '{store}: {goal}',
+  // Short names of the three store types, used in the goal chip. One word, max about 14 characters.
+  'type.super': 'Supercenter',
+  'type.diner': 'Diner',
+  'type.hardware': 'Hardware',
   // {amount} is a compact money amount such as 1M. The $ is the game's currency mark.
   'mission.earn': 'Earn ${amount}',
   // Gifts are the floating presents the player taps.
   'mission.gift': { one: 'Tap {n} gift', other: 'Tap {n} gifts' },
   // Rush is a burst of shoppers; checkouts are the cash register lanes.
   'mission.rush': { one: 'Tap checkouts {n} time in a rush', other: 'Tap checkouts {n} times in a rush' },
-  'mission.rush.waiter': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
+  'mission.rush.diner': { one: 'Tap the bar {n} time in a rush', other: 'Tap the bar {n} times in a rush' },
+  'mission.rush.hw': { one: 'Tap the counters {n} time in a rush', other: 'Tap the counters {n} times in a rush' },
   'mission.buy': { one: 'Buy {n} upgrade', other: 'Buy {n} upgrades' },
   // {dept} is a department name. A star is a department's rating star.
   'mission.star': 'Earn a star in {dept}',
@@ -680,7 +752,7 @@ LANG['en'] = {
   'ads.warp_note': 'Up to an hour of income',
   'ads.gems': 'Free gems',
   // A rush is a burst of shoppers.
-  'ads.rush': 'Call a rush',
+  'ads.rush': 'Run a promotion',
   'ads.rush_note': 'Skips the wait',
   'ads.intro': 'Free, and a few a day:',
   // {n} is how many ads of this kind are left today.
@@ -751,8 +823,10 @@ LANG['en'] = {
   // Small labels on the map above departments and over shoppers.
   // A shopper gave up because the checkout lines are full.
   'tag.lines_too_long': 'Checkout lines too long!',
+  'tag.lines_too_long.hw': 'Counter lines too long!',
   // Appended to a place's name when its shelves are empty (the stockroom).
   'tag.shelves_empty': 'Shelves empty!',
+  'tag.shelves_empty.diner': 'Out of supplies!',
   // Appended to the name of the main hall when the checkout lines are full.
   'tag.lines_full': 'Lines full!',
   // Appended to a department's name when it has run out of stock.
@@ -1002,25 +1076,25 @@ LANG['en'] = {
   'place.head.it.1': 'Storage',
   'place.head.it.2': 'Meeting room',
 
-  // Perks: permanent bonuses bought with reputation (rep). Name is short (max 16 characters); "what" is the label before a value, for example "Upgrades cost -10%" or "Start cash $100".
-  'perkdef.open.name': 'Head start',
+  // Perks: permanent bonuses bought with reputation (rep). Name is short (max about 18 characters); "what" is the label before a value, for example "Upgrades cost -10%" or "Start cash $100".
+  'perkdef.open.name': 'Opening stock',
   // Short label that completes the perk line: "<what> <value>", for example "Upgrades cost -10%".
   'perkdef.open.what': 'Start with',
-  'perkdef.cash.name': 'Seed money',
+  'perkdef.cash.name': 'Credit line',
   'perkdef.cash.what': 'Cash for each new store',
-  'perkdef.cheap.name': 'Bulk deals',
+  'perkdef.cheap.name': 'Supplier discounts',
   'perkdef.cheap.what': 'Upgrades cost',
-  'perkdef.pace.name': 'Quick staff',
+  'perkdef.pace.name': 'Staff training',
   'perkdef.pace.what': 'Staff work',
-  'perkdef.away.name': 'Long weekends',
+  'perkdef.away.name': 'Assistant manager',
   'perkdef.away.what': 'Away earnings last',
-  'perkdef.rush.name': 'Rush hour',
-  'perkdef.rush.what': 'Rushes last',
-  'perkdef.sales.name': 'Loyal shoppers',
+  'perkdef.rush.name': 'Advertising',
+  'perkdef.rush.what': 'Promotions last',
+  'perkdef.sales.name': 'Loyalty card',
   'perkdef.sales.what': 'Sales',
-  'perkdef.gems.name': 'Mission pay',
+  'perkdef.gems.name': 'Incentive plan',
   'perkdef.gems.what': 'Each mission pays',
-  'perkdef.night.name': 'Open all night',
+  'perkdef.night.name': '24-hour licence',
   'perkdef.night.what': 'Store hours',
 
   // Regulars: named shoppers who start coming once the player does something.
@@ -1032,7 +1106,7 @@ LANG['en'] = {
   'reg.mabel.feat': 'Earn a star in any department',
   'reg.gus.name': 'Gus',
   'reg.gus.line': 'Delivery driver, always in a hurry.',
-  'reg.gus.feat': 'Serve 1,000 shoppers',
+  'reg.gus.feat': 'Serve 1,000 customers',
   'reg.ollie.name': 'Ollie',
   'reg.ollie.line': 'Never pays without a coupon.',
   'reg.ollie.feat': 'Tap 10 gifts',
@@ -1049,8 +1123,8 @@ LANG['en'] = {
   'reg.walt.line': 'Here every morning for the paper.',
   'reg.walt.feat': 'Claim 7 daily rewards',
   'reg.rosa.name': 'Rosa',
-  'reg.rosa.line': 'Has moved three times and still shops here.',
-  'reg.rosa.feat': 'Reach store 3',
+  'reg.rosa.line': 'Shops at every store on the street.',
+  'reg.rosa.feat': 'Open store 3',
   'reg.nina.name': 'Nina',
   'reg.nina.line': 'Asks for the manager, then for a deal.',
   'reg.nina.feat': 'Buy 10 perk levels',
@@ -1094,56 +1168,54 @@ LANG['en'] = {
 
   // Achievements.
   // Name of an achievement (a long-term goal). Title-like, short.
-  'ach.srv1.name': 'Busy Aisles',
+  'ach.srv1.name': 'Busy Day',
   // What the player must do. A task; the numbers are part of the text.
-  'ach.srv1.text': 'Serve 1,000 shoppers',
+  'ach.srv1.text': 'Serve 1,000 customers',
   'ach.srv2.name': 'Local Favorite',
-  'ach.srv2.text': 'Serve 100,000 shoppers',
+  'ach.srv2.text': 'Serve 100,000 customers',
   'ach.srv3.name': 'Household Name',
-  'ach.srv3.text': 'Serve 10 million shoppers',
-  'ach.all1.name': 'First Fortune',
+  'ach.srv3.text': 'Serve 10 million customers',
+  'ach.all1.name': 'Eight Figures',
   'ach.all1.text': 'Earn $10M in total',
-  'ach.all2.name': 'Trillion Club',
+  'ach.all2.name': 'Blue Chip',
   'ach.all2.text': 'Earn $1T in total',
-  'ach.all3.name': 'Money Machine',
+  'ach.all3.name': 'Market Leader',
   'ach.all3.text': 'Earn $1Qi in total',
-  'ach.st1.name': 'Moving Up',
-  'ach.st1.text': 'Reach store 5',
-  'ach.st2.name': 'Chain Store',
-  'ach.st2.text': 'Reach store 10',
-  'ach.st3.name': 'Retail Empire',
-  'ach.st3.text': 'Reach store 20',
+  'ach.st1.name': 'Second Location',
+  'ach.st1.text': 'Open your second store',
+  'ach.st2.name': 'Small Chain',
+  'ach.st2.text': 'Open all three stores',
   'ach.dep1.name': 'Growing Store',
   'ach.dep1.text': 'Open 6 departments',
   'ach.dep2.name': 'Big Box',
   'ach.dep2.text': 'Open 12 departments across your stores',
   'ach.dep3.name': 'One Stop Shop',
   'ach.dep3.text': 'Open 18 departments across your stores',
-  'ach.star1.name': 'Full Marks',
+  'ach.star1.name': 'Top Rated',
   'ach.star1.text': 'Earn all 3 stars in a department',
-  'ach.rate1.name': 'Five Star Aisles',
+  'ach.rate1.name': 'Award Winner',
   'ach.rate1.text': 'Have 36 stars across your stores',
-  'ach.rate2.name': 'Perfect Store',
+  'ach.rate2.name': 'Best on Main Street',
   'ach.rate2.text': 'Have 54 stars across your stores',
   'ach.reg1.name': 'Friendly Faces',
   'ach.reg1.text': 'Meet 6 regulars',
   'ach.reg2.name': 'Everybody Knows You',
   'ach.reg2.text': 'Meet all the regulars',
-  'ach.rush1.name': 'Rush Hour Hero',
+  'ach.rush1.name': 'Rush Hour Pro',
   'ach.rush1.text': 'Finish a rush combo of 20',
-  'ach.rush2.name': 'Lightning Hands',
+  'ach.rush2.name': 'Peak Performance',
   'ach.rush2.text': 'Finish a rush combo of 40',
-  'ach.gift1.name': 'Gift Spotter',
+  'ach.gift1.name': 'Sharp Eye',
   'ach.gift1.text': 'Tap 25 gifts',
-  'ach.gift2.name': 'Santa\'s Helper',
+  'ach.gift2.name': 'Good Neighbor',
   'ach.gift2.text': 'Tap 250 gifts',
   'ach.day1.name': 'Regular Hours',
   'ach.day1.text': 'Claim 14 daily rewards',
   'ach.day2.name': 'Never Closed',
   'ach.day2.text': 'Claim 30 daily rewards',
-  'ach.pk1.name': 'Well Connected',
+  'ach.pk1.name': 'Good Management',
   'ach.pk1.text': 'Buy 20 perk levels',
-  'ach.pk2.name': 'Top Perk',
+  'ach.pk2.name': 'Fully Invested',
   'ach.pk2.text': 'Max out a perk',
   'ach.pk3.name': 'Master Manager',
   'ach.pk3.text': 'Max out 4 perks',
