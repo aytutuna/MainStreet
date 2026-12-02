@@ -266,9 +266,10 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   const before = run('S.st.srv');
   play(30);
   if (!(run('S.st.srv') - before > 10)) fail('the store off screen served nobody in 30 s');
-  run("S.cs[0].pl.head = 3");
-  run("S.cs[1].pl.head = 0");
-  if (run('maxAway()') !== run('MAX_AWAY') + 3 * 3600 + 3600 * run("pv('away')")) fail('the away cap depends on the store on screen');
+  run("S.cs[0].pl.head = 3; S.cs[0].pi.head = atPlace('head', 3)");
+  run("S.cs[1].pl.head = 0; S.cs[1].pi.head = atPlace('head', 0)");
+  const hours = run("atStore(0, function () { return fxAdd('head', 'hr'); })");
+  if (!(hours > 2) || Math.abs(run('maxAway()') - (run('MAX_AWAY') + hours * 3600 + 3600 * run("pv('away')"))) > 1e-6) fail('the away cap depends on the store on screen');
 }
 
 // a full chain gives no reputation for a move that opens nothing; the seed money perk pays for a new store
@@ -472,7 +473,7 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   run('reset()');
   run('fillStore()');
   run('S.day.n = 1');
-  const base = run('baseRate() * (S.iap.x2 ? 2 : 1) * (1 + HEAD * S.pl.head) * AWAY_SHARE');
+  const base = run('baseRate() * (S.iap.x2 ? 2 : 1) * headMul() * AWAY_SHARE');
   const paid = (h, secs) => {
     run('S.clk = ' + h + ' * CLOCK / 24; S.pend = 0; S.pr = 0; S.x2 = 0');
     return run('away(' + secs + ').gain') / base;

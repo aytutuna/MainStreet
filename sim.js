@@ -10,7 +10,6 @@ var START_CASH = 5;
 var OPEN_AT = 16;
 var OPEN_STEP = 2;
 var MAX_STORES = 30;
-var HALL_BOOST = 0.1;
 var X2_COST = 20;
 var AWAY_X2 = 5;
 // the share of the live rate a store earns while the player is away: nobody is there to spend it as it comes in
@@ -32,14 +31,6 @@ var PER_TAXI = 0.02;
 var PER_GARDEN = 0.015;
 var PER_PATIO = 0.01;
 var GARDEN_IN = 0.025;
-// each Customer Service level brings this much more of every kind of shopper
-var SERV = 0.04;
-// each Restrooms level makes shoppers spend this much more
-var REST = 0.03;
-// each Break Room level cuts the time a till or a stocker takes to this share
-var LOUNGE = 0.96;
-// each Head Office level adds this much income and an hour of time away that still pays
-var HEAD = 0.02;
 // seconds at the till for one shopper at Checkouts level 0, each level a little faster; GAP is the walk up to it
 var LANE_T = 7;
 var SELF_T = 11;
@@ -102,6 +93,7 @@ PLACES.forEach(function (p) {
   // got: how many of each item the place starts with, like the first lane and the first stocker
   p.items = p.it.map(function (n, j) { return { name: n, at: [], got: p.got ? p.got[j] : 0 }; });
   p.rk = [];
+  p.oi = p.of.split('').map(Number);
   for (var k = 0; k < p.of.length; k++) {
     var e = p.items[+p.of.charAt(k)];
     p.rk.push(e.at.length);
@@ -251,6 +243,55 @@ function placeHas(id, k) {
   return k < 0 || S.pi[id][+p.of.charAt(k)] > p.rk[k];
 }
 
+// the effect table of a place in the store on screen: its type's own, or the one every type shares. The first time a table is
+// used it is turned into a list of pieces for each channel, with what each is worth
+function fxTab(id) {
+  var t = kind().fx;
+  var f = t && t[id] || FX[id];
+  if (f && !f.sum) {
+    f.sum = {};
+    f.at.forEach(function (a) { for (var ch in a) f.sum[ch] = (f.sum[ch] || 0) + a[ch]; });
+    f.ch = {};
+    f.at.forEach(function (a, k) {
+      for (var ch in a) {
+        if (!a[ch]) continue;
+        (f.ch[ch] = f.ch[ch] || []).push([k, f.tot[ch] * a[ch] / f.sum[ch], Math.pow(f.tot[ch], a[ch] / f.sum[ch])]);
+      }
+    });
+  }
+  return f;
+}
+
+// what the pieces a place has add up to in a channel: the share of the place's total they carry, times it
+function fxPart(id, ch, mul) {
+  var f = fxTab(id);
+  var n = mul ? 1 : 0;
+  var list = f && f.ch[ch];
+  if (!list) return n;
+  var p = PL[id];
+  var pi = S.pi[id];
+  for (var i = 0; i < list.length; i++) {
+    var e = list[i];
+    if (pi[p.oi[e[0]]] <= p.rk[e[0]]) continue;
+    if (mul) n *= e[2];
+    else n += e[1];
+  }
+  return n;
+}
+
+function fxAdd(id, ch) {
+  return fxPart(id, ch, false);
+}
+
+function fxMul(id, ch) {
+  return fxPart(id, ch, true);
+}
+
+// what the Head Office adds to income
+function headMul() {
+  return 1 + fxAdd('head', 'h');
+}
+
 // the levels in a department's items of one stat
 function statLv(id, stat) {
   var e = S.b[id];
@@ -284,7 +325,7 @@ function drawLv() {
 }
 
 function gmul() {
-  return here().m * (1 + HALL_BOOST * S.pl.hall) * (1 + REST * S.pl.rest) * pv('sales') * regMul() * achMul();
+  return here().m * (1 + fxAdd('hall', 's')) * (1 + fxAdd('rest', 's')) * pv('sales') * regMul() * achMul();
 }
 
 // the regulars owned, each adding a little to sales and the whole set a little more
@@ -300,7 +341,7 @@ function regMul() {
 }
 
 function bmul() {
-  return (S.x2 > 0 ? 2 : 1) * (S.iap.x2 ? 2 : 1) * (1 + HEAD * S.pl.head);
+  return (S.x2 > 0 ? 2 : 1) * (S.iap.x2 ? 2 : 1) * headMul();
 }
 
 function maxAway() {
@@ -309,7 +350,7 @@ function maxAway() {
 
 // what the break room does to the time a till or a stocker takes
 function pace() {
-  return Math.pow(LOUNGE, S.pl.lounge) * pv('pace');
+  return fxMul('lounge', 'p') * pv('pace');
 }
 
 // what each sales level adds to a shopper's basket: a full department sells what UPS levels of sales used to, however
@@ -400,7 +441,7 @@ function started() {
 
 function flow() {
   var p = S.pl;
-  var m = 1 + SERV * p.serv;
+  var m = 1 + fxAdd('serv', 'd') + fxAdd('rest', 'd');
   return { walk: (WALK0 + PER_DEPT * opened() + DRAW * drawLv() + PER_GARDEN * p.garden + PER_PATIO * p.patio) * m, car: PER_LOT * p.lot * m, taxi: PER_TAXI * p.taxi * m, garden: GARDEN_IN * p.garden };
 }
 
@@ -414,7 +455,7 @@ function svc(k, i) {
   var l = S.pl.hall;
   var so = i === undefined ? -1 : staffOf(i);
   var tr = so >= 0 ? Math.pow(TRAIN.cut, staffLv(so) - 1) : 1;
-  return (k === 'lane' ? LANE_T * Math.pow(0.9, l) * tr : k === 'self' ? SELF_T * Math.pow(0.93, l) * tr : PLANT_T) * pace();
+  return (k === 'lane' ? LANE_T * fxMul('hall', 'tl') * tr : k === 'self' ? SELF_T * fxMul('hall', 'ts') * tr : PLANT_T) * pace();
 }
 
 // the number of the till whose staff serve at till i, or -1 when nobody there can be trained: a cashier at a lane, and in the
@@ -574,7 +615,7 @@ function chainBase() {
 // the best Head Office of the chain, which sets how long the stores keep earning while away
 function headTop() {
   var h = 0;
-  S.cs.forEach(function (r) { h = Math.max(h, r.pl.head); });
+  S.cs.forEach(function (r, i) { h = Math.max(h, atStore(i, function () { return fxAdd('head', 'hr'); })); });
   return h;
 }
 
@@ -972,7 +1013,7 @@ function atStore(i, f) {
 
 // what store i earns a second at its steady rate, before the x2 boost
 function storeRate(i) {
-  return atStore(i, function () { return baseRate() * (S.iap.x2 ? 2 : 1) * (1 + HEAD * S.pl.head); });
+  return atStore(i, function () { return baseRate() * (S.iap.x2 ? 2 : 1) * headMul(); });
 }
 
 // the same for every store but the one on screen
@@ -1355,7 +1396,7 @@ function away(sec) {
   var cur = S.cur;
   S.cs.forEach(function (r, i) {
     atStore(i, function () {
-      var g = baseRate() * (open + xs) * (S.iap.x2 ? 2 : 1) * (1 + HEAD * S.pl.head) * AWAY_SHARE;
+      var g = baseRate() * (open + xs) * (S.iap.x2 ? 2 : 1) * headMul() * AWAY_SHARE;
       var k = Math.ceil((served() + gardenServed()) * open * AWAY_SHARE - 1e-9);
       gain += g;
       n += k;
@@ -1817,7 +1858,7 @@ function upsLeft() {
 function missionPool() {
   var pool = [
     { k: 'serve', n: Math.max(10, nice((served() + gardenServed()) * 600)) },
-    { k: 'earn', n: Math.max(20, nice(baseRate() * (1 + HEAD * S.pl.head) * 600)) },
+    { k: 'earn', n: Math.max(20, nice(baseRate() * headMul() * 600)) },
     { k: 'gift', n: 4 }, { k: 'rush', n: 12 }
   ];
   if (upsLeft() >= 6) pool.push({ k: 'buy', n: 6 });

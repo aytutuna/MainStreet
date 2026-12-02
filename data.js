@@ -183,6 +183,31 @@ var PLACES = [
 var PL = {};
 PLACES.forEach(function (p) { PL[p.id] = p; });
 
+// What each piece of a place does, so a level is worth what the piece is. A place has a total in each channel once every
+// piece is in, and `at` gives each piece's share of it, in the order of the place's `next`:
+//   s sales, a share more on every basket     d shoppers, a share more of every kind     h income, a share more
+//   tl, ts the lane's and the self checkout's time at the till, as what is left of it     p the staff's time, as what is left of it
+//   hr hours away that still pay     k loads more the stockroom holds
+// The totals are what the places gave by the level before, so a whole place is worth about what it was. The wording of the
+// pieces is in lang, and a store type that words a place its own way can give it a table of its own (fx on the type)
+var FX = {
+  hall: { tot: { s: 1, tl: 0.349, ts: 0.484 },
+    // checkout 2, carts, self checkouts, recycling, checkout 3, self checkouts, courtesy desk, vending and news rack, self checkouts, bench
+    at: [{ tl: 1 }, { s: 3 }, { ts: 1 }, { s: 0.5 }, { tl: 1 }, { ts: 1 }, { tl: 1, s: 0.5 }, { s: 5 }, { ts: 1 }, { s: 1 }] },
+  serv: { tot: { d: 0.36 },
+    // desk, clerk, rope and posts, benches, second desk, second clerk, lockers and returns, sign and information stand, waiting table
+    at: [{ d: 2 }, { d: 3 }, { d: 0.5 }, { d: 0.5 }, { d: 2 }, { d: 3 }, { d: 2 }, { d: 1 }, { d: 0.5 }] },
+  rest: { tot: { s: 0.24 },
+    // stalls, a fourth stall, sinks, family room, urinals, sinks and soap, supplies and plants, the cleaning cart
+    at: [{ s: 2 }, { s: 1 }, { s: 1.5 }, { s: 3 }, { s: 1 }, { s: 1.5 }, { s: 0.5 }, { s: 1 }] },
+  lounge: { tot: { p: 0.665 },
+    // fridge and counters, kettle and cabinets, coffee, a table, pizza boxes, one on break, a second table, lockers, a second on break, sofa and board
+    at: [{ p: 2 }, { p: 1 }, { p: 3 }, { p: 3 }, { p: 0.5 }, { p: 0.5 }, { p: 2 }, { p: 2 }, { p: 0.5 }, { p: 2 }] },
+  head: { tot: { h: 0.2, hr: 10 },
+    // desk, computer, the manager, files, safe and archive, meeting table, whiteboard, six desks and a clerk, archive shelving, rug and plants
+    at: [{ h: 1, hr: 1 }, { h: 2, hr: 1 }, { h: 3, hr: 2 }, { h: 1, hr: 1 }, { h: 1, hr: 2 }, { h: 1 }, { h: 0.5 }, { h: 3, hr: 2 }, { h: 1, hr: 1 }, { h: 0.5 }] }
+};
+
 // Store types. A store is built from a type's departments, in the order they open, and its places; mul scales the
 // income of the whole store and cost its prices. The curve for the types to come, from the pacing check (scripts/pace.mjs):
 // the third type (hardware) has 3 times the income and 9 times the prices of the diner, so the claimer needs 30-60 min for each of the first stores, then each has 3 and 9 times the one before it. The supercenter is the first type and keeps the first ten departments
@@ -197,6 +222,14 @@ var TYPES = [
     places: ['lot', 'hall', 'dock', 'garden', 'patio', 'rest', 'lounge'],
     pl: {
       lot: { name: tl('place.lot'), after: 'fry', next: [tl('dplace.lot.next.0'), tl('place.lot.next.1'), tl('place.lot.next.2'), tl('place.lot.next.3')], it: [tl('place.lot.it.0')] },
+    fx: {
+      // waiter 2, tray stands, stools, tray return, waiter 3, stools, pickup station, drink coolers and menu board, stools, bench
+      hall: { tot: { s: 1, tl: 0.349, ts: 0.484 }, at: [{ tl: 1 }, { tl: 1 }, { ts: 1 }, { tl: 1 }, { tl: 1 }, { ts: 1 }, { tl: 1, s: 0.5 }, { s: 6 }, { ts: 1 }, { s: 1 }] },
+      // the walk-in cooler holds stock instead of raising what a guest spends
+      rest: { tot: { k: 30 }, at: [{ k: 2 }, { k: 0.5 }, { k: 2 }, { k: 1.5 }, { k: 1 }, { k: 2 }, { k: 1 }, { k: 1 }] },
+      // locker, time clock, notice board, table, chairs, a cook on break, second table, fridge and coffee, a server on break, coffee bar
+      lounge: { tot: { p: 0.665 }, at: [{ p: 2 }, { p: 1.5 }, { p: 1 }, { p: 3 }, { p: 2 }, { p: 0.5 }, { p: 2 }, { p: 3 }, { p: 0.5 }, { p: 2 }] }
+    },
       hall: { name: tl('dplace.hall'), after: 'grill', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('dplace.hall.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('dplace.hall.it.' + n); }) },
       dock: { name: tl('dplace.dock'), after: 'grill', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('dplace.dock.next.' + n); }), it: [0, 1].map(function (n) { return tl('dplace.dock.it.' + n); }) },
       garden: { name: tl('dplace.garden'), after: 'salad', next: [0, 1, 2, 3].map(function (n) { return tl('dplace.garden.next.' + n); }), it: [tl('dplace.garden.it.0')] },
@@ -210,6 +243,14 @@ var TYPES = [
     places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
     pl: {
       lot: { name: PL.lot.name, after: 'paint', next: PL.lot.next, it: PL.lot.it },
+    fx: {
+      // counter 2, wheelbarrows, self checkouts, hand trucks, counter 3, self checkouts, key cutting, propane cage, self checkouts, bench
+      hall: { tot: { s: 1, tl: 0.349, ts: 0.484 }, at: [{ tl: 1 }, { s: 2 }, { ts: 1 }, { s: 2 }, { tl: 1 }, { ts: 1 }, { tl: 1, s: 2 }, { s: 3 }, { ts: 1 }, { s: 0.5 }] },
+      // the pros' corner brings contractors in instead of raising what a shopper spends
+      rest: { tot: { d: 0.24 }, at: [{ d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }] },
+      // locker, time clock, job board, work table, stools, a worker on break, two round tables, fridge and radio, a clerk on break, coffee corner
+      lounge: { tot: { p: 0.665 }, at: [{ p: 2 }, { p: 1.5 }, { p: 1.5 }, { p: 3 }, { p: 1.5 }, { p: 0.5 }, { p: 2.5 }, { p: 3 }, { p: 0.5 }, { p: 2 }] }
+    },
       hall: { name: tl('hplace.hall'), after: 'hand', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('hplace.hall.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('hplace.hall.it.' + n); }) },
       dock: { name: PL.dock.name, after: 'hand', next: PL.dock.next, it: PL.dock.it },
       garden: { name: tl('hplace.garden'), after: 'kbath', next: [0, 1, 2, 3].map(function (n) { return tl('hplace.garden.next.' + n); }), it: [tl('hplace.garden.it.0')] },

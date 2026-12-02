@@ -798,13 +798,58 @@ function room(id) {
   return BZ[id] ? has(id) : !!PL[id].open || S.pl[id] > 0;
 }
 
-// what a level of each room of the east wing does, and what the room does in all
-var ROOMFX = {
-  serv: function (n) { return tl('fx.shoppers_min', { v: perMin(inRate() / (1 + SERV * S.pl.serv) * SERV * (n || 1)) }); },
-  rest: function (n) { return tl('fx.rest', { n: Math.round(REST * 100 * (n || 1)) }); },
-  lounge: function (n) { return tl(tk('fx.lounge'), { n: Math.round((1 - Math.pow(LOUNGE, n || 1)) * 100) }); },
-  head: function (n) { return tl('fx.head', { n: Math.round(HEAD * 100 * (n || 1)), h: n || 1 }); }
-};
+// what the pieces of a place with an effect table (data.js FX) do. A piece's share of a channel is its weight over all the
+// weights, and a total that is a time left, as for the lanes, spreads as a power of it
+var FXTEXT = { s: 'fx.sales_pct', d: 'fx.shoppers_pct', tl: 'fx.lane_pct', ts: 'fx.self_pct', p: 'fx.lounge', k: 'fx.stock_loads' };
+var FXTIME = { tl: 1, ts: 1, p: 1 };
+
+// a percent to read: one decimal under 10 when it needs one
+function pct(v) {
+  v *= 100;
+  var r = Math.round(v * 10) / 10;
+  return r >= 10 || r === Math.round(r) ? Math.round(r) : r;
+}
+
+// the effect of pieces ks of place id as text: each channel they move, once
+function fxPieces(id, ks) {
+  var f = fxTab(id);
+  if (!f) return '';
+  var out = [];
+  ['s', 'd', 'tl', 'ts', 'p', 'h', 'k'].forEach(function (ch) {
+    if (f.tot[ch] === undefined) return;
+    var v = FXTIME[ch] ? 1 : 0;
+    ks.forEach(function (k) {
+      var w = f.at[k] && f.at[k][ch];
+      if (!w) return;
+      if (FXTIME[ch]) v *= Math.pow(f.tot[ch], w / f.sum[ch]);
+      else v += f.tot[ch] * w / f.sum[ch];
+    });
+    var hr = 0;
+    if (ch === 'h') ks.forEach(function (k) { hr += f.tot.hr * (f.at[k] && f.at[k].hr || 0) / f.sum.hr; });
+    if (FXTIME[ch] ? v >= 1 : !(v > 0) && !hr) return;
+    if (ch === 'h') out.push(tl('fx.head', { n: pct(v), h: numFmt(1).format(hr) }));
+    else out.push(tl(tk(FXTEXT[ch]), { n: FXTIME[ch] ? pct(1 - v) : ch === 'k' ? Math.round(v) : pct(v) }));
+  });
+  return out.join(tl('common.list_sep'));
+}
+
+// everything the pieces a place has do, and what its next piece in item j does
+function placeFx(id) {
+  var ks = [];
+  PL[id].next.forEach(function (n, k) { if (placeHas(id, k)) ks.push(k); });
+  return fxPieces(id, ks);
+}
+
+// the effect of a place's next piece on the stockroom and the dock: the dolly boxes and the stockers, doors and room
+function dockFx(j) {
+  var out = [];
+  var up = Math.round(STOCK.hands * 100);
+  out.push(tl('fx.stock_loads', { n: STOCK.per }));
+  if (j === 0) out.push(tl('fx.unload_pct', { n: up }));
+  else out.push(tl('fx.truck_loads', { n: Math.round(STOCK.truck * STOCK.boxes) }));
+  if ((S.pl.dock + 1) % 3 === 0) out.push(tl('fx.dock_door'));
+  return out.join(tl('common.list_sep'));
+}
 
 // what one more level of an item does, as the one thing it changes
 function effect(id, x, j) {
@@ -819,20 +864,37 @@ function effect(id, x, j) {
   // past the shoppers who come there is nothing more for tills or stockers to do
   var want = id === 'hall' ? inRate() : served();
   var up = Math.min(want, id === 'hall' ? now[1] : now[2]) - Math.min(want, id === 'hall' ? was[1] : was[2]);
-  if (id === 'hall' && up > 0) return tl('fx.shoppers_min', { v: perMin(up) });
-  if (id === 'dock' && up > 0) return tl('fx.restocked_min', { v: perMin(up) });
-  if (id === 'dock' && now[2] > was[2]) return tl('fx.restocked_min', { v: perMin(now[2] - was[2]) });
+  if (FX[id] && k >= 0) {
+    // a new till takes shoppers too
+    var fxt = fxPieces(id, [k]);
+    return id === 'hall' && up > 0 ? tl('fx.shoppers_min', { v: perMin(up) }) + (fxt ? tl('common.list_sep') + fxt : '') : fxt;
+  }
+  if (id === 'dock') {
+    var more = up > 0 ? up : now[2] > was[2] ? now[2] - was[2] : 0;
+    return (more > 0 ? tl('fx.restocked_min', { v: perMin(more) }) + tl('common.list_sep') : '') + dockFx(j);
+  }
   if (now[0] > was[0]) return tl('fx.shoppers_min', { v: perMin(now[0] - was[0]) });
   var g = gains[id + ':' + j];
   if (g > 0.005) return tl('fx.money_s', { v: money(g) });
-  return id === 'hall' ? tl('fx.sales_pct', { n: HALL_BOOST * 100 }) : '';
+  return '';
+}
+
+// the seats the next piece of a Dining Room item adds
+function seatsMore(id, x) {
+  var j = BZ[id].items.indexOf(x);
+  var e = S.b[id];
+  var was = seats();
+  e.it[j]++;
+  var now = seats();
+  e.it[j]--;
+  return Math.max(0, now - was);
 }
 
 // what a department item's level changes for each shopper or stocker
 function stat(id, x) {
   if (x.stat === 'sell') return tl('fx.per_shopper', { v: money(perSell(id) * bmul()) });
   if (x.stat === 'draw') {
-    var n = DRAW * 60 * (1 + SERV * S.pl.serv);
+    var n = DRAW * 60 * (1 + fxAdd('serv', 'd') + fxAdd('rest', 'd'));
     return tl('fx.shoppers_min', { v: numFmt(n < 1 ? 2 : 1).format(n) });
   }
   return tl('fx.stocking', { n: Math.round((1 - STAFF) * 100) });
@@ -977,7 +1039,9 @@ function placeHead(r) {
   set(k, 'lv', r.lv, 'textContent', tl('card.lv', { n: S.pl[id], max: p.cost.length }));
   flag(k, 'nobar', box, 'nobar', id !== 'hall' && id !== 'dock');
   loadBar(r, box, id);
-  var hint = ROOMFX[id] && S.pl[id] ? tl('card.now', { fx: ROOMFX[id](S.pl[id]) }) : '';
+  var hint = FX[id] && id !== 'hall' && S.pl[id] ? tl('card.now', { fx: placeFx(id) }) : '';
+  // the stockroom shows what is in it and the truck that is bringing more
+  if (id === 'dock') hint = stockLine();
   // what the checkouts cost in shoppers who gave up, and how many have so far
   if (id === 'hall' && (S.st.lost > 0 || walkouts() >= 0.005)) hint = tl(tk('card.walkouts'), { p: Math.round(walkouts() * 100), n: short(S.st.lost) });
   set(k, 'hh', r.hint, 'hidden', !hint);
@@ -1701,10 +1765,10 @@ function openStats() {
 function drawPlace() {
   var pick = null;
   var best = 0;
-  var sm = 1 + SERV * S.pl.serv;
+  var sm = 1 + fxAdd('serv', 'd');
   var sc = placeCost('serv');
   if (sc && firstLeft('serv') >= 0) {
-    best = inRate() / sm * SERV / sc;
+    best = inRate() / sm * fxAdd('serv', 'd') / Math.max(1, S.pl.serv) / sc;
     pick = 'serv';
   }
   [['lot', PER_LOT], ['taxi', PER_TAXI]].forEach(function (p) {
