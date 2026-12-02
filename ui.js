@@ -802,7 +802,7 @@ function room(id) {
 var ROOMFX = {
   serv: function (n) { return tl('fx.shoppers_min', { v: perMin(inRate() / (1 + SERV * S.pl.serv) * SERV * (n || 1)) }); },
   rest: function (n) { return tl('fx.rest', { n: Math.round(REST * 100 * (n || 1)) }); },
-  lounge: function (n) { return tl('fx.lounge', { n: Math.round((1 - Math.pow(LOUNGE, n || 1)) * 100) }); },
+  lounge: function (n) { return tl(tk('fx.lounge'), { n: Math.round((1 - Math.pow(LOUNGE, n || 1)) * 100) }); },
   head: function (n) { return tl('fx.head', { n: Math.round(HEAD * 100 * (n || 1)), h: n || 1 }); }
 };
 
@@ -914,7 +914,7 @@ function upStaff(r) {
     any = true;
     var n = staffLv(i);
     var c = trainCost(i);
-    set(qk, 'nm', q.nm, 'textContent', tl('staff.' + role + '.name', { n: TILLS.slice(0, i + 1).filter(function (x, j) { return staffOf(j) === j; }).length }));
+    set(qk, 'nm', q.nm, 'textContent', (TILLS[i].k === 'lane' ? tl('staff.' + role + '.name', { n: TILLS.slice(0, i + 1).filter(function (x, j) { return x.k === 'lane'; }).length }) : tl('staff.server.name', { n: TILLS.slice(0, i + 1).filter(function (x, j) { return staffOf(j) === j && x.k !== 'lane'; }).length })));
     set(qk, 'lv', q.lvb, 'textContent', tl('staff.lv', { n: n }));
     if (set(qk, 'n', q.n, 'title', n + '/' + TRAIN.max)) {
       for (var s = 0; s < q.n.children.length; s++) q.n.children[s].className = s < n ? 'on' : '';
@@ -1443,7 +1443,7 @@ function drawLeft() {
 }
 
 // the diner's service is waiters at a bar, not checkouts: these texts have a waiter version
-var WAITER_TEXT = { 'intro.rush': 1, 'banner.bus.line': 1, 'banner.flash.line': 1, 'card.walkouts': 1, 'card.load.tills': 1, 'card.fix.lanes': 1, 'hud.warn.tills': 1, 'stats.checkouts': 1, 'stats.fix.tills': 1, 'stats.tills.low': 1, 'stats.tills.ok': 1, 'stats.tills.more': 1, 'stats.in.low': 1, 'stats.in.ok': 1 };
+var WAITER_TEXT = { 'fx.lounge': 1, 'intro.rush': 1, 'banner.bus.line': 1, 'banner.flash.line': 1, 'card.walkouts': 1, 'card.load.tills': 1, 'card.fix.lanes': 1, 'hud.warn.tills': 1, 'stats.checkouts': 1, 'stats.fix.tills': 1, 'stats.tills.low': 1, 'stats.tills.ok': 1, 'stats.tills.more': 1, 'stats.in.low': 1, 'stats.in.ok': 1 };
 
 function tk(key) {
   return kind().staff === 'waiter' && WAITER_TEXT[key] ? key + '.waiter' : key;

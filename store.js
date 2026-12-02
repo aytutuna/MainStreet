@@ -6385,7 +6385,8 @@ function diningSeats() {
       var plate = mesh(PLATES[h.dseats.length % PLATES.length], q.plate[0], q.plate[1], 0, 0.4);
       plate.traverse(function (o) { o.castShadow = false; });
       plate.visible = false;
-      root.add(plate);
+      // in the diner's own group, so it goes with the diner when another store is on screen
+      ctx.group.add(plate);
       h.dseats.push({ x: q.x, z: q.z, who: null, guest: null, plate: plate, dirty: 0, appr: q.appr, face: q.face, at: q.at || q.appr, up: k, table: q.table ? s.a.ups.indexOf(q.table) : -1 });
     });
   });
@@ -6404,8 +6405,18 @@ function openSeats() {
   return out;
 }
 
+// every seat of the store on screen, in one list that is only made again when the Dining Room's seats first are
+var seatList = null;
+var seatListOf = null;
+
 function allSeats() {
-  return places.hall.seats.concat(places.hall.dseats || []);
+  var h = places.hall;
+  if (!h || !h.seats) return [];
+  if (seatListOf !== h || (h.dseats && seatList.length !== h.seats.length + h.dseats.length)) {
+    seatListOf = h;
+    seatList = h.seats.concat(h.dseats || []);
+  }
+  return seatList;
 }
 
 function seatTo(p, t) {
@@ -6515,6 +6526,7 @@ function queueStep(p, dt) {
 }
 
 var WAITER_V = 3.2;
+var seatT = 0;
 
 // the kitchen that hands over nearest to x
 function passNear(x) {
@@ -6613,12 +6625,16 @@ function barStep(dt) {
     if (c) {
       seat = c.seat;
       if (c.pass === undefined) c.pass = passNear(seat.at[0]);
-      var route = aisleRoute(seat, c.pass);
+      if (!c.route) {
+        c.route = aisleRoute(seat, c.pass);
+        c.back = c.route.slice().reverse();
+      }
+      var route = c.route;
       var a;
       if (u < 0.28) a = route[0];
       else if (u < 0.55) a = polyAt(route, (u - 0.28) / 0.27);
       else if (u < 0.6) a = route[route.length - 1];
-      else if (u < 0.78) a = polyAt(route.slice().reverse(), (u - 0.6) / 0.18);
+      else if (u < 0.78) a = polyAt(c.back, (u - 0.6) / 0.18);
       else a = route[0];
       tx = a[0];
       tz = a[1];
@@ -6651,7 +6667,10 @@ function barStep(dt) {
     act(f, walking ? 'walk' : mode === 'pick-up' ? 'pick-up' : 'idle', 0.15);
     if (f.plate) f.plate.visible = carrying;
   });
-  // a customer who found no seat tries again
+  // a customer who found no seat tries again, a few times a second
+  seatT -= dt;
+  if (seatT > 0) return;
+  seatT = 0.4;
   people.forEach(function (p) {
     if (!p.seatWait || !p.cust || p.cust.done || !p.cust.at) {
       p.seatWait = false;
@@ -6750,7 +6769,7 @@ function shopperEvent(ev, c, t) {
   else if (ev === 'paid') {
     var tt = places.hall.tills[t.i];
     // the coin pops at the stool the customer paid at
-    var at = p.seat ? [p.seat.x, 0.6, PLAN.bar.z + 0.05] : null;
+    var at = p.seat ? [p.seat.plate.position.x, p.seat.plate.position.y + 0.1, p.seat.plate.position.z] : null;
     done(p, tt);
     return payPop(tt, at);
   }
@@ -7838,7 +7857,7 @@ function bstate(id) {
     var out = id === 'hall' ? linesFull() : id === 'dock' && shelvesOut();
     if (PLAN.wing[id]) busy = S.pl[id] / p.cost.length;
     return { name: p.name, lv: S.pl[id], own: S.pl[id] > 0 || !!p.open, price: placeCost(id), avail: has(p.after), frac: busy, alert: out,
-      said: tl(id === 'dock' ? 'tag.shelves_empty' : 'tag.lines_full') };
+      said: tl(id === 'dock' ? 'tag.shelves_empty' : PLAN.bar ? 'tag.lines_full.waiter' : 'tag.lines_full') };
   }
   var e = S.b[id];
   var l = e ? e.l : 0;
@@ -9330,10 +9349,10 @@ var STAFF_TINT = [0xffffff, 0x9be28a, 0x6fd6d0, 0x7fb2ff, 0xffd23a];
 function dress(f, n) {
   f.obj.traverse(function (o) {
     if (!o.isSkinnedMesh) return;
-    if (!o.userData.mat0) o.userData.mat0 = o.material;
-    var m0 = o.userData.mat0;
-    if (n < 2) o.material = m0;
-    else o.material = new THREE.MeshLambertMaterial({ map: m0.map, color: STAFF_TINT[n - 1] });
+    if (!o.userData.mats) o.userData.mats = { 1: o.material };
+    var m = o.userData.mats;
+    if (!m[n]) m[n] = new THREE.MeshLambertMaterial({ map: m[1].map, color: STAFF_TINT[n - 1] });
+    o.material = m[n];
   });
 }
 
@@ -9342,6 +9361,15 @@ function bars() {
   var dpr = barsCv.width / cw;
   barsX.setTransform(dpr, 0, 0, dpr, 0, 0);
   barsX.clearRect(0, 0, cw, ch);
+  // the uniforms follow the levels whatever the zoom
+  places.hall.tills.forEach(function (t, i) {
+    if (!t.cashier || !t.staff) return;
+    var n = staffLv(i);
+    if (t.lvl !== n) {
+      t.lvl = n;
+      dress(t.cashier, n);
+    }
+  });
   if (focus.dist >= 56) return;
   function draw(x, y, z, f, col) {
     toScreen(x, y, z, sp);
@@ -9379,10 +9407,6 @@ function bars() {
   places.hall.tills.forEach(function (t, i) {
     if (!t.cashier || !t.staff) return;
     var n = staffLv(i);
-    if (t.lvl !== n) {
-      t.lvl = n;
-      dress(t.cashier, n);
-    }
     if (n < 2 || !t.cashier.obj.parent.visible || !t.cashier.obj.visible) return;
     t.cashier.obj.getWorldPosition(wp);
     toScreen(wp.x, 1.55, wp.z, sp);
