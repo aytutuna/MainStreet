@@ -2431,5 +2431,19 @@ LANG['ja'] = {
   'piece.hn_a_newspaper_rack': '新聞ラック',
   'piece.hn_a_table_with_chairs': 'テーブルと椅子',
   'piece.hn_a_parts_catalog_stand': 'パーツカタログスタンド',
-  'piece.hn_plants_and_a_rug': '観葉植物とラグ'
+  'piece.hn_plants_and_a_rug': '観葉植物とラグ',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': '乗用車タイヤラック',
+  'piece.hn_truck_tire_rack': 'トラック用タイヤラック',
+  'piece.hn_winter_tire_rack': 'ウィンタータイヤラック',
+  'piece.hn_performance_tire_rack': 'ハイパフォーマンスタイヤラック',
+  'piece.hn_all_season_tire_rack': 'オールシーズンタイヤラック',
+  'piece.hn_spare_tire_rack': 'スペアタイヤラック',
+  'piece.hn_wheel_and_rim_rack': 'ホイールラック',
+  'piece.hn_gondola_row': 'ゴンドラ列',
+  'piece.hn_gondola_end': 'ゴンドラエンド',
+  'piece.hn_tire_rack_for_the_bays': 'ピット用タイヤラック',
+  'piece.hn_brake_lathe_bench': 'ブレーキローター旋盤台',
+  'piece.hn_battery_charger_cart': 'バッテリー充電カート',
+  'piece.hn_fluid_caddy': 'オイル缶キャディ'
 };

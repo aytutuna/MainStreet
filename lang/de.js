@@ -2434,5 +2434,19 @@ LANG['de'] = {
   'piece.hn_a_newspaper_rack': 'Ein Zeitungsständer',
   'piece.hn_a_table_with_chairs': 'Ein Tisch mit Stühlen',
   'piece.hn_a_parts_catalog_stand': 'Ein Katalogständer für Teile',
-  'piece.hn_plants_and_a_rug': 'Pflanzen und ein Teppich'
+  'piece.hn_plants_and_a_rug': 'Pflanzen und ein Teppich',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Pkw-Reifenregal',
+  'piece.hn_truck_tire_rack': 'Lkw-Reifenregal',
+  'piece.hn_winter_tire_rack': 'Winterreifenregal',
+  'piece.hn_performance_tire_rack': 'Sportreifenregal',
+  'piece.hn_all_season_tire_rack': 'Ganzjahresreifenregal',
+  'piece.hn_spare_tire_rack': 'Ersatzradregal',
+  'piece.hn_wheel_and_rim_rack': 'Rad- und Felgenregal',
+  'piece.hn_gondola_row': 'Gondelreihe',
+  'piece.hn_gondola_end': 'Gondelkopf',
+  'piece.hn_tire_rack_for_the_bays': 'Reifenregal für die Werkstattboxen',
+  'piece.hn_brake_lathe_bench': 'Bremsscheiben-Drehbank',
+  'piece.hn_battery_charger_cart': 'Batterieladewagen',
+  'piece.hn_fluid_caddy': 'Flüssigkeitsträger',
 };

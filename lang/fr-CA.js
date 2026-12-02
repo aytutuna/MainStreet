@@ -2435,5 +2435,19 @@ LANG['fr-CA'] = {
   'piece.hn_a_newspaper_rack': 'Un présentoir de journaux',
   'piece.hn_a_table_with_chairs': 'Une table avec des chaises',
   'piece.hn_a_parts_catalog_stand': 'Un présentoir de catalogues de pièces',
-  'piece.hn_plants_and_a_rug': 'Des plantes et un tapis'
+  'piece.hn_plants_and_a_rug': 'Des plantes et un tapis',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Support à pneus d\'auto',
+  'piece.hn_truck_tire_rack': 'Support à pneus de camion',
+  'piece.hn_winter_tire_rack': 'Support à pneus d\'hiver',
+  'piece.hn_performance_tire_rack': 'Support à pneus performance',
+  'piece.hn_all_season_tire_rack': 'Support à pneus quatre saisons',
+  'piece.hn_spare_tire_rack': 'Support à pneus de secours',
+  'piece.hn_wheel_and_rim_rack': 'Support à roues et jantes',
+  'piece.hn_gondola_row': 'Rangée de gondoles',
+  'piece.hn_gondola_end': 'Bout de gondole',
+  'piece.hn_tire_rack_for_the_bays': 'Support à pneus pour les baies',
+  'piece.hn_brake_lathe_bench': 'Établi de tour à freins',
+  'piece.hn_battery_charger_cart': 'Chariot de chargeur de batterie',
+  'piece.hn_fluid_caddy': 'Panier à liquides',
 };

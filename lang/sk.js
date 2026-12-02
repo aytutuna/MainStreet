@@ -2436,5 +2436,19 @@ LANG['sk'] = {
   'piece.hn_a_newspaper_rack': 'Stojan na noviny',
   'piece.hn_a_table_with_chairs': 'Stôl so stoličkami',
   'piece.hn_a_parts_catalog_stand': 'Stojan s katalógom dielov',
-  'piece.hn_plants_and_a_rug': 'Rastliny a koberec'
+  'piece.hn_plants_and_a_rug': 'Rastliny a koberec',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Stojan na osobné pneumatiky',
+  'piece.hn_truck_tire_rack': 'Stojan na nákladné pneumatiky',
+  'piece.hn_winter_tire_rack': 'Stojan na zimné pneumatiky',
+  'piece.hn_performance_tire_rack': 'Stojan na výkonné pneumatiky',
+  'piece.hn_all_season_tire_rack': 'Stojan na celoročné pneumatiky',
+  'piece.hn_spare_tire_rack': 'Stojan na rezervné pneumatiky',
+  'piece.hn_wheel_and_rim_rack': 'Stojan na disky a kolesá',
+  'piece.hn_gondola_row': 'Rad políc',
+  'piece.hn_gondola_end': 'Koncová polica',
+  'piece.hn_tire_rack_for_the_bays': 'Stojan na pneumatiky k pracovným miestam',
+  'piece.hn_brake_lathe_bench': 'Lavica so sústruhom na brzdy',
+  'piece.hn_battery_charger_cart': 'Vozík s nabíjačkou batérií',
+  'piece.hn_fluid_caddy': 'Prepravka na kvapaliny'
 };

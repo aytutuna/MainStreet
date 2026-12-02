@@ -2433,5 +2433,20 @@ LANG['ms'] = {
   'piece.hn_a_newspaper_rack': 'Rak surat khabar',
   'piece.hn_a_table_with_chairs': 'Meja dengan kerusi',
   'piece.hn_a_parts_catalog_stand': 'Pelantar katalog alat ganti',
-  'piece.hn_plants_and_a_rug': 'Pokok dan permaidani'
+  'piece.hn_plants_and_a_rug': 'Pokok dan permaidani',
+
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Rak tayar penumpang',
+  'piece.hn_truck_tire_rack': 'Rak tayar lori',
+  'piece.hn_winter_tire_rack': 'Rak tayar musim sejuk',
+  'piece.hn_performance_tire_rack': 'Rak tayar prestasi',
+  'piece.hn_all_season_tire_rack': 'Rak tayar semua musim',
+  'piece.hn_spare_tire_rack': 'Rak tayar ganti',
+  'piece.hn_wheel_and_rim_rack': 'Rak rim',
+  'piece.hn_gondola_row': 'Barisan gondola',
+  'piece.hn_gondola_end': 'Hujung gondola',
+  'piece.hn_tire_rack_for_the_bays': 'Rak tayar untuk bay',
+  'piece.hn_brake_lathe_bench': 'Bangku pelarik brek',
+  'piece.hn_battery_charger_cart': 'Troli pengecas bateri',
+  'piece.hn_fluid_caddy': 'Bakul cecair'
 };

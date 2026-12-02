@@ -2436,5 +2436,19 @@ LANG['uk'] = {
   'piece.hn_a_newspaper_rack': 'Стійка з газетами',
   'piece.hn_a_table_with_chairs': 'Стіл зі стільцями',
   'piece.hn_a_parts_catalog_stand': 'Стійка з каталогом запчастин',
-  'piece.hn_plants_and_a_rug': 'Рослини та килим'
+  'piece.hn_plants_and_a_rug': 'Рослини та килим',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Стелаж для легкових шин',
+  'piece.hn_truck_tire_rack': 'Стелаж для вантажних шин',
+  'piece.hn_winter_tire_rack': 'Стелаж для зимових шин',
+  'piece.hn_performance_tire_rack': 'Стелаж для спортивних шин',
+  'piece.hn_all_season_tire_rack': 'Стелаж для всесезонних шин',
+  'piece.hn_spare_tire_rack': 'Стелаж для запасних коліс',
+  'piece.hn_wheel_and_rim_rack': 'Стелаж для дисків і коліс',
+  'piece.hn_gondola_row': 'Ряд стелажів',
+  'piece.hn_gondola_end': 'Торцевий стелаж',
+  'piece.hn_tire_rack_for_the_bays': 'Стелаж для шин біля боксів',
+  'piece.hn_brake_lathe_bench': 'Верстак із токарним верстатом для гальмівних дисків',
+  'piece.hn_battery_charger_cart': 'Візок із зарядним пристроєм',
+  'piece.hn_fluid_caddy': 'Ящик для рідин'
 };

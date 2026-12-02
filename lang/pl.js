@@ -2526,5 +2526,19 @@ LANG['pl'] = {
   'piece.hn_a_newspaper_rack': 'Stojak na gazety',
   'piece.hn_a_table_with_chairs': 'Stolik z krzesłami',
   'piece.hn_a_parts_catalog_stand': 'Stojak z katalogiem części',
-  'piece.hn_plants_and_a_rug': 'Rośliny i dywanik'
+  'piece.hn_plants_and_a_rug': 'Rośliny i dywanik',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Stojak na opony osobowe',
+  'piece.hn_truck_tire_rack': 'Stojak na opony ciężarowe',
+  'piece.hn_winter_tire_rack': 'Stojak na opony zimowe',
+  'piece.hn_performance_tire_rack': 'Stojak na opony sportowe',
+  'piece.hn_all_season_tire_rack': 'Stojak na opony całoroczne',
+  'piece.hn_spare_tire_rack': 'Stojak na koła zapasowe',
+  'piece.hn_wheel_and_rim_rack': 'Stojak na felgi i koła',
+  'piece.hn_gondola_row': 'Rząd regałów',
+  'piece.hn_gondola_end': 'Regał końcowy',
+  'piece.hn_tire_rack_for_the_bays': 'Stojak na opony przy stanowiskach',
+  'piece.hn_brake_lathe_bench': 'Stół z tokarką do tarcz hamulcowych',
+  'piece.hn_battery_charger_cart': 'Wózek z prostownikiem',
+  'piece.hn_fluid_caddy': 'Koszyk na płyny'
 };

@@ -2434,5 +2434,19 @@ LANG['sv'] = {
   'piece.hn_a_newspaper_rack': 'Ett tidningsställ',
   'piece.hn_a_table_with_chairs': 'Ett bord med stolar',
   'piece.hn_a_parts_catalog_stand': 'Ett ställ med delkataloger',
-  'piece.hn_plants_and_a_rug': 'Växter och en matta'
+  'piece.hn_plants_and_a_rug': 'Växter och en matta',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Däckställ för personbil',
+  'piece.hn_truck_tire_rack': 'Däckställ för lastbil',
+  'piece.hn_winter_tire_rack': 'Vinterdäcksställ',
+  'piece.hn_performance_tire_rack': 'Prestandadäcksställ',
+  'piece.hn_all_season_tire_rack': 'Helårsdäcksställ',
+  'piece.hn_spare_tire_rack': 'Reservhjulsställ',
+  'piece.hn_wheel_and_rim_rack': 'Hjul- och fälgställ',
+  'piece.hn_gondola_row': 'Gondolrad',
+  'piece.hn_gondola_end': 'Gondolända',
+  'piece.hn_tire_rack_for_the_bays': 'Däckställ för verkstadsbåsen',
+  'piece.hn_brake_lathe_bench': 'Bromsskivesvarv',
+  'piece.hn_battery_charger_cart': 'Batteriladdarvagn',
+  'piece.hn_fluid_caddy': 'Vätskekorg',
 };

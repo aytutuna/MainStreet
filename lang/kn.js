@@ -2395,5 +2395,20 @@ LANG['kn'] = {
   'piece.hn_a_newspaper_rack': 'ಪತ್ರಿಕೆ ರ್ಯಾಕ್',
   'piece.hn_a_table_with_chairs': 'ಕುರ್ಚಿಗಳಿರುವ ಟೇಬಲ್',
   'piece.hn_a_parts_catalog_stand': 'ಬಿಡಿಭಾಗ ಕ್ಯಾಟಲಾಗ್ ಸ್ಟ್ಯಾಂಡ್',
-  'piece.hn_plants_and_a_rug': 'ಗಿಡ ಮತ್ತು ಕಾರ್ಪೆಟ್'
+  'piece.hn_plants_and_a_rug': 'ಗಿಡ ಮತ್ತು ಕಾರ್ಪೆಟ್',
+
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'ಪ್ಯಾಸೆಂಜರ್ ಟೈರ್ ರ್ಯಾಕ್',
+  'piece.hn_truck_tire_rack': 'ಟ್ರಕ್ ಟೈರ್ ರ್ಯಾಕ್',
+  'piece.hn_winter_tire_rack': 'ವಿಂಟರ್ ಟೈರ್ ರ್ಯಾಕ್',
+  'piece.hn_performance_tire_rack': 'ಪರ್ಫಾರ್ಮೆನ್ಸ್ ಟೈರ್ ರ್ಯಾಕ್',
+  'piece.hn_all_season_tire_rack': 'ಆಲ್-ಸೀಸನ್ ಟೈರ್ ರ್ಯಾಕ್',
+  'piece.hn_spare_tire_rack': 'ಸ್ಪೇರ್ ಟೈರ್ ರ್ಯಾಕ್',
+  'piece.hn_wheel_and_rim_rack': 'ವೀಲ್ ಮತ್ತು ರಿಮ್ ರ್ಯಾಕ್',
+  'piece.hn_gondola_row': 'ಗೊಂಡೋಲಾ ಸಾಲು',
+  'piece.hn_gondola_end': 'ಗೊಂಡೋಲಾ ತುದಿ',
+  'piece.hn_tire_rack_for_the_bays': 'ಬೇಗಳಿಗೆ ಟೈರ್ ರ್ಯಾಕ್',
+  'piece.hn_brake_lathe_bench': 'ಬ್ರೇಕ್ ಲೇಥ್ ಬೆಂಚ್',
+  'piece.hn_battery_charger_cart': 'ಬ್ಯಾಟರಿ ಚಾರ್ಜರ್ ಗಾಡಿ',
+  'piece.hn_fluid_caddy': 'ದ್ರವ ಕ್ಯಾಡಿ'
 };

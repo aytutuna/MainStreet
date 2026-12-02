@@ -2434,5 +2434,19 @@ LANG['nl'] = {
   'piece.hn_a_newspaper_rack': 'Een krantenrek',
   'piece.hn_a_table_with_chairs': 'Een tafel met stoelen',
   'piece.hn_a_parts_catalog_stand': 'Een standaard met onderdelencatalogi',
-  'piece.hn_plants_and_a_rug': 'Planten en een kleed'
+  'piece.hn_plants_and_a_rug': 'Planten en een kleed',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Bandenrek personenwagens',
+  'piece.hn_truck_tire_rack': 'Bandenrek vrachtwagens',
+  'piece.hn_winter_tire_rack': 'Winterbandenrek',
+  'piece.hn_performance_tire_rack': 'Sportbandenrek',
+  'piece.hn_all_season_tire_rack': 'Vierseizoenenbandenrek',
+  'piece.hn_spare_tire_rack': 'Reservewielenrek',
+  'piece.hn_wheel_and_rim_rack': 'Wiel- en velgenrek',
+  'piece.hn_gondola_row': 'Gondelrij',
+  'piece.hn_gondola_end': 'Gondeleinde',
+  'piece.hn_tire_rack_for_the_bays': 'Bandenrek voor de werkplekken',
+  'piece.hn_brake_lathe_bench': 'Remschijfdraaibank',
+  'piece.hn_battery_charger_cart': 'Acculaderkar',
+  'piece.hn_fluid_caddy': 'Vloeistoffendrager',
 };

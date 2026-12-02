@@ -2434,5 +2434,19 @@ LANG['fi'] = {
   'piece.hn_a_newspaper_rack': 'Sanomalehtiteline',
   'piece.hn_a_table_with_chairs': 'Pöytä ja tuolit',
   'piece.hn_a_parts_catalog_stand': 'Varaosaluettelon teline',
-  'piece.hn_plants_and_a_rug': 'Kasveja ja matto'
+  'piece.hn_plants_and_a_rug': 'Kasveja ja matto',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Henkilöautojen rengashylly',
+  'piece.hn_truck_tire_rack': 'Kuorma-autojen rengashylly',
+  'piece.hn_winter_tire_rack': 'Talvirengashylly',
+  'piece.hn_performance_tire_rack': 'Urheilurengashylly',
+  'piece.hn_all_season_tire_rack': 'Neljän vuodenajan rengashylly',
+  'piece.hn_spare_tire_rack': 'Vararengashylly',
+  'piece.hn_wheel_and_rim_rack': 'Vanteiden ja pyörien teline',
+  'piece.hn_gondola_row': 'Hyllyrivi',
+  'piece.hn_gondola_end': 'Hyllyrivin pääty',
+  'piece.hn_tire_rack_for_the_bays': 'Rengashylly huoltopaikoille',
+  'piece.hn_brake_lathe_bench': 'Jarrulevysorvi',
+  'piece.hn_battery_charger_cart': 'Akkulaturivaunu',
+  'piece.hn_fluid_caddy': 'Nestekori',
 };

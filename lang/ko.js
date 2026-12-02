@@ -2392,5 +2392,19 @@ LANG['ko'] = {
   'piece.hn_a_newspaper_rack': '신문 거치대',
   'piece.hn_a_table_with_chairs': '테이블과 의자',
   'piece.hn_a_parts_catalog_stand': '부품 카탈로그 거치대',
-  'piece.hn_plants_and_a_rug': '화분과 러그'
+  'piece.hn_plants_and_a_rug': '화분과 러그',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': '승용차 타이어 랙',
+  'piece.hn_truck_tire_rack': '트럭 타이어 랙',
+  'piece.hn_winter_tire_rack': '겨울용 타이어 랙',
+  'piece.hn_performance_tire_rack': '고성능 타이어 랙',
+  'piece.hn_all_season_tire_rack': '사계절 타이어 랙',
+  'piece.hn_spare_tire_rack': '스페어 타이어 랙',
+  'piece.hn_wheel_and_rim_rack': '휠·림 랙',
+  'piece.hn_gondola_row': '곤돌라 진열대 열',
+  'piece.hn_gondola_end': '곤돌라 끝 진열대',
+  'piece.hn_tire_rack_for_the_bays': '정비 베이용 타이어 랙',
+  'piece.hn_brake_lathe_bench': '브레이크 디스크 선반 작업대',
+  'piece.hn_battery_charger_cart': '배터리 충전 카트',
+  'piece.hn_fluid_caddy': '오일·액체 캐디'
 };

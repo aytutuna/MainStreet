@@ -2526,5 +2526,19 @@ LANG['sl'] = {
   'piece.hn_a_newspaper_rack': 'Stojalo za časopise',
   'piece.hn_a_table_with_chairs': 'Miza s stoli',
   'piece.hn_a_parts_catalog_stand': 'Stojalo s katalogom delov',
-  'piece.hn_plants_and_a_rug': 'Rastline in preproga'
+  'piece.hn_plants_and_a_rug': 'Rastline in preproga',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Stojalo za osebne pnevmatike',
+  'piece.hn_truck_tire_rack': 'Stojalo za tovorne pnevmatike',
+  'piece.hn_winter_tire_rack': 'Stojalo za zimske pnevmatike',
+  'piece.hn_performance_tire_rack': 'Stojalo za zmogljivostne pnevmatike',
+  'piece.hn_all_season_tire_rack': 'Stojalo za celoletne pnevmatike',
+  'piece.hn_spare_tire_rack': 'Stojalo za rezervne pnevmatike',
+  'piece.hn_wheel_and_rim_rack': 'Stojalo za platišča in kolesa',
+  'piece.hn_gondola_row': 'Vrsta polic',
+  'piece.hn_gondola_end': 'Končna polica',
+  'piece.hn_tire_rack_for_the_bays': 'Stojalo za pnevmatike ob delovnih mestih',
+  'piece.hn_brake_lathe_bench': 'Klop s stružnico za zavore',
+  'piece.hn_battery_charger_cart': 'Voziček s polnilnikom akumulatorjev',
+  'piece.hn_fluid_caddy': 'Košara za tekočine'
 };

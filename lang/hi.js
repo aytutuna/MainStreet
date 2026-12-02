@@ -2434,6 +2434,21 @@ LANG['hi'] = {
   'piece.hn_a_newspaper_rack': 'अख़बार रैक',
   'piece.hn_a_table_with_chairs': 'कुर्सियों वाली टेबल',
   'piece.hn_a_parts_catalog_stand': 'पार्ट्स कैटलॉग स्टैंड',
-  'piece.hn_plants_and_a_rug': 'पौधे और गलीचा'
+  'piece.hn_plants_and_a_rug': 'पौधे और गलीचा',
+
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'पैसेंजर टायर रैक',
+  'piece.hn_truck_tire_rack': 'ट्रक टायर रैक',
+  'piece.hn_winter_tire_rack': 'विंटर टायर रैक',
+  'piece.hn_performance_tire_rack': 'परफ़ॉर्मेंस टायर रैक',
+  'piece.hn_all_season_tire_rack': 'ऑल-सीज़न टायर रैक',
+  'piece.hn_spare_tire_rack': 'स्पेयर टायर रैक',
+  'piece.hn_wheel_and_rim_rack': 'व्हील और रिम रैक',
+  'piece.hn_gondola_row': 'गोंडोला पंक्ति',
+  'piece.hn_gondola_end': 'गोंडोला सिरा',
+  'piece.hn_tire_rack_for_the_bays': 'बे के लिए टायर रैक',
+  'piece.hn_brake_lathe_bench': 'ब्रेक लेथ बेंच',
+  'piece.hn_battery_charger_cart': 'बैटरी चार्जर ट्रॉली',
+  'piece.hn_fluid_caddy': 'फ़्लूइड कैडी'
 };
 

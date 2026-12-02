@@ -2396,5 +2396,19 @@ LANG['it'] = {
   'piece.hn_a_newspaper_rack': 'Un espositore giornali',
   'piece.hn_a_table_with_chairs': 'Un tavolo con sedie',
   'piece.hn_a_parts_catalog_stand': 'Un espositore cataloghi ricambi',
-  'piece.hn_plants_and_a_rug': 'Piante e un tappeto'
+  'piece.hn_plants_and_a_rug': 'Piante e un tappeto',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Scaffale pneumatici auto',
+  'piece.hn_truck_tire_rack': 'Scaffale pneumatici camion',
+  'piece.hn_winter_tire_rack': 'Scaffale pneumatici invernali',
+  'piece.hn_performance_tire_rack': 'Scaffale pneumatici sportivi',
+  'piece.hn_all_season_tire_rack': 'Scaffale pneumatici quattro stagioni',
+  'piece.hn_spare_tire_rack': 'Scaffale ruote di scorta',
+  'piece.hn_wheel_and_rim_rack': 'Scaffale ruote e cerchi',
+  'piece.hn_gondola_row': 'Fila di gondole',
+  'piece.hn_gondola_end': 'Testata di gondola',
+  'piece.hn_tire_rack_for_the_bays': 'Scaffale pneumatici per le baie',
+  'piece.hn_brake_lathe_bench': 'Banco tornio freni',
+  'piece.hn_battery_charger_cart': 'Carrello caricabatterie',
+  'piece.hn_fluid_caddy': 'Cestello per fluidi',
 };

@@ -2438,4 +2438,19 @@ LANG['ta'] = {
 
   // The Parts Depot and Service Center, the fourth store type of the chain.
   'aplace.rest.next.7': 'செடிகளும் விரிப்பும்',
+
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'பயணிகள் டயர் ரேக்',
+  'piece.hn_truck_tire_rack': 'லாரி டயர் ரேக்',
+  'piece.hn_winter_tire_rack': 'குளிர்கால டயர் ரேக்',
+  'piece.hn_performance_tire_rack': 'பெர்ஃபார்மன்ஸ் டயர் ரேக்',
+  'piece.hn_all_season_tire_rack': 'அனைத்துப் பருவ டயர் ரேக்',
+  'piece.hn_spare_tire_rack': 'ஸ்பேர் டயர் ரேக்',
+  'piece.hn_wheel_and_rim_rack': 'சக்கரம் & ரிம் ரேக்',
+  'piece.hn_gondola_row': 'கோண்டோலா வரிசை',
+  'piece.hn_gondola_end': 'கோண்டோலா முனை',
+  'piece.hn_tire_rack_for_the_bays': 'பே-களுக்கான டயர் ரேக்',
+  'piece.hn_brake_lathe_bench': 'பிரேக் லேத் பெஞ்ச்',
+  'piece.hn_battery_charger_cart': 'பேட்டரி சார்ஜர் வண்டி',
+  'piece.hn_fluid_caddy': 'திரவ கலன்',
 };

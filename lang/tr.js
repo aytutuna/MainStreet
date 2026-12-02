@@ -2434,5 +2434,20 @@ LANG['tr'] = {
   'piece.hn_a_newspaper_rack': 'Bir gazetelik',
   'piece.hn_a_table_with_chairs': 'Sandalyeli bir masa',
   'piece.hn_a_parts_catalog_stand': 'Bir parça katalog standı',
-  'piece.hn_plants_and_a_rug': 'Bitkiler ve bir halı'
+  'piece.hn_plants_and_a_rug': 'Bitkiler ve bir halı',
+
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Binek lastik rafı',
+  'piece.hn_truck_tire_rack': 'Kamyon lastiği rafı',
+  'piece.hn_winter_tire_rack': 'Kış lastiği rafı',
+  'piece.hn_performance_tire_rack': 'Performans lastiği rafı',
+  'piece.hn_all_season_tire_rack': 'Dört mevsim lastik rafı',
+  'piece.hn_spare_tire_rack': 'Stepne rafı',
+  'piece.hn_wheel_and_rim_rack': 'Jant rafı',
+  'piece.hn_gondola_row': 'Gondol sırası',
+  'piece.hn_gondola_end': 'Gondol başı',
+  'piece.hn_tire_rack_for_the_bays': 'Servis bölmeleri için lastik rafı',
+  'piece.hn_brake_lathe_bench': 'Fren diski torna tezgâhı',
+  'piece.hn_battery_charger_cart': 'Akü şarj arabası',
+  'piece.hn_fluid_caddy': 'Sıvı sepeti'
 };

@@ -2435,5 +2435,19 @@ LANG['ro'] = {
   'piece.hn_a_newspaper_rack': 'Un stand de ziare',
   'piece.hn_a_table_with_chairs': 'O masă cu scaune',
   'piece.hn_a_parts_catalog_stand': 'Un stand cu catalog de piese',
-  'piece.hn_plants_and_a_rug': 'Plante și un covor'
+  'piece.hn_plants_and_a_rug': 'Plante și un covor',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Raft de anvelope auto',
+  'piece.hn_truck_tire_rack': 'Raft de anvelope pentru camioane',
+  'piece.hn_winter_tire_rack': 'Raft de anvelope de iarnă',
+  'piece.hn_performance_tire_rack': 'Raft de anvelope sport',
+  'piece.hn_all_season_tire_rack': 'Raft de anvelope all-season',
+  'piece.hn_spare_tire_rack': 'Raft de roți de rezervă',
+  'piece.hn_wheel_and_rim_rack': 'Raft de roți și jante',
+  'piece.hn_gondola_row': 'Rând de gondole',
+  'piece.hn_gondola_end': 'Capăt de gondolă',
+  'piece.hn_tire_rack_for_the_bays': 'Raft de anvelope pentru boxe',
+  'piece.hn_brake_lathe_bench': 'Banc cu strung de frâne',
+  'piece.hn_battery_charger_cart': 'Cărucior încărcător de baterii',
+  'piece.hn_fluid_caddy': 'Coș pentru lichide',
 };

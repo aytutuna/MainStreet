@@ -2435,5 +2435,20 @@ LANG['he'] = {
   'piece.hn_a_newspaper_rack': 'מעמד עיתונים',
   'piece.hn_a_table_with_chairs': 'שולחן עם כיסאות',
   'piece.hn_a_parts_catalog_stand': 'מעמד לקטלוג חלפים',
-  'piece.hn_plants_and_a_rug': 'צמחים ושטיח'
+  'piece.hn_plants_and_a_rug': 'צמחים ושטיח',
+
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'מעמד צמיגי רכב פרטי',
+  'piece.hn_truck_tire_rack': 'מעמד צמיגי משאית',
+  'piece.hn_winter_tire_rack': 'מעמד צמיגי חורף',
+  'piece.hn_performance_tire_rack': 'מעמד צמיגי ביצועים',
+  'piece.hn_all_season_tire_rack': 'מעמד צמיגים לכל עונות השנה',
+  'piece.hn_spare_tire_rack': 'מעמד צמיג רזרבי',
+  'piece.hn_wheel_and_rim_rack': 'מעמד חישוקים',
+  'piece.hn_gondola_row': 'שורת גונדולות',
+  'piece.hn_gondola_end': 'קצה גונדולה',
+  'piece.hn_tire_rack_for_the_bays': 'מעמד צמיגים לתאי העבודה',
+  'piece.hn_brake_lathe_bench': 'שולחן מחרטת בלמים',
+  'piece.hn_battery_charger_cart': 'עגלת מטען מצברים',
+  'piece.hn_fluid_caddy': 'סל נוזלים'
 };

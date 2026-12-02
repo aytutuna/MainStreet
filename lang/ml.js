@@ -2434,5 +2434,20 @@ LANG['ml'] = {
   'piece.hn_a_newspaper_rack': 'പത്രം റാക്ക്',
   'piece.hn_a_table_with_chairs': 'കസേരകളുള്ള ടേബിൾ',
   'piece.hn_a_parts_catalog_stand': 'പാർട്സ് കാറ്റലോഗ് സ്റ്റാൻഡ്',
-  'piece.hn_plants_and_a_rug': 'ചെടികൾ & പരവതാനി'
+  'piece.hn_plants_and_a_rug': 'ചെടികൾ & പരവതാനി',
+
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'പാസഞ്ചർ ടയർ റാക്ക്',
+  'piece.hn_truck_tire_rack': 'ട്രക്ക് ടയർ റാക്ക്',
+  'piece.hn_winter_tire_rack': 'വിന്റർ ടയർ റാക്ക്',
+  'piece.hn_performance_tire_rack': 'പെർഫോമൻസ് ടയർ റാക്ക്',
+  'piece.hn_all_season_tire_rack': 'ഓൾ-സീസൺ ടയർ റാക്ക്',
+  'piece.hn_spare_tire_rack': 'സ്പെയർ ടയർ റാക്ക്',
+  'piece.hn_wheel_and_rim_rack': 'വീൽ, റിം റാക്ക്',
+  'piece.hn_gondola_row': 'ഗോണ്ടോള നിര',
+  'piece.hn_gondola_end': 'ഗോണ്ടോള അറ്റം',
+  'piece.hn_tire_rack_for_the_bays': 'ബേകൾക്കുള്ള ടയർ റാക്ക്',
+  'piece.hn_brake_lathe_bench': 'ബ്രേക്ക് ലേത്ത് ബെഞ്ച്',
+  'piece.hn_battery_charger_cart': 'ബാറ്ററി ചാർജർ വണ്ടി',
+  'piece.hn_fluid_caddy': 'ദ്രാവക കാഡി'
 };

@@ -2396,5 +2396,19 @@ LANG['pt-PT'] = {
   'piece.hn_a_newspaper_rack': 'Um revisteiro',
   'piece.hn_a_table_with_chairs': 'Uma mesa com cadeiras',
   'piece.hn_a_parts_catalog_stand': 'Um expositor de catálogos de peças',
-  'piece.hn_plants_and_a_rug': 'Plantas e um tapete'
+  'piece.hn_plants_and_a_rug': 'Plantas e um tapete',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Estante de pneus de ligeiros',
+  'piece.hn_truck_tire_rack': 'Estante de pneus de pesados',
+  'piece.hn_winter_tire_rack': 'Estante de pneus de inverno',
+  'piece.hn_performance_tire_rack': 'Estante de pneus desportivos',
+  'piece.hn_all_season_tire_rack': 'Estante de pneus para todas as estações',
+  'piece.hn_spare_tire_rack': 'Estante de pneus sobresselentes',
+  'piece.hn_wheel_and_rim_rack': 'Estante de rodas e jantes',
+  'piece.hn_gondola_row': 'Fila de gôndolas',
+  'piece.hn_gondola_end': 'Topo de gôndola',
+  'piece.hn_tire_rack_for_the_bays': 'Estante de pneus para as baias',
+  'piece.hn_brake_lathe_bench': 'Bancada do torno de travões',
+  'piece.hn_battery_charger_cart': 'Carrinho carregador de baterias',
+  'piece.hn_fluid_caddy': 'Cesto de fluidos',
 };

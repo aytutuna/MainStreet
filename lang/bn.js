@@ -2434,5 +2434,20 @@ LANG['bn'] = {
   'piece.hn_a_newspaper_rack': 'পত্রিকা র‍্যাক',
   'piece.hn_a_table_with_chairs': 'চেয়ারসহ টেবিল',
   'piece.hn_a_parts_catalog_stand': 'যন্ত্রাংশ ক্যাটালগ স্ট্যান্ড',
-  'piece.hn_plants_and_a_rug': 'গাছ ও কার্পেট'
+  'piece.hn_plants_and_a_rug': 'গাছ ও কার্পেট',
+
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'প্যাসেঞ্জার টায়ার র‍্যাক',
+  'piece.hn_truck_tire_rack': 'ট্রাক টায়ার র‍্যাক',
+  'piece.hn_winter_tire_rack': 'উইন্টার টায়ার র‍্যাক',
+  'piece.hn_performance_tire_rack': 'পারফরম্যান্স টায়ার র‍্যাক',
+  'piece.hn_all_season_tire_rack': 'অল-সিজন টায়ার র‍্যাক',
+  'piece.hn_spare_tire_rack': 'স্পেয়ার টায়ার র‍্যাক',
+  'piece.hn_wheel_and_rim_rack': 'হুইল ও রিম র‍্যাক',
+  'piece.hn_gondola_row': 'গন্ডোলা সারি',
+  'piece.hn_gondola_end': 'গন্ডোলার প্রান্ত',
+  'piece.hn_tire_rack_for_the_bays': 'বে-র জন্য টায়ার র‍্যাক',
+  'piece.hn_brake_lathe_bench': 'ব্রেক লেদ বেঞ্চ',
+  'piece.hn_battery_charger_cart': 'ব্যাটারি চার্জার ট্রলি',
+  'piece.hn_fluid_caddy': 'ফ্লুইড ক্যাডি'
 };

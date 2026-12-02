@@ -2392,5 +2392,20 @@ LANG['ar'] = {
   'piece.hn_a_newspaper_rack': 'رف جرائد',
   'piece.hn_a_table_with_chairs': 'طاولة مع كراسٍ',
   'piece.hn_a_parts_catalog_stand': 'حامل كتالوج قطع الغيار',
-  'piece.hn_plants_and_a_rug': 'نباتات وسجادة'
+  'piece.hn_plants_and_a_rug': 'نباتات وسجادة',
+
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'رف إطارات السيارات',
+  'piece.hn_truck_tire_rack': 'رف إطارات الشاحنات',
+  'piece.hn_winter_tire_rack': 'رف الإطارات الشتوية',
+  'piece.hn_performance_tire_rack': 'رف إطارات الأداء العالي',
+  'piece.hn_all_season_tire_rack': 'رف إطارات لكل المواسم',
+  'piece.hn_spare_tire_rack': 'رف الإطار الاحتياطي',
+  'piece.hn_wheel_and_rim_rack': 'رف الجنوط',
+  'piece.hn_gondola_row': 'صف أرفف الجندول',
+  'piece.hn_gondola_end': 'طرف الجندول',
+  'piece.hn_tire_rack_for_the_bays': 'رف إطارات لمحطات الصيانة',
+  'piece.hn_brake_lathe_bench': 'طاولة مخرطة الفرامل',
+  'piece.hn_battery_charger_cart': 'عربة شاحن البطاريات',
+  'piece.hn_fluid_caddy': 'حامل السوائل'
 };

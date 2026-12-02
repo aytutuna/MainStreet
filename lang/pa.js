@@ -2438,4 +2438,19 @@ LANG['pa'] = {
 
   // The Parts Depot and Service Center, the fourth store type of the chain.
   'aplace.rest.next.7': 'ਪੌਦੇ ਤੇ ਗਲੀਚਾ',
+
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'ਪੈਸੰਜਰ ਟਾਇਰ ਰੈਕ',
+  'piece.hn_truck_tire_rack': 'ਟਰੱਕ ਟਾਇਰ ਰੈਕ',
+  'piece.hn_winter_tire_rack': 'ਵਿੰਟਰ ਟਾਇਰ ਰੈਕ',
+  'piece.hn_performance_tire_rack': 'ਪਰਫਾਰਮੈਂਸ ਟਾਇਰ ਰੈਕ',
+  'piece.hn_all_season_tire_rack': 'ਆਲ-ਸੀਜ਼ਨ ਟਾਇਰ ਰੈਕ',
+  'piece.hn_spare_tire_rack': 'ਸਪੇਅਰ ਟਾਇਰ ਰੈਕ',
+  'piece.hn_wheel_and_rim_rack': 'ਪਹੀਆ ਤੇ ਰਿਮ ਰੈਕ',
+  'piece.hn_gondola_row': 'ਗੋਂਡੋਲਾ ਕਤਾਰ',
+  'piece.hn_gondola_end': 'ਗੋਂਡੋਲਾ ਸਿਰਾ',
+  'piece.hn_tire_rack_for_the_bays': 'ਬੇ ਲਈ ਟਾਇਰ ਰੈਕ',
+  'piece.hn_brake_lathe_bench': 'ਬ੍ਰੇਕ ਲੇਥ ਬੈਂਚ',
+  'piece.hn_battery_charger_cart': 'ਬੈਟਰੀ ਚਾਰਜਰ ਕਾਰਟ',
+  'piece.hn_fluid_caddy': 'ਤਰਲ ਕੈਡੀ',
 };

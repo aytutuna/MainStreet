@@ -2435,5 +2435,19 @@ LANG['es-ES'] = {
   'piece.hn_a_newspaper_rack': 'Un revistero',
   'piece.hn_a_table_with_chairs': 'Una mesa con sillas',
   'piece.hn_a_parts_catalog_stand': 'Un expositor de catálogos de recambios',
-  'piece.hn_plants_and_a_rug': 'Plantas y una alfombra'
+  'piece.hn_plants_and_a_rug': 'Plantas y una alfombra',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Estantería de neumáticos de turismo',
+  'piece.hn_truck_tire_rack': 'Estantería de neumáticos de camión',
+  'piece.hn_winter_tire_rack': 'Estantería de neumáticos de invierno',
+  'piece.hn_performance_tire_rack': 'Estantería de neumáticos deportivos',
+  'piece.hn_all_season_tire_rack': 'Estantería de neumáticos de todo el año',
+  'piece.hn_spare_tire_rack': 'Estantería de ruedas de repuesto',
+  'piece.hn_wheel_and_rim_rack': 'Estantería de ruedas y llantas',
+  'piece.hn_gondola_row': 'Hilera de góndolas',
+  'piece.hn_gondola_end': 'Cabecero de góndola',
+  'piece.hn_tire_rack_for_the_bays': 'Estantería de neumáticos para los boxes',
+  'piece.hn_brake_lathe_bench': 'Banco del torno de frenos',
+  'piece.hn_battery_charger_cart': 'Carro cargador de baterías',
+  'piece.hn_fluid_caddy': 'Cesta de fluidos',
 };

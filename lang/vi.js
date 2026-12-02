@@ -2433,5 +2433,19 @@ LANG['vi'] = {
   'piece.hn_a_newspaper_rack': 'Giá báo',
   'piece.hn_a_table_with_chairs': 'Bàn ghế',
   'piece.hn_a_parts_catalog_stand': 'Giá catalog phụ tùng',
-  'piece.hn_plants_and_a_rug': 'Cây cảnh và thảm'
+  'piece.hn_plants_and_a_rug': 'Cây cảnh và thảm',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Giá để lốp xe con',
+  'piece.hn_truck_tire_rack': 'Giá để lốp xe tải',
+  'piece.hn_winter_tire_rack': 'Giá để lốp mùa đông',
+  'piece.hn_performance_tire_rack': 'Giá để lốp hiệu suất cao',
+  'piece.hn_all_season_tire_rack': 'Giá để lốp bốn mùa',
+  'piece.hn_spare_tire_rack': 'Giá để lốp dự phòng',
+  'piece.hn_wheel_and_rim_rack': 'Giá để mâm và vành',
+  'piece.hn_gondola_row': 'Dãy kệ',
+  'piece.hn_gondola_end': 'Kệ đầu dãy',
+  'piece.hn_tire_rack_for_the_bays': 'Giá để lốp cho khoang sửa xe',
+  'piece.hn_brake_lathe_bench': 'Bàn tiện đĩa phanh',
+  'piece.hn_battery_charger_cart': 'Xe đẩy sạc ắc quy',
+  'piece.hn_fluid_caddy': 'Giỏ đựng chất lỏng'
 };

@@ -2431,5 +2431,19 @@ LANG['zh-Hant'] = {
   'piece.hn_a_newspaper_rack': '報架',
   'piece.hn_a_table_with_chairs': '桌椅',
   'piece.hn_a_parts_catalog_stand': '零件型錄架',
-  'piece.hn_plants_and_a_rug': '盆栽與地毯'
+  'piece.hn_plants_and_a_rug': '盆栽與地毯',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': '小客車輪胎架',
+  'piece.hn_truck_tire_rack': '卡車輪胎架',
+  'piece.hn_winter_tire_rack': '雪地胎架',
+  'piece.hn_performance_tire_rack': '高性能輪胎架',
+  'piece.hn_all_season_tire_rack': '四季胎架',
+  'piece.hn_spare_tire_rack': '備胎架',
+  'piece.hn_wheel_and_rim_rack': '鋁圈輪框架',
+  'piece.hn_gondola_row': '貨架排',
+  'piece.hn_gondola_end': '貨架端頭',
+  'piece.hn_tire_rack_for_the_bays': '工位輪胎架',
+  'piece.hn_brake_lathe_bench': '煞車碟盤車床工作檯',
+  'piece.hn_battery_charger_cart': '電瓶充電車',
+  'piece.hn_fluid_caddy': '油液收納籃'
 };

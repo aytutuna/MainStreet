@@ -2434,5 +2434,19 @@ LANG['el'] = {
   'piece.hn_a_newspaper_rack': 'Βάση για εφημερίδες',
   'piece.hn_a_table_with_chairs': 'Τραπέζι με καρέκλες',
   'piece.hn_a_parts_catalog_stand': 'Βάση με κατάλογο ανταλλακτικών',
-  'piece.hn_plants_and_a_rug': 'Φυτά και χαλάκι'
+  'piece.hn_plants_and_a_rug': 'Φυτά και χαλάκι',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Σταντ για ελαστικά επιβατικών',
+  'piece.hn_truck_tire_rack': 'Σταντ για ελαστικά φορτηγών',
+  'piece.hn_winter_tire_rack': 'Σταντ για χειμερινά ελαστικά',
+  'piece.hn_performance_tire_rack': 'Σταντ για ελαστικά υψηλών επιδόσεων',
+  'piece.hn_all_season_tire_rack': 'Σταντ για ελαστικά τετράεποχα',
+  'piece.hn_spare_tire_rack': 'Σταντ για εφεδρικά ελαστικά',
+  'piece.hn_wheel_and_rim_rack': 'Σταντ για ζάντες και τροχούς',
+  'piece.hn_gondola_row': 'Σειρά ραφιών',
+  'piece.hn_gondola_end': 'Ράφι άκρου σειράς',
+  'piece.hn_tire_rack_for_the_bays': 'Σταντ ελαστικών για τα συνεργεία',
+  'piece.hn_brake_lathe_bench': 'Πάγκος με τόρνο δισκοφρένων',
+  'piece.hn_battery_charger_cart': 'Καρότσι με φορτιστή μπαταριών',
+  'piece.hn_fluid_caddy': 'Καλάθι υγρών'
 };

@@ -2436,5 +2436,19 @@ LANG['ru'] = {
   'piece.hn_a_newspaper_rack': 'Стойка с газетами',
   'piece.hn_a_table_with_chairs': 'Стол со стульями',
   'piece.hn_a_parts_catalog_stand': 'Стойка с каталогом запчастей',
-  'piece.hn_plants_and_a_rug': 'Растения и ковёр'
+  'piece.hn_plants_and_a_rug': 'Растения и ковёр',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Стеллаж для легковых шин',
+  'piece.hn_truck_tire_rack': 'Стеллаж для грузовых шин',
+  'piece.hn_winter_tire_rack': 'Стеллаж для зимних шин',
+  'piece.hn_performance_tire_rack': 'Стеллаж для спортивных шин',
+  'piece.hn_all_season_tire_rack': 'Стеллаж для всесезонных шин',
+  'piece.hn_spare_tire_rack': 'Стеллаж для запасных колёс',
+  'piece.hn_wheel_and_rim_rack': 'Стеллаж для дисков и колёс',
+  'piece.hn_gondola_row': 'Ряд стеллажей',
+  'piece.hn_gondola_end': 'Торцевой стеллаж',
+  'piece.hn_tire_rack_for_the_bays': 'Стеллаж для шин у боксов',
+  'piece.hn_brake_lathe_bench': 'Верстак с токарным станком для тормозных дисков',
+  'piece.hn_battery_charger_cart': 'Тележка с зарядным устройством',
+  'piece.hn_fluid_caddy': 'Ящик для жидкостей'
 };

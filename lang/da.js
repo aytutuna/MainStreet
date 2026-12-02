@@ -2434,5 +2434,19 @@ LANG['da'] = {
   'piece.hn_a_newspaper_rack': 'Et avisstativ',
   'piece.hn_a_table_with_chairs': 'Et bord med stole',
   'piece.hn_a_parts_catalog_stand': 'Et stativ med delekataloger',
-  'piece.hn_plants_and_a_rug': 'Planter og et tæppe'
+  'piece.hn_plants_and_a_rug': 'Planter og et tæppe',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Dækreol til personbiler',
+  'piece.hn_truck_tire_rack': 'Dækreol til lastbiler',
+  'piece.hn_winter_tire_rack': 'Vinterdækreol',
+  'piece.hn_performance_tire_rack': 'Sportsdækreol',
+  'piece.hn_all_season_tire_rack': 'Helårsdækreol',
+  'piece.hn_spare_tire_rack': 'Reservehjulsreol',
+  'piece.hn_wheel_and_rim_rack': 'Hjul- og fælgreol',
+  'piece.hn_gondola_row': 'Gondolrække',
+  'piece.hn_gondola_end': 'Gondolende',
+  'piece.hn_tire_rack_for_the_bays': 'Dækreol til værkstedsbåsene',
+  'piece.hn_brake_lathe_bench': 'Bremseskivedrejebænk',
+  'piece.hn_battery_charger_cart': 'Batteriladervogn',
+  'piece.hn_fluid_caddy': 'Væskekurv',
 };

@@ -2433,5 +2433,19 @@ LANG['hu'] = {
   'piece.hn_a_newspaper_rack': 'Újságtartó',
   'piece.hn_a_table_with_chairs': 'Asztal székekkel',
   'piece.hn_a_parts_catalog_stand': 'Alkatrészkatalógus-állvány',
-  'piece.hn_plants_and_a_rug': 'Növények és szőnyeg'
+  'piece.hn_plants_and_a_rug': 'Növények és szőnyeg',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Személyautó-gumik állványa',
+  'piece.hn_truck_tire_rack': 'Teherautó-gumik állványa',
+  'piece.hn_winter_tire_rack': 'Téli gumik állványa',
+  'piece.hn_performance_tire_rack': 'Sportgumik állványa',
+  'piece.hn_all_season_tire_rack': 'Négyévszakos gumik állványa',
+  'piece.hn_spare_tire_rack': 'Pótkerék-állvány',
+  'piece.hn_wheel_and_rim_rack': 'Felni- és keréktároló állvány',
+  'piece.hn_gondola_row': 'Polcsor',
+  'piece.hn_gondola_end': 'Sorvégi polc',
+  'piece.hn_tire_rack_for_the_bays': 'Gumiállvány a szerelőállásokhoz',
+  'piece.hn_brake_lathe_bench': 'Fékidomesztergapad',
+  'piece.hn_battery_charger_cart': 'Akkumulátortöltő kocsi',
+  'piece.hn_fluid_caddy': 'Folyadékos kosár'
 };

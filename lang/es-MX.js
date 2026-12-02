@@ -2396,5 +2396,19 @@ LANG['es-MX'] = {
   'piece.hn_a_newspaper_rack': 'Un revistero',
   'piece.hn_a_table_with_chairs': 'Una mesa con sillas',
   'piece.hn_a_parts_catalog_stand': 'Un expositor de catálogos de refacciones',
-  'piece.hn_plants_and_a_rug': 'Plantas y una alfombra'
+  'piece.hn_plants_and_a_rug': 'Plantas y una alfombra',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Rack de llantas para auto',
+  'piece.hn_truck_tire_rack': 'Rack de llantas para camión',
+  'piece.hn_winter_tire_rack': 'Rack de llantas de invierno',
+  'piece.hn_performance_tire_rack': 'Rack de llantas deportivas',
+  'piece.hn_all_season_tire_rack': 'Rack de llantas para todo el año',
+  'piece.hn_spare_tire_rack': 'Rack de llantas de refacción',
+  'piece.hn_wheel_and_rim_rack': 'Rack de ruedas y rines',
+  'piece.hn_gondola_row': 'Hilera de góndolas',
+  'piece.hn_gondola_end': 'Cabecera de góndola',
+  'piece.hn_tire_rack_for_the_bays': 'Rack de llantas para las bahías',
+  'piece.hn_brake_lathe_bench': 'Banco del torno de frenos',
+  'piece.hn_battery_charger_cart': 'Carrito cargador de baterías',
+  'piece.hn_fluid_caddy': 'Canasta de fluidos',
 };

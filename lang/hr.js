@@ -2435,5 +2435,19 @@ LANG['hr'] = {
   'piece.hn_a_newspaper_rack': 'Stalak za novine',
   'piece.hn_a_table_with_chairs': 'Stol sa stolicama',
   'piece.hn_a_parts_catalog_stand': 'Stalak s katalogom dijelova',
-  'piece.hn_plants_and_a_rug': 'Biljke i tepih'
+  'piece.hn_plants_and_a_rug': 'Biljke i tepih',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Stalak za osobne gume',
+  'piece.hn_truck_tire_rack': 'Stalak za gume za kamione',
+  'piece.hn_winter_tire_rack': 'Stalak za zimske gume',
+  'piece.hn_performance_tire_rack': 'Stalak za sportske gume',
+  'piece.hn_all_season_tire_rack': 'Stalak za cjelogodišnje gume',
+  'piece.hn_spare_tire_rack': 'Stalak za rezervne gume',
+  'piece.hn_wheel_and_rim_rack': 'Stalak za naplatke i kotače',
+  'piece.hn_gondola_row': 'Red polica',
+  'piece.hn_gondola_end': 'Krajnja polica',
+  'piece.hn_tire_rack_for_the_bays': 'Stalak za gume uz radne jame',
+  'piece.hn_brake_lathe_bench': 'Klupa s tokarilicom za kočnice',
+  'piece.hn_battery_charger_cart': 'Kolica s punjačem akumulatora',
+  'piece.hn_fluid_caddy': 'Košara za tekućine'
 };

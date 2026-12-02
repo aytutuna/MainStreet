@@ -2433,5 +2433,19 @@ LANG['th'] = {
   'piece.hn_a_newspaper_rack': 'ที่วางหนังสือพิมพ์',
   'piece.hn_a_table_with_chairs': 'โต๊ะพร้อมเก้าอี้',
   'piece.hn_a_parts_catalog_stand': 'ที่วางแคตตาล็อกอะไหล่',
-  'piece.hn_plants_and_a_rug': 'ต้นไม้และพรม'
+  'piece.hn_plants_and_a_rug': 'ต้นไม้และพรม',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'ชั้นวางยางรถเก๋ง',
+  'piece.hn_truck_tire_rack': 'ชั้นวางยางรถบรรทุก',
+  'piece.hn_winter_tire_rack': 'ชั้นวางยางสำหรับฤดูหนาว',
+  'piece.hn_performance_tire_rack': 'ชั้นวางยางสมรรถนะสูง',
+  'piece.hn_all_season_tire_rack': 'ชั้นวางยางทุกฤดู',
+  'piece.hn_spare_tire_rack': 'ชั้นวางยางอะไหล่',
+  'piece.hn_wheel_and_rim_rack': 'ชั้นวางล้อและแม็ก',
+  'piece.hn_gondola_row': 'แถวชั้นวาง',
+  'piece.hn_gondola_end': 'ชั้นวางหัวแถว',
+  'piece.hn_tire_rack_for_the_bays': 'ชั้นวางยางสำหรับช่องซ่อม',
+  'piece.hn_brake_lathe_bench': 'โต๊ะกลึงจานเบรก',
+  'piece.hn_battery_charger_cart': 'รถเข็นเครื่องชาร์จแบตเตอรี่',
+  'piece.hn_fluid_caddy': 'ตะกร้าใส่ของเหลว'
 };

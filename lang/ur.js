@@ -2434,5 +2434,20 @@ LANG['ur'] = {
   'piece.hn_a_newspaper_rack': 'اخبار کا اسٹینڈ',
   'piece.hn_a_table_with_chairs': 'کرسیوں والی میز',
   'piece.hn_a_parts_catalog_stand': 'پرزہ جات کیٹلاگ اسٹینڈ',
-  'piece.hn_plants_and_a_rug': 'پودے اور قالین'
+  'piece.hn_plants_and_a_rug': 'پودے اور قالین',
+
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'مسافر گاڑی کے ٹائر ریک',
+  'piece.hn_truck_tire_rack': 'ٹرک ٹائر ریک',
+  'piece.hn_winter_tire_rack': 'سرمائی ٹائر ریک',
+  'piece.hn_performance_tire_rack': 'پرفارمنس ٹائر ریک',
+  'piece.hn_all_season_tire_rack': 'آل سیزن ٹائر ریک',
+  'piece.hn_spare_tire_rack': 'اسپیئر ٹائر ریک',
+  'piece.hn_wheel_and_rim_rack': 'وہیل اور رم ریک',
+  'piece.hn_gondola_row': 'گونڈولا قطار',
+  'piece.hn_gondola_end': 'گونڈولا کا سرا',
+  'piece.hn_tire_rack_for_the_bays': 'ورک بے کے لیے ٹائر ریک',
+  'piece.hn_brake_lathe_bench': 'بریک لیتھ بینچ',
+  'piece.hn_battery_charger_cart': 'بیٹری چارجر ٹرالی',
+  'piece.hn_fluid_caddy': 'سیال کیڈی'
 };

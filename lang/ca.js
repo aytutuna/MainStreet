@@ -2435,5 +2435,19 @@ LANG['ca'] = {
   'piece.hn_a_newspaper_rack': 'Un expositor de diaris',
   'piece.hn_a_table_with_chairs': 'Una taula amb cadires',
   'piece.hn_a_parts_catalog_stand': 'Un expositor de catàlegs de recanvis',
-  'piece.hn_plants_and_a_rug': 'Plantes i una catifa'
+  'piece.hn_plants_and_a_rug': 'Plantes i una catifa',
+  // Fixtures of the Parts Depot, renamed.
+  'piece.hn_passenger_tire_rack': 'Prestatgeria de pneumàtics de turisme',
+  'piece.hn_truck_tire_rack': 'Prestatgeria de pneumàtics de camió',
+  'piece.hn_winter_tire_rack': 'Prestatgeria de pneumàtics d\'hivern',
+  'piece.hn_performance_tire_rack': 'Prestatgeria de pneumàtics esportius',
+  'piece.hn_all_season_tire_rack': 'Prestatgeria de pneumàtics per a tot l\'any',
+  'piece.hn_spare_tire_rack': 'Prestatgeria de rodes de recanvi',
+  'piece.hn_wheel_and_rim_rack': 'Prestatgeria de rodes i llandes',
+  'piece.hn_gondola_row': 'Fila de góndoles',
+  'piece.hn_gondola_end': 'Capçal de góndola',
+  'piece.hn_tire_rack_for_the_bays': 'Prestatgeria de pneumàtics per als boxs',
+  'piece.hn_brake_lathe_bench': 'Banc del torn de frens',
+  'piece.hn_battery_charger_cart': 'Carretó carregador de bateries',
+  'piece.hn_fluid_caddy': 'Cistella de fluids',
 };
