@@ -3603,7 +3603,7 @@ function buildWarehouse() {
   var nb = new Batch();
   var fb = new Batch();
   whWallZ(wb, -e, sb, f, 1.3, [W.westDoor]);
-  whWallZ(eb, e, sb, f, 1.3, []);
+  whWallZ(eb, e, sb, f, 1.3, W.eastDoor ? [W.eastDoor] : []);
   whWallX(nb, sb, -e, e, 2.4, PLAN.docks.map(function (d) { return [d, 2.4]; }));
   whWallX(fb, f, -e, e, 1.7, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
   [[-e, f], [e, f]].forEach(function (c) { fb.block(flat(WH.cap), c[0] - 0.2, c[0] + 0.2, c[1] - 0.2, c[1] + 0.2, 0, 1.9); });
@@ -6331,22 +6331,24 @@ function visit(s, pts) {
 
 // now and then a shopper looks in at the service desk or the restrooms: through the doorway in the east wall, a moment at a
 // spot of the room and out again
-function roomVisit(pts) {
-  if (Math.random() > 0.25) return;
+function roomVisit(pts, wcOnly) {
+  if (!wcOnly && Math.random() > 0.25) return false;
   var spots = [];
-  ['serv', 'rest'].forEach(function (id) {
+  if (!wcOnly) ['serv', 'rest'].forEach(function (id) {
     if (PLAN.wing[id]) PLAN.wing[id].visit.forEach(function (v) { if (placeHas(id, v[3])) spots.push(v.concat([id])); });
   });
-  if (!spots.length) return;
+  // the customer restrooms of a store that has them are always open
+  if (PLAN.wc) PLAN.wc.visit.forEach(function (v) { spots.push(v.concat([0, 'wc'])); });
+  if (!spots.length) return false;
   var v = spots[Math.floor(Math.random() * spots.length)];
   var n = pts.length;
   // the basket stays outside: it goes down at the doorway and comes back up when the shopper is out again
   var wd = SH.wingDoor[v[4]] || SH.wingDoor;
-  if (!walkTo(pts, wd.out[0], wd.out[1])) return;
+  if (!walkTo(pts, wd.out[0], wd.out[1])) return false;
   pts.push({ x: wd.in[0], z: wd.in[1], drop: true });
   if (!walkTo(pts, v[0], v[1])) {
     pts.length = n;
-    return;
+    return false;
   }
   var at = pts[pts.length - 1];
   at.wait = 2 + Math.random() * 1.5;
@@ -6354,6 +6356,7 @@ function roomVisit(pts) {
   at.face = v[2];
   walkTo(pts, wd.in[0], wd.in[1]);
   pts.push({ x: wd.out[0], z: wd.out[1], basket: true });
+  return true;
 }
 
 // the walk from an entrance to a basket, round one or two areas and down to the front aisle, where the shopper
@@ -6515,6 +6518,19 @@ function leaveSeat(p) {
   var from = p.seat && p.seat.appr;
   seatFree(p);
   p.hold = false;
+  // now and then a diner uses the restroom on the way out
+  if (PLAN.wc && Math.random() < 0.15) {
+    var pts = [{ x: o.x, z: o.z }];
+    if (from) pts.push({ x: from[0], z: from[1] });
+    if (roomVisit(pts, true)) {
+      var en = PLAN.entrances[entranceAt(o.x)];
+      var at = pts[pts.length - 1];
+      p.path = pts.concat(outPath(at.x, at.z, en));
+      p.i = 1;
+      act(p.f, 'walk', 0.2);
+      return;
+    }
+  }
   leave(p, o.x, o.z, from);
 }
 
@@ -6525,7 +6541,7 @@ function seatFree(p) {
   if (q.who === p.cust || q.who === null || (q.who && q.who.done)) {
     q.who = null;
     // what is left on the counter is cleared by whoever serves the stool next, or in a few seconds
-    if (q.plate.visible) q.dirty = 4;
+    if (q.plate.visible) q.dirty = PLAN.busser ? 12 : 4;
   }
   p.seat = null;
 }
@@ -6997,6 +7013,7 @@ function crowdStep(dt) {
     }
     if (!p.path) return;
     var o = p.f.obj;
+    heatAt(o.position.x, o.position.z, dt);
     var far = Math.abs(o.position.x) > 26;
     var run = 1 + 0.9 * saleK;
     if (p.f.mixer && !far) p.f.mixer.update(dt * run);
@@ -7123,7 +7140,114 @@ function janGo(pts) {
   act(jan.f, 'walk', 0.2);
 }
 
+// The busser of a restaurant comes out of the kitchen when a seat has been left with its plate and clears it, then the next one,
+// and goes back in when there are none
+var BUSSER = 'shop/character-employee@5,3>9,2';
+var busser = null;
+
+function busHome(x) {
+  var B = PLAN.bar;
+  var px = B.pass.reduce(function (a, v) { return Math.abs(v - x) < Math.abs(a - x) ? v : a; });
+  return [px, B.passz + 0.35];
+}
+
+function busserStep(dt) {
+  if (!ready || !PLAN.busser) return;
+  if (!busser) {
+    var f = crew(BUSSER, 'walk');
+    f.obj.visible = false;
+    root.add(f.obj);
+    busser = { f: f, st: 0, path: null, i: 0, t: 0, seat: null };
+  }
+  var b = busser;
+  var o = b.f.obj;
+  if (b.st === 0) {
+    if (speed !== 1 || shut()) return;
+    var q = null;
+    allSeats().forEach(function (s) { if (!q && s.dirty > 0 && s.plate.visible && !s.guest && !s.who) q = s; });
+    if (!q) return;
+    // he comes through the pass nearest the seat
+    var home = busHome(q.at[0]);
+    var r = route(home[0], home[1], q.at[0], q.at[1]);
+    if (!r) return;
+    o.position.set(home[0], 0, home[1]);
+    o.visible = true;
+    b.seat = q;
+    b.path = [{ x: home[0], z: home[1] }].concat(r);
+    b.i = 1;
+    b.st = 1;
+    act(b.f, 'walk', 0.2);
+  }
+  if (b.f.mixer) b.f.mixer.update(dt);
+  if (b.st === 2) {
+    b.t -= dt;
+    if (b.t > 0) return;
+    // the seat is cleared; the next dirty one nearby, or back to the kitchen
+    if (b.seat.plate.visible) b.seat.dirty = 0.01;
+    var nx = null;
+    allSeats().forEach(function (s) {
+      if (s.dirty > 0 && s.plate.visible && !s.guest && !s.who && s !== b.seat && Math.hypot(s.at[0] - o.position.x, s.at[1] - o.position.z) < 9 && (!nx || Math.hypot(s.at[0] - o.position.x, s.at[1] - o.position.z) < Math.hypot(nx.at[0] - o.position.x, nx.at[1] - o.position.z))) nx = s;
+    });
+    var tgt = nx ? nx.at : busHome(o.position.x);
+    var rr = route(o.position.x, o.position.z, tgt[0], tgt[1]);
+    if (!rr) rr = [{ x: tgt[0], z: tgt[1] }];
+    b.seat = nx;
+    b.path = [{ x: o.position.x, z: o.position.z }].concat(rr);
+    b.i = 1;
+    b.st = nx ? 1 : 3;
+    act(b.f, 'walk', 0.2);
+    return;
+  }
+  if (!b.path) return;
+  var p = b.path[b.i];
+  var dx = p.x - o.position.x;
+  var dz = p.z - o.position.z;
+  var d = Math.hypot(dx, dz);
+  var step = 1.0 * dt;
+  if (d > 0.001) o.rotation.y += Math.atan2(Math.sin(Math.atan2(dx, dz) - o.rotation.y), Math.cos(Math.atan2(dx, dz) - o.rotation.y)) * Math.min(1, dt * 8);
+  if (d > step) {
+    o.position.x += dx / d * step;
+    o.position.z += dz / d * step;
+    return;
+  }
+  o.position.x = p.x;
+  o.position.z = p.z;
+  if (++b.i < b.path.length) return;
+  b.path = null;
+  if (b.st === 1) {
+    b.st = 2;
+    b.t = 1.6;
+    act(b.f, 'pick-up', 0.2);
+  } else {
+    o.visible = false;
+    b.st = 0;
+  }
+}
+
+// where shoppers have walked, in cells of 2 m: the cleaner goes where the traffic has been
+var heat = {};
+function heatAt(x, z, dt) {
+  var k = Math.round(x / 2) + ',' + Math.round(z / 2);
+  heat[k] = (heat[k] || 0) + dt;
+}
+
+// one cleaner in the day, and a second one with the closing crew once the store is shut
+var janList = [null, null];
+var janTs = [40, 70];
 function janitorStep(dt) {
+  janOne(0, dt);
+  if (shut() || (janList[1] && janList[1].st !== 0)) janOne(1, dt);
+}
+
+function janOne(n, dt) {
+  jan = janList[n];
+  janT = janTs[n];
+  janBody(dt);
+  janList[n] = jan;
+  janTs[n] = janT;
+}
+
+function janBody(dt) {
   if (!ready) return;
   if (!jan) {
     janT -= shut() ? dt * 5 : dt;
@@ -7141,7 +7265,14 @@ function janitorStep(dt) {
       if (has(id)) lookable(shops[id]).forEach(function (pc) { spotsOf(pc).forEach(function (q) { spots.push(q); }); });
     });
     var door = PLAN.doors[Math.floor(Math.random() * PLAN.doors.length)];
-    var sp = spots.length ? spots[Math.floor(Math.random() * spots.length)] : null;
+    // the spots are weighted by the traffic that has passed them since the last round
+    var wts = spots.map(function (q) { return 0.3 + (heat[Math.round(q.at[0] / 2) + ',' + Math.round(q.at[1] / 2)] || 0); });
+    var wsum = wts.reduce(function (a, b) { return a + b; }, 0) * Math.random();
+    var pick = 0;
+    while (pick < spots.length - 1 && (wsum -= wts[pick]) > 0) pick++;
+    var sp = spots.length ? spots[pick] : null;
+    if (sp) heat[Math.round(sp.at[0] / 2) + ',' + Math.round(sp.at[1] / 2)] = 0;
+    Object.keys(heat).forEach(function (k) { heat[k] *= 0.8; });
     var r = sp && route(door, SH.back + 0.6, sp.at[0], sp.at[1]);
     if (!r) {
       jan.t = 15;
@@ -7193,10 +7324,18 @@ function janitorStep(dt) {
 }
 
 function janitorReset() {
-  if (!jan) return;
-  jan.f.obj.visible = jan.sign.visible = jan.wet.visible = jan.mop.visible = false;
-  jan.st = 0;
-  jan.t = 40;
+  heat = {};
+  if (busser) {
+    busser.f.obj.visible = false;
+    busser.st = 0;
+    busser.path = null;
+  }
+  janList.forEach(function (j) {
+    if (!j) return;
+    j.f.obj.visible = j.sign.visible = j.wet.visible = j.mop.visible = false;
+    j.st = 0;
+    j.t = 40;
+  });
 }
 
 // Things to tap: a golden cart, a dropped wallet or a VIP with a crown, put on the floor near where the camera looks. The
@@ -7562,14 +7701,19 @@ function tillScreen(i) {
 
 // an associate walks the area, stopping at a piece now and then to put goods out
 function staffStep(s, h, dt) {
-  if (h.f.mixer) h.f.mixer.update(dt);
   var o = h.f.obj;
+  if (h.away && h.away.st === 1) {
+    awayStep(h, dt);
+    if (h.away) return;
+  }
+  if (h.f.mixer) h.f.mixer.update(dt);
   if (!h.path) {
     if (!free(o.x, o.z)) {
       var c = nearFree(o.x, o.z);
       if (c >= 0) o.position.set(NX0 + (c % NX + 0.5) * NC, 0, NZ0 + (((c / NX) | 0) + 0.5) * NC);
     }
-    var pcs = lookable(s);
+    // a clerk covering for one on break works that area
+    var pcs = lookable(h.cover && h.cover.open ? h.cover : s);
     if (!pcs.length) return;
     var sps = spotsOf(pcs[Math.floor(Math.random() * pcs.length)]);
     if (!sps.length) return;
@@ -7601,11 +7745,107 @@ function staffStep(s, h, dt) {
   o.position.x = q.x;
   o.position.z = q.z;
   h.i++;
+  if (q.exit) {
+    // through the stock door: on break, at the end of the shift or gone home for the night
+    h.path = null;
+    o.visible = false;
+    h.away.st = 1;
+    return;
+  }
   if (q.wait) {
     h.wait = q.wait;
     o.rotation.y = q.face;
     act(h.f, 'pick-up', 0.2);
   } else if (h.i >= h.path.length) h.path = null;
+}
+
+// Clerks go on break in turn, one at a time, and the clerk of the next area covers; at 14:00 the shift changes, each one
+// leaving by the stock door and the next shift coming in a little later in a different shirt; and when the store shuts
+// they go home. All of it is show: the sim neither pays for it nor counts it
+var breakT = 30;
+var breakAt = 0;
+var shiftDay = -1;
+var shiftTint = 0xe8d8c0;
+
+function helperList() {
+  var out = [];
+  order.forEach(function (id) {
+    var s = shops[id];
+    if (!s.open) return;
+    s.pcs.forEach(function (pc) { if (pc && pc.on && pc.helper && pc.helper.placed && !pc.rising) out.push({ h: pc.helper, s: s }); });
+  });
+  return out;
+}
+
+// sends a clerk off by the nearest stock door; kind is 'break', 'shift' or 'close', secs how long they are gone
+function awayFor(h, s, kind, secs) {
+  var o = h.f.obj.position;
+  var door = PLAN.doors.reduce(function (a, d) { return Math.abs(d - o.x) < Math.abs(a - o.x) ? d : a; });
+  var r = route(o.x, o.z, door, SH.back + 0.6);
+  if (!r) return false;
+  if (!r.length) r.push({ x: door, z: SH.back + 0.6 });
+  r[r.length - 1].exit = true;
+  h.path = [{ x: o.x, z: o.z }].concat(r);
+  h.i = 1;
+  h.wait = 0;
+  h.away = { kind: kind, st: 0, t: secs, door: door, s: s };
+  act(h.f, 'walk', 0.2);
+  return true;
+}
+
+function awayStep(h, dt) {
+  var a = h.away;
+  // gone: counts down, or waits for the morning
+  if (a.kind === 'close' ? shut() : (a.t -= dt) > 0) return;
+  var o = h.f.obj;
+  o.position.set(a.door, 0, SH.back + 0.6);
+  o.visible = true;
+  tintGroup(o, dayHour() >= 14 && dayHour() < 24 ? shiftTint : null);
+  h.path = null;
+  h.away = null;
+  if (a.kind === 'break') helperList().forEach(function (x) { if (x.h.cover === a.s) x.h.cover = null; });
+}
+
+var fohOff = false;
+function staffShifts(dt) {
+  if (!ready) return;
+  // the cashiers and waiters go home once the lights are down, and are back at their posts in the morning
+  var off = closedK > 0.8;
+  if (off !== fohOff && (off || closedK < 0.3)) {
+    fohOff = off;
+    places.hall.staff.forEach(function (f) { f.obj.visible = !off; });
+  }
+  if (speed !== 1) return;
+  var list = helperList();
+  var closed = shut();
+  var hr = dayHour();
+  list.forEach(function (e) {
+    if (closed && !e.h.away && e.h.f.obj.visible) awayFor(e.h, e.s, 'close', 0);
+  });
+  if (closed) return;
+  var gone = list.filter(function (e) { return e.h.away; }).length;
+  // the shift changes once a day, at 14:00
+  var day = Math.floor(S.clk / CLOCK);
+  if (hr >= 14 && hr < 15 && shiftDay !== day) {
+    shiftDay = day;
+    list.forEach(function (e, i) { if (!e.h.away) awayFor(e.h, e.s, 'shift', 14 + i * 2); });
+    return;
+  }
+  // a break for the next clerk in turn, when nobody else is away
+  breakT -= dt;
+  if (breakT > 0 || gone || list.length < 2) return;
+  breakT = 35 + Math.random() * 25;
+  breakAt = (breakAt + 1) % list.length;
+  var e = list[breakAt];
+  if (!awayFor(e.h, e.s, 'break', 22)) return;
+  // the nearest other area's clerk covers
+  var best = null;
+  list.forEach(function (x) {
+    if (x === e || x.h.away || x.s === e.s) return;
+    var d = Math.hypot(x.s.cx - e.s.cx, x.s.cz - e.s.cz);
+    if (!best || d < best.d) best = { x: x, d: d };
+  });
+  if (best) best.x.h.cover = e.s;
 }
 
 // The stockers come out of the stock doors in the back wall from the stockroom behind it. A stocker's place on its
@@ -7847,7 +8087,9 @@ function crewStep(dt, now) {
   }
   shadows.count = n;
   shadows.instanceMatrix.needsUpdate = true;
-  if (jan && jan.f.obj.visible) PLAN.doors.forEach(function (d, di) { if (Math.hypot(jan.f.obj.position.x - d, jan.f.obj.position.z - SH.back) < 1.1) near[di] = true; });
+  janList.concat(busser).forEach(function (j) {
+    if (j && j.f.obj.visible) PLAN.doors.forEach(function (d, di) { if (Math.hypot(j.f.obj.position.x - d, j.f.obj.position.z - SH.back) < 1.1) near[di] = true; });
+  });
   near.forEach(function (v, di) { stockDoorStep(dt, di, v); });
 }
 
@@ -8289,7 +8531,7 @@ function buildDiner() {
   buildDinerDock();
   buildDinerPylon();
   var walls = buildDinerWalls({ root: root, renderer: renderer, hw: SH.edge, front: F, back: SH.back, sb: SH.sb, ax: SH.annex, r: SH.corner,
-    lobby: SH.lobby, entrances: PLAN.entrances, doors: PLAN.doors, docks: PLAN.docks.slice(0, 1) });
+    lobby: SH.lobby, entrances: PLAN.entrances, doors: PLAN.doors, docks: PLAN.docks.slice(0, 1), westDoor: SH.wcDoor });
   lookG.wall.push.apply(lookG.wall, walls.wall);
   lookG.trim.push.apply(lookG.trim, walls.trim);
   wallsLit = walls;
@@ -8654,6 +8896,8 @@ function draw(now) {
   wingIds().forEach(function (id) { places[id].staff.forEach(function (w) { if (w.f.mixer && w.g.visible) w.f.mixer.update(dt); }); });
   crewStep(dt, now);
   janitorStep(dt);
+  busserStep(dt);
+  staffShifts(dt);
   giftStep(dt, now);
   blobsStep();
   puffsStep(now);
