@@ -1074,3 +1074,7 @@ export var HARDWARE = Object.assign({}, PLAN, {
     'car/sedan', 'roads/construction-cone', 'flora/mk-pine-1-lo*0.4', 'flora/mk-pine-2-lo*0.4', 'flora/mk-pine-3-lo*0.4',
     'flora/sn-stylised-tree-8*0.42', 'pw/CartCorral_Outdoor_30*1.5', 'pw/ShoppingCart_Nested_3_01*1.5']
 });
+
+// the layout helpers, for the store types that are laid out in the same runs
+export var HK = { SZ: SZ, strip: strip, tools: tools, compose: compose, staff: staff, hang: hang, floor: floor, put: put, plinth: plinth, dais: dais, floorSet: floorSet, onTop: onTop, nm: nm, spread: spread, g: g, TURN: TURN, FACE: FACE };
+export { SHELL_HW, WING as WING_HW };
