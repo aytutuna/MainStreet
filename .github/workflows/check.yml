@@ -46,6 +46,8 @@ jobs:
         run: node scripts/check_audio.mjs
       - name: Language pick dropped when its panel closes
         run: node scripts/check_lang_wait.mjs
+      - name: Trips, stockroom, seats and what the pieces do
+        run: node scripts/check_realism.mjs
       - name: Walk-outs match the shoppers
         run: node scripts/check_walkouts.mjs
       - name: No interstitials

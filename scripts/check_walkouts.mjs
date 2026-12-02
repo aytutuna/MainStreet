@@ -42,27 +42,33 @@ const SECS = 600;
 const TOL = +(process.env.WO_TOL || 8);
 const RATIO = [+(process.env.WO_LO || 0.9), +(process.env.WO_HI || 1.1)];
 
-// plays the store on screen for SECS seconds with the clock held at noon and gives the walk-outs and what it earned
-function live() {
-  run('S.cash = 0; clearShoppers(); S.x2 = 0');
-  const m = run('[inRate(), capacity(), served(), baseRate() * bmul(), walkouts(), S.pl.hall]');
+// plays the store on screen for SECS seconds with the clock held at noon and gives the walk-outs and what it earned. A store whose stockroom
+// is part of the test keeps its floor (keep)
+function live(keep) {
+  run(keep ? 'S.cash = 0; S.x2 = 0; perkOff()' : 'S.cash = 0; clearShoppers(); S.x2 = 0');
+  const m = run('[inRate(), capacity(), served(), baseRate() * bmul(), lostShare(), S.pl.hall]');
   run('S.st.lost = 0; S.st.srv = 0; offServedN = 0; var __c0 = S.cash');
-  for (let t = 0; t < SECS; t += 0.5) run('S.clk = CLOCK / 2; hold = false; S.x2 = 0; tick(0.5)');
+  // a store that turns most of its shoppers away serves few of them, and what they spend varies with the trips: twice as long then
+  const secs = m[0] / m[1] > 1.5 ? 2 * SECS : SECS;
+  for (let t = 0; t < secs; t += 0.5) run('S.clk = CLOCK / 2; hold = false; S.x2 = 0; tick(0.5)');
   const cash = run('S.cash - __c0');
   const srv = run('S.st.srv - offServedN');
   const lost = run('S.st.lost');
-  return { in: m[0], cap: m[1], served: m[2], rate: m[3], model: m[4], hall: m[5], lost: lost / Math.max(1, lost + srv), ratio: cash / SECS / Math.max(1e-9, m[3]) };
+  return { in: m[0], cap: m[1], served: m[2], rate: m[3], model: m[4], hall: m[5], lost: lost / Math.max(1, lost + srv), ratio: cash / secs / Math.max(1e-9, m[3]) };
 }
 
-function row(name, r) {
+// a store with bare shelves also loses the shoppers whose whole trip was bare, which the walk-out model does not count (shelves)
+function row(name, r, shelves) {
   if (r.served > r.cap * 1.0001) { console.error('FAIL: ' + name + ': served ' + r.served + ' is more than the capacity ' + r.cap); failed = true; }
-  if (Math.abs(100 * r.model - 100 * r.lost) > TOL) { console.error('FAIL: ' + name + ': model walk-outs ' + (100 * r.model).toFixed(1) + '% against ' + (100 * r.lost).toFixed(1) + '% of the shoppers'); failed = true; }
+  if (!shelves && Math.abs(100 * r.model - 100 * r.lost) > TOL) { console.error('FAIL: ' + name + ': model walk-outs ' + (100 * r.model).toFixed(1) + '% against ' + (100 * r.lost).toFixed(1) + '% of the shoppers'); failed = true; }
   if (r.ratio < RATIO[0] || r.ratio > RATIO[1]) { console.error('FAIL: ' + name + ': the store earned ' + r.ratio.toFixed(2) + ' times what the HUD shows'); failed = true; }
   rows.push([name, 'hall ' + r.hall, 'load ' + (r.in / r.cap).toFixed(2), 'model ' + (100 * r.model).toFixed(1) + '%', 'shoppers ' + (100 * r.lost).toFixed(1) + '%', 'earned/shown ' + r.ratio.toFixed(2)]);
 }
 
 // a store with the first levels of the Checkouts and everything else full
-for (const lvl of [0, 1, 2, 4, 6]) {
+const ONLY = process.env.WO_ONLY ? process.env.WO_ONLY.split(',') : null;
+const ROWS = process.env.WO_ROWS || 'all';
+for (const lvl of ONLY || ROWS === 'stock' ? [] : [0, 1, 2, 4, 6]) {
   run('reset()');
   run('fillStore()');
   run(`S.pl.hall = ${lvl}; S.pi.hall = atPlace('hall', ${lvl});`);
@@ -70,15 +76,42 @@ for (const lvl of [0, 1, 2, 4, 6]) {
 }
 
 // each store type after n purchases of the game's own best pick
-for (const type of ['super', 'diner', 'hardware']) {
+for (const type of ['super', 'diner', 'hardware'].filter(t => (!ONLY || ONLY.includes(t)) && ROWS !== 'stock')) {
   for (const n of [10, 25, 50, 80, 120, 170, 230]) {
-    run('reset()');
+    run('reset(); typeTexts()');
     if (type !== 'super') run(`S.cash = 1e30; openStore(TY.${type})`);
     for (let k = 0; k < n; k++) run('S.cash = 1e30; var __o = best(options()); if (__o) doOption(__o)');
     run('S.clk = CLOCK / 2');
     row(type + ' after ' + n + ' buys', live());
   }
 }
+// the stockroom as a limit: trucks that bring much less than the shoppers take out leave the shelves bare part of the time, and
+// the model's supply (the trucks and what the stockroom holds) must say the same
+for (const type of ['super', 'diner', 'hardware'].filter(t => !ONLY || ONLY.includes(t))) {
+  for (const [eta, n] of [[200, 120], [350, 230]]) {
+    run('reset(); typeTexts()');
+    if (type !== 'super') run(`S.cash = 1e30; openStore(TY.${type})`);
+    for (let k = 0; k < n; k++) run('S.cash = 1e30; var __o = best(options()); if (__o) doOption(__o)');
+    run(`S.clk = CLOCK / 2; STOCK.eta = ${eta}; stockLoads = 0; truck = null`);
+    // three truck rounds first, so the stockroom is at its steady rate
+    for (let t = 0; t < 1200; t += 0.5) run('S.clk = CLOCK / 2; hold = false; S.x2 = 0; tick(0.5)');
+    const label = type + ' with trucks ' + eta + ' s away, after ' + n + ' buys, supply ' + run('(supplyEff() * 1000 | 0) / 1000') + ' of ' + run('(loadsNeed(served()) * 1000 | 0) / 1000');
+    const r = live(true);
+    run('STOCK.eta = 60');
+    row(label, r, true);
+  }
+}
+
+// seats as a limit: a diner that has built none of the Dining Room, and one with the bar only
+for (const [name, code] of [['diner, bar only', "fillStore(); delete S.b.dining; S.b.dining = undefined; delete S.b.dining; S.pi.patio = [0, 0, 0]; S.pl.patio = 0"],
+  ['diner, bar and a few tables', "fillStore(); S.b.dining = atLevel('dining', 5); S.pi.patio = [0, 0, 0]; S.pl.patio = 0"]]) {
+  if (ONLY && !ONLY.includes('diner')) break;
+  run('reset()');
+  run('S.cash = 1e30; openStore(TY.diner)');
+  run(code);
+  row(name + ', ' + run('seats()') + ' seats', live());
+}
+
 rows.forEach(r => console.log(r.join('  ')));
 if (failed) process.exit(1);
 console.log('walkouts ok');
