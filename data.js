@@ -137,7 +137,7 @@ function geo(c, g, n) {
   return out;
 }
 
-// places round the departments. Parking, the taxi stand and the garden bring shoppers, the stockroom keeps the
+// places round the departments. Parking, the bus stop (still 'taxi' in saves) and the garden bring shoppers, the stockroom keeps the
 // shelves full and the checkouts take the money. `after` must be open first, `open` places stand from the start, and
 // `next` names what each level adds. A place has items like a department: `it` names them and `of` gives the item
 // each level of `next` belongs to, so a level is always a piece of one item
@@ -155,9 +155,9 @@ var PLACES = [
     next: [tl('place.dock.next.0'), tl('place.dock.next.1'), tl('place.dock.next.2'), tl('place.dock.next.3'), tl('place.dock.next.4'),
       tl('place.dock.next.5'), tl('place.dock.next.6'), tl('place.dock.next.7'), tl('place.dock.next.8'), tl('place.dock.next.9')],
     it: [tl('place.dock.it.0'), tl('place.dock.it.1')], of: '0010010010', got: [1, 2] },
-  { id: 'taxi', name: tl('place.taxi'), ic: 'car/taxi', after: 'frozen', cost: [2e6, 2e8, 2e10, 2e12],
-    next: [tl('place.taxi.next.0'), tl('place.taxi.next.1'), tl('place.taxi.next.2'), tl('place.taxi.next.3')],
-    it: [tl('place.taxi.it.0')], of: '0000' },
+  { id: 'taxi', name: tl('place.bus'), ic: 'car/bus', after: 'frozen', cost: [2e6, 2e8, 2e10, 2e12],
+    next: [tl('place.bus.next.0'), tl('place.bus.next.1'), tl('place.bus.next.2'), tl('place.bus.next.3')],
+    it: [tl('place.bus.it.0')], of: '0000' },
   { id: 'garden', name: tl('place.garden'), ic: 'shop/display-flowers', after: 'kitchen', cost: [2e10, 2e12, 2e14, 2e16],
     next: [tl('place.garden.next.0'), tl('place.garden.next.1'), tl('place.garden.next.2'), tl('place.garden.next.3')],
     it: [tl('place.garden.it.0')], of: '0000' },

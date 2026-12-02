@@ -993,18 +993,22 @@ var FRONT = [
   [10, 'pw/DiningBench_01', -8.4, FRONT_Z - 0.55, Math.PI], [10, 'pw/SM_Sawhorse_Wood_01', 8.6, FRONT_Z - 0.55, 0], [10, 'pw/Planter_Tall_01', 11.0, FRONT_Z - 0.55, 0]
 ];
 
+// the customer restrooms: a block outside the east wall near the front, its door in the wall at z -6.15
+var WC = KIT.wc(18.2, 1, -7.8, -4.4, -6.1);
+DECOR.wing = cat(DECOR.wing || [], WC.decor);
+
 var SHELL_HW = {
   kind: 'warehouse',
   front: FRONT_Z, back: -25, edge: 18, wing: 18.4, sb: -31.5, lane: -25.6,
   nav: { grid: [-31, -25, 200, 86], walls: [[-18.5, -17.5, -26, -3.5], [17.5, 18.5, -26, -3.5]], back: [-19, 19, 99], front: [-19, 19.5, 19.5],
-    gaps: [[-18.8, -17.2, -8.2, -7.0]] },
+    gaps: [[-18.8, -17.2, -8.2, -7.0], [17.4, 18.6, -6.7, -5.5]] },
   lot: [-2.2, 9.6], lotX: [-26, 26], walks: [0], aisle: 0.5, drive: 27.6, road: 29.4, curb: 10.2, yard: -37.2,
   stand: 0, busX: 6.5,
   spots: { lot: [0, 3.5], taxi: [0, 10], dock: [0, -30.5] },
   tags: { hall: [0, 1.3, -5.2], lot: [-4, 0.8, 3.5], taxi: [0, 1.2, 10.2], dock: [0, 1.0, -30.8] },
   garden: { rect: [-30.5, -19.4, -17, -3.0], gate: -24.95, till: [-23.5, -2.45], lane: -29.6 },
-  wingDoor: { out: [17.2, -8], in: [18.6, -8], bar: false },
-  warehouse: { court: [-30.5, 30.8, -40], canopy: [18.6, 25.2, -22, -9], pylon: [-14, 3.7], westDoor: [-7.6, 1.2], bays: [[-2.2, -0.6, -1, 0.5], [1.6, 3.2, 1, 0.5], [4.2, 5.8, -1, 6.9], [8.0, 9.6, 1, 6.9]] },
+  wingDoor: { out: [17.2, -8], in: [18.6, -8], bar: false, wc: WC.door },
+  warehouse: { court: [-30.5, 30.8, -40], canopy: [18.6, 25.2, -22, -9], pylon: [-14, 3.7], westDoor: [-7.6, 1.2], eastDoor: [-6.1, 1.0], bays: [[-2.2, -0.6, -1, 0.5], [1.6, 3.2, 1, 0.5], [4.2, 5.8, -1, 6.9], [8.0, 9.6, 1, 6.9]] },
   site: [[-31.5, 34, -43.5, 9.4], [34, 38, -26, -6], [-38, -31.5, -26, -6]],
   bounds: [-31, 31, -41, 16], zoom: [8, 150], fit: 36, turn: Math.PI / 4,
   light: { target: [0, -18], at: [-19, 23, 9], box: [-34, 34, 36, -36] },
@@ -1027,6 +1031,14 @@ function cards() {
   return out;
 }
 
+KIT.renew(AREAS.hand.ups, 21, [8], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_hand'), true);
+KIT.renew(AREAS.paint.ups, 17, [6, 12, 13], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_paint'), true);
+KIT.renew(AREAS.power.ups, 21, [8], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_power'), true);
+KIT.renew(AREAS.storage.ups, 21, [8], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_storage'), true);
+KIT.renew(AREAS.plumb.ups, 22, [16], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_plumb'), true);
+KIT.renew(AREAS.elec.ups, 22, [15], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_elec'), true);
+KIT.renew(AREAS.kbath.ups, 22, [15], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_kbath'), true);
+
 export var HARDWARE = Object.assign({}, PLAN, {
   type: 'hardware',
   // the supercenter's own west wall and till widths
@@ -1043,6 +1055,7 @@ export var HARDWARE = Object.assign({}, PLAN, {
   cards: cards(),
   order: Object.keys(AREAS),
   wing: WING,
+  wc: WC,
   decor: DECOR,
   front: FRONT,
   yard: true,
