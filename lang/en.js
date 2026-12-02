@@ -727,7 +727,7 @@ LANG['en'] = {
   'goal.store': 'Open store {n}',
   // Goal chip when the goal belongs to another store than the one on screen. {store} is a store name (Supercenter, Diner, Hardware), {goal} the goal text. Max about 40 characters in all.
   'goal.at': '{store}: {goal}',
-  // Short names of the four store types, used in the goal chip. One word, max about 14 characters.
+  // Short names of the four store types, used in the goal chip. One or two words, max about 14 characters.
   'type.super': 'Supercenter',
   'type.diner': 'Diner',
   'type.hardware': 'Hardware',
