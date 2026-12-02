@@ -1346,6 +1346,12 @@ DECOR.wing = cat(
   low(17.1, 21.5, -18.6, -18.4), low(17.1, 21.5, -24.6, -24.4)
 );
 
+renew(AREAS.produce.ups, 21, [0, 3], { ProduceTable_15: 'Multideck_Open_20' }, tl('piece.rn_produce_cases'));
+renew(AREAS.bakery.ups, 14, [0, 1], { Table_Promo_Tiered_01: 'DisplayCase_Bakery_10' }, tl('piece.rn_bakery_cases'));
+renew(AREAS.dairy.ups, 7, [0, 1, 3], { Multideck_Open_20: 'CoolerDoors_2Door_15' }, tl('piece.rn_dairy_doors'));
+renew(AREAS.meat.ups, 10, [5, 6], { Multideck_Open_20: 'CoolerDoors_2Door_15' }, tl('piece.rn_meat_doors'));
+renew(AREAS.frozen.ups, 12, [8, 11], { IslandFreezer_Open_20: 'IslandFreezer_Coffin_20' }, tl('piece.rn_frozen_lids'));
+
 export var PLAN = {
   // where the start view looks: the grocery entrance, the produce market and the east wing
   home: { x: 10.5, z: -4.5 },
@@ -1515,5 +1521,32 @@ function copy(v) {
   return v;
 }
 
+// An upgrade that renews fixtures the item already has: the pieces in `victims` (upgrade numbers of the same item, bought
+// before this one) drop out of the picture once it is bought, and it stands the same fixtures again where they stood, the
+// models in `swap` (name -> better name) changed. It still counts as one upgrade of the item, so saves keep their levels
+function renew(list, by, victims, swap, name) {
+  var u = list[by];
+  var add = [];
+  victims.forEach(function (v) {
+    list[v].piece.forEach(function (e) {
+      var base = e.pw && e.m.replace(/^pw\//, '');
+      var tail = base && base.match(/[%*].*$/);
+      var to = base && swap[base.replace(/[%*].*$/, '')];
+      if (!to) {
+        add.push(e);
+        return;
+      }
+      var o = Object.assign({}, e.pw);
+      delete o.on;
+      if (o.stock) o.stock = 1;
+      if (e.y) o.y = e.y;
+      add.push(pw(to + (tail ? tail[0] : ''), e.x, e.z, e.r, o));
+    });
+  });
+  u.piece = u.piece.concat(add);
+  u.name = name;
+  u.rep = victims.map(function (v) { return list[v]; });
+}
+
 // the helpers other store types lay out their plans with
-export var KIT = { copy: copy, up: up, pw: pw, m: m, on: on, mat: mat, wp: wp, room: room, low: low, hi: hi, det: det, cab: cab, rbox: rbox, lights: lights, SIGN: SIGN, HELP: HELP, pack: pack, rug: rug, cat: cat, bd: bd, clerk: clerk };
+export var KIT = { renew: renew, copy: copy, up: up, pw: pw, m: m, on: on, mat: mat, wp: wp, room: room, low: low, hi: hi, det: det, cab: cab, rbox: rbox, lights: lights, SIGN: SIGN, HELP: HELP, pack: pack, rug: rug, cat: cat, bd: bd, clerk: clerk };

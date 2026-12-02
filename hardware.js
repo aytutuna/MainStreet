@@ -1027,6 +1027,14 @@ function cards() {
   return out;
 }
 
+KIT.renew(AREAS.hand.ups, 21, [8], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_hand'));
+KIT.renew(AREAS.paint.ups, 17, [6, 12, 13], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_paint'));
+KIT.renew(AREAS.power.ups, 21, [8], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_power'));
+KIT.renew(AREAS.storage.ups, 21, [8], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_storage'));
+KIT.renew(AREAS.plumb.ups, 22, [16], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_plumb'));
+KIT.renew(AREAS.elec.ups, 22, [15], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_elec'));
+KIT.renew(AREAS.kbath.ups, 22, [15], { Workbench_Wood_01: 'SM_Workbench_Steel_01' }, tl('piece.rn_steel_kbath'));
+
 export var HARDWARE = Object.assign({}, PLAN, {
   type: 'hardware',
   // the supercenter's own west wall and till widths

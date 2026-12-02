@@ -790,6 +790,11 @@ var FRONT = [
 
 SHELL.decor = { out: DECOR.out, stock: DECOR.stock };
 
+KIT.renew(AREAS.grill.ups, 20, [7], { Oven_Convection_10: 'SM_Oven_Convection_Double_10' }, tl('piece.rn_double_oven'));
+KIT.renew(AREAS.grill.ups, 21, [0], { SM_WorkTable_15: 'SM_ChefBase_Drawers_15' }, tl('piece.rn_chef_pass'));
+KIT.renew(AREAS.pizza.ups, 15, [1], { SM_ReachIn_1Door_075: 'SM_ReachIn_Glass_075' }, tl('piece.rn_dough_cooler'));
+KIT.renew(AREAS.salad.ups, 18, [17], { SM_ReachIn_Open_075: 'SM_ReachIn_Glass_075' }, tl('piece.rn_glass_cooler'));
+
 export var DINER = Object.assign({}, PLAN, {
   type: 'diner',
   // the supercenter's own west wall and till widths

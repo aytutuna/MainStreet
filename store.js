@@ -2347,6 +2347,13 @@ function square(poly) {
   return [[x0, z1], [x1, z1], [x1, z0], [x0, z0]];
 }
 
+// an upgrade lists the upgrades it renews in `rep`; the lists are turned into their numbers once
+function renewed(ups) {
+  ups.forEach(function (u) {
+    if (u.rep) u.ri = u.rep.map(function (v) { return ups.indexOf(v); });
+  });
+}
+
 function buildAreas() {
   BIZ.filter(function (bz) { return PLAN.areas[bz.id]; }).forEach(function (bz) {
     var i = bz.i;
@@ -2365,6 +2372,7 @@ function buildAreas() {
     s.floorG = fb.group(false);
     s.group.add(s.floorG);
     s.pick = addPick(bz.id, (r[0] + r[1]) / 2, (r[2] + r[3]) / 2, r[1] - r[0], r[3] - r[2]);
+    renewed(a.ups);
   });
   var fl = new Batch();
   if (PLAN.floor) {
@@ -3154,6 +3162,7 @@ function buildWing() {
     site.visible = false;
     root.add(site);
     pl.items.push({ g: site, lv: 0, only: true });
+    renewed(r.ups);
     r.ups.forEach(function (u, k) {
       var pc = { k: k, b: new Batch(), x: new THREE.Group(), spots: [], foot: [] };
       u.piece.forEach(function (e) { entry(pc, { a: { cx: cx, cz: cz }, i: k }, e); });
@@ -3161,7 +3170,7 @@ function buildWing() {
       g.add(pc.b.group(), pc.x);
       g.visible = false;
       root.add(g);
-      pl.items.push({ g: g, lv: k + 1 });
+      pl.items.push({ g: g, lv: k + 1, rep: u.ri && u.ri.map(function (j) { return j + 1; }) });
       pl.foot[k + 1] = pc.foot;
       if (pc.staff) pl.staff.push({ f: pc.staff, g: g });
     });
@@ -4921,7 +4930,8 @@ function navBuild() {
   places.hall.solids.forEach(function (q) { if (placeHas('hall', q.lv - 1)) markRect(q.r[0], q.r[1], q.r[2], q.r[3]); });
   fixed.forEach(markObb);
   wingIds().forEach(function (id) {
-    places[id].foot.forEach(function (fs, lv) { if (placeHas(id, lv - 1)) fs.forEach(markObb); });
+    var gone = goneOf(id, places[id]);
+    places[id].foot.forEach(function (fs, lv) { if (placeHas(id, lv - 1) && !gone[lv]) fs.forEach(markObb); });
   });
   nv.gaps.forEach(function (r) { carve(r[0], r[1], r[2], r[3]); });
 }
@@ -5137,13 +5147,23 @@ function riseStep(now) {
   }
 }
 
+// the levels of a place that a level it has bought has renewed
+function goneOf(id, pl) {
+  var gone = {};
+  pl.items.forEach(function (it) {
+    if (it.rep && !it.only && placeHas(id, it.lv - 1)) it.rep.forEach(function (v) { gone[v] = 1; });
+  });
+  return gone;
+}
+
 function syncPlace(id, animate, now) {
   var pl = places[id];
   var l = S.pl[id];
   var key = S.pi[id].join();
   if (l === pl.shown && key === pl.key) return;
+  var gone = goneOf(id, pl);
   pl.items.forEach(function (it) {
-    var want = it.only ? l === it.lv : (pl.add ? placeHas(id, it.lv - 1) : it.lv === l);
+    var want = (it.only ? l === it.lv : (pl.add ? placeHas(id, it.lv - 1) : it.lv === l)) && !gone[it.lv];
     if (want && !it.g.visible && animate && pl.shown >= 0) {
       rise(it.g, now, 450);
       dustAt(it.g, now, pl.add ? 8 : 20);
@@ -5164,8 +5184,14 @@ function syncArea(s, animate, now) {
   if (key === s.key) return;
   var grew = false;
   var late = [];
+  // an upgrade that renews fixtures takes the older pieces it replaces out of the picture
+  var gone = {};
+  have.forEach(function (k) {
+    var ri = s.a.ups[k].ri;
+    if (ri) ri.forEach(function (j) { gone[j] = 1; });
+  });
   for (var i = 0; i < s.a.ups.length; i++) {
-    var inn = have.indexOf(i) >= 0;
+    var inn = have.indexOf(i) >= 0 && !gone[i];
     var pc = inn ? pieceOf(s, i) : s.pcs[i];
     if (!pc) continue;
     if (inn && !pc.on && animate && s.shown >= 0) {
