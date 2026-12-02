@@ -1,3 +1,4 @@
 Icons by Kenney (www.kenney.nl)
 License: Creative Commons Zero, CC0
 http://creativecommons.org/publicdomain/zero/1.0/
+bus.png was rendered for this game from a bus and stop sign drawn in code (no outside art).

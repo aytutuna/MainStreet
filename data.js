@@ -155,7 +155,7 @@ var PLACES = [
     next: [tl('place.dock.next.0'), tl('place.dock.next.1'), tl('place.dock.next.2'), tl('place.dock.next.3'), tl('place.dock.next.4'),
       tl('place.dock.next.5'), tl('place.dock.next.6'), tl('place.dock.next.7'), tl('place.dock.next.8'), tl('place.dock.next.9')],
     it: [tl('place.dock.it.0'), tl('place.dock.it.1')], of: '0010010010', got: [1, 2] },
-  { id: 'taxi', name: tl('place.bus'), ic: 'car/taxi', after: 'frozen', cost: [2e6, 2e8, 2e10, 2e12],
+  { id: 'taxi', name: tl('place.bus'), ic: 'car/bus', after: 'frozen', cost: [2e6, 2e8, 2e10, 2e12],
     next: [tl('place.bus.next.0'), tl('place.bus.next.1'), tl('place.bus.next.2'), tl('place.bus.next.3')],
     it: [tl('place.bus.it.0')], of: '0000' },
   { id: 'garden', name: tl('place.garden'), ic: 'shop/display-flowers', after: 'kitchen', cost: [2e10, 2e12, 2e14, 2e16],
