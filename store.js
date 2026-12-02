@@ -3979,9 +3979,19 @@ function whDock() {
     var d = PLAN.docks[(l - 1) % PLAN.docks.length];
     var round = Math.floor((l - 1) / PLAN.docks.length);
     var x = d + (round ? 0.8 : -0.8);
-    lv[l].take(fixture(['stock', x, pz - 0.3, 's', 'boxes'], 0).b);
-    for (var i = 0; i < 3 + l; i++) lv[l].add(PARCEL, x + (i % 3 - 1) * 0.28, pz + 0.45 + (i >> 2) * 0.3, (i % 3 - 1) * 0.15, (i >> 2) * 0.1);
-    dockGear(lv, l, x + (round ? 1.0 : -1.0), pz + 1.4);
+    var gz = pz + 1.4;
+    var gx = x + (round ? 1.0 : -1.0);
+    var sz = pz;
+    if (PLAN.docks.length === 2) {
+      // a few docks: each level gets its own spot in a grid of three columns across the opening and rows going back
+      x = d + [-1.3, 0, 1.3][round % 3];
+      sz = pz + 1.9 * Math.floor(round / 3);
+      gx = d + (l === 9 ? 1.9 : l === 6 ? -1.9 : 0);
+      gz = pz + 3.4;
+    }
+    lv[l].take(fixture(['stock', x, sz - 0.3, 's', 'boxes'], 0).b);
+    for (var i = 0; i < 3 + l; i++) lv[l].add(PARCEL, x + (i % 3 - 1) * 0.28, sz + 0.45 + (i >> 2) * 0.3, (i % 3 - 1) * 0.15, (i >> 2) * 0.1);
+    dockGear(lv, l, gx, gz);
   }
   var pl = finishPlace('dock', lv);
   pl.add = true;
@@ -4155,7 +4165,11 @@ function buildService() {
     if (i !== 3) wb.block(flat(WH.steel), x0 + i * step - 0.12, x0 + i * step + 0.12, bz - 0.12, bz + 0.12, 0, 1.95);
     wb.block(flat(WH.band), bx - step / 2, bx + step / 2, bz - 0.14, bz + 0.14, 1.7, 1.95);
     var dm = mesh('pw/SM_RollUpDoor_Closed_01', bx, bz, 0);
-    dm.scale.set((step - 0.5) / 1.31, 1.35, 1);
+    // the two doors either side of the people's door are narrower and drawn back so walkers get a metre between shutters
+    var dw = i === 2 || i === 3 ? 2.2 : step - 0.5;
+    if (i === 2) dm.position.x -= 0.15;
+    if (i === 3) dm.position.x += 0.15;
+    dm.scale.set(dw / 1.31, 1.35, 1);
     root.add(dm);
     doors.push({ g: dm, o: 0, car: null });
   }
@@ -4311,11 +4325,20 @@ function svcMove(c, dt) {
   var hz = dz / (d || 1);
   var wait = false;
   for (var k = 0; k < cars.length && c.held < 6; k++) {
+    if (cars[k].parked || cars[k].fade >= 0) continue;
     var e = cars[k].o.position;
     var rx = e.x - o.position.x;
     var rz = e.z - o.position.z;
     var ahead = (rx * hx + rz * hz) * (p.rev ? -1 : 1);
     if (ahead > 0 && ahead < 2.2 && Math.abs(rx * hz - rz * hx) < 1.0) wait = true;
+  }
+  for (var j = 0; j < people.length && !wait && c.held < 6; j++) {
+    if (!people[j].path) continue;
+    var pp = people[j].f.obj.position;
+    var qx = pp.x - o.position.x;
+    var qz = pp.z - o.position.z;
+    var qa = (qx * hx + qz * hz) * (p.rev ? -1 : 1);
+    if (qa > 0 && qa < 1.6 && Math.abs(qx * hz - qz * hx) < 0.8) wait = true;
   }
   c.held = wait ? (c.held || 0) + dt : Math.max(0, (c.held || 0) - dt * 2);
   if (wait) return;
