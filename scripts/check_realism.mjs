@@ -169,6 +169,13 @@ for (const type of ['super', 'diner', 'hardware']) {
       if (type === 'super' && tot[id]) for (const ch of Object.keys(tot[id])) if (!near(want[ch], tot[id][ch], 0.01)) fail(`${id} ${ch} total moved to ${want[ch]} from ${tot[id][ch]}`);
     }
   }
+  // the diner's walk-in cooler holds stock and hardware's pro services bring contractors; neither raises spend
+  build('diner', 1);
+  run('fillStore()');
+  if (run('fxAdd("rest", "s")') !== 0 || !(run('fxAdd("rest", "k")') > 0)) fail('diner: the walk-in cooler raises spend or holds no stock');
+  build('hardware', 1);
+  run('fillStore()');
+  if (run('fxAdd("rest", "s")') !== 0 || !(run('fxAdd("rest", "d")') > 0)) fail('hardware: pro services raise spend or bring no shoppers');
 }
 
 if (failed) process.exit(1);

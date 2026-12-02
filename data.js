@@ -222,8 +222,6 @@ var TYPES = [
     // a guest orders a main, a side and a drink, and one in two something to go
     trip: [{ of: ['grill', 'pizza'], p: 1 }, { of: ['fry', 'salad'], p: 1 }, { of: ['soda', 'coffee'], p: 1 }, { of: ['takeout'], p: 0.5 }],
     places: ['lot', 'hall', 'dock', 'garden', 'patio', 'rest', 'lounge'],
-    pl: {
-      lot: { name: tl('place.lot'), after: 'fry', next: [tl('dplace.lot.next.0'), tl('place.lot.next.1'), tl('place.lot.next.2'), tl('place.lot.next.3')], it: [tl('place.lot.it.0')] },
     fx: {
       // waiter 2, tray stands, stools, tray return, waiter 3, stools, pickup station, drink coolers and menu board, stools, bench
       hall: { tot: { s: 1, tl: 0.349, ts: 0.484 }, at: [{ tl: 1 }, { tl: 1 }, { ts: 1 }, { tl: 1 }, { tl: 1 }, { ts: 1 }, { tl: 1, s: 0.5 }, { s: 6 }, { ts: 1 }, { s: 1 }] },
@@ -232,6 +230,8 @@ var TYPES = [
       // locker, time clock, notice board, table, chairs, a cook on break, second table, fridge and coffee, a server on break, coffee bar
       lounge: { tot: { p: 0.665 }, at: [{ p: 2 }, { p: 1.5 }, { p: 1 }, { p: 3 }, { p: 2 }, { p: 0.5 }, { p: 2 }, { p: 3 }, { p: 0.5 }, { p: 2 }] }
     },
+    pl: {
+      lot: { name: tl('place.lot'), after: 'fry', next: [tl('dplace.lot.next.0'), tl('place.lot.next.1'), tl('place.lot.next.2'), tl('place.lot.next.3')], it: [tl('place.lot.it.0')] },
       hall: { name: tl('dplace.hall'), after: 'grill', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('dplace.hall.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('dplace.hall.it.' + n); }) },
       dock: { name: tl('dplace.dock'), after: 'grill', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('dplace.dock.next.' + n); }), it: [0, 1].map(function (n) { return tl('dplace.dock.it.' + n); }) },
       garden: { name: tl('dplace.garden'), after: 'salad', next: [0, 1, 2, 3].map(function (n) { return tl('dplace.garden.next.' + n); }), it: [tl('dplace.garden.it.0')] },
@@ -243,8 +243,6 @@ var TYPES = [
     id: 'hardware', mul: 30, cost: 900, voc: 'hw', sign: ['sign.hardware', 'sign.hardware_big'],
     depts: ['hand', 'paint', 'plumb', 'elec', 'lawn', 'power', 'kbath', 'storage'],
     places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
-    pl: {
-      lot: { name: PL.lot.name, after: 'paint', next: PL.lot.next, it: PL.lot.it },
     fx: {
       // counter 2, wheelbarrows, self checkouts, hand trucks, counter 3, self checkouts, key cutting, propane cage, self checkouts, bench
       hall: { tot: { s: 1, tl: 0.349, ts: 0.484 }, at: [{ tl: 1 }, { s: 2 }, { ts: 1 }, { s: 2 }, { tl: 1 }, { ts: 1 }, { tl: 1, s: 2 }, { s: 3 }, { ts: 1 }, { s: 0.5 }] },
@@ -253,6 +251,8 @@ var TYPES = [
       // locker, time clock, job board, work table, stools, a worker on break, two round tables, fridge and radio, a clerk on break, coffee corner
       lounge: { tot: { p: 0.665 }, at: [{ p: 2 }, { p: 1.5 }, { p: 1.5 }, { p: 3 }, { p: 1.5 }, { p: 0.5 }, { p: 2.5 }, { p: 3 }, { p: 0.5 }, { p: 2 }] }
     },
+    pl: {
+      lot: { name: PL.lot.name, after: 'paint', next: PL.lot.next, it: PL.lot.it },
       hall: { name: tl('hplace.hall'), after: 'hand', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('hplace.hall.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('hplace.hall.it.' + n); }) },
       dock: { name: PL.dock.name, after: 'hand', next: PL.dock.next, it: PL.dock.it },
       garden: { name: tl('hplace.garden'), after: 'kbath', next: [0, 1, 2, 3].map(function (n) { return tl('hplace.garden.next.' + n); }), it: [tl('hplace.garden.it.0')] },
