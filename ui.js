@@ -1702,7 +1702,7 @@ function updateMeters() {
   set(k, 'ml2', $('st-shelf').querySelector('.sl b'), 'textContent', tl(tk('stats.shelves')));
   set(k, 'sf2', $('st-shelf').querySelector('.fix'), 'textContent', tl(tk('stats.fix.shelf')));
   set(k, 'sps', $('stats').querySelector('h3'), 'textContent', tl(tk('stats.spent')));
-  set(k, 'tf', $('st-tills').querySelector('.fix'), 'textContent', tl(tkk('stats.fix.tills')));
+  set(k, 'tf', $('st-tills').querySelector('.fix'), 'textContent', tl(tk('stats.fix.tills')));
   meter('st-shelf', v[2], k, tl('stats.per_min', { v: more }), tl(tk(v[2] < 0.8 ? 'stats.shelf.low' : 'stats.shelf.ok')),
     tl(tk('stats.shelf.more'), { cap: more, need: perMin(srv) }));
 }
