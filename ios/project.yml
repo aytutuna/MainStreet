@@ -65,6 +65,8 @@ targets:
         buildPhase: resources
       - path: ../toys.js
         buildPhase: resources
+      - path: ../sports.js
+        buildPhase: resources
       - path: ../land.js
         buildPhase: resources
       - path: ../walls.js
