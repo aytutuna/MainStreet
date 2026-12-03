@@ -7905,6 +7905,7 @@ function janitorReset() {
     busser.f.obj.visible = false;
     busser.st = 0;
     busser.path = null;
+    busser.seat = null;
   }
   janList.forEach(function (j) {
     if (!j) return;
@@ -8692,6 +8693,8 @@ function resetCrowd() {
     q.plate.visible = false;
   });
   people.forEach(function (p) {
+    p.seat = null;
+    p.seatWait = false;
     p.path = null;
     p.lane = null;
     p.hold = false;
@@ -11886,7 +11889,7 @@ function buildType(key) {
 var KEEP = 2;
 var shown = [];
 
-// takes a built store type down: its group leaves the scene and what only it used is freed on the card, its tags leave the
+// takes a built store type down: its group leaves the scene and what only it used is freed on the GPU, its tags leave the
 // page, and nothing the building put in the shared lists is left behind. What the rest of the scene still draws is kept
 function dropType(key) {
   var c = ctxs[key];
@@ -11918,6 +11921,7 @@ function dropType(key) {
   usedM.forEach(function (m) { textures(m, usedT); });
   geos.forEach(function (g) { if (!usedG.has(g)) g.dispose(); });
   texs.forEach(function (t) { if (!usedT.has(t)) t.dispose(); });
+  Object.keys(lookM).forEach(function (k) { if (mats.has(lookM[k]) && !usedM.has(lookM[k])) delete lookM[k]; });
   doorMats = doorMats.filter(function (m) { return !mats.has(m); });
   glowMats = glowMats.filter(function (m) { return !mats.has(m); });
   figs = figs.filter(function (o) { return !mine.has(o); });
