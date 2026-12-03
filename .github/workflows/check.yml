@@ -32,8 +32,6 @@ jobs:
         run: node scripts/check_font.mjs
       - name: Simulation and saves
         run: node scripts/check_sim.mjs
-      - name: Chain of stores
-        run: node scripts/check_chain.mjs
       - name: Shells of the store types
         run: node scripts/check_shell.mjs
       - name: Pacing of the first store
@@ -48,8 +46,6 @@ jobs:
         run: node scripts/check_audio.mjs
       - name: Language pick dropped when its panel closes
         run: node scripts/check_lang_wait.mjs
-      - name: Trips, stockroom, seats and what the pieces do
-        run: node scripts/check_realism.mjs
       - name: No interstitials
         run: |
           if git grep -n -i -E 'interstitial|5084191623|6205701600' -- . ':!.github/workflows/check.yml' ':!vendor'; then
@@ -92,6 +88,31 @@ jobs:
               if subprocess.run(['git', 'grep', '-q', 'UserDefaults', '--', 'ios/*.swift']).returncode == 0:
                   sys.exit('UserDefaults used in ios code but not declared in the manifest')
           PY
+
+  # Own jobs: together the three slow checks (chain 131 s, realism 322 s, sim and pacing 143 s) went past the timeout of one job.
+  # Timeouts are at least 1.7 times the local time plus a margin, so a run uses under 60% of them. Called from testflight.yml as
+  # one workflow, so its needs: check waits for every job here.
+  chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+      - name: Chain of stores
+        run: node scripts/check_chain.mjs
+
+  realism:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+      - name: Trips, stockroom, seats and what the pieces do
+        run: node scripts/check_realism.mjs
 
   walkouts:
     runs-on: ubuntu-latest
