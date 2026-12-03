@@ -496,7 +496,7 @@ function bx(c, kk) {
 var ROD = [g1('surv/resource-wood', 0.5, '8a5a2e'), g1('surv/resource-wood', 0.5, 'c8372d')];
 var fills = cat(
   // fishing: rod racks and tackle walls back to back with the boats' row, nets and bait up front
-  fx('n', -12.05, RFS[0] + 0.1, [[GR, { on: ROD }], [GR, { on: ROD }], [GR, { on: ROD }], [BB, { on: [g1('surv/fish', 0.2), g1('water/buoy', 0.2)] }], [GIP, { on: [g1('surv/fish', 0.2, 'e8a21c')] }], [GR, { on: ROD }], [GR, { on: ROD }], [BB, { on: [g1('water/buoy-flag', 0.24), g1('surv/bucket', 0.17)] }]]),
+  fx('n', -12.05, -8.75, [[GR, { on: ROD }], [GR, { on: ROD }], [BB, { on: [g1('surv/fish', 0.2), g1('water/buoy', 0.2)] }], [GIP, { on: [g1('surv/fish', 0.2, 'e8a21c')] }], [GR, { on: ROD }]]),
   fx('s', -9.55, RFS[0] + 0.1, [[PROMO, { on: [g1('surv/fish-large', 0.24), g1('surv/fish', 0.2)] }], [TIER, { on: boxes2(1, 1, 0.4) }], [PBIN, { on: [g1('surv/bucket', 0.17), g1('surv/bucket', 0.17, '2f6fd0')] }], [GIL, { on: [g1('water/buoy', 0.22, 'e8a21c')] }], [DUMP, { on: [g1('water/buoy', 0.22, 'd9482e')] }], [ICE, {}]]),
   // camping: a table with folding chairs, lanterns on a stepped stand, stoves and firewood across the front of the tent platform
   fx('s', -9.55, RCM[0] + 0.1, [[TIER, { on: [g1('holiday/lantern', 0.24)] }], [PROMO, { on: [g1('surv/bedroll-packed', 0.2, 'd9482e'), g1('surv/bedroll-packed', 0.2, '2f6fd0')] }], [GIL, { on: [g1('surv/campfire-stand', 0.2)] }], [DUMP, { on: [g1('nature/log_stack', 0.3), g1('surv/resource-wood', 0.2)] }], [GIP, { on: [g1('surv/campfire-pit', 0.2)] }]]),
