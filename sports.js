@@ -51,7 +51,7 @@ Object.assign(SZ, {
   Pallet_01: [1.25, 1, 0.122],
   Planter_Tall_01: [0.49, 0.48, 1.138],
   ProduceBin_Round_01: [0.944, 0.93, 0.8],
-  ProduceStand_Tiered_10_Stocked: [1, 0.8, 1.2],
+  ProduceStand_Tiered_10: [1, 0.8, 1.2],
   Register_Classic_01: [0.42, 0.487, 0.37],
   RollCage_Loaded_01: [0.915, 0.75, 1.7],
   SM_Cooler_01: [0.62, 0.396, 0.4],
@@ -164,7 +164,7 @@ var BULK = 'BulkBins_Gravity_10';
 var PAL = 'Pallet_01';
 var GLASS = 'GlassCase_Locked_10';
 var PBIN = 'ProduceBin_Round_01';
-var TIER = 'ProduceStand_Tiered_10_Stocked';
+var TIER = 'ProduceStand_Tiered_10';
 var WORK = 'SM_WorkTable_15';
 var GR = 'SM_GardenTools_Rack_01';
 var BB = 'SM_Workbench_Backboard_01';
