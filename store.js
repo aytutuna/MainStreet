@@ -7527,8 +7527,12 @@ function gardenRoute(c) {
   var west = Math.random() < 0.5;
   var ex = sd * (16 + Math.random() * 4) - 2;
   var lane = SH.garden.lane;
+  // the tent yard's visitors walk on to a tent, a campfire or the pond's edge instead of stopping on the grass by the gate
+  var stops = PLAN.camp && SH.garden.stops;
+  var stop = stops && stops[Math.floor(Math.random() * Math.min(stops.length, Math.max(1, S.pl.garden)))];
   var pts = [{ x: ex, z: WALK_N }, { x: lane, z: WALK_N }, { x: lane, z: SH.lot[0] + 0.3 }, { x: gx, z: SH.lot[0] - 0.1 }, { x: gx, z: z + 0.7 },
-    { x: gx, z: z, wait: 1.8, act: 'pick-up', face: west ? -Math.PI / 2 : Math.PI / 2, plant: !(PLAN.run || PLAN.play) }, { x: gx, z: SH.garden.rect[3] + 0.45, pick: true }];
+    stop ? { x: stop[0], z: stop[1], wait: 1.8, act: 'pick-up', face: stop[2], plant: false }
+      : { x: gx, z: z, wait: 1.8, act: 'pick-up', face: west ? -Math.PI / 2 : Math.PI / 2, plant: !(PLAN.run || PLAN.play) }, { x: gx, z: SH.garden.rect[3] + 0.45, pick: true }];
   start(p, pts, { cust: c });
   // a visitor to the dog run walks in with the dog beside them and leaves with it
   if (PLAN.run) p.plant.visible = true;
@@ -10501,7 +10505,7 @@ function lodgeWall(b, along, at, a, c, H, gaps, boards) {
   }
   whCuts(a, c, gaps).forEach(function (s) {
     var n = 0;
-    for (var t = s[0]; t < s[1] - 0.01; t += 0.8) rc(t, Math.min(t + 0.78, s[1]), 0.15, 0, 0.4, LG.stone[n++ % 3]);
+    for (var t = s[0]; t < s[1] - 0.01; t += 0.8) rc(t, Math.min(t + 0.78, s[1]), 0.19, 0, 0.4, LG.stone[n++ % 3]);
     if (boards) {
       rc(s[0], s[1], 0.12, 0.4, H - 0.12, LG.board);
       for (var q = Math.ceil(s[0] / 0.5) * 0.5; q < s[1]; q += 0.5) {
@@ -10517,7 +10521,9 @@ function lodgeWall(b, along, at, a, c, H, gaps, boards) {
       var i = 0;
       for (var y = 0.4; y < H - 0.11; y += 0.2) rc(s[0] - (i % 2 ? 0.05 : 0), s[1] + (i % 2 ? 0 : 0.05), 0.13, y, Math.min(y + 0.19, H - 0.1), LG.log[i++ % 2]);
     }
+    // the top is two half logs with a pale cut face between, so the wall reads as logs from above
     rc(s[0] - 0.03, s[1] + 0.03, 0.16, H - 0.1, H, LG.logDark);
+    if (!boards) rc(s[0], s[1], 0.06, H, H + 0.025, 0xc99a5c);
   });
 }
 
@@ -10588,6 +10594,15 @@ function lodgeBeam(x0, y0, z0, x1, y1, z1, w, h, mat) {
   return m;
 }
 
+// a pent eave along z at x, sloping out toward dirx
+function shingleEaveX(z0, z1, x, d, y0, y1, dirx) {
+  var g = new THREE.Group();
+  g.add(dirx > 0 ? shingleEave(-z1, -z0, 0, d, y0, y1, 1) : shingleEave(z0, z1, 0, d, y0, y1, 1));
+  g.rotation.y = dirx > 0 ? Math.PI / 2 : -Math.PI / 2;
+  g.position.x = x;
+  return g;
+}
+
 // the porch: a timber deck across the front, a log beam on posts along its edge, and at the doors a gabled frame of logs carrying the
 // name on a carved board. The frame is open, so it hides nothing behind it
 function lodgePorch(x, hw) {
@@ -10615,7 +10630,7 @@ function lodgePorch(x, hw) {
   [-1, 1].forEach(function (sd) {
     lodgeBeam(x + sd * (hw + 0.25), 2.46, F + 1.65, x, 3.0, F + 1.65, 0.14, 0.14, flat(LG.log[0]));
     // the green shingle fascia along the rafter
-    lodgeBeam(x + sd * (hw + 0.3), 2.5, F + 1.65, x, 3.06, F + 1.65, 0.07, 0.34, shingleMat());
+    lodgeBeam(x + sd * (hw + 0.35), 2.5, F + 1.65, x, 3.1, F + 1.65, 0.1, 0.5, shingleMat());
   });
   // the name on a carved board hung from the tie beam
   var c = document.createElement('canvas');
@@ -10655,12 +10670,9 @@ function lodgePorch(x, hw) {
 function lodgeChimney(x, z) {
   var b = new Batch();
   var n = 0;
-  for (var y = 0; y < 3.4; y += 0.34) {
-    b.block(flat(LG.stone[n++ % 3]), x - 0.5, x + 0.5, z - 0.5, z + 0.5, y, y + 0.33);
-    if (y > 2.5) break;
-  }
-  b.block(flat(LG.stone[0]), x - 0.62, x + 0.62, z - 0.62, z + 0.62, 3.1, 3.25);
-  b.block(flat(0x4a4540), x - 0.28, x + 0.28, z - 0.28, z + 0.28, 3.25, 3.4);
+  for (var y = 0; y < 4.4; y += 0.34) b.block(flat(LG.stone[n++ % 3]), x - 0.6, x + 0.6, z - 0.6, z + 0.6, y, y + 0.33);
+  b.block(flat(LG.stone[0]), x - 0.75, x + 0.75, z - 0.75, z + 0.75, 4.1, 4.3);
+  b.block(flat(0x4a4540), x - 0.34, x + 0.34, z - 0.34, z + 0.34, 4.3, 4.5);
   root.add(b.group());
 }
 
@@ -10742,8 +10754,8 @@ function buildLodgeLot() {
     }
     for (var bl = 3; bl <= 4; bl++) for (var bz = r[2] + 0.5; bz < r[3]; bz += 0.8) lv[bl].add('nature/plant_bush', (r[0] + r[1]) / 2, bz, bz * 1.7, 0.1);
   });
-  // lamps along the porch edge and at the lot's corners
-  [[1, -8.8, z0 + 0.1], [1, 8.8, z0 + 0.1], [3, -3.6, z0 + 0.1], [3, 4.4, z0 + 0.1], [4, 16.8, z0 + 0.1], [4, 22.4, z0 + 0.1], [4, -11.0, z0 + 0.1], [4, 27.8, z0 + 0.1]].forEach(function (p) {
+  // lamps on the porch deck between its posts, and on the pavement strip past its east end; none stands in a stall
+  [[1, -8.8, 2.62], [1, 8.8, 2.62], [3, -3.6, 2.62], [3, 3.6, 2.62], [4, 16.8, 2.62], [4, 22.4, 2.85], [4, -11.0, 2.62], [4, 27.8, 2.85]].forEach(function (p) {
     for (var ul = p[0]; ul <= 4; ul++) lamp(lv[ul], 'roads/light-square', p[1], p[2], Math.PI);
   });
   // a hedge bed along the street, open at the walkway, the footpath and the drives
@@ -10892,7 +10904,7 @@ function lodgeCourt(b) {
   // a hedge outside the fence and lamps
   for (var hx = cx0 + 0.6; hx < cx1; hx += 1.2) b.add('nature/plant_bush', hx, cz0 - 0.5, hx * 1.7);
   for (var hz = cz0 + 0.6; hz < sb - 1; hz += 1.2) b.add('nature/plant_bush', cx0 - 0.5, hz, hz * 1.7);
-  [[-7.9, cz0 + 0.3], [2.0, cz0 + 0.3], [12.0, cz0 + 0.3]].forEach(function (p) { lamp(b, 'roads/light-square', p[0], p[1], 0); });
+  [[-7.9, cz0 + 0.3], [-3.8, cz0 + 0.3], [12.0, cz0 + 0.3]].forEach(function (p) { lamp(b, 'roads/light-square', p[0], p[1], 0); });
 }
 
 // the tent yard beside the lot: a lawn with benches and stumps until the levels bring the yard's fence, gate and first tents, more tents
@@ -10932,12 +10944,11 @@ function buildCampYard() {
   [0, 1].forEach(function (i) { lv[1].add(tents[i][0], tents[i][1], tents[i][2], tents[i][3]); });
   // level 2: four more tents, two campfire pits ringed by logs, and a picnic bench
   [2, 3, 4, 5].forEach(function (i) { lv[2].add(tents[i][0], tents[i][1], tents[i][2], tents[i][3]); });
-  [[22.1, -4.2], [24.6, -5.8]].forEach(function (p, i) {
+  [[22.4, -3.9], [24.6, -4.7]].forEach(function (p, i) {
     lv[2].add('surv/campfire-pit*1.5', p[0], p[1], 0);
-    lv[2].add('nature/log%=9a6a3c*1', p[0] + (i ? 0.7 : 0.7), p[1] + 0.2, 1.2 + i);
-    lv[2].add('nature/log%=9a6a3c*1', p[0] - 0.7, p[1] - 0.1, 0.2 + i);
-    lv[2].add('furn/bench', p[0], p[1] - 0.9, 0);
-    lv[2].add('nature/stump_round%=8a5a2e', p[0] + 0.1, p[1] + 0.8, i);
+    lv[2].add('nature/log%=9a6a3c*0.6', p[0] - 0.6, p[1] + 0.3, 1.5);
+    lv[2].add('nature/log%=9a6a3c*0.6', p[0] + 0.1, p[1] + 0.7, 0.2);
+    lv[2].add('furn/bench', p[0], p[1] - 0.85, 0);
   });
   lv[2].add('nature/flower_redA', x0 + 0.8, z0 + 1.0, 1);
   lv[2].add('nature/flower_yellowA', x1 - 0.9, z1 - 2.0, 2);
@@ -10951,8 +10962,8 @@ function buildCampYard() {
   [[-0.25, 1.8], [0.25, 1.8], [-0.25, 0.2], [0.25, 0.2]].forEach(function (p) { lv[3].block(flat(LG.logDark), pcx + p[0] - 0.04, pcx + p[0] + 0.04, pcz + p[1] - 0.04, pcz + p[1] + 0.04, 0, 0.3); });
   lv[3].add('nature/canoe%=2f6fd0*1.1', pcx - 0.75, pcz + 0.8, 0.1, 0.05);
   // level 4: rowboats on the water, flags on log poles, lilies, lamps
-  lv[4].add('water/boat-row-small%=c8372d*0.4', pcx + 0.6, pcz - 0.6, 0.6, 0.05);
-  lv[4].add('water/boat-fishing-small*0.28', pcx + 0.3, pcz - 1.3, -0.4, 0.05);
+  lv[4].add('water/boat-row-small%=c8372d*0.4', pcx + 0.8, pcz - 0.2, 0.6, 0.05);
+  lv[4].add('water/boat-fishing-small*0.28', pcx - 0.6, pcz - 1.0, -0.4, 0.05);
   lv[4].add('nature/lily_large*1.1', pcx - 1.1, pcz - 0.9, 0, 0.05);
   lv[4].add('nature/lily_small*1.1', pcx + 1.2, pcz + 0.4, 1, 0.05);
   [[x0 + 1.0, z0 + 1.4], [x1 - 1.0, z0 + 0.9], [x0 + 0.9, z1 - 1.6]].forEach(function (p, i) { lv[4].add('nature/tree_pineRoundC*0.8', p[0], p[1], i); });
@@ -10983,8 +10994,8 @@ function buildLodge() {
   b.slab(asph, SH.road - 1.0, SH.road + 1.0, SH.yard - 1.2, 10.5, 0.008, 0.02);
   lodgeCourt(b);
   // the east side of the building: a path and a hedge between the wing and the tent yard, a bed along the west side
-  b.slab(pave, wg + 0.3, wg + 0.9, -9.4, F, 0, 0.02);
-  for (var bz = -9.0; bz < F - 0.3; bz += 0.9) b.add('nature/plant_bush', wg + 1.25, bz, bz * 1.7);
+  b.slab(pave, wg + 0.3, wg + 0.75, -9.4, F, 0, 0.02);
+  for (var bz = -9.0; bz < F - 0.3; bz += 0.9) b.add('nature/plant_bush', wg + 0.95, bz, bz * 1.7);
   var soil = flat(0x6b5a45);
   b.slab(soil, -e - 0.7, -e - 0.2, sb + 0.2, bk - 0.1, 0.1, 0.1);
   for (var wz = sb + 0.6; wz < bk - 0.3; wz += 0.8) b.add('nature/plant_bush', -e - 0.45, wz, wz * 1.7);
@@ -11009,6 +11020,15 @@ function buildLodge() {
   lodgeWall(wb, 'z', e, sb, bk, 1.0, [[-18.3, 1.4]], true);
   lodgeWall(wb, 'x', sb, -e, wg, 1.7, PLAN.docks.map(function (d) { return [d, 2.4]; }), true);
   [[-e, F], [e, F], [wg, F], [-e, bk], [wg, bk], [-e, sb], [wg, sb]].forEach(function (c) { wb.block(flat(LG.logDark), c[0] - 0.17, c[0] + 0.17, c[1] - 0.17, c[1] + 0.17, 0, c[1] === F ? 1.4 : 1.7); });
+  // log ends sticking out at the hall's corners, one course across and the next along
+  [[-e, F], [e, F], [wg, F], [-e, bk], [e, bk]].forEach(function (c, ci) {
+    for (var y = 0.4, k = 0; y < 1.4; y += 0.2, k++) {
+      var ex = k % 2 ? 0.34 : 0.17;
+      var ez = k % 2 ? 0.17 : 0.34;
+      wb.block(flat(LG.log[(k + ci) % 2]), c[0] - ex, c[0] + ex, c[1] - ez, c[1] + ez, y, y + 0.19);
+    }
+    wb.block(flat(0xc99a5c), c[0] - 0.17, c[0] + 0.17, c[1] - 0.17, c[1] + 0.17, 1.4, 1.43);
+  });
   PLAN.docks.forEach(function (d) {
     wb.block(flat(0xd5dae0), d - 1.2, d + 1.2, sb - 0.06, sb + 0.06, 1.45, 1.7);
     [-1, 1].forEach(function (s) { wb.block(flat(LG.logDark), d + s * 1.25 - 0.06, d + s * 1.25 + 0.06, sb - 0.12, sb + 0.12, 0, 1.7); });
@@ -11023,12 +11043,15 @@ function buildLodge() {
     });
   });
   root.add(fb.group());
+  // the long sides carry green shingle eaves too, on the outside of the log walls, skipping the restroom block and the chimney
+  [[-13.3, -10.9, 1.05, 0.8], [-9.5, -6.8, 1.05, 0.8], [-2.7, 0.8, 1.05, 0.8], [-20.3, -13.7, 1.5, 1.25]].forEach(function (r) { root.add(shingleEaveX(r[0], r[1], -e - 0.1, 0.9, r[2], r[3], -1)); });
+  [[-13.3, 0.8, 1.05, 0.8], [-20.3, -13.7, 1.5, 1.25]].forEach(function (r) { root.add(shingleEaveX(r[0], r[1], wg + 0.1, 0.9, r[2], r[3], 1)); });
   // green shingle eaves over the windows either side of the entrance and over the wing
   root.add(shingleEave(-e + 0.4, -2.7, F + 0.12, 0.9, 1.45, 1.15, 1));
   root.add(shingleEave(2.7, e - 0.4, F + 0.12, 0.9, 1.45, 1.15, 1));
   root.add(shingleEave(e + 0.4, wg - 0.2, F + 0.12, 0.9, 1.45, 1.15, 1));
   PLAN.entrances.forEach(function (en) { lodgePorch(en.x, en.w / 2 + 0.1); });
-  lodgeChimney(-e - 0.65, -10.2);
+  lodgeChimney(-e - 0.85, -10.2);
   var hb = new Batch();
   hb.slab(flat(0xe8b923), -e, e, bk - 0.08, bk + 0.08, 0.03, 0.01);
   PLAN.doors.forEach(function (d) { hb.slab(flat(0xd9c9a8), d - 0.5, d + 0.5, bk - 0.2, bk + 0.2, 0.034, 0.008); });
