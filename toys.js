@@ -411,8 +411,8 @@ var WING = {
     rect: [12.4, 18.0, PZ, -6.6],
     visit: [],
     ups: [
-      pack(nm('A long party table'), pw('DiningTable_Rect_01', 15.2, -10.0, 's', { spots: 0, n: 2 }), pw(CH[0], 14.7, -10.33, 's', { spots: 0 }), pw(CH[0], 15.7, -10.33, 's', { spots: 0 }), pw(CH[0], 14.7, -9.67, 'n', { spots: 0 }),
-        pw(CH[0], 15.7, -9.67, 'n', { spots: 0 }), pw(CH[0], 14.2, -10.0, 'b', { spots: 0 }), pw(CH[0], 16.2, -10.0, 'k', { spots: 0 })),
+      pack(nm('A long party table'), pw('DiningTable_Rect_01', 15.2, -10.0, 's', { spots: 0, n: 2 }), pw(CH[0], 14.7, -10.36, 's', { spots: 0 }), pw(CH[0], 15.7, -10.36, 's', { spots: 0 }), pw(CH[0], 14.7, -9.64, 'n', { spots: 0 }),
+        pw(CH[0], 15.7, -9.64, 'n', { spots: 0 }), pw(CH[0], 14.2, -10.0, 'b', { spots: 0 }), pw(CH[0], 16.2, -10.0, 'k', { spots: 0 })),
       pack(nm('A birthday cake'), on('food/cake-birthday*1.2', 15.2, -10.0, 0.4, 1, 0), on('food/muffin*1.4', 14.5, -10.0, 0.4, 1, 0), on('food/muffin*1.4', 15.9, -10.0, 0.4, 1, 0)),
       pack(nm('A gift table'), pw('Table_Cafe_Round_01', 17.0, -12.2, 's', { spots: 0 }), on('holiday/present-a-cube%=e63946*0.45', 16.85, -12.2, 0.38, 1, 0), on('holiday/present-b-round%=457b9d*0.45', 17.15, -12.2, 0.38, 1, 0)),
       pack(nm('A banner and lights'), KIT.bd('board.t_party', 15.2, -13.2, 2.2, 0.6, 1.0, 0), lights([[14.0, -10.0], [16.4, -10.0]])),
