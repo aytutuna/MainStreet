@@ -1022,13 +1022,13 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
     run('fillStore()');
   });
   run('S.cash = 1e70');
-  if (run('nextType().id') !== 'holiday') fail('the type after the alpine lodge is not the alpine lodge');
-  if (!run('move()') || run('here().t') !== 'holiday' || run('S.cur') !== 7 || run('nStores()') !== 8 || !aliased()) fail('a full alpine lodge did not open the alpine lodge as store eight');
+  if (run('nextType().id') !== 'holiday') fail('the type after the trailhead lodge is not the alpine lodge');
+  if (!run('move()') || run('here().t') !== 'holiday' || run('S.cur') !== 7 || run('nStores()') !== 8 || !aliased()) fail('a full trailhead lodge did not open the alpine lodge as store eight');
   if (run('moreTypes()')) fail('there is a store type after the alpine lodge');
   const depts = run('kind().depts');
   if (depts.join() !== 'orn,lamp,candle,candy,tree,gift,xtoy,xwear') fail('the alpine lodge has the departments ' + depts.join());
-  if (depts.some(id => run('ITEMS.' + id + '.of.length') !== 30 || run('BZ.' + id + '.items.reduce(function (n, x) { return n + x.at.length; }, 0)') !== 30)) fail('a alpine lodge department does not have 30 upgrades');
-  if (run('opened()') !== 1 || !run("has('orn')") || run("avail('candle')") || !run("avail('lamp')")) fail('the alpine lodge does not start with camping alone');
+  if (depts.some(id => run('ITEMS.' + id + '.of.length') !== 30 || run('BZ.' + id + '.items.reduce(function (n, x) { return n + x.at.length; }, 0)') !== 30)) fail('an alpine lodge department does not have 30 upgrades');
+  if (run('opened()') !== 1 || !run("has('orn')") || run("avail('candle')") || !run("avail('lamp')")) fail('the alpine lodge does not start with ornaments alone');
   for (const other of ['produce', 'grill', 'hand', 'oil', 'petfood', 'plush', 'camp']) if (run("avail('" + other + "')") || run("buy('" + other + "', 0)") !== null) fail(other + ' could be bought in the alpine lodge');
   for (let i = 1; i < depts.length; i++) {
     run('S.cash = 1e70');
@@ -1038,17 +1038,17 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   }
   const pd = run('Object.keys(kind().pd).sort()');
   if (pd.join() !== 'dock,garden,hall,lot,lounge,rest') fail('the alpine lodge has the places ' + pd.join());
-  if (run('PL.hall.name') !== 'Checkouts' || run('PL.garden.name') !== 'Porch' || run('PL.rest.name') !== 'Santa Corner' || run('PL.lounge.name') !== 'Wrap Counter' || run('PL.hall.items.length') !== 3) fail('a place is not worded as the alpine lodge words it');
-  if (run('PL.lot.after') !== 'lamp' || run('PL.dock.after') !== 'orn' || run('PL.garden.after') !== 'tree' || run('PL.rest.after') !== 'xtoy' || run('PL.lounge.after') !== 'xwear') fail('a alpine lodge place comes after the wrong department');
+  if (run('PL.hall.name') !== 'Checkouts' || run('PL.garden.name') !== 'Porch' || run('PL.rest.name') !== 'Santa Corner' || run('PL.lounge.name') !== 'Break Room' || run('PL.hall.items.length') !== 3) fail('a place is not worded as the alpine lodge words it');
+  if (run('PL.lot.after') !== 'lamp' || run('PL.dock.after') !== 'orn' || run('PL.garden.after') !== 'tree' || run('PL.rest.after') !== 'xtoy' || run('PL.lounge.after') !== 'xwear') fail('an alpine lodge place comes after the wrong department');
   if (run("tk('stats.shoppers')") !== 'stats.shoppers.holiday' || run("tl(tk('hud.rush.bus'))") !== 'Holiday rush') fail('the alpine lodge does not word its shoppers and holiday rushes');
   run('S.cash = 1e70');
   if (run("placeCost('taxi')") !== 0 || run("buyPlace('taxi', 0)") !== null) fail('a taxi stand could be bought in the alpine lodge');
   run('view(6)');
-  if (run('PL.garden.name') !== 'Tent Yard') fail('the alpine lodge lost its wording after the alpine lodge was on screen');
+  if (run('PL.garden.name') !== 'Tent Yard') fail('the trailhead lodge lost its wording after the alpine lodge was on screen');
   run('view(7)');
   run('S.cs[7].b = {}');
   run('fillStore()');
-  if (run('S.pl.taxi') !== 0 || run('S.pl.serv') !== 0 || run('S.pl.head') !== 0) fail('a alpine lodge that was filled has a place it does not have');
+  if (run('S.pl.taxi') !== 0 || run('S.pl.serv') !== 0 || run('S.pl.head') !== 0) fail('an alpine lodge that was filled has a place it does not have');
   if (run('S.pl.hall') !== 10 || run('S.pl.rest') !== 8 || run('S.pl.lounge') !== 10 || run('S.pl.garden') !== 4) fail('a filled alpine lodge is missing a place level');
   if (run('opened()') !== 8 || !(run('rate()') > 0)) fail('a filled alpine lodge does not earn');
   const a1 = run('S.all');
