@@ -50,8 +50,6 @@ jobs:
         run: node scripts/check_lang_wait.mjs
       - name: Trips, stockroom, seats and what the pieces do
         run: node scripts/check_realism.mjs
-      - name: Walk-outs match the shoppers
-        run: node scripts/check_walkouts.mjs
       - name: No interstitials
         run: |
           if git grep -n -i -E 'interstitial|5084191623|6205701600' -- . ':!.github/workflows/check.yml' ':!vendor'; then
@@ -94,3 +92,14 @@ jobs:
               if subprocess.run(['git', 'grep', '-q', 'UserDefaults', '--', 'ios/*.swift']).returncode == 0:
                   sys.exit('UserDefaults used in ios code but not declared in the manifest')
           PY
+
+  walkouts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+      - name: Walk-outs match the shoppers
+        run: node scripts/check_walkouts.mjs
