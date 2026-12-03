@@ -99,6 +99,19 @@ const SAME = new Set(['OK', 'Wi-Fi', 'RevenueCat', 'Google', 'Pixabay', 'Main St
 const NAMES = /^reg\.\w+\.name$/;
 const SAME_WORD = {
   'sign.main_street': '*', 'sign.p_pet': '*', 'sign.t_toy': '*', 'sign.t_toy_big': '*', 'dept.groom': 'id ms', 'piece.hn_groomer': 'id ms pl', 'common.min': '*', 'stats.per_min': '*', 'common.h_min': '*',
+  // the Trailhead Lodge: words that read the same in these languages
+  'dept.golf': 'ca cs da de es-ES es-MX fi fr-FR fr-CA hr hu id it ms nl no pl ro sk sl sv tr vi',
+  'dept.skate': 'ca da es-ES es-MX fr-FR fr-CA id it ms no pt-BR pt-PT ro sk sl sv',
+  'piece.hn_half_pipe': 'ca el es-ES es-MX fi hr hu id it ms pt-BR pt-PT ro sk sl tr',
+  'item.golf.1': 'cs da sk',
+  'piece.hn_putting_green': 'cs da hu sk',
+  'piece.hn_grind_box': 'cs it',
+  'piece.hn_grind_rail': 'cs',
+  'fx.per_shopper.sports': 'da no sv',
+  'card.per_shopper.sports': 'no sv',
+  'sign.s_lodge': '*',
+  'sign.s_lodge_big': '*',
+  'item.skate.1': 'sl',
   'place.taxi.it.0': '*', 'ach.tier.bronze': '*', 'ach.tier.gold': '*', 'ach.tier.silver': '*',
   'piece.monitor': '*', 'piece.monster_truck': '*', 'piece.sofa': '*', 'piece.blender': '*', 'piece.sideboard': '*',
   'piece.toaster': '*', 'piece.batteries': '*', 'piece.home_theater': '*', 'piece.recycling': '*',
