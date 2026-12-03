@@ -7,6 +7,7 @@ import { DINER } from './diner.js';
 import { HARDWARE } from './hardware.js';
 import { AUTO } from './auto.js';
 import { PET } from './pet.js';
+import { TOYS } from './toys.js';
 import * as LAND from './land.js';
 import { buildWalls } from './walls.js';
 import { buildDinerWalls } from './dinerwalls.js';
@@ -25,7 +26,7 @@ var STREET = 75;
 // the type on screen: its plan, and the shell round its interior
 var PLAN = SUPER;
 var SH = SUPER.shell;
-var PLANS = { super: SUPER, diner: DINER, hardware: HARDWARE, auto: AUTO, pet: PET };
+var PLANS = { super: SUPER, diner: DINER, hardware: HARDWARE, auto: AUTO, pet: PET, toy: TOYS };
 // the kits are drawn at different sizes; these bring them to the shop kit's people
 var SCALE = { car: 0.47, roads: 3, nature: 1.4, furn: 0.9, food: 0.5, sub: 3.2, toy: 1.1, forest: 0.9, golf: 0.45, pets: 0.08, tool: 0.03, pw: PW, pizza: 0.5 };
 
@@ -1587,12 +1588,12 @@ function finishMat(f) {
     }
     return VINYL;
   }
-  if (f === 'quarry' || f === 'checker' || f === 'redtile' || f === 'greentile' || f === 'amber' || f === 'cream' || f === 'quarrybw' || f === 'quarryslate' || f === 'dinerrc') {
+  if (f === 'quarry' || f === 'checker' || f === 'redtile' || f === 'greentile' || f === 'amber' || f === 'cream' || f === 'quarrybw' || f === 'quarryslate' || f === 'dinerrc' || f === 'toycheck') {
     if (!ROOMMAT[f]) {
       var tc = document.createElement('canvas');
       tc.width = tc.height = 128;
       var t = tc.getContext('2d');
-      var pair = { quarry: ['#8e4a32', '#7b3d29'], checker: ['#f6efdf', '#6fbdb3'], redtile: ['#f6efdf', '#d4574d'], greentile: ['#f6efdf', '#7db36b'], amber: ['#f6efdf', '#e6b04a'], cream: ['#efe5cf', '#e9dec6'], quarrybw: ['#f1eee6', '#33353b'], quarryslate: ['#8a909c', '#767c88'], dinerrc: ['#f3e8d0', '#cc8478'] }[f];
+      var pair = { quarry: ['#8e4a32', '#7b3d29'], checker: ['#f6efdf', '#6fbdb3'], redtile: ['#f6efdf', '#d4574d'], greentile: ['#f6efdf', '#7db36b'], amber: ['#f6efdf', '#e6b04a'], cream: ['#efe5cf', '#e9dec6'], quarrybw: ['#f1eee6', '#33353b'], quarryslate: ['#8a909c', '#767c88'], dinerrc: ['#f3e8d0', '#cc8478'], toycheck: ['#fbf1de', '#c3d3ec'] }[f];
       t.fillStyle = pair[0];
       t.fillRect(0, 0, 128, 128);
       t.fillStyle = pair[1];
@@ -1605,7 +1606,7 @@ function finishMat(f) {
         t.fillRect(0, 0, 128, 2);
         t.fillRect(0, 0, 2, 128);
       }
-      ROOMMAT[f] = tiled(tc, f === 'quarry' ? 0.8 : f === 'cream' ? 1.6 : f === 'dinerrc' ? 1.1 : 0.9);
+      ROOMMAT[f] = tiled(tc, f === 'quarry' ? 0.8 : f === 'cream' ? 1.6 : f === 'dinerrc' ? 1.1 : f === 'toycheck' ? 0.5 : 0.9);
     }
     return ROOMMAT[f];
   }
@@ -1928,7 +1929,8 @@ var DEPT = { produce: '#3f9e47', bakery: '#d98a3d', dairy: '#4a8fd6', meat: '#c8
   pets: '#e8855a', sports: '#2f9e8a', tools: '#d96a20', auto: '#5c6270', seasonal: '#c43a4a', grill: '#c8453d', fry: '#e08a1e', soda: '#3f9ed8',
   pizza: '#d6402f', coffee: '#8a5a3c', salad: '#4f9a40', takeout: '#d9a21f', dining: '#a8453f', hand: '#d98a1f', paint: '#2f9e9a', oil: '#8a9a2a', batt: '#c8453d', lawn: '#4f9a40',
   power: '#6a5acd', tires: '#4a4f5a', storage: '#b0703c', plumb: '#b8602a', elec: '#d9b92e', kbath: '#3a9fa0', care: '#2f8fc8', parts: '#c8372d', acc: '#e0873a', gear: '#6a7080', bays: '#3a4a6a',
-  petfood: '#2f9e44', ptoys: '#e84a8a', fish: '#1d6fa5', small: '#7c5cff', cats: '#f08a24', dogs: '#b8643c', beds: '#c8372d', groom: '#1ea896' };
+  petfood: '#2f9e44', ptoys: '#e84a8a', fish: '#1d6fa5', small: '#7c5cff', cats: '#f08a24', dogs: '#b8643c', beds: '#c8372d', groom: '#1ea896',
+  plush: '#e8855a', bricks: '#d93a30', figures: '#7c5cff', games: '#2f56a8', cars: '#e8b923', trains: '#3f8f4a', marble: '#2f9e8a', party: '#e84a8a' };
 var signIcons = {};
 
 function star(g, x, y, r) {
@@ -4390,7 +4392,7 @@ function svcMove(c, dt) {
   }
 }
 
-var SHELLS = { box: buildBox, warehouse: buildWarehouse, diner: buildDiner, autoblock: buildAutoBlock, petcottage: buildPetCottage };
+var SHELLS = { box: buildBox, warehouse: buildWarehouse, diner: buildDiner, autoblock: buildAutoBlock, petcottage: buildPetCottage, toybarn: buildToyBarn };
 
 // Trees, bushes, grass and flowers scattered over zones on a jittered grid; a zone is a rectangle with how many of each
 // kind to scatter per 100 square units, and spots in clear are left bare. The scatter is the same every time for the same
@@ -7489,7 +7491,7 @@ function gardenRoute(c) {
   }
   var sd = Math.random() < 0.5 ? -1 : 1;
   // the patio and the yard have their gate in the middle of the fence gap, the garden center's is off to one side
-  var gx = PLAN.patio || PLAN.yard || PLAN.run ? SH.garden.rect[0] + (SH.garden.rect[1] - SH.garden.rect[0]) / 2 : SH.garden.gate;
+  var gx = PLAN.patio || PLAN.yard || PLAN.run || PLAN.play ? SH.garden.rect[0] + (SH.garden.rect[1] - SH.garden.rect[0]) / 2 : SH.garden.gate;
   var rows = (PLAN.svc ? [0.7, 1.3, 1.9] : [0.86, 2.26, 3.66]).map(function (o) { return SH.garden.rect[3] - o; }).slice(0, Math.min(3, S.pl.garden));
   var z = rows[Math.floor(Math.random() * rows.length)];
   var west = Math.random() < 0.5;
@@ -9688,6 +9690,759 @@ function buildDogRun() {
   return pl;
 }
 
+// The Toy Barn: a colour-blocked big box with a blue entrance tower and four giant cube pets in front, a wide lot of three stall rows
+// on two aisles, the gift wing on the east side, a fenced truck court behind and the play yard with its ride-on track beside the lot.
+// The walls stay low for good: the camera looks in over them from the front and turns a quarter either way
+var TB = { red: 0xd93a30, yellow: 0xf2c230, blue: 0x2f6fd0, green: 0x3fa34d, navy: 0x233f87, white: 0xfbf7ee, cap: 0xf4f0e6, sheet: 0xdfe3e8, rib: 0xb5bcc7, base: 0x8e939c };
+var TB_COLS = [TB.red, TB.yellow, TB.blue, TB.green];
+
+// the colour of the three-unit block of wall that holds x; the blocks run red, yellow, blue, green along the building
+function tbCol(x) {
+  return TB_COLS[(((Math.floor(x / 3 + 0.001)) % 4) + 4) % 4];
+}
+
+// the end of the block that starts at lo
+function tbNext(lo) {
+  return (Math.floor(lo / 3 + 0.001) + 1) * 3;
+}
+
+// a wall along x at z, or along z at x, between a and c with gaps [middle, width]: painted blocks, or corrugated sheet for the stockroom
+function toyWall(b, along, at, a, c, H, gaps, sheet) {
+  function rc(lo, hi, th, y0, y1, col) {
+    if (along === 'x') b.block(flat(col), lo, hi, at - th, at + th, y0, y1);
+    else b.block(flat(col), at - th, at + th, lo, hi, y0, y1);
+  }
+  whCuts(a, c, gaps).forEach(function (s) {
+    if (sheet) {
+      rc(s[0] - 0.02, s[1] + 0.02, 0.14, 0, 0.3, TB.base);
+      rc(s[0], s[1], 0.12, 0.3, H - 0.12, TB.sheet);
+      for (var t = Math.ceil(s[0] / 0.5) * 0.5; t < s[1]; t += 0.5) {
+        if (along === 'x') {
+          b.block(flat(TB.rib), t - 0.03, t + 0.03, at - 0.135, at - 0.12, 0.3, H - 0.12);
+          b.block(flat(TB.rib), t - 0.03, t + 0.03, at + 0.12, at + 0.135, 0.3, H - 0.12);
+        } else {
+          b.block(flat(TB.rib), at - 0.135, at - 0.12, t - 0.03, t + 0.03, 0.3, H - 0.12);
+          b.block(flat(TB.rib), at + 0.12, at + 0.135, t - 0.03, t + 0.03, 0.3, H - 0.12);
+        }
+      }
+    } else {
+      var lo = s[0];
+      while (lo < s[1] - 0.01) {
+        var hi = Math.min(s[1], tbNext(lo));
+        rc(lo, hi, 0.12, 0, H - 0.12, tbCol(lo + 0.01));
+        lo = hi;
+      }
+    }
+    rc(s[0] - 0.03, s[1] + 0.03, 0.15, H - 0.12, H, TB.cap);
+  });
+}
+
+// the storefront: a coloured kerb, glass between white mullions, and a header band in the colour two blocks along
+function toyFront(b, x0, x1, z, gaps) {
+  whCuts(x0, x1, gaps).forEach(function (s) {
+    var lo = s[0];
+    while (lo < s[1] - 0.01) {
+      var hi = Math.min(s[1], tbNext(lo));
+      b.block(flat(tbCol(lo + 0.01)), lo, hi, z - 0.14, z + 0.14, 0, 0.5);
+      b.block(flat(TB.white), lo, hi, z - 0.12, z + 0.12, 1.12, 1.17);
+      b.block(flat(tbCol(lo + 6.01)), lo, hi, z - 0.14, z + 0.14, 1.17, 1.3);
+      var pane = new THREE.Mesh(new THREE.BoxGeometry(hi - lo - 0.1, 0.62, 0.03), glass);
+      pane.position.set((lo + hi) / 2, 0.81, z);
+      root.add(pane);
+      lo = hi;
+    }
+    for (var t = Math.ceil(s[0] / 1.5) * 1.5; t < s[1] + 0.01; t += 1.5) b.block(flat(TB.white), t - 0.04, t + 0.04, z - 0.1, z + 0.1, 0.5, 1.12);
+    b.block(flat(TB.white), s[0] - 0.05, s[0] + 0.05, z - 0.1, z + 0.1, 0.5, 1.12);
+    b.block(flat(TB.white), s[1] - 0.05, s[1] + 0.05, z - 0.1, z + 0.1, 0.5, 1.12);
+  });
+}
+
+var stripeTex = null;
+function stripeMat() {
+  if (!stripeTex) {
+    var c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 8;
+    var g = c.getContext('2d');
+    for (var i = 0; i < 8; i++) {
+      g.fillStyle = i % 2 ? '#fbf7ee' : '#d93a30';
+      g.fillRect(i * 16, 0, 16, 8);
+    }
+    stripeTex = new THREE.CanvasTexture(c);
+    stripeTex.colorSpace = THREE.SRGBColorSpace;
+    stripeTex.wrapS = stripeTex.wrapT = THREE.RepeatWrapping;
+  }
+  return new THREE.MeshLambertMaterial({ map: stripeTex });
+}
+
+// a pent awning of red and white canvas: high edge on the wall at y0, low edge d out at y1, with a striped valance on the low edge
+function stripedAwning(x0, x1, z, d, y0, y1) {
+  var g = new THREE.Group();
+  var len = Math.hypot(d, y0 - y1);
+  var geo = new THREE.BoxGeometry(x1 - x0, 0.04, len);
+  var uv = geo.attributes.uv;
+  for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / 1.6, uv.getY(i));
+  var s = new THREE.Mesh(geo, stripeMat());
+  s.rotation.x = Math.atan2(y0 - y1, d);
+  s.position.set((x0 + x1) / 2, (y0 + y1) / 2, z + d / 2);
+  s.castShadow = true;
+  g.add(s);
+  var b = new Batch();
+  var n = Math.round((x1 - x0) / 0.4);
+  for (var k = 0; k < n; k++) {
+    var xa = x0 + k * (x1 - x0) / n;
+    b.block(flat(k % 2 ? TB.white : TB.red), xa, xa + (x1 - x0) / n, z + d - 0.02, z + d + 0.02, y1 - 0.14, y1 + 0.02);
+  }
+  g.add(b.group());
+  return g;
+}
+
+// a letter on a cube, drawn on a canvas
+function abcCube(letter, col, k) {
+  var c = document.createElement('canvas');
+  c.width = c.height = 64;
+  var g = c.getContext('2d');
+  g.fillStyle = col;
+  g.fillRect(0, 0, 64, 64);
+  g.fillStyle = '#fbf7ee';
+  g.fillRect(6, 6, 52, 52);
+  g.fillStyle = col;
+  g.font = '800 46px "Arial Black", Impact, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(letter, 32, 36);
+  var t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  var m = new THREE.Mesh(new THREE.BoxGeometry(k, k, k), new THREE.MeshLambertMaterial({ map: t }));
+  m.castShadow = true;
+  return m;
+}
+
+// the entrance tower: two blue pillars either side of the doors with a beam across carrying the name, a striped cap, and a sculpture of
+// stacked bricks and letter cubes on top. The beam's face stays clear of the doors' own sign, and the pillars are slim
+function toyTower(x, hw) {
+  var F = SH.front;
+  var b = new Batch();
+  var z0 = F;
+  var z1 = F + 0.5;
+  [-1, 1].forEach(function (sd) {
+    var px0 = sd > 0 ? x + hw : x - hw - 0.6;
+    b.block(flat(TB.navy), px0 - 0.04, px0 + 0.64, z0 - 0.04, z1 + 0.04, 0, 0.25);
+    b.block(flat(TB.blue), px0, px0 + 0.6, z0, z1, 0.25, 2.6);
+    b.block(flat(TB.yellow), px0 - 0.02, px0 + 0.62, z0 - 0.02, z1 + 0.02, 1.3, 1.45);
+  });
+  var bx0 = x - hw - 0.6;
+  var bx1 = x + hw + 0.6;
+  b.block(flat(TB.blue), bx0, bx1, z1 - 0.22, z1 - 0.05, 2.05, 2.6);
+  var n = Math.round((bx1 - bx0 + 0.4) / 0.4);
+  for (var k = 0; k < n; k++) {
+    var xa = bx0 - 0.2 + k * (bx1 - bx0 + 0.4) / n;
+    b.block(flat(k % 2 ? TB.white : TB.red), xa, xa + (bx1 - bx0 + 0.4) / n, z1 - 0.3, z1 + 0.1, 2.6, 2.68);
+  }
+  // the sculpture: bricks stacked on the west half, letter cubes on the east
+  var BRICK = ['brick/none-hq-brick-2x4%=d93a30*3', 'brick/none-hq-brick-2x4%=f2c230*3', 'brick/none-hq-brick-2x4%=2f6fd0*3', 'brick/none-hq-brick-2x2%=3fa34d*3',
+    'brick/none-hq-brick-2x2%=f2c230*3', 'brick/none-hq-brick-slope-2x2%=d93a30*3'];
+  var sy = 2.68;
+  var sz = F + 0.3;
+  b.add(BRICK[0], x - 1.95, sz, 0, sy);
+  b.add(BRICK[1], x - 0.9, sz, 0, sy);
+  b.add(BRICK[2], x - 1.45, sz, 0, sy + 0.29);
+  root.add(b.group());
+  var cubes = [['A', '#d93a30', x + 0.5, sy, 0.1], ['B', '#2f6fd0', x + 1.05, sy, -0.12], ['C', '#3fa34d', x + 1.6, sy, 0.2]];
+  cubes.forEach(function (q) {
+    var m = abcCube(q[0], q[1], 0.45);
+    m.position.set(q[2], q[3] + 0.225, sz);
+    m.rotation.y = q[4];
+    root.add(m);
+  });
+  // the name on the beam's face
+  var c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 120;
+  var g = c.getContext('2d');
+  g.fillStyle = '#233f87';
+  g.fillRect(0, 0, 1024, 120);
+  rr(g, 8, 8, 1008, 104, 16);
+  g.lineWidth = 6;
+  g.strokeStyle = '#fbf7ee';
+  g.stroke();
+  dir(g);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  var t1 = tl('sign.t_toy_big');
+  fitFont(g, [t1], 900, 76);
+  g.fillStyle = '#d93a30';
+  g.fillText(t1, 514, 66, 900);
+  g.fillStyle = '#f2c230';
+  g.fillText(t1, 512, 62, 900);
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  var w = bx1 - bx0 - 0.2;
+  var edge = flat(TB.blue);
+  var bh = w * 120 / 1024;
+  var board = new THREE.Mesh(new THREE.BoxGeometry(w, bh, 0.1), [edge, edge, edge, edge, new THREE.MeshLambertMaterial({ map: tex }), edge]);
+  board.position.set(x, 2.6 - bh / 2 - 0.02, z1);
+  board.castShadow = true;
+  root.add(board);
+}
+
+// the four giant cube pets, each on its own coloured plinth along the front, facing the lot
+function toyMascots() {
+  var b = new Batch();
+  var F = SH.front;
+  [['giraffe', -10.4, TB.yellow], ['elephant', -6.6, TB.blue], ['panda', 6.6, TB.red], ['lion', 10.4, TB.green]].forEach(function (m) {
+    b.block(flat(TB.white), m[1] - 0.8, m[1] + 0.8, F + 0.85, F + 1.95, 0, 0.08);
+    b.block(flat(m[2]), m[1] - 0.72, m[1] + 0.72, F + 0.9, F + 1.9, 0.08, 0.34);
+    b.add('pets/animal-' + m[0] + '*9', m[1], F + 1.4, 0, 0.34);
+  });
+  root.add(b.group());
+}
+
+var TOY_ROWS = [[3.0, 4.25, -1, 4.95], [5.65, 6.9, 1, 4.95], [7.1, 8.35, -1, 8.975]];
+var TOY_ISLES = [-6, 6, 14, 20];
+
+// the lot in front: bare gravel with cones, then asphalt with nose-in stalls against the apron and a double row across the first aisle,
+// the second aisle along the street, kerbed islands with trees, cart corrals and lamps, a bay for the disabled by the walkway and a
+// hedge bed along the street, one level at a time
+function buildToyLot() {
+  var lv = levels(4);
+  var X0 = SH.lotX[0];
+  var X1 = SH.lotX[1];
+  var z0 = SH.lot[0];
+  var z1 = SH.lot[1];
+  var paint = flat(PAINT);
+  var lane = SH.garden.lane;
+  lv[0].slab(flat(GRAVEL), X0, X1, z0, z1, 0.006, 0.02);
+  [[X0 + 1.5, z0 + 1.4], [X1 - 1.5, z0 + 1.4], [X0 + 2.5, z1 - 1.2], [X1 - 3, z1 - 1.2], [-4, z0 + 2.7], [4, z0 + 2.7], [10, 6.3], [-14, 6]].forEach(function (c) { lv[0].add('roads/construction-cone', c[0], c[1], 0); });
+  for (var l = 1; l <= 4; l++) lv[l].slab(flat(ASPHALT), X0, X1, z0, z1, 0.008, 0.02);
+  var lines = {};
+  for (var bx = -10.5; bx < 28; bx++) {
+    if (SH.walks.some(function (w) { return Math.abs(bx - w) < 2; }) || Math.abs(bx - lane) < 1.8) continue;
+    for (var r = 0; r < 3; r++) {
+      var row = TOY_ROWS[r];
+      if (r && TOY_ISLES.some(function (xi) { return Math.abs(bx - xi) < 1.9; })) continue;
+      var unlock = Math.min(4, (Math.abs(bx) < 9 ? 1 : 2) + r);
+      bays.push({ x: bx, z: (row[0] + row[1]) / 2, nose: row[2], lv: unlock, car: null, aisle: row[3] });
+      var zf = row[2] < 0 ? row[0] : row[1];
+      for (var u = unlock; u <= 4; u++) lv[u].slab(paint, bx - 0.5, bx + 0.5, zf - 0.03, zf + 0.03, 0.02, 0.008);
+      [bx - 0.5, bx + 0.5].forEach(function (px) {
+        var key = px + ':' + r;
+        if (lines[key]) return;
+        lines[key] = 1;
+        for (var u2 = unlock; u2 <= 4; u2++) lv[u2].slab(paint, px - 0.03, px + 0.03, row[0] + 0.03, row[1] - 0.03, 0.02, 0.008);
+      });
+    }
+  }
+  // the bay for the disabled at the walkway's east side, the first stall of the apron row
+  for (var hu = 1; hu <= 4; hu++) {
+    lv[hu].slab(flat(0x3c63a8), 2.1, 2.9, z0 + 0.12, z0 + 1.13, 0.018, 0.008);
+    lv[hu].slab(paint, 2.4, 2.6, z0 + 0.4, z0 + 0.8, 0.026, 0.008);
+  }
+  // the walkway across the lot and the footpath to the play yard, with zebra crossings over both aisles
+  [[SH.walks[0], 1.2], [lane, 1.0]].forEach(function (p) {
+    for (var wl = 0; wl <= 4; wl++) lv[wl].slab(flat(PAVE), p[0] - p[1], p[0] + p[1], z0, z1 + 0.6, 0.012, 0.02);
+    [TOY_ROWS[0][3], TOY_ROWS[2][3]].forEach(function (ai) {
+      for (var cl = 1; cl <= 4; cl++) for (var zs = -p[1] + 0.2; zs < p[1]; zs += 0.4) lv[cl].slab(paint, p[0] + zs - 0.12, p[0] + zs + 0.12, ai - 0.6, ai + 0.6, 0.024, 0.008);
+    });
+  });
+  // the islands between the aisles, level 2: a kerb and grass, a cart corral on two of them; level 3: a tree and bushes; level 4: a lamp
+  TOY_ISLES.forEach(function (xi, ii) {
+    for (var il = 2; il <= 4; il++) {
+      lv[il].block(flat(0xcfc9bd), xi - 1.4, xi + 1.4, 5.65, 8.35, 0, 0.1);
+      lv[il].slab(flat(0x6fae4a), xi - 1.3, xi + 1.3, 5.75, 8.25, 0.11, 0.02);
+    }
+    if (ii < 2) {
+      for (var cl2 = 2; cl2 <= 4; cl2++) {
+        lv[cl2].add('pw/CartCorral_Outdoor_30*1.5', xi, 6.4, 0, 0.1);
+        lv[cl2].add('pw/ShoppingCart_Nested_3_01*1.5', xi, 6.4, Math.PI / 2, 0.1);
+      }
+    } else {
+      for (var fl = 2; fl <= 4; fl++) {
+        lv[fl].add('nature/flower_redA', xi - 0.8, 6.3, 0, 0.1);
+        lv[fl].add('nature/flower_yellowA', xi + 0.2, 6.3, 1, 0.1);
+        lv[fl].add('nature/flower_purpleA', xi + 0.9, 6.5, 2, 0.1);
+      }
+    }
+    for (var tl3 = 3; tl3 <= 4; tl3++) {
+      lv[tl3].add('flora/sn-stylised-tree-8*0.25', xi - 0.3, 7.5, xi, 0.1);
+      lv[tl3].add('nature/plant_bush', xi + 0.9, 7.7, xi * 1.7, 0.1);
+      lv[tl3].add('nature/plant_bush', xi - 1.0, 7.2, xi * 0.7, 0.1);
+    }
+    lamp(lv[4], 'roads/light-square', xi + 0.9, 7.9, Math.PI);
+  });
+  // the narrow beds either end of the double row, east of the footpath and at the lot's west end
+  [[27.2, 28.7, 5.65, 8.35], [-11.7, -10.4, 5.65, 8.35]].forEach(function (r) {
+    for (var el = 2; el <= 4; el++) {
+      lv[el].block(flat(0xcfc9bd), r[0], r[1], r[2], r[3], 0, 0.1);
+      lv[el].slab(flat(0x6fae4a), r[0] + 0.1, r[1] - 0.1, r[2] + 0.1, r[3] - 0.1, 0.11, 0.02);
+    }
+    for (var bl = 3; bl <= 4; bl++) for (var bz = r[2] + 0.5; bz < r[3]; bz += 0.8) lv[bl].add('nature/plant_bush', (r[0] + r[1]) / 2, bz, bz * 1.7, 0.1);
+  });
+  // lamps along the apron edge and at the lot's corners
+  [[1, -8.8, z0 + 0.1], [1, 8.8, z0 + 0.1], [3, -3.6, z0 + 0.1], [3, 4.4, z0 + 0.1], [4, 16.8, z0 + 0.1], [4, 22.4, z0 + 0.1], [4, -11.0, z0 + 0.1], [4, 27.8, z0 + 0.1]].forEach(function (p) {
+    for (var ul = p[0]; ul <= 4; ul++) lamp(lv[ul], 'roads/light-square', p[1], p[2], Math.PI);
+  });
+  // a hedge bed along the street, open at the walkway, the footpath and the drives
+  [[-11.6, -1.5], [1.5, lane - 1.2], [lane + 1.2, 28.6]].forEach(function (c) {
+    lv[4].slab(flat(0x6b5a45), c[0], c[1], z1 + 0.15, z1 + 0.6, 0.1, 0.1);
+    for (var hx = c[0] + 0.4; hx < c[1] - 0.2; hx += 0.9) {
+      var atPost = SH.pylon && [-1.1, 1.1].some(function (o) { return Math.abs(hx - SH.pylon[0] - o) < 0.4; });
+      if (!atPost) lv[4].add('nature/plant_bush', hx, z1 + 0.38, hx * 1.7);
+    }
+  });
+  var pl = finishPlace('lot', lv);
+  pl.pick = addPick('lot', (X0 + X1) / 2, (z0 + z1) / 2, X1 - X0, z1 - z0);
+}
+
+// the pylon by the street: the store's name on a board between two posts
+function buildToyPylon() {
+  var g = new THREE.Group();
+  var posts = [];
+  [[-1, TB.red], [1, TB.blue]].forEach(function (p) {
+    var post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.4, 0.2), flat(p[1]));
+    post.position.set(p[0] * 1.1, 1.7, -0.16);
+    post.castShadow = true;
+    g.add(post);
+    posts.push(post);
+  });
+  var c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  var cx = c.getContext('2d');
+  cx.fillStyle = '#fbf7ee';
+  cx.fillRect(0, 0, 512, 256);
+  rr(cx, 14, 14, 484, 228, 26);
+  cx.fillStyle = '#233f87';
+  cx.fill();
+  cx.lineWidth = 6;
+  cx.strokeStyle = '#fbf7ee';
+  cx.stroke();
+  dir(cx);
+  cx.textAlign = 'center';
+  cx.textBaseline = 'middle';
+  var t1 = tl('sign.t_toy');
+  fitFont(cx, [t1], 440, 120);
+  cx.fillStyle = '#f2c230';
+  cx.fillText(t1, 256, 108, 440);
+  cx.fillStyle = '#ffffff';
+  var t2 = tl('sign.t_gable');
+  fitFont(cx, [t2], 400, 56);
+  cx.fillText(t2, 256, 184, 400);
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  var mat = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000 });
+  var edge = flat(0x233f87);
+  var board = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 0.16), [edge, edge, edge, edge, mat, edge]);
+  board.position.y = 2.7;
+  board.castShadow = true;
+  g.add(board);
+  g.position.set(SH.pylon[0], 0, SH.pylon[1]);
+  root.add(g);
+  pylon = { c: c, tex: tex, mat: mat, big: null, posts: posts, board: board, own: true };
+}
+
+// the truck court behind the stockroom, fenced all round with a gap on the east for the truck lane to the service road
+function toyCourt(b) {
+  var sb = SH.sb;
+  var cz0 = -26.2;
+  var cz1 = sb - 0.1;
+  var cx0 = -14;
+  var cx1 = 20.2;
+  var asph = flat(ASPHALT);
+  var paint = flat(PAINT);
+  var yel = flat(TB.yellow);
+  b.slab(asph, cx0, cx1, cz0, cz1, 0.008, 0.02);
+  // the lane to the road and the road itself, with a dashed centre line
+  b.slab(asph, cx1, SH.road + 1.0, SH.yard - 1.2, SH.yard + 1.2, 0.008, 0.02);
+  for (var dx = cx1 + 0.5; dx < SH.road - 0.8; dx += 1.2) b.slab(paint, dx, dx + 0.6, SH.yard - 0.03, SH.yard + 0.03, 0.02, 0.008);
+  // each dock: a leveler with a hazard edge, bumpers, bollards, and paint lines either side of the bay
+  PLAN.docks.forEach(function (d) {
+    b.slab(paint, d - 1.35, d - 1.29, sb - 3.4, sb - 0.6, 0.014, 0.006);
+    b.slab(paint, d + 1.29, d + 1.35, sb - 3.4, sb - 0.6, 0.014, 0.006);
+    b.slab(flat(0x8b8f99), d - 1.2, d + 1.2, sb - 0.6, sb - 0.3, 0.12, 0.12);
+    for (var h = 0; h < 6; h++) b.slab(h % 2 ? flat(0x24262c) : yel, d - 1.2 + h * 0.4, d - 0.8 + h * 0.4, sb - 0.72, sb - 0.6, 0.125, 0.006);
+    b.block(flat(0x1f2229), d - 1.0, d - 0.7, sb - 0.32, sb - 0.1, 0.12, 0.5);
+    b.block(flat(0x1f2229), d + 0.7, d + 1.0, sb - 0.32, sb - 0.1, 0.12, 0.5);
+    [-1.6, 1.6].forEach(function (o) { b.block(yel, d + o - 0.07, d + o + 0.07, sb - 0.55, sb - 0.41, 0, 0.45); });
+  });
+  // a hazard strip along the foot of the back wall
+  for (var hz = -SH.edge; hz < SH.wing - 0.4; hz += 0.5) b.slab(Math.round(hz / 0.5) % 2 ? flat(0x24262c) : yel, hz, hz + 0.5, sb - 0.5, sb - 0.16, 0.016, 0.006);
+  // the lane the trucks follow, painted down the middle of the court
+  for (var tx = -10; tx < 20; tx += 1.4) b.slab(paint, tx, tx + 0.7, SH.yard - 0.03, SH.yard + 0.03, 0.02, 0.008);
+  // the fence all round, open at the building's walls and at the truck gate
+  var gate = [SH.yard - 1.4, SH.yard + 1.4];
+  whFence(b, cx0, cz0, cx1, cz0);
+  whFence(b, cx0, cz0, cx0, cz1);
+  whFence(b, cx0, cz1, -SH.edge - 0.12, cz1);
+  whFence(b, cx1, cz0, cx1, cz1, [gate]);
+  whFence(b, SH.wing + 0.12, cz1, cx1, cz1);
+  // employee parking along the back fence: ten marked stalls and a few cars
+  var staff = ['car/sedan', 'car/suv', 'car/van', 'car/hatchback-sports'];
+  for (var ex = -13.4; ex < -3.3; ex += 1.0) b.slab(paint, ex - 0.03, ex + 0.03, cz0 + 0.1, cz0 + 1.4, 0.02, 0.008);
+  [[-12.9, 0], [-11.9, 1], [-9.9, 2], [-8.9, 3], [-6.9, 0], [-4.9, 1]].forEach(function (c) { b.add(staff[c[1]], c[0], cz0 + 0.75, Math.PI); });
+  // the pallet store behind the docks' middle: a painted yard with two rows of loaded pallets, roll cages, trolleys and a forklift
+  [[-2.8, 5.8, -26.05, -26.0], [-2.8, 5.8, -23.95, -23.9], [-2.8, -2.75, -26.05, -23.9], [5.75, 5.8, -26.05, -23.9]].forEach(function (r) { b.slab(yel, r[0], r[1], r[2], r[3], 0.02, 0.008); });
+  var pn = 0;
+  for (var px = -2.2; px < 5.5; px += 0.9) {
+    [-25.55, -24.55].forEach(function (pz, i) {
+      pn++;
+      if (i && pn % 5 === 0) return;
+      b.add('pw/Pallet_01', px, pz, 0);
+      var kind = (pn * 7 + i) % 3;
+      if (kind === 2) for (var cr = 0; cr < 3; cr++) b.add('pw/SM_Crate_Plastic_01', px + (cr - 1) * 0.1, pz, cr, 0.06 + cr * 0.17);
+      else b.add(kind ? 'pw/PalletLoad_Water_01' : 'pw/PalletLoad_Cases_01', px, pz, 0);
+    });
+  }
+  [6.3, 6.9, 7.5].forEach(function (rx) { b.add('pw/RollCage_Loaded_01', rx, -25.6, 0); });
+  [8.5, 9.2].forEach(function (rx) { b.add('pw/DeliveryBoxes_Dolly_01', rx, -25.4, 0); });
+  forklift(b, 10.3, -25.9);
+  // the bin pen at the east end: a baler, with the dumpsters, bales and pallets of the plan's outside pieces round it
+  b.block(flat(0x2f56a8), 14.4, 16.0, -25.9, -24.9, 0.02, 0.95);
+  b.block(flat(0x1f2229), 14.6, 15.8, -24.95, -24.85, 0.2, 0.5);
+  b.block(flat(0xe8b923), 14.4, 16.0, -25.9, -25.8, 0.95, 1.05);
+  [[11.2, 16.8, -26.05, -26.0], [11.2, 16.8, -24.4, -24.35], [11.2, 11.25, -26.05, -24.35], [16.75, 16.8, -26.05, -24.35]].forEach(function (r) { b.slab(yel, r[0], r[1], r[2], r[3], 0.02, 0.008); });
+  [[19.6, -22.4], [-13.2, -23.3], [5.0, -21.1], [-5.0, -21.1]].forEach(function (c) { b.add('roads/construction-cone', c[0], c[1], 0); });
+  // planters and a hedge outside the fence
+  for (var hx = cx0 + 0.6; hx < cx1; hx += 1.2) b.add('nature/plant_bush', hx, cz0 - 0.5, hx * 1.7);
+  for (var hz = cz0 + 0.6; hz < sb - 1; hz += 1.2) b.add('nature/plant_bush', cx0 - 0.5, hz, hz * 1.7);
+  [[-9.0, cz0 + 0.3], [2.0, cz0 + 0.3], [12.0, cz0 + 0.3]].forEach(function (p) { lamp(b, 'roads/light-square', p[0], p[1], 0); });
+}
+
+// the play yard: a turf yard behind a painted fence beside the lot, bare but for benches until the levels bring the oval ride-on track,
+// ramps, cones and a sandpit, a shade sail with benches, then kites, a bubble machine, lamps and a few ride-ons parked
+function toyFence(b, x0, z0, x1, z1, gaps) {
+  var along = Math.abs(x1 - x0) >= Math.abs(z1 - z0);
+  var a0 = along ? Math.min(x0, x1) : Math.min(z0, z1);
+  var a1 = along ? Math.max(x0, x1) : Math.max(z0, z1);
+  var at = along ? z0 : x0;
+  function put(p0, p1, y0, y1, th, col) {
+    if (along) b.block(flat(col), p0, p1, at - th, at + th, y0, y1);
+    else b.block(flat(col), at - th, at + th, p0, p1, y0, y1);
+  }
+  var p = a0;
+  var runs = [];
+  (gaps || []).slice().sort(function (g, h) { return g[0] - h[0]; }).forEach(function (g) { runs.push([p, g[0]]); p = g[1]; });
+  runs.push([p, a1]);
+  runs.forEach(function (r) {
+    if (r[1] - r[0] < 0.05) return;
+    var n = Math.max(1, Math.round((r[1] - r[0]) / 0.5));
+    var st = (r[1] - r[0]) / n;
+    for (var i = 0; i <= n; i++) put(r[0] + i * st - 0.07, r[0] + i * st + 0.07, 0, i % 2 ? 0.7 : 0.8, 0.05, TB_COLS[(i + Math.round(r[0])) & 3]);
+    put(r[0], r[1], 0.5, 0.56, 0.03, TB.white);
+  });
+}
+
+// an oval ring between two ellipses, in colour, for the track and its kerbs
+function toyRing(b, cx, cz, ax0, bz0, ax1, bz1, a0, a1, col, y) {
+  function p(ax, bz, a) {
+    return [cx + ax * Math.cos(a), cz + bz * Math.sin(a)];
+  }
+  b.geom(patch([p(ax1, bz1, a0), p(ax1, bz1, a1), p(ax0, bz0, a1), p(ax0, bz0, a0)]), flat(col), y);
+}
+
+function toyWedge(b, col, x, z, len, wid, h, rot) {
+  var sh = new THREE.Shape();
+  sh.moveTo(0, 0);
+  sh.lineTo(len, 0);
+  sh.lineTo(len, h);
+  sh.lineTo(0, 0);
+  var g = new THREE.ExtrudeGeometry(sh, { depth: wid, bevelEnabled: false });
+  g.translate(-len / 2, 0, -wid / 2);
+  g.rotateY(rot);
+  g.translate(x, 0, z);
+  g.deleteAttribute('uv');
+  b.geom(g, flat(col), 0);
+}
+
+function buildPlayYard() {
+  var lv = levels(4);
+  var x0 = SH.garden.rect[0];
+  var x1 = SH.garden.rect[1];
+  var z0 = SH.garden.rect[2];
+  var z1 = SH.garden.rect[3];
+  var gx = SH.garden.gate;
+  var step = (x1 - x0) / 5;
+  var cx = (x0 + x1) / 2;
+  var cz = -6.2;
+  // level 0: the lawn with benches, flowers and a few cones
+  [[0.9, 8.0, -Math.PI / 2], [8.6, 2.0, Math.PI / 2], [5.0, 8.6, 0]].forEach(function (p) { lv[0].add('furn/bench', x0 + p[0], z0 + p[1], p[2]); });
+  lv[0].add('nature/flower_yellowA', x0 + 3.5, z0 + 6.0, 1);
+  lv[0].add('nature/flower_redA', x0 + 6.0, z0 + 3.0, 2);
+  lv[0].add('toy/item-cone', x0 + 2.0, z0 + 2.0, 0);
+  lv[0].add('toy/item-cone', x0 + 7.6, z0 + 5.2, 0);
+  // level 1: turf, the fence with the gate on the lot side, the oval track with painted kerbs, the board over the gate
+  lv[1].slab(flat(0x8fbf6a), x0, x1, z0, z1, 0.006, 0.02);
+  lv[1].slab(flat(PAVE), gx - step / 2, gx + step / 2, z1, SH.lot[0], 0.004, 0.02);
+  var fb = new Batch();
+  toyFence(fb, x0, z0, x1, z0);
+  toyFence(fb, x0, z0, x0, z1);
+  toyFence(fb, x1, z0, x1, z1);
+  toyFence(fb, x0, z1, x1, z1, [[gx - step / 2, gx + step / 2]]);
+  [-1, 1].forEach(function (o) {
+    fb.block(flat(TB.red), gx + o * step / 2 - 0.1, gx + o * step / 2 + 0.1, z1 - 0.1, z1 + 0.1, 0, 1.15);
+    fb.block(flat(TB.yellow), gx + o * step / 2 - 0.12, gx + o * step / 2 + 0.12, z1 - 0.12, z1 + 0.12, 1.15, 1.22);
+  });
+  fb.block(flat(TB.blue), gx - step / 2, gx + step / 2, z1 - 0.05, z1 + 0.05, 0.96, 1.1);
+  lv[1].take(fb);
+  boardAtlas(lv[1], { text: 'board.t_playyard', x: gx, y: 0.7, z: z1 + 0.07, w: step - 0.2, h: 0.28 });
+  var tb = new Batch();
+  var N = 40;
+  var rx = 4.0;
+  var rz = 2.5;
+  var tw = 0.9;
+  tb.geom(patch(ellipsePts(cx, cz, rx, rz, 48), [ellipsePts(cx, cz, rx - tw, rz - tw, 48)]), flat(0x4a4d55), 0.02);
+  for (var i = 0; i < N; i++) {
+    var a0 = i * 2 * Math.PI / N;
+    var a1 = (i + 1) * 2 * Math.PI / N;
+    var col = i % 2 ? TB.white : TB.red;
+    toyRing(tb, cx, cz, rx, rz, rx + 0.12, rz + 0.12, a0, a1, col, 0.03);
+    toyRing(tb, cx, cz, rx - tw - 0.12, rz - tw - 0.12, rx - tw, rz - tw, a0, a1, col, 0.03);
+    if (i % 2) toyRing(tb, cx, cz, rx - tw / 2 - 0.03, rz - tw / 2 - 0.03, rx - tw / 2 + 0.03, rz - tw / 2 + 0.03, a0, a1, TB.yellow, 0.03);
+  }
+  // the start line on the south straight
+  tb.slab(flat(TB.white), cx - 0.1, cx + 0.1, cz + rz - tw, cz + rz, 0.035, 0.01);
+  lv[1].take(tb);
+  var wood = flat(0xc89b5f);
+  // level 2: ramps on the track, cones along it, and a sandpit with a bucket and a spade in the middle
+  var rb = new Batch();
+  toyWedge(rb, TB.yellow, cx - 2.0, cz - rz + tw / 2, 1.0, 0.7, 0.22, 0);
+  toyWedge(rb, TB.blue, cx + 2.0, cz - rz + tw / 2, 1.0, 0.7, 0.22, Math.PI);
+  rb.block(flat(0xcfc9bd), cx - 1.2, cx + 1.2, cz - 0.7, cz + 0.7, 0.02, 0.14);
+  rb.slab(flat(0xe8d29a), cx - 1.1, cx + 1.1, cz - 0.6, cz + 0.6, 0.15, 0.02);
+  rb.block(flat(TB.red), cx - 0.5, cx - 0.3, cz - 0.1, cz + 0.1, 0.15, 0.3);
+  rb.block(flat(TB.yellow), cx - 0.52, cx - 0.28, cz - 0.12, cz + 0.12, 0.3, 0.33);
+  rb.block(wood, cx + 0.4, cx + 0.46, cz - 0.4, cz + 0.2, 0.15, 0.19);
+  rb.block(flat(TB.blue), cx + 0.37, cx + 0.49, cz + 0.2, cz + 0.36, 0.15, 0.2);
+  lv[2].take(rb);
+  [[cx - 3.7, cz - 1.0], [cx - 3.7, cz + 1.0], [cx + 3.7, cz - 1.0], [cx + 3.7, cz + 1.0], [cx, cz - rz - 0.35], [cx, cz + rz + 0.35]].forEach(function (c) { lv[2].add('toy/item-cone', c[0], c[1], 0); });
+  // level 3: a shade sail on four posts, tilted, with benches under it
+  var sail = [[x0 + 0.8, z1 - 3.6, 1.35], [x0 + 3.6, z1 - 3.6, 1.0], [x0 + 3.6, z1 - 0.8, 1.35], [x0 + 0.8, z1 - 0.8, 1.0]];
+  sail.forEach(function (p) { lv[3].block(flat(0xe9edf1), p[0] - 0.05, p[0] + 0.05, p[1] - 0.05, p[1] + 0.05, 0, p[2]); });
+  var sg = new THREE.BufferGeometry();
+  var sp = [];
+  [0, 1, 2, 0, 2, 3].forEach(function (k) { sp.push(sail[k][0], sail[k][2] + 0.04, sail[k][1]); });
+  sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  sg.computeVertexNormals();
+  var sm = new THREE.MeshLambertMaterial({ color: 0xf29a3a, side: THREE.DoubleSide });
+  lv[3].geom(sg, sm, 0);
+  lv[3].add('furn/bench', x0 + 2.2, z1 - 3.0, 0);
+  lv[3].add('furn/bench', x0 + 2.2, z1 - 1.4, Math.PI);
+  lv[3].add('furn/bench', x1 - 1.0, z1 - 2.0, Math.PI / 2);
+  // level 4: kites on poles, a bubble machine, lamps, and a few ride-ons parked in front
+  [[x0 + 0.7, z0 + 0.7, 0xd93a30, 0.3], [x1 - 0.7, z0 + 0.7, 0x3fa34d, -0.4]].forEach(function (k) {
+    lv[4].block(flat(0xe9edf1), k[0] - 0.025, k[0] + 0.025, k[1] - 0.025, k[1] + 0.025, 0, 2.2);
+    var kg = new THREE.BufferGeometry();
+    var q = [[0, 0.5], [0.3, 0], [0, -0.35], [-0.3, 0]];
+    var kp = [];
+    [0, 1, 2, 0, 2, 3].forEach(function (i2) { kp.push(q[i2][0] * Math.cos(k[3]), 2.1 + q[i2][1], q[i2][0] * Math.sin(k[3])); });
+    kg.setAttribute('position', new THREE.Float32BufferAttribute(kp, 3));
+    kg.computeVertexNormals();
+    kg.translate(k[0] + 0.3, 0, k[1]);
+    lv[4].geom(kg, new THREE.MeshLambertMaterial({ color: k[2], side: THREE.DoubleSide }), 0);
+    for (var t = 0; t < 3; t++) lv[4].block(flat(t % 2 ? TB.yellow : TB.blue), k[0] + 0.28, k[0] + 0.36, k[1] - 0.03, k[1] + 0.03, 1.78 - t * 0.22, 1.9 - t * 0.22);
+  });
+  var bx = x1 - 1.3;
+  var bz = z1 - 4.5;
+  lv[4].block(flat(TB.red), bx - 0.18, bx + 0.18, bz - 0.18, bz + 0.18, 0, 0.3);
+  lv[4].block(flat(TB.blue), bx - 0.2, bx + 0.2, bz - 0.2, bz + 0.2, 0.3, 0.4);
+  var bm = new THREE.MeshLambertMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.55, depthWrite: false });
+  [[0.0, 0.62, 0.2], [-0.25, 0.85, 0.5], [0.1, 1.1, 0.75], [-0.1, 0.55, 0.9], [0.2, 0.95, 1.15]].forEach(function (p) {
+    var g = new THREE.SphereGeometry(0.09 + p[0] * 0.05, 10, 8);
+    g.translate(bx + p[0] - 0.3, p[1], bz + p[2] - 0.2);
+    lv[4].geom(g, bm, 0);
+  });
+  [[x1 - 0.3, z0 + 3.0], [x0 + 0.3, z0 + 3.0], [x0 + 0.3, z1 - 0.8], [x1 - 0.3, z1 - 0.8]].forEach(function (p) { lamp(lv[4], 'roads/light-square', p[0], p[1], p[0] < cx ? Math.PI / 2 : -Math.PI / 2); });
+  [['toy/vehicle-racer*0.65', 22.4, z1 - 1.0, 0.5], ['toy/vehicle-suv*0.65', 26.6, z1 - 1.5, -0.4], ['toy/vehicle-speedster*0.65', 21.6, z1 - 2.5, 0.2], ['toy/vehicle-truck*0.65', 27.4, z1 - 3.2, -0.2]].forEach(function (r) {
+    lv[4].add(r[0], r[1], r[2], r[3]);
+  });
+  var pl = finishYard(lv);
+  return pl;
+}
+
+function ellipsePts(cx, cz, rx, rz, n) {
+  var out = [];
+  for (var i = 0; i < n; i++) out.push([cx + rx * Math.cos(i * 2 * Math.PI / n), cz + rz * Math.sin(i * 2 * Math.PI / n)]);
+  return out;
+}
+
+function buildToyBarn() {
+  var e = SH.edge;
+  var F = SH.front;
+  var bk = SH.back;
+  var sb = SH.sb;
+  var wg = SH.wing;
+  var b = new Batch();
+  var pave = flat(PAVE);
+  var asph = flat(ASPHALT);
+  var paint = flat(PAINT);
+  var L0 = SH.lot[0];
+  // the pavement across the front from the west end to the play yard, with colour bands across the walkway
+  b.slab(pave, -e - 0.6, SH.garden.rect[1], F, L0, 0, 0.02);
+  TB_COLS.forEach(function (c, i) { b.slab(flat(c), -1.2, 1.2, F + 0.5 + i * 0.45, F + 0.75 + i * 0.45, 0.012, 0.01); });
+  // the drive in on the east side, the way out on the west, the service road for the trucks down the east edge
+  b.slab(asph, SH.drive - 0.9, SH.drive + 0.9, 3.9, 10.5, 0.008, 0.02);
+  b.slab(asph, SH.exit - 0.9, SH.exit + 0.9, 3.9, 10.5, 0.008, 0.02);
+  b.slab(asph, SH.road - 1.0, SH.road + 1.0, SH.yard - 1.2, 10.5, 0.008, 0.02);
+  toyCourt(b);
+  // the east side of the building: a path and a hedge between the wing and the play yard, a bed along the west side
+  b.slab(pave, wg + 0.3, wg + 0.9, -9.4, F, 0, 0.02);
+  for (var bz = -9.0; bz < F - 0.3; bz += 0.9) b.add('nature/plant_bush', wg + 1.25, bz, bz * 1.7);
+  var soil = flat(0x6b5a45);
+  b.slab(soil, -e - 0.7, -e - 0.2, sb + 0.2, bk - 0.1, 0.1, 0.1);
+  for (var wz = sb + 0.6; wz < bk - 0.3; wz += 0.8) b.add('nature/plant_bush', -e - 0.45, wz, wz * 1.7);
+  decor(SH.decor.out);
+  root.add(b.group());
+  var grounds = scatterNature(SH.nature.zones, SH.nature.clear, null, NATURE_SEED);
+  plantNature(grounds, root);
+  siteTrees = grounds.trees;
+  wash = new THREE.Mesh(new THREE.PlaneGeometry(wg + e, F - sb).rotateX(-Math.PI / 2), washMat);
+  wash.position.set((wg - e) / 2, 0.08, (F + sb) / 2);
+  wash.renderOrder = 2;
+  root.add(wash);
+  // the building: painted blocks round the hall and the wing, corrugated sheet round the stockroom
+  var wb = new Batch();
+  var gaps = PLAN.doors.map(function (d) { return [d, 1.0]; });
+  toyWall(wb, 'z', -e, bk, F, 1.0, [[-4.8, 1.6]]);
+  toyWall(wb, 'z', e, bk, F, 1.0, [[-3.9, 1.6]]);
+  toyWall(wb, 'z', wg, bk, F, 1.0, []);
+  toyWall(wb, 'x', bk, -e, wg, 1.45, gaps);
+  toyWall(wb, 'z', -e, sb, bk, 1.45, [], true);
+  toyWall(wb, 'z', wg, sb, bk, 1.45, [], true);
+  toyWall(wb, 'z', e, sb, bk, 1.0, [[-18.3, 1.4]]);
+  toyWall(wb, 'x', sb, -e, wg, 1.7, PLAN.docks.map(function (d) { return [d, 2.4]; }), true);
+  [[-e, F], [e, F], [wg, F], [-e, bk], [wg, bk], [-e, sb], [wg, sb]].forEach(function (c) { wb.block(flat(TB.white), c[0] - 0.15, c[0] + 0.15, c[1] - 0.15, c[1] + 0.15, 0, c[1] === F ? 1.5 : 1.7); });
+  PLAN.docks.forEach(function (d) {
+    wb.block(flat(0xd5dae0), d - 1.2, d + 1.2, sb - 0.06, sb + 0.06, 1.45, 1.7);
+    [-1, 1].forEach(function (s) { wb.block(flat(TB.yellow), d + s * 1.25 - 0.06, d + s * 1.25 + 0.06, sb - 0.12, sb + 0.12, 0, 1.7); });
+  });
+  root.add(wb.group());
+  var fb = new Batch();
+  toyFront(fb, -e, wg, F, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
+  PLAN.entrances.forEach(function (en) {
+    [-1, 1].forEach(function (sd) {
+      var px = en.x + sd * (en.w / 2 + 0.05);
+      fb.block(flat(TB.navy), px - 0.06, px + 0.06, F - 0.12, F + 0.12, 0, 1.5);
+    });
+  });
+  root.add(fb.group());
+  // the awnings of red and white canvas over the windows either side of the tower and over the wing
+  root.add(stripedAwning(-e + 0.4, -2.7, F + 0.1, 0.9, 1.15, 0.9));
+  root.add(stripedAwning(2.7, e - 0.4, F + 0.1, 0.9, 1.15, 0.9));
+  root.add(stripedAwning(e + 0.4, wg - 0.2, F + 0.1, 0.9, 1.15, 0.9));
+  PLAN.entrances.forEach(function (en) { toyTower(en.x, en.w / 2 + 0.05); });
+  toyMascots();
+  var hb = new Batch();
+  hb.slab(flat(TB.yellow), -e, e, bk - 0.08, bk + 0.08, 0.03, 0.01);
+  PLAN.doors.forEach(function (d) { hb.slab(flat(0xd9c9a8), d - 0.5, d + 0.5, bk - 0.2, bk + 0.2, 0.034, 0.008); });
+  root.add(hb.group());
+  PLAN.doors.forEach(function (d) {
+    stockDoor(d);
+    sdoors[sdoors.length - 1].leaf.visible = false;
+  });
+  buildToyLot();
+  whDock();
+  buildToyPylon();
+  buildDoors();
+  toyMovers();
+}
+
+// What moves in the Toy Barn: a train that runs round the oval on the Model Trains table once the Steam engine is bought, carriages
+// behind it as the Freight cars are, and two toy cars that race back and forth on the Test track table. They live in the type's own
+// group, so a store switch hides them with the rest, and they run only while this store is on screen
+function toyMovers() {
+  var t = { time: 0, s: 0 };
+  var ups = PLAN.areas.trains.ups;
+  t.engine = ups.findIndex(function (u) { return u.piece.some(function (p) { return p.m && /^train\/train-locomotive-a\*/.test(p.m); }); });
+  t.freight = ups.findIndex(function (u) { return u.piece.some(function (p) { return p.m && /^train\/train-carriage-box\*/.test(p.m); }); });
+  // the oval of the track table, as the plan lays it
+  var tt = { x0: -1.75, x1: 1.75, z0: -12.05 + 0.62 - 0.38, z1: -12.05 + 0.62 + 0.38, y: 0.42 };
+  t.r = (tt.z1 - tt.z0) / 2;
+  t.cz = (tt.z0 + tt.z1) / 2;
+  t.xw = tt.x0 + t.r;
+  t.xe = tt.x1 - t.r;
+  t.zn = tt.z0;
+  t.zs = tt.z1;
+  t.st = t.xe - t.xw;
+  t.L = 2 * t.st + 2 * Math.PI * t.r;
+  t.y = tt.y;
+  function holder(ref) {
+    var g = new THREE.Group();
+    g.add(mesh(ref, 0, 0, 0));
+    g.traverse(function (o) { o.castShadow = false; });
+    g.visible = false;
+    root.add(g);
+    return g;
+  }
+  t.loco = holder('train/train-locomotive-a*0.17');
+  t.cars = [holder('train/train-carriage-box*0.17'), holder('train/train-carriage-tank*0.17')];
+  // the test track: lanes read off the plan's table, the outer two raced
+  var lanes = [];
+  var ci = -1;
+  PLAN.areas.cars.ups.forEach(function (u, i) {
+    u.piece.forEach(function (p) { if (p.box && p.box[4] === 0.36 && p.box[5] === 0.375) { lanes.push(p.box); ci = i; } });
+  });
+  t.test = ci;
+  if (lanes.length >= 3) {
+    t.lane = { x0: lanes[0][0] + 0.2, x1: lanes[0][1] - 0.15, z: [(lanes[0][2] + lanes[0][3]) / 2, (lanes[2][2] + lanes[2][3]) / 2], y: 0.375 };
+    t.racers = [holder('toy/vehicle-racer*0.25'), holder('toy/vehicle-speedster*0.25')];
+  }
+  root.userData.toy = t;
+}
+
+// the pose along the oval at distance s: x, z and the way the model faces
+function toyRail(t, s) {
+  s = ((s % t.L) + t.L) % t.L;
+  var arc = Math.PI * t.r;
+  if (s < t.st) return [t.xw + s, t.zn, Math.PI / 2];
+  s -= t.st;
+  var a;
+  if (s < arc) {
+    a = -Math.PI / 2 + s / t.r;
+    return [t.xe + t.r * Math.cos(a), t.cz + t.r * Math.sin(a), Math.atan2(-Math.sin(a), Math.cos(a))];
+  }
+  s -= arc;
+  if (s < t.st) return [t.xe - s, t.zs, -Math.PI / 2];
+  s -= t.st;
+  a = Math.PI / 2 + s / t.r;
+  return [t.xw + t.r * Math.cos(a), t.cz + t.r * Math.sin(a), Math.atan2(-Math.sin(a), Math.cos(a))];
+}
+
+function toyStep(dt) {
+  if (!ctx || PLAN.type !== 'toy') return;
+  var t = ctx.group.userData.toy;
+  if (!t) return;
+  t.time += dt;
+  var tr = shops.trains;
+  var run = tr && t.engine >= 0 && tr.pcs[t.engine] && tr.pcs[t.engine].on;
+  t.loco.visible = !!run;
+  if (run) {
+    t.s += dt * 0.9;
+    var p = toyRail(t, t.s);
+    t.loco.position.set(p[0], t.y, p[1]);
+    t.loco.rotation.y = p[2];
+    var fr = tr.pcs[t.freight] && tr.pcs[t.freight].on;
+    t.cars.forEach(function (c, i) {
+      c.visible = !!fr;
+      if (!fr) return;
+      var q = toyRail(t, t.s - 0.5 * (i + 1));
+      c.position.set(q[0], t.y, q[1]);
+      c.rotation.y = q[2];
+    });
+  } else t.cars.forEach(function (c) { c.visible = false; });
+  var cs = shops.cars;
+  var on = t.lane && cs && cs.pcs[t.test] && cs.pcs[t.test].on;
+  if (t.racers) t.racers.forEach(function (r, i) {
+    r.visible = !!on;
+    if (!on) return;
+    var u = (t.time * (i ? 0.27 : 0.36) + i * 0.4) % 2;
+    var fwd = u < 1;
+    var f = fwd ? u : 2 - u;
+    r.position.set(t.lane.x0 + f * (t.lane.x1 - t.lane.x0), t.lane.y, t.lane.z[i]);
+    r.rotation.y = fwd ? Math.PI / 2 : -Math.PI / 2;
+  });
+}
+
 function buildType(key) {
   typeTexts();
   var c = { key: key, plan: PLANS[key], group: new THREE.Group(), shops: {}, order: [], places: {}, picks: [], fixed: [],
@@ -9713,7 +10468,8 @@ function buildType(key) {
   try {
     SHELLS[SH.kind]();
     buildAreas();
-    if (PLAN.run) buildDogRun();
+    if (PLAN.play) buildPlayYard();
+    else if (PLAN.run) buildDogRun();
     else if (PLAN.patio) buildPatio();
     else if (PLAN.svc) buildService();
     else if (PLAN.yard) buildNursery();
@@ -9858,6 +10614,7 @@ function draw(now) {
   trafficStep(dt);
   crowdStep(dt);
   doorsStep(dt);
+  toyStep(dt);
   popsStep(now);
   openingsStep(now);
   saysStep(now);
