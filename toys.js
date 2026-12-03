@@ -155,7 +155,7 @@ function tail(r, band, s) {
   var za = back ? -13.2 : -7.05;
   var zg = back ? -11.9 : -6.6;
   var zc = back ? -10.3 : -6.1;
-  var zs = back ? -9.5 : -4.95;
+  var zs = back ? -9.5 : -4.2;
   var zl = back ? -11.3 : -5.7;
   var mid = (r[0] + r[1]) / 2;
   return [
@@ -193,7 +193,7 @@ function boxes(n, kk) {
 }
 
 // ---- Plush and soft toys: the cube pets on tall walls, tables and bins at the front of the hall
-var RPL = [-11.7, -6.5, -7.4, -4.6];
+var RPL = [-11.7, -6.5, -7.4, -3.9];
 var PA = [['giraffe', 'cow'], ['elephant', 'koala'], ['lion', 'tiger'], ['panda', 'bunny'], ['monkey', 'fox'], ['penguin', 'polar'], ['bunny', 'cat']];
 var plush0 = N(L3, RPL[0] + 0.02, ['Giraffe plush wall', 'Elephant plush wall', 'Lion plush wall', 'Panda plush wall', 'Monkey plush wall', 'Penguin plush wall', 'Bunny plush wall']
   .map(function (n, i) { return [n, GWT, { on: [an(PA[i][0], 2.3), an(PA[i][1], 2.1)] }]; }));
@@ -206,7 +206,7 @@ var plt = tail(RPL, 'front', { a: ['Prize boxes', 'SM_Tote_Lidded_01', 2], gold:
 AREAS.plush = area(RPL, compose([plush0, plush1, plush2, plt[0], plt[1], plt[2]]));
 
 // ---- Building bricks: tall walls of boxed sets with a build on top, the build table, bulk bins and the spinners of small parts
-var RBR = [-5.6, -0.4, -7.4, -4.6];
+var RBR = [-5.6, -0.4, -7.4, -3.9];
 var BR = ['brick-2x4', 'brick-2x2', 'brick-1x4', 'brick-slope-2x2', 'brick-2x6', 'brick-1x2', 'brick-slope-3x2'];
 var bricks0 = N(L3, RBR[0] + 0.02, ['Space brick wall', 'City brick wall', 'Castle brick wall', 'Racing brick wall', 'Dino brick wall', 'Pirate brick wall', 'Brick baseplate wall']
   .map(function (n, i) { return [n, GWP, { on: [bk(BR[i], tc(i), 0.9), bk(BR[(i + 3) % 7], tc(i + 4), 0.9)] }]; }));
@@ -219,7 +219,7 @@ var brt = tail(RBR, 'front', { a: ['Brick crates', 'SM_Crate_Plastic_01', 3], go
 AREAS.bricks = area(RBR, compose([bricks0, bricks1, bricks2, brt[0], brt[1], brt[2]]));
 
 // ---- Figures and dolls: walls of action figures and dolls, a dollhouse, a collector's case and the spinners of clothes and cards
-var RFI = [0.4, 5.6, -7.4, -4.6];
+var RFI = [0.4, 5.6, -7.4, -3.9];
 var DOLL = ['chars/character-male-a', 'chars/character-female-b', 'chars/character-male-c', 'chars/character-female-d', 'chars/character-male-e', 'chars/character-female-f', 'chars/character-male-b'];
 function doll(i, kk) {
   return k(DOLL[i % 7] + '*' + (kk || 0.45));
@@ -241,7 +241,7 @@ var fit = tail(RFI, 'front', { a: ['Doll boxes', 'SM_Tote_Lidded_01', 2], gold: 
 AREAS.figures = area(RFI, compose([fig0, fig1, fig2, fit[0], fit[1], fit[2]]));
 
 // ---- Games and prizes: walls of board games and puzzles, the arcade row, and the spinners of cards, dice and balls
-var RGA = [6.5, 11.7, -7.4, -4.6];
+var RGA = [6.5, 11.7, -7.4, -3.9];
 var games0 = N(L3, RGA[0] + 0.02, ['Board game wall', 'Card game wall', 'Family game wall', 'Puzzle wall', 'Jigsaw wall', 'Brain teaser wall', 'Dice game wall']
   .map(function (n, i) { return [n, GWT, { on: [bx(tc(i), 0.55), bx(tc(i + 3), 0.55)] }]; }));
 var ARC = [['Pinball machine', 'arcade/pinball', 0.5], ['Arcade cabinet', 'arcade/arcade-machine', 0.4], ['Basketball arcade game', 'arcade/basketball-game', 0.65], ['Ticket machine', 'arcade/ticket-machine', 0.4], ['Claw machine', 'arcade/claw-machine', 0.65]];
@@ -376,7 +376,7 @@ function tailAt(t) {
   ];
 }
 var pat = tailAt({ a: ['Gift boxes', 'SM_Tote_Lidded_01', 2, 17.2, -5.1], lights: [[13.9, -1.1], [16.2, -4.1]], gold: ['Golden cake', 'food/cake-birthday', 16.6, -0.3, 1.8],
-  cart: ['Gift cart', 'SM_ToolCart_01', 'holiday/present-a-cube*0.8', 13.0, 0.1], mat: [14.6, 0.4], stool: [17.0, -1.3], bin: [13.0, -4.9], fx: ['Gift basket', 'Basket_Hand_Full_01', 13.1, -5.5], clerk: ['Gift clerk', 15.2, -3.4, 'n'] });
+  cart: ['Gift cart', 'SM_ToolCart_01', 'holiday/present-a-cube*0.8', 13.0, 0.1], mat: [16.0, -1.0], stool: [17.0, -1.3], bin: [13.0, -4.9], fx: ['Gift basket', 'Basket_Hand_Full_01', 13.1, -5.5], clerk: ['Gift clerk', 15.2, -3.4, 'n'] });
 AREAS.party = area(RPA, compose([party0, party1, party2, pat[0], pat[1], pat[2]]));
 
 // The party room behind the gift department and the break room at the east end of the stockroom are places built a piece at a time
@@ -428,7 +428,12 @@ var FRONT_Z = 1.0;
 var DECOR = { front: [], stock: [], out: [], side: [], wing: [] };
 // the customer restrooms: a block outside the west wall near the front, its door in the wall at z -4.8
 var WC = KIT.wc(-12.2, -1, -6.5, -3.1, -4.8);
-DECOR.wing = cat(WC.decor, [
+var wingGoods = cat(flatp(N(0.55, 14.2, [['Shop mat', GWT, { s: 0, on: [pres(0, 0.9), pres(2, 0.9)] }], ['Shop mat', GI, { s: 0 }], ['Shop mat', SPIN, { s: 0 }], ['Shop mat', SPIN, { s: 0 }], ['Shop mat', GIP, { s: 0 }], ['Shop mat', GWT, { s: 0, on: [pres(3, 0.9), pres(4, 0.9)] }]], { gap: 0.06, s: 0 })),
+  [{ m: 'shop/clothing-rack', x: 13.6, z: -0.9, r: Math.PI, k: 1.1 }, { m: 'shop/clothing-rack', x: 14.4, z: -0.9, r: Math.PI, k: 1.1 }, { m: 'shop/clothing-rack', x: 15.2, z: -0.9, r: Math.PI, k: 1.1 },
+    pw('ProduceBin_Round_01', 17.3, -3.2, 's', { spots: 0 }), pw('ProduceBin_Round_01', 17.3, -4.0, 's', { spots: 0 }), on('holiday/present-a-round%=e63946*1.6', 17.3, -3.2, 0.45, 1, 0), on('holiday/present-b-round%=2f6fd0*1.6', 17.3, -4.0, 0.45, 1, 0),
+    pw('Gondola_Island_Low_10_Stocked', 15.9, -3.3, 's', { spots: 0 }), pw('Gondola_Island_Low_10_Stocked', 16.5, -3.3, 's', { spots: 0 }),
+    rug(13.2, 15.6, -1.4, -0.5, 0xd8b4f0)]);
+DECOR.wing = cat(wingGoods, WC.decor, [
   room(12.4, 18.0, -6.3, 0.7, 'toycheck'), room(12.4, 18.0, PZ, -6.5, 'toycheck'), room(12.2, 18.2, -19.6, -13.7, 'cream'),
   // the wall between the gift department and the party room, low so the camera sees in, open at a doorway
   KIT.low(13.2, 18.0, -6.45, -6.25)
@@ -486,13 +491,15 @@ function flatp(us) {
 }
 var westIsland = cat(flatp(N(-2.6, -11.4, [['Shop mat', DUMP, { s: 0, on: [an('lion', 1.6), an('bunny', 1.6)] }], ['Shop mat', PROMO, { s: 0, on: [an('koala', 1.5), an('panda', 1.5)] }], ['Shop mat', PBIN, { s: 0, on: [an('pig', 1.6), an('fox', 1.6)] }]], { gap: 0.06, s: 0 })),
   flatp(S(-2.55, -11.4, [['Shop mat', GIL, { s: 0, on: [an('tiger', 2)] }], ['Shop mat', PAL, { s: 0, free: true, on: PYR }], ['Shop mat', GIP, { s: 0, on: [an('chick', 1.8)] }]], { gap: 0.06, s: 0 })), [rug(-11.65, -9.45, -3.5, -1.85, 0xf4b6c8)]);
-DECOR.front = cat(frontRuns, islands, westIsland, [
+var eastIsland = cat(flatp(N(-1.5, 8.5, [['Shop mat', PROMO, { s: 0, on: [an('elephant', 1.4), an('bunny', 1.4)] }], ['Shop mat', GI, { s: 0 }], ['Shop mat', DUMP, { s: 0, on: [bx(tc(1), 0.4), bx(tc(4), 0.4)] }], ['Shop mat', GIP, { s: 0 }], ['Shop mat', GIL, { s: 0 }]], { gap: 0.06, s: 0 })),
+  flatp(S(-1.45, 8.5, [['Shop mat', GIL, { s: 0, on: [car(0, 0.45), car(1, 0.45)] }], ['Shop mat', PROMO, { s: 0, on: [bx(tc(5), 0.45)] }], ['Shop mat', GI, { s: 0 }], ['Shop mat', DUMP, { s: 0, on: [an('monkey', 1.5)] }], ['Shop mat', GIP, { s: 0 }]], { gap: 0.06, s: 0 })), [rug(8.25, 11.3, -2.4, -0.7, 0xbfe3b4)]);
+DECOR.front = cat(frontRuns, islands, westIsland, eastIsland, [
   pw('Planter_Tall_01', -2.9, FRONT_Z - 0.45, 's', { spots: 0 }), pw('Planter_Tall_01', 2.9, FRONT_Z - 0.45, 's', { spots: 0 }),
   { m: 'furn/bench', x: -5.6, z: FRONT_Z - 0.5, r: Math.PI, k: 1.5 }, { m: 'furn/bench', x: 5.8, z: FRONT_Z - 0.5, r: Math.PI, k: 1.5 },
   // play mats in front of each department of the front band, claw machines and prize bins in the east corner, a stroller bay in the west
   { m: 'arcade/claw-machine', x: 9.2, z: -3.2, r: Math.PI / 2, k: 1 }, { m: 'arcade/claw-machine', x: 10.2, z: -3.2, r: Math.PI / 2, k: 1 }, { m: 'arcade/prizes', x: 11.2, z: -3.3, r: Math.PI / 2, k: 1 },
-  pw('ProduceBin_Round_01', 9.4, -1.6, 's', { spots: 0 }), pw('ProduceBin_Round_01', 10.4, -1.6, 's', { spots: 0 }), pw('VendingMachine_Snack_01', 11.4, -1.0, 'k', { spots: 0 }),
-  pw('ShoppingCart_Nested_3_01', -11.2, -0.6, 'b', { spots: 0 }), pw('ShoppingCart_Nested_3_01', -11.2, 0.2, 'b', { spots: 0 }), pw('Planter_Tall_01', -9.6, 0.3, 's', { spots: 0 })
+  pw('VendingMachine_Snack_01', 11.5, 0.1, 'k', { spots: 0 }),
+  pw('ShoppingCart_Nested_3_01', -11.2, -1.4, 'b', { spots: 0 }), pw('ShoppingCart_Nested_3_01', -11.2, -0.8, 'b', { spots: 0 })
 ]);
 // the stockroom: a back row and a middle row of racking with the docks and the stock doors left clear, pallets of cartons, a pallet jack
 var stockGoods = [];
@@ -510,9 +517,21 @@ for (var gz = 0; gz < 2; gz++) {
     else stockGoods.push(pw('SM_Crate_Plastic_01', sx, sz, 's', { spots: 0, n: 3 }));
   }
 }
-DECOR.stock = cat(stockGoods, [
+var wallRacks = [];
+for (var rz = -19.5; rz < -14.0; rz += 0.64) {
+  wallRacks.push(pw('SM_Shelving_Wire_Loaded_12', -11.55, rz, 'b', { spots: 0 }));
+  if (Math.abs(rz + 18.3) > 1.1) wallRacks.push(pw('SM_Shelving_Wire_Loaded_12', 11.55, rz, 'k', { spots: 0 }));
+}
+for (var rx = -6.3; rx < 6.4; rx += 0.64) {
+  wallRacks.push(pw('SM_Shelving_Wire_Loaded_12', rx, -20.2, 's', { spots: 0 }), pw('SM_Shelving_Wire_Loaded_12', rx, -19.65, 'n', { spots: 0 }));
+}
+for (var wz = -19.5; wz < -14.0; wz += 0.64) {
+  wallRacks.push(pw('SM_Shelving_Wire_Loaded_12', -10.95, wz, 'k', { spots: 0 }));
+  if (Math.abs(wz + 18.3) > 1.1) wallRacks.push(pw('SM_Shelving_Wire_Loaded_12', 10.95, wz, 'b', { spots: 0 }));
+}
+DECOR.stock = cat(wallRacks, stockGoods, [
   pw('RollCage_Loaded_01', -9.6, -14.9, 's', { spots: 0 }), pw('PalletJack_01', 10.6, -14.9, 's', { spots: 0 }), pw('DeliveryBoxes_Dolly_01', -5.2, -14.9, 's', { spots: 0 }),
-  pw('SM_Shelving_Wire_Loaded_12', -11.0, -19.8, 'b', { spots: 0 }), pw('SM_Shelving_Wire_Loaded_12', 11.0, -19.8, 'k', { spots: 0 }), pw('CardboardBale_01', 3.0, -19.8, 's', { spots: 0 }), pw('CardboardBale_01', -3.0, -19.8, 's', { spots: 0 })
+  pw('SM_Shelving_Wire_Loaded_12', -11.0, -19.8, 'b', { spots: 0 }), pw('SM_Shelving_Wire_Loaded_12', 11.0, -19.8, 'k', { spots: 0 })
 ]);
 // outside: coin rides and benches by the doors, planters on the apron, the back court's bins, bales and pallets
 var apron = [];
