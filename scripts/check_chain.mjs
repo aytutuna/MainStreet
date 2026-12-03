@@ -777,7 +777,7 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   const got = run('S.all') - a1;
   if (!near(got, model * 600 + run('offRate()') * 600, 0.12)) fail('a filled parts depot on screen earned ' + got + ' in 600 s, the model says ' + (model + run('offRate()')) * 600);
   if (!(run('TY.auto.mul') > run('TY.hardware.mul') && run('TY.auto.cost') > run('TY.hardware.cost'))) fail('the parts depot is not worth more than the hardware store');
-  if (run("ACHS.filter(function (a) { return a.k === 'store'; }).map(function (a) { return a.n; }).join()") !== '2,3,6') fail('the store achievements do not reach the sixth store');
+  if (run("ACHS.filter(function (a) { return a.k === 'store'; }).map(function (a) { return a.n; }).join()") !== '2,3,7') fail('the store achievements do not reach the seventh store');
   run('save()');
   const parsed = JSON.parse(store[key]);
   if (!parsed.cs[3] || parsed.cs[3].t !== 'auto') fail('the parts depot was saved as another type');
@@ -944,6 +944,72 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   run('S = fresh()');
   run('load()');
   if (run('nStores()') !== 5 || run('nextType().id') !== 'toy' || !run('moreTypes()')) fail('a save with five stores does not offer the toy barn next');
+}
+
+// the trailhead lodge, the seventh store
+{
+  run('reset()');
+  run('fillStore()');
+  [['1e9'], ['1e12'], ['1e30'], ['1e40'], ['1e50']].forEach(c => {
+    run('S.cash = ' + c[0]);
+    run('move()');
+    run('fillStore()');
+  });
+  run('S.cash = 1e60');
+  if (run('nextType().id') !== 'sports') fail('the type after the toy barn is not the trailhead lodge');
+  if (!run('move()') || run('here().t') !== 'sports' || run('S.cur') !== 6 || run('nStores()') !== 7 || !aliased()) fail('a full toy barn did not open the trailhead lodge as store seven');
+  if (run('moreTypes()')) fail('there is a store type after the trailhead lodge');
+  const depts = run('kind().depts');
+  if (depts.join() !== 'camp,angler,golf,skate,trail,paddle,cooler,winter') fail('the trailhead lodge has the departments ' + depts.join());
+  if (depts.some(id => run('ITEMS.' + id + '.of.length') !== 30 || run('BZ.' + id + '.items.reduce(function (n, x) { return n + x.at.length; }, 0)') !== 30)) fail('a trailhead lodge department does not have 30 upgrades');
+  if (run('opened()') !== 1 || !run("has('camp')") || run("avail('golf')") || !run("avail('angler')")) fail('the trailhead lodge does not start with camping alone');
+  for (const other of ['produce', 'grill', 'hand', 'oil', 'petfood', 'plush']) if (run("avail('" + other + "')") || run("buy('" + other + "', 0)") !== null) fail(other + ' could be bought in the trailhead lodge');
+  for (let i = 1; i < depts.length; i++) {
+    run('S.cash = 1e60');
+    run("S.b['" + depts[i - 1] + "'] = atLevel('" + depts[i - 1] + "', 30)");
+    if (!run("avail('" + depts[i] + "')")) fail(depts[i] + ' did not open after ' + depts[i - 1]);
+    if (!run("buy('" + depts[i] + "', 0)")) fail(depts[i] + ' could not be bought');
+  }
+  const pd = run('Object.keys(kind().pd).sort()');
+  if (pd.join() !== 'dock,garden,hall,lot,lounge,rest') fail('the trailhead lodge has the places ' + pd.join());
+  if (run('PL.hall.name') !== 'Checkouts' || run('PL.garden.name') !== 'Tent Yard' || run('PL.rest.name') !== 'Rental Room' || run('PL.lounge.name') !== 'Break Room' || run('PL.hall.items.length') !== 3) fail('a place is not worded as the trailhead lodge words it');
+  if (run('PL.lot.after') !== 'angler' || run('PL.dock.after') !== 'camp' || run('PL.garden.after') !== 'paddle' || run('PL.rest.after') !== 'trail' || run('PL.lounge.after') !== 'winter') fail('a trailhead lodge place comes after the wrong department');
+  if (run("tk('stats.shoppers')") !== 'stats.shoppers.sports' || run("tl(tk('hud.rush.bus'))") !== 'Weekend rush') fail('the trailhead lodge does not word its campers and weekend rushes');
+  run('S.cash = 1e60');
+  if (run("placeCost('taxi')") !== 0 || run("buyPlace('taxi', 0)") !== null) fail('a taxi stand could be bought in the trailhead lodge');
+  run('view(5)');
+  if (run('PL.garden.name') !== 'Play Yard') fail('the toy barn lost its wording after the trailhead lodge was on screen');
+  run('view(6)');
+  run('S.cs[6].b = {}');
+  run('fillStore()');
+  if (run('S.pl.taxi') !== 0 || run('S.pl.serv') !== 0 || run('S.pl.head') !== 0) fail('a trailhead lodge that was filled has a place it does not have');
+  if (run('S.pl.hall') !== 10 || run('S.pl.rest') !== 8 || run('S.pl.lounge') !== 10 || run('S.pl.garden') !== 4) fail('a filled trailhead lodge is missing a place level');
+  if (run('opened()') !== 8 || !(run('rate()') > 0)) fail('a filled trailhead lodge does not earn');
+  const a1 = run('S.all');
+  const model = run('rate()');
+  play(600);
+  const got = run('S.all') - a1;
+  if (!near(got, model * 600 + run('offRate()') * 600, 0.12)) fail('a filled trailhead lodge on screen earned ' + got + ' in 600 s, the model says ' + (model + run('offRate()')) * 600);
+  if (!(run('TY.sports.mul') > run('TY.toy.mul') && run('TY.sports.cost') > run('TY.toy.cost'))) fail('the trailhead lodge is not worth more than the toy barn');
+  run('save()');
+  const parsed = JSON.parse(store[key]);
+  if (!parsed.cs[6] || parsed.cs[6].t !== 'sports') fail('the trailhead lodge was saved as another type');
+  run('S = fresh()');
+  run('load()');
+  if (run('nStores()') !== 7 || run('here().t') !== 'sports' || run('PL.garden.name') !== 'Tent Yard' || run('opened()') !== 8 || !aliased()) fail('the trailhead lodge did not come back as saved');
+  // a save with six stores keeps working and offers the trailhead lodge next
+  run('reset()');
+  run('fillStore()');
+  [['1e9'], ['1e12'], ['1e30'], ['1e40'], ['1e50']].forEach(c => {
+    run('S.cash = ' + c[0]);
+    run('move()');
+    run('fillStore()');
+  });
+  run('S.cash = 1e60');
+  run('save()');
+  run('S = fresh()');
+  run('load()');
+  if (run('nStores()') !== 6 || run('nextType().id') !== 'sports' || !run('moreTypes()')) fail('a save with six stores does not offer the trailhead lodge next');
 }
 
 // goals read the same in every store: a goal about a department reads the first store whose type has it, and a done goal

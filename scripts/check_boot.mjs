@@ -15,7 +15,7 @@ if (!fs.existsSync(core) || !fs.existsSync(chrome)) {
   process.exit(0);
 }
 const { chromium } = createRequire(import.meta.url)(core);
-const types = process.argv.length > 2 ? process.argv.slice(2) : ['super', 'diner', 'hardware', 'auto', 'pet', 'toy'];
+const types = process.argv.length > 2 ? process.argv.slice(2) : ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports'];
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.woff2': 'font/woff2', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg' };
 const server = http.createServer((q, r) => {
   const p = decodeURIComponent(q.url.split('?')[0]) === '/' ? '/index.html' : decodeURIComponent(q.url.split('?')[0]);

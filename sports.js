@@ -245,8 +245,8 @@ var fish0 = S(L0, RFS[0] + 0.02, [['Trout wall', GWP, { on: [g1('surv/fish', 0.2
   ['Perch wall', GWP, { on: [g1('pets/animal-fish', 0.22), g1('pets/animal-fish', 0.22)] }], ['Buoy wall', GWP, { on: [g1('water/buoy', 0.22), g1('water/buoy', 0.22)] }],
   ['Flag buoy wall', GWP, { on: [g1('water/buoy-flag', 0.26), g1('water/buoy-flag', 0.26)] }], ['Bait bucket wall', GWP, { on: [g1('surv/bucket', 0.17), g1('surv/bucket', 0.17, '2f6fd0')] }],
   ['Tackle chest wall', GWP, { on: [g1('surv/chest', 0.2), g1('surv/chest', 0.2, '2f8f5a')] }]]);
-var fish1 = S(L1, RFS[0] + 0.02, [['Rowboat display', PAL, { free: true, n: 2, on: [k(ft('water/boat-row-small', 1.6, 'c8372d'), 0, 0, 1, 0.061)] }],
-  ['Fishing boat display', PAL, { gap: 0.1, free: true, n: 2, on: [k(ft('water/boat-fishing-small', 1.7), 0, 0, 1, 0.061)] }],
+var fish1 = S(L1, RFS[0] + 0.02, [['Rowboat display', PAL, { free: true, n: 2, on: [k(ft('water/boat-row-small', 1.0, 'c8372d'), 0, 0, 1, 0.061)] }],
+  ['Fishing boat display', PAL, { gap: 0.1, free: true, n: 2, on: [k(ft('water/boat-fishing-small', 1.0), 0, 0, 1, 0.061)] }],
   ['Bait barrel table', PROMO, { gap: 0.1, on: [g1('surv/barrel-open', 0.22), g1('surv/bucket', 0.17)] }], ['Catch of the day table', PROMO, { gap: 0.1, on: [g1('surv/fish-large', 0.24), g1('surv/fish', 0.2), g1('surv/fish', 0.2, 'e8a21c')] }],
   ['Fish stand', PAL, { gap: 0.1, free: true, on: [k(ft('surv/campfire-fishing-stand', 0.35), 0, 0, 1, 0.061)] }]]);
 var fish2 = S(L2, RFS[0] + 0.02, [['Tackle gondola', GI], ['Lure gondola', GIL, { on: [g1('surv/fish', 0.2), g1('surv/fish', 0.2, 'e8a21c')] }], ['Reel pegs', GIP], ['Hook pegs', GIP],
@@ -269,9 +269,9 @@ function rack(x, len, ref, tint, y) {
     det(x - len * 0.32, x + len * 0.32, z - 0.24, z - 0.2, 0.08, h - 0.04, WOOD), det(x - len * 0.32, x + len * 0.32, z + 0.2, z + 0.24, 0.08, h - 0.04, WOOD),
     on(ft(ref, len, tint), x, z, y === undefined ? h : y, 1, Math.PI / 2)];
 }
-var PX = RPD[0] + 0.72;
+var PX = RPD[0] + 0.6;
 var pad1 = [['Red canoe rack', 'nature/canoe', 'd9482e', 1.2], ['Green canoe rack', 'nature/canoe', '2f8f5a', 1.2], ['Blue canoe rack', 'nature/canoe', '2f6fd0', 1.2], ['Yellow canoe rack', 'nature/canoe', 'e8a21c', 1.2],
-  ['Rowboat rack', 'water/boat-row-small', 'c8372d', 1.15]].map(function (r, i) { return upl(nm(r[0]), rack(PX + i * 1.3, r[3], r[1], r[2])); });
+  ['Rowboat rack', 'water/boat-row-small', 'c8372d', 1.15]].map(function (r, i) { return upl(nm(r[0]), rack(PX + i * 1.22, r[3], r[1], r[2])); });
 var pad2 = S(L2, RPD[0] + 0.02, [['Paddle gondola', GIL, { on: [g1('nature/canoe_paddle', 0.3, 'd9482e')] }], ['Dry bag gondola', GI], ['Paddle gear pegs', GIP], ['Buoy gondola', GIL, { on: [g1('water/buoy', 0.22)] }],
   ['Rope pegs', GIP], ['Barrel gondola', GIL, { on: [g1('surv/barrel-open', 0.22)] }], ['Paddle spinner', SPIN, { on: [g1('nature/canoe_paddle', 0.3)] }]]);
 var padt = tail(RPD, 'back', { a: ['Paddle crates', 'SM_Crate_Plastic_01', 3], gold: ['Golden canoe', 'nature/canoe', kf('nature/canoe', 0.6)], cart: ['Paddle cart', 'SM_ToolCart_01', ft('nature/canoe_paddle', 0.35)], fx: ['Paddle bucket', 'SM_Bucket_01'], clerk: 'Paddle clerk' });
@@ -306,11 +306,11 @@ var trail0 = N(L3, RTL[0] + 0.02, [['Trail sign wall', GWT, { on: [k('surv/signp
   ['Trail bottle wall', GWT, { on: [g1('surv/bottle-large', 0.14, 'd9482e'), g1('surv/bottle-large', 0.14, '2f8f5a')] }], ['Trail bedroll wall', GWT, { on: [g1('surv/bedroll', 0.3), g1('surv/bedroll', 0.3, '2f6fd0')] }],
   ['Walking stick wall', GWT, { on: [g1('surv/resource-wood', 0.2), g1('surv/resource-wood', 0.2)] }], ['Trail lantern wall', GWT, { on: [g1('holiday/lantern', 0.24, 'e8a21c')] }],
   ['Trail map board wall', GWT, { on: [g1('nature/sign', 0.2), g1('nature/sign', 0.2)] }]]);
-var trail1 = S(L4, RTL[0] + 0.02, [['Boulder display', PAL, { free: true, on: [k(ft('nature/rock_largeC', 0.75), 0, 0, 1, 0.061)] }], ['Log bench', PAL, { gap: 0.1, free: true, on: [k(ft('nature/log_large', 1.0), 0, 0, 1, 0.061)] }],
-  ['Stump seats', PAL, { gap: 0.1, free: true, on: [k(ft('nature/stump_round', 0.34), -0.25, 0, 1, 0.061), k(ft('nature/stump_old', 0.34), 0.25, 0, 1, 0.061)] }],
-  ['Footbridge', PAL, { gap: 0.1, free: true, on: [k(ft('nature/bridge_woodNarrow', 1.0), 0, 0, 1, 0.061)] }], ['Trail cairn', PAL, { gap: 0.1, free: true, on: [k(ft('nature/stone_smallA', 0.4), -0.1, 0, 1, 0.061), k(ft('nature/stone_smallA', 0.3), 0.1, 0, 1, 0.19)] }]]);
-var trail2 = N(L3, RTL[0] + 3.85, [['Whistle spinner', SPIN], ['Compass spinner', SPIN]]).concat(S(L4, RTL[0] + 3.1, [['Trail snack spinner', SPIN], ['Bug spray spinner', SPIN], ['Trail sock spinner', SPIN, { on: [g1('holiday/sock-green', 0.2)] }], ['Rain poncho spinner', SPIN], ['Trail rope spinner', SPIN]]));
-var trailt = tail(RTL, 'front', { a: ['Trail crates', 'SM_Crate_Plastic_01', 3], gold: ['Golden boulder', 'nature/rock_largeC', kf('nature/rock_largeC', 0.5)], cart: ['Trail cart', 'SM_ToolCart_01', ft('nature/log', 0.35)], fx: ['Trail bin', 'SM_TrashCan_Steel_01'], clerk: 'Trail clerk' });
+var trail1 = S(L4, RTL[0] + 0.02, [['Boulder display', PAL, { free: true, on: [k(ft('nature/rock_largeC', 0.75), 0, 0, 1, 0.061)] }], ['Log bench', PAL, { gap: 0.03, free: true, on: [k(ft('nature/log_large', 0.58), 0, 0, 1, 0.061)] }],
+  ['Stump seats', PAL, { gap: 0.03, free: true, on: [k(ft('nature/stump_round', 0.34), -0.25, 0, 1, 0.061), k(ft('nature/stump_old', 0.34), 0.25, 0, 1, 0.061)] }],
+  ['Footbridge', PAL, { gap: 0.03, free: true, on: [k(ft('nature/bridge_woodNarrow', 0.58), 0, 0, 1, 0.061)] }], ['Trail cairn', PAL, { gap: 0.03, free: true, on: [k(ft('nature/stone_smallA', 0.4), -0.1, 0, 1, 0.061), k(ft('nature/stone_smallA', 0.3), 0.1, 0, 1, 0.19)] }]]);
+var trail2 = N(L3, RTL[0] + 3.85, [['Whistle spinner', SPIN], ['Compass spinner', SPIN]]).concat(S(L4, RTL[0] + 3.32, [['Trail snack spinner', SPIN], ['Bug spray spinner', SPIN], ['Trail sock spinner', SPIN, { on: [g1('holiday/sock-green', 0.2)] }], ['Rain poncho spinner', SPIN], ['Trail rope spinner', SPIN]], { gap: 0 }));
+var trailt = tail(RTL, 'front', { a: ['Trail crates', 'SM_Crate_Plastic_01', 3], gold: ['Golden boulder', 'nature/rock_largeC', kf('nature/rock_largeC', 0.5)], cart: ['Trail cart', 'SM_ToolCart_01', ft('nature/log', 0.35)], fx: ['Trail bin', 'SM_TrashCan_Steel_01'], clerk: 'Trail clerk', mat: [-1.8, -0.9, -5.1, -4.8] });
 AREAS.trail = area(RTL, compose([trail0, trail1, trail2, trailt[0], trailt[1], trailt[2]]));
 
 // ---- Camp kitchen and coolers: pans, pots and mugs on the wall, coolers, an ice bin, a camp stove table and propane tanks
@@ -318,10 +318,10 @@ var RCK = [0.4, 5.6, -7.4, -3.9];
 var cook0 = N(L3, RCK[0] + 0.02, [['Pan wall', GWT, { on: [g1('food/pan', 0.22), g1('food/pan', 0.22)] }], ['Frying pan wall', GWT, { on: [g1('food/frying-pan', 0.24), g1('food/frying-pan', 0.24)] }],
   ['Pot wall', GWT, { on: [g1('food/pot', 0.2), g1('food/pot', 0.2)] }], ['Stew pot wall', GWT, { on: [g1('food/pot-stew', 0.22), g1('food/pot-stew', 0.22)] }], ['Mug wall', GWT, { on: [g1('food/mug', 0.12), g1('food/mug', 0.12), g1('food/mug', 0.12)] }],
   ['Plate wall', GWT, { on: [g1('food/plate', 0.2), g1('food/plate', 0.2)] }], ['Cutting board wall', GWT, { on: [g1('food/cutting-board', 0.22), g1('food/cutting-board', 0.22)] }]]);
-var cook1 = S(L4, RCK[0] + 0.02, [['Cooler row', 'SM_Cooler_01', { n: 3 }], ['Cooler pallet', PAL, { gap: 0.1, free: true, on: [['pw/SM_Cooler_01', -0.2, -0.12, 0, 0.061, 1], ['pw/SM_Cooler_01', 0.2, -0.12, 0, 0.061, 1], ['pw/SM_Cooler_01', 0, 0.14, 0, 0.061, 1]] }],
-  ['Ice bin', 'SM_IceBin_Bar_075', { gap: 0.1 }], ['Camp stove table', WORK, { gap: 0.1, on: [g1('surv/campfire-stand', 0.3), g1('food/pot', 0.2)] }], ['Propane tanks', 'SM_PropaneTank_01', { gap: 0.1, n: 3 }]]);
-var cook2 = N(L3, RCK[0] + 3.85, [['Mug spinner', SPIN, { on: [g1('food/mug', 0.14)] }], ['Spice spinner', SPIN]]).concat(S(L4, RCK[0] + 3.1, [['Fire starter spinner', SPIN], ['Camp utensil spinner', SPIN], ['Water filter spinner', SPIN], ['Drink mix spinner', SPIN], ['Camp plate spinner', SPIN, { on: [g1('food/plate', 0.2)] }]]));
-var cookt = tail(RCK, 'front', { a: ['Cooler crates', 'SM_Crate_Plastic_01', 3], gold: ['Golden cooler', 'pw/SM_Cooler_01', 1], cart: ['Cooler cart', 'SM_ToolCart_01', ft('food/pot', 0.3)], fx: ['Ice bucket', 'SM_Bucket_01'], clerk: 'Camp kitchen clerk' });
+var cook1 = S(L4, RCK[0] + 0.02, [['Cooler row', 'SM_Cooler_01', { n: 3 }], ['Cooler pallet', PAL, { gap: 0.03, free: true, on: [['pw/SM_Cooler_01', -0.15, -0.12, 1, 0.061], ['pw/SM_Cooler_01', 0.15, -0.12, 1, 0.061], ['pw/SM_Cooler_01', 0, 0.14, 1, 0.061]] }],
+  ['Ice bin', 'SM_IceBin_Bar_075', { gap: 0.03 }], ['Camp stove table', WORK, { gap: 0.03, on: [g1('surv/campfire-stand', 0.3), g1('food/pot', 0.2)] }], ['Propane tanks', 'SM_PropaneTank_01', { gap: 0.03, n: 3 }]]);
+var cook2 = N(L3, RCK[0] + 3.85, [['Mug spinner', SPIN, { on: [g1('food/mug', 0.14)] }], ['Spice spinner', SPIN]]).concat(S(L4, RCK[0] + 3.32, [['Fire starter spinner', SPIN], ['Camp utensil spinner', SPIN], ['Water filter spinner', SPIN], ['Drink mix spinner', SPIN], ['Camp plate spinner', SPIN, { on: [g1('food/plate', 0.2)] }]], { gap: 0 }));
+var cookt = tail(RCK, 'front', { a: ['Cooler crates', 'SM_Crate_Plastic_01', 3], gold: ['Golden cooler', 'pw/SM_Cooler_01', 1], cart: ['Cooler cart', 'SM_ToolCart_01', ft('food/pot', 0.3)], fx: ['Ice bucket', 'SM_Bucket_01'], clerk: 'Camp kitchen clerk', mat: [0.6, 1.5, -5.1, -4.8] });
 AREAS.cooler = area(RCK, compose([cook0, cook1, cook2, cookt[0], cookt[1], cookt[2]]));
 
 // ---- Skate, at the east end of the front band: boards, scooters and wheels on the wall, a low half pipe, a grind box, a rail, steps
@@ -399,9 +399,9 @@ var WING = {
       pack(nm('A rental counter'), pw('ServiceDesk_20', 15.2, -12.2, 's', { spots: 0 }), pw('Register_Classic_01', 15.2, -12.2, 's', { spots: 0, y: 0.68 })),
       pack(nm('A rack of rental paddles'), pw('SM_DunnageRack_12', 13.3, -9.9, 's', { spots: 0 }), on(ft('nature/canoe_paddle', 0.5, 'd9482e'), 13.1, -9.9, 0.15, 1, 0.3), on(ft('nature/canoe_paddle', 0.5, '2f6fd0'), 13.3, -9.9, 0.15, 1, 0),
         on(ft('nature/canoe_paddle', 0.5, 'e8a21c'), 13.5, -9.9, 0.15, 1, -0.3)),
-      pack(nm('A fitting bench'), pw('DiningBench_01', 15.0, -8.0, 's', { spots: 0, n: 2 }), pw('SM_MirrorCabinet_01', 15.0, -6.95, 'n', { spots: 0, y: 0.5 })),
+      pack(nm('A fitting bench'), pw('DiningBench_01', 15.0, -8.0, 's', { spots: 0, n: 2 }), pw('SM_MirrorCabinet_01', 18.15, -8.0, 'k', { spots: 0, y: 0.5 })),
       pack(nm('A rental board and lights'), KIT.bd('board.s_rental', 15.2, -13.2, 2.2, 0.6, 1.0, 0), lights([[14.0, -10.0], [16.4, -10.0]])),
-      pack(nm('A rental clerk'), { staff: [15.2, -11.2, 's'] }),
+      pack(nm('A rental clerk'), { staff: [15.2, -12.8, 's'] }),
       pack(nm('Boot shelves'), pw('SM_Shelving_Wire_Loaded_12', 17.6, -8.9, 'k', { spots: 0 }), pw('SM_Shelving_Wire_Loaded_12', 17.6, -10.2, 'k', { spots: 0 })),
       pack(nm('A kids tent corner'), rug(12.9, 14.7, -8.3, -6.9, 0x9fd18f), on(ft('nature/tent_smallOpen', 0.7, 'e8a21c'), 13.6, -7.6, 0.06, 1, 0.3), on(ft('surv/bedroll-packed', 0.3, '2f6fd0'), 14.3, -7.4, 0.06, 1, 0.2)),
       pack(nm('A cubby shelf'), pw('SM_Shelving_Wire_Loaded_12', 17.6, -12.0, 'k', { spots: 0 }), pw('Planter_Tall_01', 12.8, -12.7, 's', { spots: 0 }), pw('Planter_Tall_01', 17.5, -7.0, 's', { spots: 0 }))
@@ -455,9 +455,9 @@ var frontRuns = [];
 var FR = [PROMO, DUMP, GI, GIP, PROMO, GIL, DUMP, GIP, GI];
 var FRG = [[g1('surv/bedroll-packed', 0.2, 'd9482e'), g1('surv/bottle-large', 0.14)], [g1('surv/fish', 0.2), g1('surv/bucket', 0.17)], [g1('food/mug', 0.12)], [], [g1('holiday/lantern', 0.24), g1('surv/campfire-pit', 0.2)],
   [], [g1('nature/log_stack', 0.3), g1('nature/log', 0.3)], [], [g1('nature/tent_smallClosed', 0.5, 'd9482e')]];
-[[-3.3, 'n', 6], [-3.25, 's', 6], [-1.5, 'n', 2], [-1.45, 's', 2]].forEach(function (r) {
+[[-3.3, 'n', 6, -9.4], [-3.25, 's', 6, -9.4], [-1.5, 'n', 2, -9.4], [-1.45, 's', 2, -9.4], [-3.3, 'n', 4, 7.2], [-3.25, 's', 4, 7.2]].forEach(function (r) {
   var list = FR.map(function (m, i) { return ['Shop mat', m, { on: m === PROMO || m === DUMP ? FRG[i] : [] }]; });
-  (r[1] === 'n' ? N : S)(r[0], -9.4, list.slice(0, r[2]), { gap: 0.02, s: 0 }).forEach(function (u) { frontRuns = frontRuns.concat(u.piece); });
+  (r[1] === 'n' ? N : S)(r[0], r[3], list.slice(0, r[2]), { gap: 0.02, s: 0 }).forEach(function (u) { frontRuns = frontRuns.concat(u.piece); });
 });
 // a freestanding island under the trail and the camp kitchen departments: a run facing the department's own shelves, a run facing the
 // tills, and a rug under the two. They stay clear of the aisles at the doors and of the lane along z -3.8
@@ -613,7 +613,7 @@ export var SPORTS = Object.assign({}, HARDWARE, {
   bankFloor: 0xc9a66a,
   carry: { bag: ['pw/SM_Tote_Lidded_01*0.9', 0.03], basket: ['pw/Basket_Hand_Full_01*1.2', 0.07], plant: ['surv/bedroll-packed*2', 0] },
   models: ['pw/KitCab_Base_Door_10', 'pw/KitTop_10', 'pw/Register_Classic_01', 'pw/Basket_Hand_Full_01', 'pw/SM_Tote_Lidded_01', 'pw/Planter_Tall_01',
-    'car/sedan', 'car/suv', 'car/van', 'car/delivery', 'roads/construction-cone', 'furn/pottedPlant', 'pw/Table_Cafe_Round_01', 'pw/DiningBench_01', 'pw/CartCorral_Outdoor_30*1.5', 'forest/fence',
+    'car/sedan', 'car/suv', 'car/van', 'car/delivery', 'roads/construction-cone', 'furn/pottedPlant', 'pw/Table_Cafe_Round_01', 'pw/DiningBench_01', 'pw/CartCorral_Outdoor_30*1.5',
     'pw/ShoppingCart_Nested_3_01*1.5', 'furn/bench', 'nature/flower_redA', 'nature/flower_yellowA', 'nature/flower_purpleA', 'pw/SM_Sack_Stack_01', 'surv/bedroll-packed*2',
     // the tent yard, the pond and the woodyard
     'nature/stump_round%=8a5a2e', 'nature/stump_old%=8a5a2e', 'nature/tent_detailedOpen%=2f8f5a*1', 'nature/tent_smallOpen%=e8a21c*1', 'nature/tent_detailedClosed%=d9482e*1', 'nature/tent_smallClosed%=2f6fd0*1', 'nature/tent_detailedClosed%=e8a21c*1', 'nature/tent_smallOpen%=d9482e*1',
