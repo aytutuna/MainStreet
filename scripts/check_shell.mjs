@@ -16,7 +16,7 @@ const { AUTO } = await import('../auto.js');
 const { PET } = await import('../pet.js');
 const { NATURE } = await import('../plan.js');
 const { TOYS } = await import('../toys.js');
-const code = fs.readFileSync(path.join(root, 'store.js'), 'utf8');
+const code = fs.readFileSync(path.join(root, 'store.js'), 'utf8').split(String.fromCharCode(13)).join('');
 const kinds = (code.match(/var SHELLS = \{([^}]*)\}/) || [, ''])[1].split(',').map(s => s.split(':')[0].trim()).filter(Boolean);
 
 let failed = false;
@@ -108,26 +108,45 @@ for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARD
 }
 
 
-// the toy barn's building code names models in store.js; one that is in no list the type loads draws nothing, so each must be in TOYS.models
-// or in a piece of its plan (the plan's own refs are loaded with it), or be a shared scenery model
+// store.js names models while it builds a type; one that is in no list the type loads draws nothing. For each type, the code its shell
+// runs (the shell builder, the areas, front, wing and its yard, and every function those call) may name only models in the type's own
+// lists and the ones every type loads. A ref has to be written whole, so a name joined onto a prefix is caught as the prefix
 {
-  const seen = new Set();
-  const walk = v => {
-    if (typeof v === 'string') { if (v.indexOf('/') > 0) seen.add(v.replace(/^w+:/, '')); } else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.keys(v).forEach(k => walk(v[k]));
+  const heads = [...code.matchAll(/^function (\w+)\(/gm)];
+  const body = Object.create(null);
+  heads.forEach(m => {
+    const end = code.indexOf('\n}\n', m.index);
+    body[m[1]] = code.slice(m.index, end < 0 ? code.length : end);
+  });
+  const calls = name => [...body[name].matchAll(/\b(\w+)\(/g)].map(m => m[1]).filter(n => body[n] && n !== name);
+  const reach = (roots, skip) => {
+    const done = new Set();
+    const todo = [...roots];
+    while (todo.length) { const n = todo.pop(); if (done.has(n) || !body[n] || skip.includes(n)) continue; done.add(n); calls(n).forEach(c => todo.push(c)); }
+    return done;
   };
-  [TOYS.shell.decor, TOYS.areas, TOYS.front, TOYS.decor, TOYS.wing, TOYS.models, TOYS.carry, NATURE, LAND.REFS, (code.match(/var CARS = \[([^\]]*)\]/) || [, ''])[1].match(/[a-z]+\/[a-z-]+/g) || []].forEach(walk);
-  // the models every type loads, listed in store.js
-  // a model with a swap is drawn as its replacement, which is what the type loads
-  walk([...code.slice(code.indexOf('var SWAP = '), code.indexOf('var SWAP = ') + 600).matchAll(/'([a-z]+\/[^']+)':/g)].map(m => m[1]));
-  walk((code.slice(code.indexOf("walk(['food/plate-rectangle"), code.indexOf('// a swapped model is never drawn')).match(/'[a-z]+\/[^']+'/g) || []).map(r => r.slice(1, -1)));
-  const start = code.indexOf('var stripeTex = null;');
-  const end = code.indexOf('function buildType(');
+  const shellFn = kind => (code.match(/var SHELLS = \{([^}]*)\}/)[1].split(',').map(p => p.split(':').map(x => x.trim())).find(p => p[0] === kind) || [])[1];
+  const yardFn = plan => (plan.play ? 'buildPlayYard' : plan.run ? 'buildDogRun' : plan.patio ? 'buildPatio' : plan.svc ? 'buildService' : plan.yard ? 'buildNursery' : plan.drive ? 'buildDrive' : 'buildGarden');
   const groups = fs.readdirSync(path.join(root, 'assets', 'models')).filter(d => fs.statSync(path.join(root, 'assets', 'models', d)).isDirectory());
-  const re = new RegExp("['\"]((?:" + groups.join('|') + ")/[A-Za-z0-9_\-]+(?:[*%@~][^'\"]*)?)['\"]", 'g');
-  const bad = new Set();
-  for (const m of code.slice(start, end).matchAll(re)) if (!seen.has(m[1]) && !m[1].endsWith('-')) bad.add(m[1]);
-  // refs built from a name in code (the mascots, the pets) are checked by their written form
-  if (bad.size) fail('toy: store.js draws models its plan does not load: ' + [...bad].join(' '));
+  const re = new RegExp('[\'"]((?:' + groups.join('|') + ')/[A-Za-z0-9_\\-]+(?:[*%@~][^\'"]*)?)[\'"]', 'g');
+  const shared = new Set();
+  const walkInto = (set, v) => {
+    if (typeof v === 'string') { if (v.indexOf('/') > 0) set.add(v.replace(/^\w+:/, '')); } else if (Array.isArray(v)) v.forEach(x => walkInto(set, x)); else if (v && typeof v === 'object') Object.keys(v).forEach(k => walkInto(set, v[k]));
+  };
+  // the models every type loads: scenery, cars, the list in store.js and what a swap stands in for
+  [NATURE, LAND.REFS, (code.match(/var CARS = \[([^\]]*)\]/) || [, ''])[1].match(/[a-z]+\/[a-z-]+/g) || []].forEach(v => walkInto(shared, v));
+  walkInto(shared, [...code.slice(code.indexOf('var SWAP = '), code.indexOf('var SWAP = ') + 600).matchAll(/'([a-z]+\/[^']+)'/g)].map(m => m[1]));
+  walkInto(shared, (code.slice(code.indexOf("walk(['food/plate-rectangle"), code.indexOf('// a swapped model is never drawn')).match(/'[a-z]+\/[^']+'/g) || []).map(r => r.slice(1, -1)));
+  for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARDWARE], ['auto', AUTO], ['pet', PET], ['toy', TOYS]]) {
+    const own = new Set(shared);
+    [plan.shell.decor, plan.areas, plan.front, plan.decor, plan.wing, plan.models, plan.carry].forEach(v => walkInto(own, v));
+    // the building code picks one yard and draws a bar only for a bar plan
+    const skip = ['buildPlayYard', 'buildDogRun', 'buildPatio', 'buildService', 'buildNursery', 'buildDrive', 'buildGarden', 'buildType'].filter(f => f !== yardFn(plan)).concat(plan.bar ? [] : ['buildBar']);
+    const fns = reach([shellFn(plan.shell.kind), 'buildAreas', 'buildFront', 'buildWing', 'openCard', 'doorSign', 'decor', yardFn(plan)], skip);
+    const bad = new Set();
+    for (const f of fns) for (const m of body[f].matchAll(re)) if (!own.has(m[1]) && body[f].slice(m.index - 4, m.index) !== '=== ') bad.add(m[1]);
+    if (bad.size) fail(name + ': store.js draws models its plan does not load: ' + [...bad].join(' '));
+  }
 }
 if (failed) process.exit(1);
 console.log('shells ok: super, diner, hardware, auto, pet, toy');
