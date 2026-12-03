@@ -3173,7 +3173,6 @@ LANG['en'] = {
   'board.t_playyard': 'PLAY YARD',
   'board.t_gift': 'GIFTS &\nPARTIES',
   'board.t_party': 'HAPPY\nBIRTHDAY',
-  'board.t_staff': 'STAFF ONLY',
   'type.toy': 'Toy Barn',
   'fx.pros_pct.toys': '+{n}% party groups',
   'stats.shoppers.toys': 'Families',
