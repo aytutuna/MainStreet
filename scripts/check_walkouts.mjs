@@ -46,14 +46,16 @@ const TOL = +(process.env.WO_TOL || 8);
 const RATIO = [+(process.env.WO_LO || 0.9), +(process.env.WO_HI || 1.1)];
 
 // plays the store on screen for SECS seconds with the clock held at noon and gives the walk-outs and what it earned. A store whose stockroom
-// is part of the test keeps its floor (keep)
-function once(keep) {
+// is part of the test keeps its floor (keep). The row's own setup runs after the sequence is set, so every sequence starts from the same
+// fresh store and none carries on from what the one before it left
+function once(setup, keep) {
   reseed();
+  setup();
   run(keep ? 'S.cash = 0; S.x2 = 0; perkOff()' : 'S.cash = 0; clearShoppers(); S.x2 = 0');
   const m = run('[inRate(), capacity(), served(), baseRate() * bmul(), lostShare(), S.pl.hall]');
   run('S.st.lost = 0; S.st.srv = 0; offServedN = 0; var __c0 = S.cash');
-  // a store that turns most of its shoppers away serves few of them, and what they spend varies with the trips: twice as long then
-  const secs = m[0] / m[1] > 1.5 ? 2 * SECS : SECS;
+  // a store that turns most of its shoppers away serves few of them, and what they spend varies with the trips: four times as long then
+  const secs = m[0] / m[1] > 1.5 ? 4 * SECS : SECS;
   for (let t = 0; t < secs; t += 0.5) run('S.clk = CLOCK / 2; hold = false; S.x2 = 0; tick(0.5)');
   const cash = run('S.cash - __c0');
   const srv = run('S.st.srv - offServedN');
@@ -63,14 +65,14 @@ function once(keep) {
 
 // a row that falls outside the band on the first sequence is played twice more from other sequences and judged on the mean of the three,
 // so one unlucky stream of shoppers does not fail it and one lucky one does not hide a real fault
-function live(keep, lo = RATIO[0]) {
+function live(setup, keep) {
   seedNow = 7;
-  const a = once(keep);
-  if (a.ratio >= lo && a.ratio <= RATIO[1]) return a;
+  const a = once(setup, keep);
+  if (a.ratio >= RATIO[0] && a.ratio <= RATIO[1]) return a;
   const all = [a];
   for (const sd of [8, 9]) {
     seedNow = sd;
-    all.push(once(keep));
+    all.push(once(setup, keep));
   }
   seedNow = 7;
   const mean = f => all.reduce((n, r) => n + r[f], 0) / all.length;
@@ -78,10 +80,10 @@ function live(keep, lo = RATIO[0]) {
 }
 
 // a store with bare shelves also loses the shoppers whose whole trip was bare, which the walk-out model does not count (shelves)
-function row(name, r, shelves, lo = RATIO[0]) {
+function row(name, r, shelves) {
   if (r.served > r.cap * 1.0001) { console.error('FAIL: ' + name + ': served ' + r.served + ' is more than the capacity ' + r.cap); failed = true; }
   if (!shelves && Math.abs(100 * r.model - 100 * r.lost) > TOL) { console.error('FAIL: ' + name + ': model walk-outs ' + (100 * r.model).toFixed(1) + '% against ' + (100 * r.lost).toFixed(1) + '% of the shoppers'); failed = true; }
-  if (r.ratio < lo || r.ratio > RATIO[1]) { console.error('FAIL: ' + name + ': the store earned ' + r.ratio.toFixed(2) + ' times what the HUD shows'); failed = true; }
+  if (r.ratio < RATIO[0] || r.ratio > RATIO[1]) { console.error('FAIL: ' + name + ': the store earned ' + r.ratio.toFixed(2) + ' times what the HUD shows'); failed = true; }
   rows.push([name, 'hall ' + r.hall, 'load ' + (r.in / r.cap).toFixed(2), 'model ' + (100 * r.model).toFixed(1) + '%', 'shoppers ' + (100 * r.lost).toFixed(1) + '%', 'earned/shown ' + r.ratio.toFixed(2)]);
 }
 
@@ -89,36 +91,38 @@ function row(name, r, shelves, lo = RATIO[0]) {
 const ONLY = process.env.WO_ONLY ? process.env.WO_ONLY.split(',') : null;
 const ROWS = process.env.WO_ROWS || 'all';
 for (const lvl of ONLY || ROWS === 'stock' ? [] : [0, 1, 2, 4, 6]) {
-  run('reset()');
-  run('fillStore()');
-  run(`S.pl.hall = ${lvl}; S.pi.hall = atPlace('hall', ${lvl});`);
-  // the supercenter with one lane is calibrated at 0.86 on every sequence of shoppers (also on the chain before the toy barn): a lower edge for it alone
-  const lo = lvl === 0 ? 0.85 : RATIO[0];
-  row('full, hall ' + lvl, live(false, lo), false, lo);
+  row('full, hall ' + lvl, live(() => {
+    run('reset()');
+    run('fillStore()');
+    run(`S.pl.hall = ${lvl}; S.pi.hall = atPlace('hall', ${lvl});`);
+  }), false);
 }
 
 // each store type after n purchases of the game's own best pick
 for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy'].filter(t => (!ONLY || ONLY.includes(t)) && ROWS !== 'stock')) {
   for (const n of [10, 25, 50, 80, 120, 170, 230]) {
-    run('reset(); typeTexts()');
-    if (type !== 'super') run(`S.cash = 1e30; openStore(TY.${type})`);
-    for (let k = 0; k < n; k++) run('S.cash = 1e30; var __o = best(options()); if (__o) doOption(__o)');
-    run('S.clk = CLOCK / 2');
-    row(type + ' after ' + n + ' buys', live());
+    row(type + ' after ' + n + ' buys', live(() => {
+      run('reset(); typeTexts()');
+      if (type !== 'super') run(`S.cash = 1e30; openStore(TY.${type})`);
+      for (let k = 0; k < n; k++) run('S.cash = 1e30; var __o = best(options()); if (__o) doOption(__o)');
+      run('S.clk = CLOCK / 2');
+    }));
   }
 }
 // the stockroom as a limit: trucks that bring much less than the shoppers take out leave the shelves bare part of the time, and
 // the model's supply (the trucks and what the stockroom holds) must say the same
 for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy'].filter(t => !ONLY || ONLY.includes(t))) {
   for (const [eta, n] of [[200, 120], [350, 230]]) {
-    run('reset(); typeTexts()');
-    if (type !== 'super') run(`S.cash = 1e30; openStore(TY.${type})`);
-    for (let k = 0; k < n; k++) run('S.cash = 1e30; var __o = best(options()); if (__o) doOption(__o)');
-    run(`S.clk = CLOCK / 2; STOCK.eta = ${eta}; stockLoads = 0; truck = null`);
-    // three truck rounds first, so the stockroom is at its steady rate
-    for (let t = 0; t < 1200; t += 0.5) run('S.clk = CLOCK / 2; hold = false; S.x2 = 0; tick(0.5)');
-    const label = type + ' with trucks ' + eta + ' s away, after ' + n + ' buys, supply ' + run('(supplyEff() * 1000 | 0) / 1000') + ' of ' + run('(loadsNeed(served()) * 1000 | 0) / 1000');
-    const r = live(true);
+    let label = '';
+    const r = live(() => {
+      run('reset(); typeTexts()');
+      if (type !== 'super') run(`S.cash = 1e30; openStore(TY.${type})`);
+      for (let k = 0; k < n; k++) run('S.cash = 1e30; var __o = best(options()); if (__o) doOption(__o)');
+      run(`S.clk = CLOCK / 2; STOCK.eta = ${eta}; stockLoads = 0; truck = null`);
+      // three truck rounds first, so the stockroom is at its steady rate
+      for (let t = 0; t < 1200; t += 0.5) run('S.clk = CLOCK / 2; hold = false; S.x2 = 0; tick(0.5)');
+      label = type + ' with trucks ' + eta + ' s away, after ' + n + ' buys, supply ' + run('(supplyEff() * 1000 | 0) / 1000') + ' of ' + run('(loadsNeed(served()) * 1000 | 0) / 1000');
+    }, true);
     run('STOCK.eta = 60');
     row(label, r, true);
   }
@@ -128,10 +132,14 @@ for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy'].filter(t
 for (const [name, code] of [['diner, bar only', "fillStore(); delete S.b.dining; S.b.dining = undefined; delete S.b.dining; S.pi.patio = [0, 0, 0]; S.pl.patio = 0"],
   ['diner, bar and a few tables', "fillStore(); S.b.dining = atLevel('dining', 5); S.pi.patio = [0, 0, 0]; S.pl.patio = 0"]]) {
   if (ONLY && !ONLY.includes('diner')) break;
-  run('reset()');
-  run('S.cash = 1e30; openStore(TY.diner)');
-  run(code);
-  row(name + ', ' + run('seats()') + ' seats', live());
+  let seats = 0;
+  const r = live(() => {
+    run('reset()');
+    run('S.cash = 1e30; openStore(TY.diner)');
+    run(code);
+    seats = run('seats()');
+  });
+  row(name + ', ' + seats + ' seats', r);
 }
 
 rows.forEach(r => console.log(r.join('  ')));
