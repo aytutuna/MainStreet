@@ -56,7 +56,16 @@ var BIZ = [
   { id: 'cats', name: tl('dept.cats'), ic: 'pet/cats', c0: 73000, g: 1.135, s: 804, w: 7.6 },
   { id: 'dogs', name: tl('dept.dogs'), ic: 'pet/dogs', c0: 4500000, g: 1.1, s: 6860, w: 16.8 },
   { id: 'beds', name: tl('dept.beds'), ic: 'pet/beds', c0: 6100000, g: 1.156, s: 58700, w: 13.2 },
-  { id: 'groom', name: tl('dept.groom'), ic: 'pet/groom', c0: 60000000, g: 1.171, s: 501000, w: 14.4 }
+  { id: 'groom', name: tl('dept.groom'), ic: 'pet/groom', c0: 60000000, g: 1.171, s: 501000, w: 14.4 },
+  // the Toy Barn's, on the same curve a sixth time
+  { id: 'plush', name: tl('dept.plush'), ic: 'toybarn/plush', c0: 4, g: 1.165, s: 6, w: 18.8 },
+  { id: 'bricks', name: tl('dept.bricks'), ic: 'toybarn/bricks', c0: 35, g: 1.202, s: 1.29, w: 14 },
+  { id: 'figures', name: tl('dept.figures'), ic: 'toybarn/figures', c0: 320, g: 1.169, s: 11, w: 8.1 },
+  { id: 'games', name: tl('dept.games'), ic: 'toybarn/games', c0: 3500, g: 1.201, s: 94, w: 10.4 },
+  { id: 'cars', name: tl('dept.cars'), ic: 'toybarn/cars', c0: 73000, g: 1.135, s: 804, w: 7.6 },
+  { id: 'trains', name: tl('dept.trains'), ic: 'toybarn/trains', c0: 4500000, g: 1.1, s: 6860, w: 16.8 },
+  { id: 'marble', name: tl('dept.marble'), ic: 'toybarn/marble', c0: 6100000, g: 1.156, s: 58700, w: 13.2 },
+  { id: 'party', name: tl('dept.party'), ic: 'toybarn/party', c0: 60000000, g: 1.171, s: 501000, w: 14.4 }
 ];
 
 // a department has UPS upgrades, each one more thing in it, and they come in items of one kind each: sell raises what
@@ -168,6 +177,22 @@ var ITEMS = {
   beds: { it: [[tl('item.beds.0'), 'sell'], [tl('item.beds.1'), 'sell'], [tl('item.beds.2'), 'sell'], [tl('item.beds.3'), 'draw'], [tl('item.beds.4'), 'draw'], [tl('item.beds.5'), 'staff']],
     of: '020030120532110221132023544443' },
   groom: { it: [[tl('item.groom.0'), 'sell'], [tl('item.groom.1'), 'sell'], [tl('item.groom.2'), 'sell'], [tl('item.groom.3'), 'draw'], [tl('item.groom.4'), 'draw'], [tl('item.groom.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  plush: { it: [[tl('item.plush.0'), 'sell'], [tl('item.plush.1'), 'sell'], [tl('item.plush.2'), 'sell'], [tl('item.plush.3'), 'draw'], [tl('item.plush.4'), 'draw'], [tl('item.plush.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  bricks: { it: [[tl('item.bricks.0'), 'sell'], [tl('item.bricks.1'), 'sell'], [tl('item.bricks.2'), 'sell'], [tl('item.bricks.3'), 'draw'], [tl('item.bricks.4'), 'draw'], [tl('item.bricks.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  figures: { it: [[tl('item.figures.0'), 'sell'], [tl('item.figures.1'), 'sell'], [tl('item.figures.2'), 'sell'], [tl('item.figures.3'), 'draw'], [tl('item.figures.4'), 'draw'], [tl('item.figures.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  games: { it: [[tl('item.games.0'), 'sell'], [tl('item.games.1'), 'sell'], [tl('item.games.2'), 'sell'], [tl('item.games.3'), 'draw'], [tl('item.games.4'), 'draw'], [tl('item.games.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  cars: { it: [[tl('item.cars.0'), 'sell'], [tl('item.cars.1'), 'sell'], [tl('item.cars.2'), 'sell'], [tl('item.cars.3'), 'draw'], [tl('item.cars.4'), 'draw'], [tl('item.cars.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  trains: { it: [[tl('item.trains.0'), 'sell'], [tl('item.trains.1'), 'sell'], [tl('item.trains.2'), 'sell'], [tl('item.trains.3'), 'draw'], [tl('item.trains.4'), 'draw'], [tl('item.trains.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  marble: { it: [[tl('item.marble.0'), 'sell'], [tl('item.marble.1'), 'sell'], [tl('item.marble.2'), 'sell'], [tl('item.marble.3'), 'draw'], [tl('item.marble.4'), 'draw'], [tl('item.marble.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  party: { it: [[tl('item.party.0'), 'sell'], [tl('item.party.1'), 'sell'], [tl('item.party.2'), 'sell'], [tl('item.party.3'), 'draw'], [tl('item.party.4'), 'draw'], [tl('item.party.5'), 'staff']],
     of: '020030120532110221132023544443' }
 };
 
@@ -350,6 +375,31 @@ var TYPES = [
       lounge: { name: tl('hplace.lounge'), after: 'groom', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('hplace.lounge.next.' + n); }), it: [0, 1, 2, 3].map(function (n) { return tl('hplace.lounge.it.' + n); }) }
     }
   },
+  {
+    id: 'toy', mul: 810, cost: 656100, voc: 'toys', sign: ['sign.t_toy', 'sign.t_toy_big'],
+    depts: ['plush', 'bricks', 'figures', 'games', 'cars', 'trains', 'marble', 'party'],
+    // a parent takes a gift off the front shelves, one family in two goes on to the cars, trains or marble runs, and one in three
+    // stops at the party aisle on the way out
+    trip: [{ of: ['plush', 'bricks', 'figures', 'games'], p: 1 }, { of: ['cars', 'trains', 'marble'], p: 0.5 }, { of: ['party'], p: 0.35 }],
+    places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
+    fx: {
+      // counter 2, wagons, self checkouts, prize bins, counter 3, self checkouts, gift wrap counter, candy racks, self checkouts, bench
+      hall: { tot: { s: 1, tl: 0.349, ts: 0.484 }, at: [{ tl: 1 }, { s: 2 }, { ts: 1 }, { s: 2 }, { tl: 1 }, { ts: 1 }, { tl: 1, s: 2 }, { s: 3 }, { ts: 1 }, { s: 0.5 }] },
+      // the play yard brings parents in to let the children try the ride-ons, a few more at every piece
+      garden: { tot: { d: 0.2 }, at: [{ d: 2 }, { d: 1 }, { d: 1 }, { d: 1 }] },
+      // the party room brings birthday groups in instead of raising what a family spends
+      rest: { tot: { d: 0.24 }, at: [{ d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }] },
+      lounge: { tot: { p: 0.665 }, at: [{ p: 2 }, { p: 1.5 }, { p: 1.5 }, { p: 3 }, { p: 1.5 }, { p: 0.5 }, { p: 2.5 }, { p: 3 }, { p: 0.5 }, { p: 2 }] }
+    },
+    pl: {
+      lot: { name: PL.lot.name, after: 'bricks', next: PL.lot.next, it: PL.lot.it },
+      hall: { name: PL.hall.name, after: 'plush', next: [PL.hall.next[0], tl('tplace.hall.next.1'), PL.hall.next[2], tl('tplace.hall.next.3'), PL.hall.next[4], PL.hall.next[5], tl('tplace.hall.next.6'), tl('tplace.hall.next.7'), PL.hall.next[8], tl('tplace.hall.next.9')], it: [PL.hall.it[0], tl('hplace.hall.it.1'), tl('tplace.hall.it.2')] },
+      dock: { name: PL.dock.name, after: 'plush', next: PL.dock.next, it: PL.dock.it },
+      garden: { name: tl('tplace.garden'), after: 'trains', next: [0, 1, 2, 3].map(function (n) { return tl('tplace.garden.next.' + n); }), it: [tl('tplace.garden.it.0')] },
+      rest: { name: tl('tplace.rest'), after: 'cars', next: [0, 1, 2, 3, 4, 5, 6, 7].map(function (n) { return tl('tplace.rest.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('tplace.rest.it.' + n); }) },
+      lounge: { name: tl('hplace.lounge'), after: 'party', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('hplace.lounge.next.' + n); }), it: [0, 1, 2, 3].map(function (n) { return tl('hplace.lounge.it.' + n); }) }
+    }
+  },
   { id: 'test', test: true, plan: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 1 }
 ];
 var TY = {};
@@ -505,7 +555,7 @@ var ACHS = [
   { id: 'all3', t: 2, k: 'all', n: 1e18, name: tl('ach.all3.name'), text: tl('ach.all3.text') },
   { id: 'st1', t: 0, k: 'store', n: 2, name: tl('ach.st1.name'), text: tl('ach.st1.text') },
   { id: 'st2', t: 1, k: 'store', n: 3, name: tl('ach.st2.name'), text: tl('ach.st2.text') },
-  { id: 'st3', t: 2, k: 'store', n: 5, name: tl('ach.st3.name'), text: tl('ach.st3.text') },
+  { id: 'st3', t: 2, k: 'store', n: 6, name: tl('ach.st3.name'), text: tl('ach.st3.text') },
   { id: 'dep1', t: 0, k: 'dep', n: 6, name: tl('ach.dep1.name'), text: tl('ach.dep1.text') },
   { id: 'dep2', t: 1, k: 'dep', n: 12, name: tl('ach.dep2.name'), text: tl('ach.dep2.text') },
   { id: 'dep3', t: 2, k: 'dep', n: 18, name: tl('ach.dep3.name'), text: tl('ach.dep3.text') },
