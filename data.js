@@ -343,7 +343,7 @@ var TYPES = [
     },
     pl: {
       lot: { name: PL.lot.name, after: 'ptoys', next: PL.lot.next, it: PL.lot.it },
-      hall: { name: tl('hplace.hall'), after: 'petfood', next: [tl('hplace.hall.next.0'), tl('pplace.hall.next.1'), tl('hplace.hall.next.2'), tl('pplace.hall.next.3'), tl('hplace.hall.next.4'), tl('hplace.hall.next.5'), tl('pplace.hall.next.6'), tl('pplace.hall.next.7'), tl('hplace.hall.next.8'), tl('pplace.hall.next.9')], it: [0, 1, 2].map(function (n) { return tl('hplace.hall.it.' + n); }) },
+      hall: { name: tl('hplace.hall'), after: 'petfood', next: [tl('hplace.hall.next.0'), tl('pplace.hall.next.1'), tl('hplace.hall.next.2'), tl('pplace.hall.next.3'), tl('hplace.hall.next.4'), tl('hplace.hall.next.5'), tl('pplace.hall.next.6'), tl('pplace.hall.next.7'), tl('hplace.hall.next.8'), tl('pplace.hall.next.9')], it: [tl('hplace.hall.it.0'), tl('hplace.hall.it.1'), tl('pplace.hall.it.2')] },
       dock: { name: PL.dock.name, after: 'petfood', next: PL.dock.next, it: PL.dock.it },
       garden: { name: tl('pplace.garden'), after: 'dogs', next: [0, 1, 2, 3].map(function (n) { return tl('pplace.garden.next.' + n); }), it: [tl('pplace.garden.it.0')] },
       rest: { name: tl('pplace.rest'), after: 'cats', next: [0, 1, 2, 3, 4, 5, 6, 7].map(function (n) { return tl('pplace.rest.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('pplace.rest.it.' + n); }) },

@@ -2703,14 +2703,12 @@ LANG['ta'] = {
   'piece.hn_golden_brush': 'தங்க பிரஷ்',
   'piece.hn_salon_cart': 'சலூன் தள்ளுவண்டி',
   'piece.hn_hamper': 'துணிக்கூடை',
-  'piece.hn_groomer': 'அலங்காரப் பணியாளர்',
+  'piece.hn_groomer': 'க்ரூமர்',
   'piece.hn_an_exam_table': 'பரிசோதனை மேசை',
   'piece.hn_a_scale_and_a_sink': 'எடை இயந்திரம் மற்றும் தொட்டி',
   'piece.hn_medicine_cabinets': 'மருந்து அலமாரிகள்',
   'piece.hn_a_wall_chart_and_a_lamp': 'சுவர் விளக்கப்படம் மற்றும் விளக்கு',
   'piece.hn_a_vet_in_a_white_coat': 'வெள்ளைக் கோட் அணிந்த கால்நடை மருத்துவர்',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'கருவி தள்ளுவண்டி மற்றும் நுண்ணோக்கி',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'காத்திருப்பு பெஞ்ச் மற்றும் இதழ் ரேக்',
   'piece.hn_aquarium_plant_spinner': 'மீன்தொட்டி செடி சுழலும் ரேக்',
   'piece.hn_treat_gondola': 'நொறுக்குத்தீனி கோண்டோலா',
   'piece.hn_puppy_kennel_one': 'நாய்க்குட்டி கென்னல் 1',
@@ -2779,7 +2777,10 @@ LANG['ta'] = {
   'piece.hn_bird_seed_gondola': 'பறவை தானிய அடுக்கு',
   'piece.hn_collar_pegs': 'கழுத்துப்பட்டை கொக்கி',
   'piece.hn_dog_food_gondola': 'நாய் உணவு அடுக்கு',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'சுவர் கடிகாரம்',
   'goal.serve.pet': { one: '{n} வாடிக்கையாளருக்குச் சேவை செய்', other: '{n} வாடிக்கையாளர்களுக்குச் சேவை செய்' },
-  'mission.rush.pet': { one: 'கூட்டத்தில் கவுண்டரை {n} முறை தட்டு', other: 'கூட்டத்தில் கவுண்டர்களை {n} முறை தட்டு' }
+  'mission.rush.pet': { one: 'கூட்டத்தில் கவுண்டரை {n} முறை தட்டு', other: 'கூட்டத்தில் கவுண்டர்களை {n} முறை தட்டு' },
+  'piece.hn_a_microscope_and_trolley': 'நுண்ணோக்கி, தள்ளுவண்டி',
+  'piece.hn_a_bench_and_magazine_rack': 'பெஞ்சும் இதழ் அடுக்கும்',
+  'pplace.hall.it.2': 'ரேக், கூண்டு, ஜாடிகள்'
 };

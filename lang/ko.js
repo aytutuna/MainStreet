@@ -2657,14 +2657,12 @@ LANG['ko'] = {
   'piece.hn_golden_brush': '황금 브러시',
   'piece.hn_salon_cart': '미용실 카트',
   'piece.hn_hamper': '빨래 바구니',
-  'piece.hn_groomer': '미용사',
+  'piece.hn_groomer': '펫 미용사',
   'piece.hn_an_exam_table': '진료대',
   'piece.hn_a_scale_and_a_sink': '저울과 싱크대',
   'piece.hn_medicine_cabinets': '약품장',
   'piece.hn_a_wall_chart_and_a_lamp': '벽 차트와 조명',
   'piece.hn_a_vet_in_a_white_coat': '흰 가운을 입은 수의사',
-  'piece.hn_an_instrument_trolley_and_a_microscope': '기구 카트와 현미경',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': '대기 벤치와 잡지꽂이',
   'piece.hn_aquarium_plant_spinner': '아쿠아리움 수초 회전 진열대',
   'piece.hn_treat_gondola': '간식 곤돌라 진열대',
   'piece.hn_puppy_kennel_one': '강아지 집 1',
@@ -2733,7 +2731,10 @@ LANG['ko'] = {
   'piece.hn_bird_seed_gondola': '새 모이 진열대',
   'piece.hn_collar_pegs': '목걸이 걸이',
   'piece.hn_dog_food_gondola': '강아지 사료 진열대',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': '벽시계',
   'goal.serve.pet': { other: '고객 {n}명 응대' },
-  'mission.rush.pet': { other: '러시 중 카운터 {n}번 탭' }
+  'mission.rush.pet': { other: '러시 중 카운터 {n}번 탭' },
+  'piece.hn_a_microscope_and_trolley': '현미경과 카트',
+  'piece.hn_a_bench_and_magazine_rack': '벤치와 잡지꽂이',
+  'pplace.hall.it.2': '걸이, 이동장, 간식통'
 };

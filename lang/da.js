@@ -2705,8 +2705,6 @@ LANG['da'] = {
   'piece.hn_medicine_cabinets': 'Medicinskabe',
   'piece.hn_a_wall_chart_and_a_lamp': 'Et vægkort og en lampe',
   'piece.hn_a_vet_in_a_white_coat': 'En dyrlæge i hvid kittel',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'En instrumentvogn og et mikroskop',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'En venteværelsesbænk og et bladstativ',
   'piece.hn_aquarium_plant_spinner': 'Akvarieplantestativ',
   'piece.hn_treat_gondola': 'Godbidshylde',
   'piece.hn_puppy_kennel_one': 'Hvalpehus 1',
@@ -2717,7 +2715,7 @@ LANG['da'] = {
   'piece.hn_puppy_kennel_six': 'Hvalpehus 6',
   'piece.hn_puppy_kennel_seven': 'Hvalpehus 7',
   'piece.hn_canned_food_spinner': 'Dåsefoderstativ',
-  'piece.hn_raw_and_frozen_spinner': 'Råfoder- og frostfoderstativ',
+  'piece.hn_raw_and_frozen_spinner': 'Rå- og frostfoderstativ',
   'piece.hn_supplement_spinner': 'Kosttilskudsstativ',
   'piece.hn_dental_chew_spinner': 'Tandplejetyggestativ',
   'piece.hn_bowl_spinner': 'Skålestativ',
@@ -2775,7 +2773,10 @@ LANG['da'] = {
   'piece.hn_bird_seed_gondola': 'Fuglefrøhylde',
   'piece.hn_collar_pegs': 'Halsbåndskroge',
   'piece.hn_dog_food_gondola': 'Hundefoderhylde',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'Vægur',
   'goal.serve.pet': { one: 'Ekspeder {n} kunde', other: 'Ekspeder {n} kunder' },
-  'mission.rush.pet': { one: 'Tryk på diskene {n} gang under en kundestorm', other: 'Tryk på diskene {n} gange under en kundestorm' }
+  'mission.rush.pet': { one: 'Tryk på diskene {n} gang under en kundestorm', other: 'Tryk på diskene {n} gange under en kundestorm' },
+  'piece.hn_a_microscope_and_trolley': 'Mikroskop og vogn',
+  'piece.hn_a_bench_and_magazine_rack': 'Bænk og magasinstativ',
+  'pplace.hall.it.2': 'Stativer, bure og glas'
 };

@@ -2667,8 +2667,6 @@ LANG['pt-PT'] = {
   'piece.hn_medicine_cabinets': 'Armários de medicamentos',
   'piece.hn_a_wall_chart_and_a_lamp': 'Quadro e candeeiro',
   'piece.hn_a_vet_in_a_white_coat': 'Veterinário de bata',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'Carrinho e microscópio',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'Banco e porta-revistas',
   'piece.hn_aquarium_plant_spinner': 'Giratório plantas aquário',
   'piece.hn_treat_gondola': 'Gôndola de petiscos',
   'piece.hn_puppy_kennel_one': 'Canil de cachorro 1',
@@ -2737,7 +2735,10 @@ LANG['pt-PT'] = {
   'piece.hn_bird_seed_gondola': 'Corredor de sementes',
   'piece.hn_collar_pegs': 'Ganchos de coleiras',
   'piece.hn_dog_food_gondola': 'Corredor de ração de cão',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'Relógio de parede',
   'goal.serve.pet': { one: 'Atende {n} cliente', many: 'Atende {n} clientes', other: 'Atende {n} clientes' },
-  'mission.rush.pet': { one: 'Toca nos balcões {n} vez numa afluência', many: 'Toca nos balcões {n} vezes numa afluência', other: 'Toca nos balcões {n} vezes numa afluência' }
+  'mission.rush.pet': { one: 'Toca nos balcões {n} vez numa afluência', many: 'Toca nos balcões {n} vezes numa afluência', other: 'Toca nos balcões {n} vezes numa afluência' },
+  'piece.hn_a_microscope_and_trolley': 'Microscópio e carrinho',
+  'piece.hn_a_bench_and_magazine_rack': 'Banco e revisteiro',
+  'pplace.hall.it.2': 'Suportes e potes',
 };

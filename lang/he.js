@@ -2701,14 +2701,12 @@ LANG['he'] = {
   'piece.hn_golden_brush': 'מברשת זהב',
   'piece.hn_salon_cart': 'עגלת מספרה',
   'piece.hn_hamper': 'סל כביסה',
-  'piece.hn_groomer': 'מטפח חיות',
+  'piece.hn_groomer': 'מספר כלבים',
   'piece.hn_an_exam_table': 'שולחן בדיקה',
   'piece.hn_a_scale_and_a_sink': 'משקל וכיור',
   'piece.hn_medicine_cabinets': 'ארונות תרופות',
   'piece.hn_a_wall_chart_and_a_lamp': 'תרשים קיר ומנורה',
   'piece.hn_a_vet_in_a_white_coat': 'וטרינר בחלוק לבן',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'עגלת מכשירים ומיקרוסקופ',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'ספסל המתנה ומעמד מגזינים',
   'piece.hn_aquarium_plant_spinner': 'מעמד מסתובב לצמחי אקווריום',
   'piece.hn_treat_gondola': 'מדף חטיפים',
   'piece.hn_puppy_kennel_one': 'בית גור 1',
@@ -2777,7 +2775,10 @@ LANG['he'] = {
   'piece.hn_bird_seed_gondola': 'מעבר מזון לציפורים',
   'piece.hn_collar_pegs': 'וו קולרים',
   'piece.hn_dog_food_gondola': 'מעבר מזון לכלבים',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'שעון קיר',
   'goal.serve.pet': { one: 'שרתו לקוח אחד', two: 'שרתו {n} לקוחות', other: 'שרתו {n} לקוחות' },
-  'mission.rush.pet': { one: 'הקישו על הדלפקים פעם אחת בזמן עומס', two: 'הקישו על הדלפקים {n} פעמים בזמן עומס', other: 'הקישו על הדלפקים {n} פעמים בזמן עומס' }
+  'mission.rush.pet': { one: 'הקישו על הדלפקים פעם אחת בזמן עומס', two: 'הקישו על הדלפקים {n} פעמים בזמן עומס', other: 'הקישו על הדלפקים {n} פעמים בזמן עומס' },
+  'piece.hn_a_microscope_and_trolley': 'מיקרוסקופ ועגלה',
+  'piece.hn_a_bench_and_magazine_rack': 'ספסל ומתקן מגזינים',
+  'pplace.hall.it.2': 'מתלים, תיבות וצנצנות'
 };

@@ -2698,14 +2698,12 @@ LANG['th'] = {
   'piece.hn_golden_brush': 'แปรงสีทอง',
   'piece.hn_salon_cart': 'รถเข็นซาลอน',
   'piece.hn_hamper': 'ตะกร้าผ้า',
-  'piece.hn_groomer': 'ช่างตัดขน',
+  'piece.hn_groomer': 'ช่างตัดขนสัตว์',
   'piece.hn_an_exam_table': 'เตียงตรวจ',
   'piece.hn_a_scale_and_a_sink': 'เครื่องชั่งและอ่างล้างมือ',
   'piece.hn_medicine_cabinets': 'ตู้ยา',
   'piece.hn_a_wall_chart_and_a_lamp': 'ชาร์ตบนผนังและโคมไฟ',
   'piece.hn_a_vet_in_a_white_coat': 'สัตวแพทย์ในเสื้อกาวน์',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'รถเข็นเครื่องมือและกล้องจุลทรรศน์',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'ม้านั่งรอและที่วางนิตยสาร',
   'piece.hn_aquarium_plant_spinner': 'ชั้นหมุนไม้น้ำตู้ปลา',
   'piece.hn_treat_gondola': 'ชั้นวางขนม',
   'piece.hn_puppy_kennel_one': 'บ้านลูกสุนัข 1',
@@ -2774,7 +2772,10 @@ LANG['th'] = {
   'piece.hn_bird_seed_gondola': 'ชั้นอาหารนก',
   'piece.hn_collar_pegs': 'ราวแขวนปลอกคอ',
   'piece.hn_dog_food_gondola': 'ชั้นอาหารหมา',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'นาฬิกาแขวนผนัง',
   'goal.serve.pet': { other: 'บริการลูกค้า {n} คน' },
-  'mission.rush.pet': { other: 'แตะเคาน์เตอร์ {n} ครั้งตอนเร่งด่วน' }
+  'mission.rush.pet': { other: 'แตะเคาน์เตอร์ {n} ครั้งตอนเร่งด่วน' },
+  'piece.hn_a_microscope_and_trolley': 'กล้องจุลทรรศน์และรถเข็น',
+  'piece.hn_a_bench_and_magazine_rack': 'ม้านั่งและที่วางนิตยสาร',
+  'pplace.hall.it.2': 'ที่แขวน กรง และขวด'
 };

@@ -2709,8 +2709,6 @@ LANG['te'] = {
   'piece.hn_medicine_cabinets': 'మందుల క్యాబినెట్లు',
   'piece.hn_a_wall_chart_and_a_lamp': 'గోడ చార్ట్ మరియు దీపం',
   'piece.hn_a_vet_in_a_white_coat': 'తెల్ల కోటు వేసుకున్న పశువైద్యుడు',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'పరికరాల ట్రాలీ మరియు సూక్ష్మదర్శిని',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'వేచి ఉండే బెంచీ మరియు పత్రికల ర్యాక్',
   'piece.hn_aquarium_plant_spinner': 'అక్వేరియం మొక్క తిరిగే ర్యాక్',
   'piece.hn_treat_gondola': 'ట్రీట్ గొండోలా',
   'piece.hn_puppy_kennel_one': 'కుక్క పిల్ల కెన్నెల్ 1',
@@ -2779,7 +2777,10 @@ LANG['te'] = {
   'piece.hn_bird_seed_gondola': 'పక్షి గింజల షెల్ఫ్',
   'piece.hn_collar_pegs': 'పట్టెల హుక్కులు',
   'piece.hn_dog_food_gondola': 'కుక్క ఆహార షెల్ఫ్',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'గోడ గడియారం',
   'goal.serve.pet': { one: '{n} కస్టమర్‌కు సేవ చేయండి', other: '{n} కస్టమర్లకు సేవ చేయండి' },
-  'mission.rush.pet': { one: 'రద్దీలో కౌంటర్లను {n} సారి నొక్కండి', other: 'రద్దీలో కౌంటర్లను {n} సార్లు నొక్కండి' }
+  'mission.rush.pet': { one: 'రద్దీలో కౌంటర్లను {n} సారి నొక్కండి', other: 'రద్దీలో కౌంటర్లను {n} సార్లు నొక్కండి' },
+  'piece.hn_a_microscope_and_trolley': 'మైక్రోస్కోప్, ట్రాలీ',
+  'piece.hn_a_bench_and_magazine_rack': 'బెంచ్, మ్యాగజైన్ రాక్',
+  'pplace.hall.it.2': 'ర్యాక్‌లు, క్యారియర్లు, జాడీలు'
 };

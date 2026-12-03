@@ -2667,8 +2667,6 @@ LANG['kn'] = {
   'piece.hn_medicine_cabinets': 'ಔಷಧಿ ಕ್ಯಾಬಿನೆಟ್‌ಗಳು',
   'piece.hn_a_wall_chart_and_a_lamp': 'ಗೋಡೆ ಚಾರ್ಟ್ ಮತ್ತು ದೀಪ',
   'piece.hn_a_vet_in_a_white_coat': 'ಬಿಳಿ ಕೋಟ್ ಧರಿಸಿದ ಪಶುವೈದ್ಯ',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'ಉಪಕರಣ ಟ್ರಾಲಿ ಮತ್ತು ಸೂಕ್ಷ್ಮದರ್ಶಕ',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'ಕಾಯುವ ಬೆಂಚು ಮತ್ತು ನಿಯತಕಾಲಿಕೆ ರ‍್ಯಾಕ್',
   'piece.hn_aquarium_plant_spinner': 'ಅಕ್ವೇರಿಯಂ ಗಿಡ ತಿರುಗುವ ರ‍್ಯಾಕ್',
   'piece.hn_treat_gondola': 'ತಿನಿಸು ಗೊಂಡೋಲಾ',
   'piece.hn_puppy_kennel_one': 'ನಾಯಿಮರಿ ಕೆನಲ್ 1',
@@ -2737,7 +2735,10 @@ LANG['kn'] = {
   'piece.hn_bird_seed_gondola': 'ಹಕ್ಕಿ ಕಾಳು ಶೆಲ್ಫ್',
   'piece.hn_collar_pegs': 'ಕತ್ತಿನ ಪಟ್ಟಿ ಹುಕ್‌ಗಳು',
   'piece.hn_dog_food_gondola': 'ನಾಯಿ ಆಹಾರ ಶೆಲ್ಫ್',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'ಗೋಡೆ ಗಡಿಯಾರ',
   'goal.serve.pet': { one: '{n} ಗ್ರಾಹಕರಿಗೆ ಸೇವೆ ನೀಡಿ', other: '{n} ಗ್ರಾಹಕರಿಗೆ ಸೇವೆ ನೀಡಿ' },
-  'mission.rush.pet': { one: 'ಗದ್ದಲದಲ್ಲಿ ಕೌಂಟರ್‌ಗಳನ್ನು {n} ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ', other: 'ಗದ್ದಲದಲ್ಲಿ ಕೌಂಟರ್‌ಗಳನ್ನು {n} ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ' }
+  'mission.rush.pet': { one: 'ಗದ್ದಲದಲ್ಲಿ ಕೌಂಟರ್‌ಗಳನ್ನು {n} ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ', other: 'ಗದ್ದಲದಲ್ಲಿ ಕೌಂಟರ್‌ಗಳನ್ನು {n} ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ' },
+  'piece.hn_a_microscope_and_trolley': 'ಮೈಕ್ರೋಸ್ಕೋಪ್ ಮತ್ತು ಟ್ರಾಲಿ',
+  'piece.hn_a_bench_and_magazine_rack': 'ಬೆಂಚ್ ಮತ್ತು ಮ್ಯಾಗಜೀನ್ ರ‍್ಯಾಕ್',
+  'pplace.hall.it.2': 'ರ‍್ಯಾಕ್, ಕ್ಯಾರಿಯರ್, ಜಾರ್'
 };

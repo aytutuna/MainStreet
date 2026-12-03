@@ -2706,8 +2706,6 @@ LANG['ml'] = {
   'piece.hn_medicine_cabinets': 'മരുന്ന് കാബിനറ്റുകൾ',
   'piece.hn_a_wall_chart_and_a_lamp': 'ചുമർ ചാർട്ട് ഒപ്പം വിളക്ക്',
   'piece.hn_a_vet_in_a_white_coat': 'വെള്ള കോട്ടിട്ട മൃഗഡോക്ടർ',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'ഉപകരണ ട്രോളി ഒപ്പം മൈക്രോസ്കോപ്പ്',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'കാത്തിരിപ്പ് ബെഞ്ച് ഒപ്പം മാസിക റാക്ക്',
   'piece.hn_aquarium_plant_spinner': 'അക്വേറിയം ചെടി കറങ്ങുന്ന റാക്ക്',
   'piece.hn_treat_gondola': 'ട്രീറ്റ് ഗൊണ്ടോള',
   'piece.hn_puppy_kennel_one': 'നായ്ക്കുട്ടി കെന്നൽ 1',
@@ -2776,7 +2774,10 @@ LANG['ml'] = {
   'piece.hn_bird_seed_gondola': 'കിളി വിത്ത് ഷെൽഫ്',
   'piece.hn_collar_pegs': 'കഴുത്തുപട്ട ഹുക്ക്',
   'piece.hn_dog_food_gondola': 'നായ ഭക്ഷണ ഷെൽഫ്',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'ചുമർ ക്ലോക്ക്',
   'goal.serve.pet': { one: '{n} കസ്റ്റമറെ സേവിക്കൂ', other: '{n} കസ്റ്റമറെ സേവിക്കൂ' },
-  'mission.rush.pet': { one: 'തിരക്കിൽ കൗണ്ടറുകളിൽ {n} തവണ ടാപ്പ് ചെയ്യൂ', other: 'തിരക്കിൽ കൗണ്ടറുകളിൽ {n} തവണ ടാപ്പ് ചെയ്യൂ' }
+  'mission.rush.pet': { one: 'തിരക്കിൽ കൗണ്ടറുകളിൽ {n} തവണ ടാപ്പ് ചെയ്യൂ', other: 'തിരക്കിൽ കൗണ്ടറുകളിൽ {n} തവണ ടാപ്പ് ചെയ്യൂ' },
+  'piece.hn_a_microscope_and_trolley': 'മൈക്രോസ്കോപ്പും ട്രോളിയും',
+  'piece.hn_a_bench_and_magazine_rack': 'ബെഞ്ചും മാഗസിൻ റാക്കും',
+  'pplace.hall.it.2': 'റാക്ക്, കാരിയർ, ജാർ'
 };

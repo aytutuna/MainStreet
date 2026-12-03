@@ -380,8 +380,8 @@ var WING = {
       pack(nm('Medicine cabinets'), pw('GarageCab_Tall_05', 13.6, -10.3, 's', { spots: 0, n: 2 }), pw('GarageCab_Tall_05', 16.3, -10.3, 's', { spots: 0, n: 2 })),
       pack(nm('A wall chart and a lamp'), KIT.wp('Menu_Board_Wall_01', 17.0, -10.5, 's', 0.5), KIT.wp('SM_Light_Strip_4ft_01', 14.4, -8.6, 's', 1.0)),
       pack(nm('A vet in a white coat'), { staff: [15.4, -8.6, 'b'] }),
-      pack(nm('An instrument trolley and a microscope'), pw('SM_ToolCart_01', 13.2, -8.1, 's', { spots: 0, on: [['furn/laptop', 0, 0, 0, 0.47, 0.7]] })),
-      pack(nm('A waiting bench and a magazine rack'), pw('DiningBench_01', 14.8, -6.8, 'n', { spots: 0 }), pw('NewspaperRack_01', 17.3, -6.9, 'n', { spots: 0 })),
+      pack(nm('A microscope and trolley'), pw('SM_ToolCart_01', 13.2, -8.1, 's', { spots: 0, on: [['furn/laptop', 0, 0, 0, 0.47, 0.7]] })),
+      pack(nm('A bench and magazine rack'), pw('DiningBench_01', 14.8, -6.8, 'n', { spots: 0 }), pw('NewspaperRack_01', 17.3, -6.9, 'n', { spots: 0 })),
       pack(nm('Plants and a rug'), pw('Planter_Tall_01', 11.8, -7.0, 's', { spots: 0 }), pw('Planter_Tall_01', 17.4, -10.2, 's', { spots: 0 }), rug(13.2, 15.6, -7.6, -6.7, 0x1ea896))
     ]
   },

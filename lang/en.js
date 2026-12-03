@@ -727,7 +727,7 @@ LANG['en'] = {
   'goal.store': 'Open store {n}',
   // Goal chip when the goal belongs to another store than the one on screen. {store} is a store name (Supercenter, Diner, Hardware), {goal} the goal text. Max about 40 characters in all.
   'goal.at': '{store}: {goal}',
-  // Short names of the four store types, used in the goal chip. One or two words, max about 14 characters.
+  // Short names of the five store types, used in the goal chip. One or two words, max about 14 characters.
   'type.super': 'Supercenter',
   'type.diner': 'Diner',
   'type.hardware': 'Hardware',
@@ -2819,6 +2819,7 @@ LANG['en'] = {
   'pplace.hall.next.6': 'A microchip and tag desk',
   'pplace.hall.next.7': 'Treat jars and a donation box',
   'pplace.hall.next.9': 'A bench and a water bowl',
+  'pplace.hall.it.2': 'Racks, carriers & jars',
   'pplace.garden': 'Dog Run',
   'pplace.garden.it.0': 'Dog run',
   'pplace.garden.next.0': 'A fenced turf run with a gate',
@@ -3061,8 +3062,6 @@ LANG['en'] = {
   'piece.hn_medicine_cabinets': 'Medicine cabinets',
   'piece.hn_a_wall_chart_and_a_lamp': 'A wall chart and a lamp',
   'piece.hn_a_vet_in_a_white_coat': 'A vet in a white coat',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'An instrument trolley and a microscope',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'A waiting bench and a magazine rack',
   'piece.hn_aquarium_plant_spinner': 'Aquarium plant spinner',
   'piece.hn_wall_clock': 'Wall clock',
   'piece.hn_treat_gondola': 'Treat gondola',
@@ -3085,6 +3084,8 @@ LANG['en'] = {
   'piece.hn_rug_spinner': 'Rug spinner',
   'piece.hn_mat_spinner': 'Mat spinner',
   'piece.hn_bandana_spinner': 'Bandana spinner',
+  'piece.hn_a_microscope_and_trolley': 'A microscope and trolley',
+  'piece.hn_a_bench_and_magazine_rack': 'A bench and magazine rack',
   // Name under the app icon on the iPhone home screen. A brand: usually unchanged. Max about 14 characters.
   'native.ios.display_name': 'Main Street',
   // Shown by iOS in the "allow tracking" permission box. It explains why the app asks. Keep it friendly and accurate: ads are shown either way.

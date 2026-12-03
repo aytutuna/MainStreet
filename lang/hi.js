@@ -2706,8 +2706,6 @@ LANG['hi'] = {
   'piece.hn_medicine_cabinets': 'दवाओं की अलमारियाँ',
   'piece.hn_a_wall_chart_and_a_lamp': 'दीवार चार्ट और लैंप',
   'piece.hn_a_vet_in_a_white_coat': 'सफ़ेद कोट में वेट',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'औज़ारों की ट्रॉली और माइक्रोस्कोप',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'वेटिंग बेंच और मैगज़ीन रैक',
   'piece.hn_aquarium_plant_spinner': 'एक्वेरियम पौधे घूमता स्टैंड',
   'piece.hn_treat_gondola': 'ट्रीट रैक',
   'piece.hn_puppy_kennel_one': 'पप्पी केनल 1',
@@ -2776,8 +2774,11 @@ LANG['hi'] = {
   'piece.hn_bird_seed_gondola': 'चिड़िया के दाने का रैक',
   'piece.hn_collar_pegs': 'पट्टा हुक',
   'piece.hn_dog_food_gondola': 'कुत्ते के खाने का रैक',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'दीवार घड़ी',
   'goal.serve.pet': { one: '{n} ग्राहक सर्व करें', other: '{n} ग्राहक सर्व करें' },
-  'mission.rush.pet': { one: 'भीड़ में काउंटर पर {n} बार टैप करें', other: 'भीड़ में काउंटर पर {n} बार टैप करें' }
+  'mission.rush.pet': { one: 'भीड़ में काउंटर पर {n} बार टैप करें', other: 'भीड़ में काउंटर पर {n} बार टैप करें' },
+  'piece.hn_a_microscope_and_trolley': 'माइक्रोस्कोप और ट्रॉली',
+  'piece.hn_a_bench_and_magazine_rack': 'बेंच और मैगज़ीन रैक',
+  'pplace.hall.it.2': 'रैक, कैरियर और जार'
 };
 

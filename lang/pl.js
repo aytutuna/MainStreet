@@ -2797,8 +2797,6 @@ LANG['pl'] = {
   'piece.hn_medicine_cabinets': 'Szafki na leki',
   'piece.hn_a_wall_chart_and_a_lamp': 'Plansza na ścianie i lampa',
   'piece.hn_a_vet_in_a_white_coat': 'Weterynarz w fartuchu',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'Narzędzia i mikroskop',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'Ławka i stojak na gazety',
   'piece.hn_aquarium_plant_spinner': 'Rośliny do akwarium',
   'piece.hn_treat_gondola': 'Regał z przysmakami',
   'piece.hn_puppy_kennel_one': 'Buda dla szczeniaka 1',
@@ -2867,7 +2865,10 @@ LANG['pl'] = {
   'piece.hn_bird_seed_gondola': 'Regał z karmą dla ptaków',
   'piece.hn_collar_pegs': 'Wieszak z obrożami',
   'piece.hn_dog_food_gondola': 'Regał z karmą dla psów',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'Zegar ścienny',
   'goal.serve.pet': { one: 'Obsłuż {n} klienta', few: 'Obsłuż {n} klientów', many: 'Obsłuż {n} klientów', other: 'Obsłuż {n} klienta' },
-  'mission.rush.pet': { one: 'Dotknij lad {n} raz w czasie najazdu', few: 'Dotknij lad {n} razy w czasie najazdu', many: 'Dotknij lad {n} razy w czasie najazdu', other: 'Dotknij lad {n} raza w czasie najazdu' }
+  'mission.rush.pet': { one: 'Dotknij lad {n} raz w czasie najazdu', few: 'Dotknij lad {n} razy w czasie najazdu', many: 'Dotknij lad {n} razy w czasie najazdu', other: 'Dotknij lad {n} raza w czasie najazdu' },
+  'piece.hn_a_microscope_and_trolley': 'Mikroskop i wózek',
+  'piece.hn_a_bench_and_magazine_rack': 'Ławka i stojak na gazety',
+  'pplace.hall.it.2': 'Stojaki, torby, słoiki',
 };

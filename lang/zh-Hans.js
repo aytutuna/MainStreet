@@ -2698,14 +2698,12 @@ LANG['zh-Hans'] = {
   'piece.hn_golden_brush': '金色刷',
   'piece.hn_salon_cart': '沙龙推车',
   'piece.hn_hamper': '脏衣篮',
-  'piece.hn_groomer': '美容师',
+  'piece.hn_groomer': '宠物美容师',
   'piece.hn_an_exam_table': '诊疗台',
   'piece.hn_a_scale_and_a_sink': '秤和水槽',
   'piece.hn_medicine_cabinets': '药柜',
   'piece.hn_a_wall_chart_and_a_lamp': '墙上图表和灯',
   'piece.hn_a_vet_in_a_white_coat': '穿白大褂的兽医',
-  'piece.hn_an_instrument_trolley_and_a_microscope': '器械推车和显微镜',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': '候诊长椅和杂志架',
   'piece.hn_aquarium_plant_spinner': '水族水草旋转架',
   'piece.hn_treat_gondola': '零食货架',
   'piece.hn_puppy_kennel_one': '幼犬小屋 1',
@@ -2774,7 +2772,10 @@ LANG['zh-Hans'] = {
   'piece.hn_bird_seed_gondola': '鸟食货架',
   'piece.hn_collar_pegs': '项圈挂钩',
   'piece.hn_dog_food_gondola': '狗粮货架',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': '挂钟',
   'goal.serve.pet': { other: '接待{n}位顾客' },
-  'mission.rush.pet': { other: '人潮中点按柜台{n}次' }
+  'mission.rush.pet': { other: '人潮中点按柜台{n}次' },
+  'piece.hn_a_microscope_and_trolley': '显微镜和推车',
+  'piece.hn_a_bench_and_magazine_rack': '长椅和杂志架',
+  'pplace.hall.it.2': '挂架、笼子和罐子'
 };

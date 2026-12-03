@@ -2702,8 +2702,6 @@ LANG['ja'] = {
   'piece.hn_medicine_cabinets': '薬品棚',
   'piece.hn_a_wall_chart_and_a_lamp': '壁の図表とライト',
   'piece.hn_a_vet_in_a_white_coat': '白衣の獣医さん',
-  'piece.hn_an_instrument_trolley_and_a_microscope': '器具ワゴンと顕微鏡',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': '待合ベンチと雑誌ラック',
   'piece.hn_aquarium_plant_spinner': 'アクアリウム水草回転ラック',
   'piece.hn_treat_gondola': 'おやつゴンドラ',
   'piece.hn_puppy_kennel_one': '子犬の小屋 1',
@@ -2772,7 +2770,10 @@ LANG['ja'] = {
   'piece.hn_bird_seed_gondola': '鳥の餌のゴンドラ棚',
   'piece.hn_collar_pegs': '首輪のフック棚',
   'piece.hn_dog_food_gondola': 'ドッグフードのゴンドラ棚',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': '壁掛け時計',
   'goal.serve.pet': { other: 'お客さん{n}人に接客' },
-  'mission.rush.pet': { other: 'ラッシュ中にカウンターを{n}回タップ' }
+  'mission.rush.pet': { other: 'ラッシュ中にカウンターを{n}回タップ' },
+  'piece.hn_a_microscope_and_trolley': '顕微鏡とワゴン',
+  'piece.hn_a_bench_and_magazine_rack': 'ベンチと雑誌ラック',
+  'pplace.hall.it.2': 'ラックやキャリー、ビン'
 };

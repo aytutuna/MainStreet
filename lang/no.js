@@ -2664,8 +2664,6 @@ LANG['no'] = {
   'piece.hn_medicine_cabinets': 'Medisinskap',
   'piece.hn_a_wall_chart_and_a_lamp': 'Et veggkart og en lampe',
   'piece.hn_a_vet_in_a_white_coat': 'En veterinær i hvit frakk',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'En instrumentvogn og et mikroskop',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'En ventebenk og et bladstativ',
   'piece.hn_aquarium_plant_spinner': 'Akvarieplantestativ',
   'piece.hn_treat_gondola': 'Godbithylle',
   'piece.hn_puppy_kennel_one': 'Valpehus 1',
@@ -2734,7 +2732,10 @@ LANG['no'] = {
   'piece.hn_bird_seed_gondola': 'Fuglefrøhylle',
   'piece.hn_collar_pegs': 'Halsbåndkroker',
   'piece.hn_dog_food_gondola': 'Hundematshylle',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'Veggklokke',
   'goal.serve.pet': { one: 'Ekspeder {n} kunde', other: 'Ekspeder {n} kunder' },
-  'mission.rush.pet': { one: 'Trykk på diskene {n} gang under en kundestorm', other: 'Trykk på diskene {n} ganger under en kundestorm' }
+  'mission.rush.pet': { one: 'Trykk på diskene {n} gang under en kundestorm', other: 'Trykk på diskene {n} ganger under en kundestorm' },
+  'piece.hn_a_microscope_and_trolley': 'Mikroskop og vogn',
+  'piece.hn_a_bench_and_magazine_rack': 'Benk og magasinstativ',
+  'pplace.hall.it.2': 'Stativer, bur og glass'
 };

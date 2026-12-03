@@ -2709,8 +2709,6 @@ LANG['pa'] = {
   'piece.hn_medicine_cabinets': 'ਦਵਾਈਆਂ ਕੈਬਿਨੇਟ',
   'piece.hn_a_wall_chart_and_a_lamp': 'ਕੰਧ ਚਾਰਟ ਅਤੇ ਦੀਵਾ',
   'piece.hn_a_vet_in_a_white_coat': 'ਚਿੱਟਾ ਕੋਟ ਪਾਈ ਪਸ਼ੂ ਡਾਕਟਰ',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'ਔਜ਼ਾਰ ਟਰਾਲੀ ਅਤੇ ਸੂਖਮਦਰਸ਼ੀ',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'ਉਡੀਕ ਬੈਂਚ ਅਤੇ ਮੈਗਜ਼ੀਨ ਰੈਕ',
   'piece.hn_aquarium_plant_spinner': 'ਐਕੁਏਰੀਅਮ ਪੌਦਾ ਘੁੰਮਦਾ ਰੈਕ',
   'piece.hn_treat_gondola': 'ਟ੍ਰੀਟ ਗੋਂਡੋਲਾ',
   'piece.hn_puppy_kennel_one': 'ਪਪੀ ਕੇਨਲ 1',
@@ -2779,7 +2777,10 @@ LANG['pa'] = {
   'piece.hn_bird_seed_gondola': 'ਪੰਛੀ ਦਾਣਾ ਸ਼ੈਲਫ਼',
   'piece.hn_collar_pegs': 'ਪੱਟਾ ਹੁੱਕ',
   'piece.hn_dog_food_gondola': 'ਕੁੱਤੇ ਦਾ ਖਾਣਾ ਸ਼ੈਲਫ਼',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'ਕੰਧ ਘੜੀ',
   'goal.serve.pet': { one: '{n} ਗਾਹਕ ਨੂੰ ਸੰਭਾਲੋ', other: '{n} ਗਾਹਕਾਂ ਨੂੰ ਸੰਭਾਲੋ' },
-  'mission.rush.pet': { one: 'ਭੀੜ ਵਿੱਚ ਕਾਊਂਟਰਾਂ ਤੇ {n} ਵਾਰ ਟੈਪ ਕਰੋ', other: 'ਭੀੜ ਵਿੱਚ ਕਾਊਂਟਰਾਂ ਤੇ {n} ਵਾਰ ਟੈਪ ਕਰੋ' }
+  'mission.rush.pet': { one: 'ਭੀੜ ਵਿੱਚ ਕਾਊਂਟਰਾਂ ਤੇ {n} ਵਾਰ ਟੈਪ ਕਰੋ', other: 'ਭੀੜ ਵਿੱਚ ਕਾਊਂਟਰਾਂ ਤੇ {n} ਵਾਰ ਟੈਪ ਕਰੋ' },
+  'piece.hn_a_microscope_and_trolley': 'ਮਾਈਕਰੋਸਕੋਪ ਤੇ ਟਰਾਲੀ',
+  'piece.hn_a_bench_and_magazine_rack': 'ਬੈਂਚ ਤੇ ਮੈਗਜ਼ੀਨ ਰੈਕ',
+  'pplace.hall.it.2': 'ਰੈਕ, ਕੈਰੀਅਰ, ਜਾਰ'
 };

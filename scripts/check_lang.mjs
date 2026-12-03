@@ -27,7 +27,11 @@ const tags = s => (s.match(/<\/?\w+>/g) || []).join('');
 const breaks = s => s.split('\n').length;
 const en = load('en');
 // The chain's store types are worded in English until their text is final (P4.8), so all their keys are pending in every language.
-const CHAIN = /^(dept\.(grill|fry|soda|pizza|coffee|salad|takeout|dining|hand|paint|oil|batt|lawn|power|tires|storage|plumb|elec|kbath)$|item\.(grill|fry|soda|pizza|coffee|salad|takeout|dining|hand|paint|oil|batt|lawn|power|tires|storage|plumb|elec|kbath)\.|dplace\.|hplace\.|piece\.(dn|hn)_|sign\.(diner|d_|hardware|h_)|board\.(patio|d_|h_)|staff\.(waiter|server)\.name|staff\.head\.waiter|tag\.no_seat$|[a-z._]+.waiter$)/;
+// the piece names the other store types had before the pet emporium are still pending in some languages; every newer one is checked
+const OLD_HN = new Set(JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'fixtures', 'piece-keys-before-pet.json'), 'utf8')));
+const CHAIN_RE = /^(dept\.(grill|fry|soda|pizza|coffee|salad|takeout|dining|hand|paint|oil|batt|lawn|power|tires|storage|plumb|elec|kbath)$|item\.(grill|fry|soda|pizza|coffee|salad|takeout|dining|hand|paint|oil|batt|lawn|power|tires|storage|plumb|elec|kbath)\.|dplace\.|hplace\.|piece\.dn_|sign\.(diner|d_|hardware|h_)|board\.(patio|d_|h_)|staff\.(waiter|server)\.name|staff\.head\.waiter|tag\.no_seat$|[a-z._]+.waiter$)/;
+
+const CHAIN = { test: k => CHAIN_RE.test(k) || /^piece\.hn_/.test(k) && OLD_HN.has(k) };
 
 function check(code) {
   const l = langs.find(x => x.code === code);
@@ -94,7 +98,7 @@ if (args.includes('--all')) {
 const SAME = new Set(['OK', 'Wi-Fi', 'RevenueCat', 'Google', 'Pixabay', 'Main Street', 'Main Street Idle']);
 const NAMES = /^reg\.\w+\.name$/;
 const SAME_WORD = {
-  'sign.main_street': '*', 'sign.p_pet': '*', 'dept.groom': 'id ms', 'common.min': '*', 'stats.per_min': '*', 'common.h_min': '*',
+  'sign.main_street': '*', 'sign.p_pet': '*', 'dept.groom': 'id ms', 'piece.hn_groomer': 'cs el id ms pl sk', 'common.min': '*', 'stats.per_min': '*', 'common.h_min': '*',
   'place.taxi.it.0': '*', 'ach.tier.bronze': '*', 'ach.tier.gold': '*', 'ach.tier.silver': '*',
   'piece.monitor': '*', 'piece.monster_truck': '*', 'piece.sofa': '*', 'piece.blender': '*', 'piece.sideboard': '*',
   'piece.toaster': '*', 'piece.batteries': '*', 'piece.home_theater': '*', 'piece.recycling': '*',

@@ -15,7 +15,10 @@ const load = code => {
 const en = load('en');
 const mine = k => /^piece\.hn_/.test(k) && !base.has(k) || /^(dept|item)\.(petfood|ptoys|fish|small|cats|dogs|beds|groom)/.test(k) || /^(sign\.p_|board\.p_)/.test(k);
 const base = new Set(JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'fixtures', 'piece-keys-before-pet.json'), 'utf8')));
-const codes = process.argv.length > 2 ? process.argv.slice(2) : ['de', 'ru', 'pl', 'el', 'pt-BR', 'pt-PT'];
+const codes = process.argv.length > 2 ? process.argv.slice(2) : fs.readdirSync(path.join(root, 'lang')).map(f => f.replace('.js', '')).filter(c => c !== 'en');
+// the signs cut text by what is drawn, so a letter with its marks counts once (Thai, Devanagari and the other Indic scripts)
+const seg = new Intl.Segmenter();
+const size = s => [...seg.segment(s)].length;
 let bad = 0;
 for (const code of codes) {
   const t = load(code);
@@ -24,10 +27,10 @@ for (const code of codes) {
     const kind = k.split('.')[0].replace(/^piece$/, 'piece');
     const lines = t[k].split('\n');
     const lim = LIMIT[kind] || 26;
-    const per = kind === 'board' || kind === 'sign' ? lines.some(l => l.length > lim) : t[k].length > lim;
+    const per = kind === 'board' || kind === 'sign' ? lines.some(l => size(l) > lim) : size(t[k]) > lim;
     if (per) {
       bad++;
-      console.log(code + ' ' + k + ' (' + t[k].length + '): ' + t[k]);
+      console.log(code + ' ' + k + ' (' + size(t[k]) + '): ' + t[k]);
     }
   }
 }

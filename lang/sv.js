@@ -2703,10 +2703,8 @@ LANG['sv'] = {
   'piece.hn_an_exam_table': 'Ett undersökningsbord',
   'piece.hn_a_scale_and_a_sink': 'En våg och ett handfat',
   'piece.hn_medicine_cabinets': 'Medicinskåp',
-  'piece.hn_a_wall_chart_and_a_lamp': 'Ett väggschema och en lampa',
+  'piece.hn_a_wall_chart_and_a_lamp': 'Väggschema och lampa',
   'piece.hn_a_vet_in_a_white_coat': 'En veterinär i vit rock',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'En instrumentvagn och ett mikroskop',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'En väntebänk och ett tidningsställ',
   'piece.hn_aquarium_plant_spinner': 'Akvarieväxtsnurra',
   'piece.hn_treat_gondola': 'Godisgondol',
   'piece.hn_puppy_kennel_one': 'Valphus 1',
@@ -2775,7 +2773,10 @@ LANG['sv'] = {
   'piece.hn_bird_seed_gondola': 'Fågelfrögondol',
   'piece.hn_collar_pegs': 'Halsbandskrokar',
   'piece.hn_dog_food_gondola': 'Hundmatsgondol',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'Väggklocka',
   'goal.serve.pet': { one: 'Expediera {n} kund', other: 'Expediera {n} kunder' },
-  'mission.rush.pet': { one: 'Tryck på diskarna {n} gång under en rusning', other: 'Tryck på diskarna {n} gånger under en rusning' }
+  'mission.rush.pet': { one: 'Tryck på diskarna {n} gång under en rusning', other: 'Tryck på diskarna {n} gånger under en rusning' },
+  'piece.hn_a_microscope_and_trolley': 'Mikroskop och vagn',
+  'piece.hn_a_bench_and_magazine_rack': 'Bänk och tidningsstativ',
+  'pplace.hall.it.2': 'Ställ, burar, burkar'
 };

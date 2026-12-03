@@ -2705,8 +2705,6 @@ LANG['de'] = {
   'piece.hn_medicine_cabinets': 'Medikamentenschränke',
   'piece.hn_a_wall_chart_and_a_lamp': 'Wandtafel und Lampe',
   'piece.hn_a_vet_in_a_white_coat': 'Tierarzt im weißen Kittel',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'Gerätewagen & Mikroskop',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'Wartebank & Zeitungsregal',
   'piece.hn_aquarium_plant_spinner': 'Aquarienpflanzen-Ständer',
   'piece.hn_treat_gondola': 'Leckerli-Gondel',
   'piece.hn_puppy_kennel_one': 'Welpenzwinger 1',
@@ -2775,7 +2773,10 @@ LANG['de'] = {
   'piece.hn_bird_seed_gondola': 'Vogelfutter-Gondel',
   'piece.hn_collar_pegs': 'Halsband-Haken',
   'piece.hn_dog_food_gondola': 'Hundefutter-Gondel',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'Wanduhr',
   'goal.serve.pet': { one: 'Kunden bedienen: {n}', other: 'Kunden bedienen: {n}' },
-  'mission.rush.pet': { one: 'Im Ansturm {n} Mal auf die Theken tippen', other: 'Im Ansturm {n} Mal auf die Theken tippen' }
+  'mission.rush.pet': { one: 'Im Ansturm {n} Mal auf die Theken tippen', other: 'Im Ansturm {n} Mal auf die Theken tippen' },
+  'piece.hn_a_microscope_and_trolley': 'Mikroskop und Rollwagen',
+  'piece.hn_a_bench_and_magazine_rack': 'Bank & Zeitschriftenhalter',
+  'pplace.hall.it.2': 'Ständer, Boxen, Gläser',
 };

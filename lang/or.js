@@ -2709,8 +2709,6 @@ LANG['or'] = {
   'piece.hn_medicine_cabinets': 'ଔଷଧ କ୍ୟାବିନେଟ୍‌ଗୁଡ଼ିକ',
   'piece.hn_a_wall_chart_and_a_lamp': 'କାନ୍ଥ ଚାର୍ଟ ଓ ଆଲୁଅ',
   'piece.hn_a_vet_in_a_white_coat': 'ଧଳା କୋଟ୍ ପିନ୍ଧା ପଶୁ ଡାକ୍ତର',
-  'piece.hn_an_instrument_trolley_and_a_microscope': 'ଯନ୍ତ୍ର ଟ୍ରଲି ଓ ଅଣୁବୀକ୍ଷଣ',
-  'piece.hn_a_waiting_bench_and_a_magazine_rack': 'ଅପେକ୍ଷା ବେଞ୍ଚ ଓ ପତ୍ରିକା ରାକ୍',
   'piece.hn_aquarium_plant_spinner': 'ଆକ୍ୱାରିୟମ୍ ଗଛ ଘୂର୍ଣ୍ଣନ ରାକ୍',
   'piece.hn_treat_gondola': 'ଟ୍ରିଟ୍ ଗୋଣ୍ଡୋଲା',
   'piece.hn_puppy_kennel_one': 'କୁକୁର ଛୁଆ କେନେଲ୍ 1',
@@ -2779,7 +2777,10 @@ LANG['or'] = {
   'piece.hn_bird_seed_gondola': 'ଚଡ଼େଇ ଦାନା ତାକ',
   'piece.hn_collar_pegs': 'କଲାର୍ ହୁକ୍',
   'piece.hn_dog_food_gondola': 'କୁକୁର ଖାଦ୍ୟ ତାକ',
-  'piece.hn_wall_clock': 'Wall clock',
+  'piece.hn_wall_clock': 'କାନ୍ଥ ଘଡ଼ି',
   'goal.serve.pet': { one: '{n} ଜଣ ଗ୍ରାହକଙ୍କୁ ସେବା ଦିଅ', other: '{n} ଜଣ ଗ୍ରାହକଙ୍କୁ ସେବା ଦିଅ' },
-  'mission.rush.pet': { one: 'ଭିଡ଼ରେ କାଉଣ୍ଟରରେ {n} ଥର ଟ୍ୟାପ୍ କର', other: 'ଭିଡ଼ରେ କାଉଣ୍ଟରରେ {n} ଥର ଟ୍ୟାପ୍ କର' }
+  'mission.rush.pet': { one: 'ଭିଡ଼ରେ କାଉଣ୍ଟରରେ {n} ଥର ଟ୍ୟାପ୍ କର', other: 'ଭିଡ଼ରେ କାଉଣ୍ଟରରେ {n} ଥର ଟ୍ୟାପ୍ କର' },
+  'piece.hn_a_microscope_and_trolley': 'ମାଇକ୍ରୋସ୍କୋପ୍ ଓ ଟ୍ରଲି',
+  'piece.hn_a_bench_and_magazine_rack': 'ବେଞ୍ଚ ଓ ମ୍ୟାଗାଜିନ ରାକ୍',
+  'pplace.hall.it.2': 'ରାକ୍, କେରିଅର, ଜାର'
 };
