@@ -166,6 +166,9 @@ var GLASS = 'GlassCase_Locked_10';
 var PBIN = 'ProduceBin_Round_01';
 var TIER = 'ProduceStand_Tiered_10_Stocked';
 var WORK = 'SM_WorkTable_15';
+var GR = 'SM_GardenTools_Rack_01';
+var BB = 'SM_Workbench_Backboard_01';
+var ICE = 'SM_IceBin_Bar_075';
 
 // what a department ends with besides its rows: the sign, lights, a floor feature and the golden piece; then mats, a stool, a bin and
 // a small thing; then the clerk and the second clerk. The rows stop short of the block's east end, where a column of small pieces
@@ -183,9 +186,9 @@ function tail(r, band, s) {
   return [
     [SIGN, put(s.a[0], s.a[1], xr, za, 's', { spots: 0, n: s.a[2] }), lights([[r[0] + 1.3, zl], [r[1] - 1.3, zl]]), gold(s.gold[0], s.gold[1], xr, zg, s.gold[2]),
       floorSet(s.cart[0], [pw(s.cart[1], xr, zc, 's', { spots: 0 }), on(s.cart[2], xr, zc, 0.4, 1, 0)])],
-    back ? [up(nm('Shop mat'), rug(mt[0], mt[1], mt[2], mt[3], 0x4a4f57)), put('Fire extinguisher', EXT, xr - 0.25, -13.38, 's', { spots: 0, y: 0.7 }),
+    back ? [up(nm('Shop mat'), rug(mt[0], mt[1], mt[2], mt[3], 0x5b3b22), det(mt[0] + 0.05, mt[1] - 0.05, mt[2] + 0.04, mt[3] - 0.04, 0.065, 0.075, 0xc9a06a), det(mt[0] + 0.12, mt[1] - 0.12, mt[2] + 0.09, mt[3] - 0.09, 0.075, 0.082, 0x7a5230)), put('Fire extinguisher', EXT, xr - 0.25, -13.38, 's', { spots: 0, y: 0.7 }),
       put('Wall clock', 'ShopClock_01', mid, -13.4, 's', { spots: 0, y: 1.05 }), put(s.fx[0], s.fx[1], xr, -9.8, 's', { spots: 0 })]
-      : [up(nm('Shop mat'), rug(mt[0], mt[1], mt[2], mt[3], 0x4a4f57)), put('Rolling stool', 'ShopStool_Rolling_01', r[0] + 0.3, zs, 's', { spots: 0 }),
+      : [up(nm('Shop mat'), rug(mt[0], mt[1], mt[2], mt[3], 0x5b3b22), det(mt[0] + 0.05, mt[1] - 0.05, mt[2] + 0.04, mt[3] - 0.04, 0.065, 0.075, 0xc9a06a), det(mt[0] + 0.12, mt[1] - 0.12, mt[2] + 0.09, mt[3] - 0.09, 0.075, 0.082, 0x7a5230)), put('Rolling stool', 'ShopStool_Rolling_01', r[0] + 0.3, zs, 's', { spots: 0 }),
         put('Steel bin', 'SM_TrashCan_Steel_01', r[0] + 0.8, zs, 's', { spots: 0 }), put(s.fx[0], s.fx[1], r[0] + 1.3, zs, 's', { spots: 0 })],
     [staff(s.clerk, xr, back ? -11.1 : -5.55, 'k'), HELP]
   ];
@@ -248,7 +251,7 @@ var fish0 = S(L0, RFS[0] + 0.02, [['Trout wall', GWP, { on: [g1('surv/fish', 0.2
 var fish1 = S(L1, RFS[0] + 0.02, [['Rowboat display', PAL, { free: true, n: 2, on: [k(ft('water/boat-row-small', 1.0, 'c8372d'), 0, 0, 1, 0.061)] }],
   ['Fishing boat display', PAL, { gap: 0.1, free: true, n: 2, on: [k(ft('water/boat-fishing-small', 1.0), 0, 0, 1, 0.061)] }],
   ['Bait barrel table', PROMO, { gap: 0.1, on: [g1('surv/barrel-open', 0.22), g1('surv/bucket', 0.17)] }], ['Catch of the day table', PROMO, { gap: 0.1, on: [g1('surv/fish-large', 0.24), g1('surv/fish', 0.2), g1('surv/fish', 0.2, 'e8a21c')] }],
-  ['Fish stand', PAL, { gap: 0.1, free: true, on: [k(ft('surv/campfire-fishing-stand', 0.35), 0, 0, 1, 0.061)] }]]);
+  ['Fish stand', PAL, { gap: 0.1, free: true, on: [k(ft('surv/campfire-fishing-stand', 0.5), -0.13, 0, 1, 0.061), k(ft('surv/fish-large', 0.3, 'e8a21c'), 0.15, 0.08, 1, 0.061), k(ft('surv/fish', 0.22), 0.15, -0.12, 1, 0.061)] }]]);
 var fish2 = S(L2, RFS[0] + 0.02, [['Tackle gondola', GI], ['Lure gondola', GIL, { on: [g1('surv/fish', 0.2), g1('surv/fish', 0.2, 'e8a21c')] }], ['Reel pegs', GIP], ['Hook pegs', GIP],
   ['Bait gondola', GIL, { on: [g1('surv/bucket', 0.17)] }], ['Fishing line spinner', SPIN], ['Fly spinner', SPIN, { on: [g1('surv/fish', 0.2, '8fb3d9')] }]]);
 var fisht = tail(RFS, 'back', { a: ['Tackle totes', 'SM_Tote_Lidded_01', 2], gold: ['Golden trout', 'surv/fish-large', kf('surv/fish-large', 0.4)], cart: ['Bait cart', 'SM_ToolCart_01', ft('surv/bucket', 0.2)], fx: ['Bait bucket', 'SM_Bucket_01'], clerk: 'Fishing clerk' });
@@ -424,7 +427,7 @@ function flatp(us) {
 }
 var wingGoods = cat(flatp(N(0.55, 14.2, [['Shop mat', GWT, { s: 0, on: [g1('holiday/sled', 0.4), g1('holiday/sled', 0.4, '2f6fd0')] }], ['Shop mat', GI, { s: 0 }], ['Shop mat', SPIN, { s: 0 }], ['Shop mat', SPIN, { s: 0 }], ['Shop mat', GIP, { s: 0 }],
   ['Shop mat', GWT, { s: 0, on: [g1('holiday/snowman', 0.3), g1('holiday/snowman', 0.3)] }]], { gap: 0.06, s: 0 })),
-  [{ m: 'shop/clothing-rack', x: 13.6, z: -0.9, r: Math.PI, k: 1.1 }, { m: 'shop/clothing-rack', x: 14.4, z: -0.9, r: Math.PI, k: 1.1 }, { m: 'shop/clothing-rack', x: 15.2, z: -0.9, r: Math.PI, k: 1.1 },
+  [{ m: 'shop/clothing-rack@7,1>14,2;13,2>8,1;3,1>2,3', x: 13.6, z: -0.9, r: Math.PI, k: 1.1 }, { m: 'shop/clothing-rack@7,1>3,1;13,2>2,2;3,1>4,1', x: 14.4, z: -0.9, r: Math.PI, k: 1.1 }, { m: 'shop/clothing-rack@7,1>10,1;13,2>12,1;3,1>6,1', x: 15.2, z: -0.9, r: Math.PI, k: 1.1 },
     pw('ProduceBin_Round_01', 17.3, -3.2, 's', { spots: 0 }), pw('ProduceBin_Round_01', 17.3, -4.0, 's', { spots: 0 }), on(ft('holiday/sled', 0.5, 'd9482e'), 17.3, -3.2, 0.45, 1, 0.4), on(ft('holiday/sled', 0.5, '2f6fd0'), 17.3, -4.0, 0.45, 1, -0.4),
     pw('Gondola_Island_Low_10_Stocked', 15.9, -3.3, 's', { spots: 0 }), pw('Gondola_Island_Low_10_Stocked', 16.5, -3.3, 's', { spots: 0 }),
     rug(13.2, 15.6, -1.4, -0.5, 0xc8e0f0)]);
@@ -455,7 +458,7 @@ var frontRuns = [];
 var FR = [PROMO, DUMP, GI, GIP, PROMO, GIL, DUMP, GIP, GI];
 var FRG = [[g1('surv/bedroll-packed', 0.2, 'd9482e'), g1('surv/bottle-large', 0.14)], [g1('surv/fish', 0.2), g1('surv/bucket', 0.17)], [g1('food/mug', 0.12)], [], [g1('holiday/lantern', 0.24), g1('surv/campfire-pit', 0.2)],
   [], [g1('nature/log_stack', 0.3), g1('nature/log', 0.3)], [], [g1('nature/tent_smallClosed', 0.5, 'd9482e')]];
-[[-3.3, 'n', 6, -9.4], [-3.25, 's', 6, -9.4], [-1.5, 'n', 2, -9.4], [-1.45, 's', 2, -9.4], [-3.3, 'n', 4, 7.2], [-3.25, 's', 4, 7.2]].forEach(function (r) {
+[[-3.25, 's', 6, -9.4], [-1.5, 'n', 2, -9.4], [-1.45, 's', 2, -9.4], [-3.25, 's', 4, 7.2]].forEach(function (r) {
   var list = FR.map(function (m, i) { return ['Shop mat', m, { on: m === PROMO || m === DUMP ? FRG[i] : [] }]; });
   (r[1] === 'n' ? N : S)(r[0], r[3], list.slice(0, r[2]), { gap: 0.02, s: 0 }).forEach(function (u) { frontRuns = frontRuns.concat(u.piece); });
 });
@@ -471,15 +474,50 @@ function isl(x0, w, nrow, srow, rugc) {
 }
 var LOGS = [k(ft('nature/log_stack', 0.3), 0, 0, 1, 0.061), k(ft('nature/log_stackLarge', 0.3), 0, 0, 1, 0.061)];
 var islands = cat(
-  isl(-5.1, 2.9, [[PROMO, { on: [g1('surv/campfire-pit', 0.2), g1('surv/bedroll-packed', 0.2), g1('holiday/lantern', 0.24)] }], [GWP, { on: [g1('surv/tool-axe', 0.2)] }], [GWP, { on: [g1('surv/signpost', 0.22)] }], [DUMP, { on: [g1('surv/resource-wood', 0.2)] }], [GIP, {}]],
+  isl(-5.1, 2.9, [[TIER, { on: [bx(tc(0), 0.4)] }], [BB, { on: [g1('surv/bedroll-packed', 0.25), g1('surv/bedroll-packed', 0.25, '2f6fd0')] }], [GWP, { on: [g1('surv/signpost', 0.22)] }], [DUMP, { on: [g1('surv/resource-wood', 0.2)] }], [TIER, { on: [bx(tc(4), 0.4)] }]],
     [[GIL, { on: [g1('surv/bottle-large', 0.14, 'd9482e')] }], [PAL, { free: true, on: LOGS }], [GI, {}], [GIP, {}]], 0xe3c795),
-  isl(2.5, 2.9, [[GI, { on: [g1('food/pot', 0.2), g1('food/pan', 0.22)] }], [GIP, { on: [g1('food/mug', 0.12)] }], [GLASS, { on: [g1('food/plate', 0.2)] }], [GI, {}], [GIP, {}]],
-    [[GIL, { on: [g1('food/mug', 0.12), g1('food/mug', 0.12)] }], [GI, {}], [GLASS, { on: [g1('food/cutting-board', 0.22)] }], [GIP, {}]], 0xbfd9c4));
+  isl(2.5, 2.9, [[WORK, { on: [k('furn/kitchenStove*0.7'), k('furn/kitchenStove*0.7')] }], [GLASS, { on: [g1('food/plate', 0.2)] }], [WORK, { on: [g1('food/pot', 0.2), g1('food/pan', 0.22)] }], [GIP, { on: [g1('food/mug', 0.12)] }]],
+    [[GIL, { on: [g1('food/mug', 0.12), g1('food/mug', 0.12)] }], [GI, { on: [['pw/SM_Cooler_01', 0, 0, 1.2], ['pw/SM_Cooler_01', 0, 0, 1.2]] }], [GLASS, { on: [g1('food/cutting-board', 0.22)] }], [GIP, {}]], 0xbfd9c4));
+
+// what each department has from the first day besides its upgrades, so no department is mostly bare floor: fixtures that suit it, in runs
+// that keep the aisles and stay out of the till lane along z -3.8 (nothing in z -4.3 to -3.3)
+function fx(face, line, from, list, d) {
+  return flatp((face === 'n' ? N : S)(line, from, list.map(function (q) { return ['Shop mat', q[0], Object.assign({ s: 0 }, q[1])]; }), Object.assign({ gap: 0.05, s: 0 }, d)));
+}
+function boxes2(n, c0, kk) {
+  var out = [];
+  for (var i = 0; i < n; i++) out.push(bx(tc(c0 + i), kk));
+  return out;
+}
+// a shoe box, tinted, standing on a piece: boots on the stepped shelf
+function bx(c, kk) {
+  return k('furn/cardboardBoxClosed%=' + c + '*' + (kk || 0.5));
+}
+var ROD = [g1('surv/resource-wood', 0.5, '8a5a2e'), g1('surv/resource-wood', 0.5, 'c8372d')];
+var fills = cat(
+  // fishing: rod racks and tackle walls back to back with the boats' row, nets and bait up front
+  fx('n', -12.05, RFS[0] + 0.1, [[GR, { on: ROD }], [GR, { on: ROD }], [GR, { on: ROD }], [BB, { on: [g1('surv/fish', 0.2), g1('water/buoy', 0.2)] }], [GIP, { on: [g1('surv/fish', 0.2, 'e8a21c')] }], [GR, { on: ROD }], [GR, { on: ROD }], [BB, { on: [g1('water/buoy-flag', 0.24), g1('surv/bucket', 0.17)] }]]),
+  fx('s', -9.55, RFS[0] + 0.1, [[PROMO, { on: [g1('surv/fish-large', 0.24), g1('surv/fish', 0.2)] }], [TIER, { on: boxes2(1, 1, 0.4) }], [PBIN, { on: [g1('surv/bucket', 0.17), g1('surv/bucket', 0.17, '2f6fd0')] }], [GIL, { on: [g1('water/buoy', 0.22, 'e8a21c')] }], [DUMP, { on: [g1('water/buoy', 0.22, 'd9482e')] }], [ICE, {}]]),
+  // camping: a table with folding chairs, lanterns on a stepped stand, stoves and firewood across the front of the tent platform
+  fx('s', -9.55, RCM[0] + 0.1, [[TIER, { on: [g1('holiday/lantern', 0.24)] }], [PROMO, { on: [g1('surv/bedroll-packed', 0.2, 'd9482e'), g1('surv/bedroll-packed', 0.2, '2f6fd0')] }], [GIL, { on: [g1('surv/campfire-stand', 0.2)] }], [DUMP, { on: [g1('nature/log_stack', 0.3), g1('surv/resource-wood', 0.2)] }], [GIP, { on: [g1('surv/campfire-pit', 0.2)] }]]),
+  // paddle: paddle racks and dry-bag walls behind the canoe racks, barrels, buoys and a cooler up front
+  fx('n', -12.05, RPD[0] + 0.1, [[GR, { on: [g1('nature/canoe_paddle', 0.4, 'd9482e')] }], [GR, { on: [g1('nature/canoe_paddle', 0.4, '2f6fd0')] }], [GR, { on: [g1('nature/canoe_paddle', 0.4, 'e8a21c')] }], [BB, { on: [g1('water/buoy', 0.2), g1('water/buoy-flag', 0.24)] }], [GR, { on: [g1('nature/canoe_paddle', 0.4, '2f8f5a')] }], [GR, { on: [g1('nature/canoe_paddle', 0.4, 'd9482e')] }], [BB, { on: [g1('surv/barrel', 0.2)] }]]),
+  fx('s', -9.55, RPD[0] + 0.1, [[PBIN, { on: [g1('surv/barrel-open', 0.22)] }], [PROMO, { on: boxes2(3, 2, 0.35) }], [GIL, { on: [g1('nature/canoe_paddle', 0.3)] }], [DUMP, { on: [g1('water/buoy', 0.22)] }], [TIER, { on: boxes2(1, 5, 0.4) }], [ICE, {}]]),
+  // golf: club stands and ball bins between the wall and the green, bag racks in front of it
+  fx('s', L4, RGO[0] + 0.1, [[GIP, { on: [k('golf/club-red*0.7')] }], [GIP, { on: [k('golf/club-blue*0.7')] }], [GIP, { on: [k('golf/club-green*0.7')] }], [DUMP, { on: [g1('golf/ball-blue', 0.1), g1('golf/ball-red', 0.1)] }]]),
+  fx('s', -4.85, RGO[0] + 1.8, [[GR, { on: [k('golf/club-red*0.7')] }], [GR, { on: [k('golf/club-blue*0.7')] }], [GR, { on: [k('golf/club-green*0.7')] }], [GR, { on: [k('golf/club-red*0.7')] }], [PROMO, { on: [g1('golf/ball-green', 0.1), g1('golf/ball-red', 0.1)] }], [DUMP, { on: [g1('golf/ball-blue', 0.1)] }]]),
+  // a floor rug in each department's colour under its fixtures
+  [[-11.4, -5.0, -12.9, -9.5, 0xbfd9ea], [-2.9, 2.9, -12.9, -9.5, 0xd2e3b8], [5.0, 11.4, -12.9, -9.5, 0xc4d3f0], [-11.4, -6.7, -6.4, -4.45, 0xd2e8c6], [6.6, 11.4, -6.4, -4.45, 0xedc9bf]]
+    .map(function (r) { return det(r[0], r[1], r[2], r[3], 0.03, 0.045, r[4]); }),
+  // skate: board walls and wheel bins, a helmet stand and scooters in front of the park
+  fx('s', L4, RSK[0] + 0.1, [[BB, { on: [g1('skate/skateboard', 0.3), g1('skate/skateboard', 0.3, 'd9482e')] }], [BB, { on: [g1('skate/skateboard', 0.3, '2f6fd0'), g1('skate/skateboard', 0.3, 'e8a21c')] }], [GIP, { on: [g1('car/wheel-default', 0.14)] }], [DUMP, { on: [g1('car/wheel-default', 0.14), g1('car/wheel-default', 0.14)] }]]),
+  fx('s', -4.85, RSK[0] + 0.5, [[GI, { on: [g1('skate/skateboard', 0.3)] }], [GIP, {}], [PROMO, { on: [g1('skate/scooter', 0.3), g1('skate/scooter', 0.3, '2f6fd0')] }], [DUMP, { on: [g1('skate/plank', 0.3)] }], [TIER, { on: boxes2(1, 3, 0.4) }]])
+);
 var westIsland = cat(flatp(N(-2.6, -11.4, [['Shop mat', DUMP, { s: 0, on: [g1('surv/fish', 0.2), g1('surv/bucket', 0.17)] }], ['Shop mat', PROMO, { s: 0, on: [g1('golf/ball-red', 0.1), g1('golf/ball-blue', 0.1)] }], ['Shop mat', PBIN, { s: 0, on: [g1('golf/ball-green', 0.1)] }]], { gap: 0.06, s: 0 })),
   flatp(S(-2.55, -11.4, [['Shop mat', GIL, { s: 0 }], ['Shop mat', PAL, { s: 0, free: true, on: LOGS }], ['Shop mat', GIP, { s: 0, on: [k('golf/club-red*0.9')] }]], { gap: 0.06, s: 0 })), [rug(-11.65, -9.45, -3.5, -1.85, 0xbfd9c4)]);
 var eastIsland = cat(flatp(N(-1.5, 8.5, [['Shop mat', PROMO, { s: 0, on: [g1('skate/skateboard', 0.3), g1('skate/skateboard', 0.3, 'd9482e')] }], ['Shop mat', GI, { s: 0 }], ['Shop mat', DUMP, { s: 0, on: [g1('skate/plank', 0.3)] }], ['Shop mat', GIP, { s: 0 }], ['Shop mat', GIL, { s: 0 }]], { gap: 0.06, s: 0 })),
   flatp(S(-1.45, 8.5, [['Shop mat', GIL, { s: 0, on: [g1('skate/scooter', 0.3)] }], ['Shop mat', PROMO, { s: 0, on: [g1('surv/bedroll-packed', 0.2)] }], ['Shop mat', GI, { s: 0 }], ['Shop mat', DUMP, { s: 0, on: [g1('surv/bottle-large', 0.14)] }], ['Shop mat', GIP, { s: 0 }]], { gap: 0.06, s: 0 })), [rug(8.25, 11.3, -2.4, -1.4, 0xd8c8a8)]);
-DECOR.front = cat(frontRuns, islands, westIsland, eastIsland, [
+DECOR.front = cat(frontRuns, islands, westIsland, eastIsland, fills, [
   pw('Planter_Tall_01', -2.9, FRONT_Z - 0.45, 's', { spots: 0 }), pw('Planter_Tall_01', 2.9, FRONT_Z - 0.45, 's', { spots: 0 }),
   { m: 'furn/bench', x: -5.6, z: FRONT_Z - 0.5, r: Math.PI, k: 1.5 }, { m: 'furn/bench', x: 5.8, z: FRONT_Z - 0.5, r: Math.PI, k: 1.5 },
   // a log stack and a canoe standing on its rack in the east corner, a stroller bay in the west
@@ -557,7 +595,9 @@ var SHELL_SPORTS = {
   stand: 0, busX: 6.5,
   spots: { lot: [0, 6.4], taxi: [0, 10], dock: [0, -21.4] },
   tags: { hall: [0, 1.3, -1.5], lot: [-4, 0.8, 6.4], taxi: [0, 1.2, 10.2], dock: [0, 1.0, -19.8] },
-  garden: { rect: [19.6, 29.4, -9.4, 1.0], gate: 24.5, till: [20.6, 1.55], lane: 25.8, desk: 'pw/Table_Cafe_Round_01' },
+  garden: { rect: [19.6, 29.4, -9.4, 1.0], gate: 24.5, till: [20.6, 1.55], lane: 25.8, desk: 'pw/Table_Cafe_Round_01',
+    // where a visitor stops: at the red tent, by the first campfire, at the pond's south edge, by the second fire
+    stops: [[20.9, -2.5, Math.PI], [22.4, -3.0, Math.PI], [27.2, -2.9, Math.PI], [24.6, -3.2, Math.PI]] },
   wingDoor: { out: [11.9, -3.9], in: [12.8, -3.9], bar: false, wc: WC.door },
   bounds: [-30, 30, -34, 14], zoom: [8, 150], fit: 44, turn: Math.PI / 4,
   light: { target: [0, -7], at: [-19, 23, 9], box: [-40, 40, 34, -34] },
@@ -571,7 +611,7 @@ var SHELL_SPORTS = {
       { r: [19.8, 31, -28, -11.4], tr: ['pine', 'oak'], t: 10, b: 10, g: 10, f: 8, k: 1.2 },
       { r: [-31, 31, -40, -28], tr: ['pine', 'oak'], t: 20, b: 8, g: 0, f: 0, k: 0 }
     ],
-    clear: [[-14, 30.6, 3, 10.6], [-17.5, -12.4, -8.2, -2], [-14.6, 19.8, -31.6, -20.6], [28.4, 32, -26.6, 10.6], [20, 31.8, -26.6, -23.4]]
+    clear: [[-14, 30.6, 3, 10.6], [-17.5, -12.4, -8.2, -2], [-14.6, 20.8, -32.2, -20.6], [28.4, 32, -26.6, 10.6], [20, 31.8, -27.6, -22.2]]
   },
   decor: { out: DECOR.out, stock: DECOR.stock }
 };
@@ -617,7 +657,7 @@ export var SPORTS = Object.assign({}, HARDWARE, {
     'pw/ShoppingCart_Nested_3_01*1.5', 'furn/bench', 'nature/flower_redA', 'nature/flower_yellowA', 'nature/flower_purpleA', 'pw/SM_Sack_Stack_01', 'surv/bedroll-packed*2',
     // the tent yard, the pond and the woodyard
     'nature/stump_round%=8a5a2e', 'nature/stump_old%=8a5a2e', 'nature/tent_detailedOpen%=2f8f5a*1', 'nature/tent_smallOpen%=e8a21c*1', 'nature/tent_detailedClosed%=d9482e*1', 'nature/tent_smallClosed%=2f6fd0*1', 'nature/tent_detailedClosed%=e8a21c*1', 'nature/tent_smallOpen%=d9482e*1',
-    'surv/campfire-pit*1.5', 'nature/log%=9a6a3c*1', 'nature/canoe%=2f6fd0*1.1', 'nature/canoe%=d9482e*1.1', 'water/boat-row-small%=c8372d*0.4', 'water/boat-fishing-small*0.28',
+    'surv/campfire-pit*1.5', 'nature/log%=9a6a3c*0.6', 'nature/canoe%=2f6fd0*1.1', 'nature/canoe%=d9482e*1.1', 'water/boat-row-small%=c8372d*0.4', 'water/boat-fishing-small*0.28',
     'nature/lily_large*1.1', 'nature/lily_small*1.1', 'nature/tree_pineRoundC*0.8', 'nature/log_stackLarge%=9a6a3c*1.1', 'nature/log_stack%=9a6a3c*1.1', 'nature/log_stack%=9a6a3c*0.9', 'car/truck-flat']
 });
 export { AREAS };
