@@ -10129,7 +10129,7 @@ function toyCourt(b) {
   // planters and a hedge outside the fence
   for (var hx = cx0 + 0.6; hx < cx1; hx += 1.2) b.add('nature/plant_bush', hx, cz0 - 0.5, hx * 1.7);
   for (var hz = cz0 + 0.6; hz < sb - 1; hz += 1.2) b.add('nature/plant_bush', cx0 - 0.5, hz, hz * 1.7);
-  [[-9.0, cz0 + 0.3], [2.0, cz0 + 0.3], [12.0, cz0 + 0.3]].forEach(function (p) { lamp(b, 'roads/light-square', p[0], p[1], 0); });
+  [[-7.9, cz0 + 0.3], [2.0, cz0 + 0.3], [12.0, cz0 + 0.3]].forEach(function (p) { lamp(b, 'roads/light-square', p[0], p[1], 0); });
 }
 
 // the play yard: a turf yard behind a painted fence beside the lot, bare but for benches until the levels bring the oval ride-on track,

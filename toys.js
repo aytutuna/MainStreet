@@ -321,7 +321,7 @@ var trains1 = [
   mark(up(nm('Steam engine'), det(TT.x - 1.0, TT.x - 0.82, TT.z - 0.12, TT.z + 0.06, TT.y, TT.y + 0.07, 0x2a2a30), det(TT.x - 0.97, TT.x - 0.85, TT.z - 0.09, TT.z + 0.03, TT.y + 0.07, TT.y + 0.1, 0x2a2a30)), 'engine'),
   mark(up(nm('Freight cars'), det(TT.x - 0.6, TT.x - 0.3, TT.z - 0.1, TT.z + 0.04, TT.y, TT.y + 0.06, 0xb0703c), det(TT.x - 0.28, TT.x - 0.1, TT.z - 0.1, TT.z + 0.04, TT.y, TT.y + 0.06, 0x3a7a9a)), 'freight'),
   up(nm('Station and tunnel'), hi(TT.x + 0.5, TT.x + 1.0, TT.z - 0.12, TT.z + 0.08, TT.y, TT.y + 0.16, 0xe8dcc8), det(TT.x + 0.46, TT.x + 1.04, TT.z - 0.14, TT.z + 0.1, TT.y + 0.16, TT.y + 0.2, 0xc0392b),
-    hi(TT.x - 1.5, TT.x - 1.2, TT.z - 0.12, TT.z + 0.1, TT.y, TT.y + 0.2, 0x8a8f99)),
+    hi(TT.x - 1.0, TT.x - 0.6, TT.z + 0.26, TT.z + 0.31, TT.y, TT.y + 0.2, 0x8a8f99), hi(TT.x - 1.0, TT.x - 0.6, TT.z + 0.45, TT.z + 0.5, TT.y, TT.y + 0.2, 0x8a8f99), hi(TT.x - 1.0, TT.x - 0.6, TT.z + 0.26, TT.z + 0.5, TT.y + 0.2, TT.y + 0.26, 0x6f747d)),
   up(nm('Trees and hills'), on('nature/tree_small*0.3', TT.x + 0.12, TT.z - 0.02, TT.y, 1, 0), on('nature/tree_small*0.26', TT.x + 0.32, TT.z + 0.05, TT.y, 1, 1), on('nature/tree_small*0.28', TT.x + 1.15, TT.z - 0.03, TT.y, 1, 2))
 ];
 var trains2 = S(L2, RTR[0] + 0.02, [['Train set gondola', GI], ['Track pack gondola', GIL], ['Locomotive gondola', GI, { on: [k('train/train-diesel-a*0.15')] }], ['Rail accessory pegs', GIP], ['Model scenery gondola', GIL],
@@ -541,8 +541,8 @@ DECOR.stock = cat(wallRacks, stockGoods, [
 ]);
 // outside: coin rides and benches by the doors, planters on the apron, the back court's bins, bales and pallets
 var apron = [];
-[-7.0, 7.0].forEach(function (px) {
-  apron.push({ m: 'toy/vehicle-racer', x: px, z: 2.3, r: Math.PI, k: 0.9 });
+[-13.2, 13.2].forEach(function (px) {
+  apron.push({ m: 'toy/vehicle-racer', x: px, z: 2.1, r: Math.PI, k: 0.9 });
 });
 DECOR.out = cat(apron, [
   { m: 'furn/bench', x: -4.4, z: 1.75, r: Math.PI, k: 1.5 }, { m: 'furn/bench', x: 4.4, z: 1.75, r: Math.PI, k: 1.5 },
@@ -551,7 +551,7 @@ DECOR.out = cat(apron, [
   pw('SM_Dumpster_01', 11.9, -30.1, 'b', { spots: 0 }), pw('SM_Dumpster_01', 13.2, -30.1, 'b', { spots: 0 }),
   pw('CardboardBale_01', 17.2, -30.3, 's', { spots: 0 }), pw('CardboardBale_01', 18.3, -30.3, 's', { spots: 0 }),
   pw('Pallet_01', 17.0, -29.2, 's', { spots: 0 }), pw('PalletLoad_Cases_01', 17.0, -29.2, 's', { spots: 0 }), pw('Pallet_01', 18.6, -29.2, 's', { spots: 0 }), pw('PalletLoad_Water_01', 18.6, -29.2, 's', { spots: 0 }),
-  pw('SM_Crate_Plastic_01', -12.6, -22.4, 's', { spots: 0, n: 3 }), pw('SM_Crate_Plastic_01', -12.6, -21.5, 's', { spots: 0, n: 3 })
+  pw('SM_Crate_Plastic_01', -13.2, -25.4, 's', { spots: 0, n: 3 }), pw('SM_Crate_Plastic_01', -12.3, -25.4, 's', { spots: 0, n: 3 })
 ]);
 
 function cards() {
@@ -597,7 +597,7 @@ var SHELL_TOY = {
       { r: [19.8, 31, -28, -11.4], tr: ['oak', 'col'], t: 5, b: 14, g: 10, f: 8, k: 1.2 },
       { r: [-31, 31, -40, -28], tr: ['pine', 'oak'], t: 14, b: 8, g: 0, f: 0, k: 0 }
     ],
-    clear: [[-14, 30.6, 3, 10.6], [-17.5, -12.4, -8.2, -2], [-14.6, 19.8, -31.6, -20.6], [28.4, 32, -26, 10.6], [20, 31.8, -23.8, -20.2]]
+    clear: [[-14, 30.6, 3, 10.6], [-17.5, -12.4, -8.2, -2], [-14.6, 19.8, -31.6, -20.6], [28.4, 32, -26.6, 10.6], [20, 31.8, -26.6, -23.4]]
   },
   decor: { out: DECOR.out, stock: DECOR.stock }
 };
