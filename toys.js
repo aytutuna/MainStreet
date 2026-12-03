@@ -435,7 +435,10 @@ DECOR.wing = cat(WC.decor, [
 ], [
   // what stands in the party room and the break room from the first day: a shelf of supplies, crates of party goods, plants, a second table
   pw('SM_Shelving_Wire_Loaded_12', 14.4, -12.75, 's', { spots: 0 }), pw('SM_Crate_Plastic_01', 17.5, -10.8, 's', { spots: 0, n: 2 }), pw('WasteBin_01', 12.8, -9.2, 's', { spots: 0 }),
-  rug(14.2, 16.4, -11.6, -11.0, 0xf2c230), pw('Planter_Tall_01', 17.5, -12.7, 's', { spots: 0 }), pw('SM_Crate_Plastic_01', 12.7, -18.9, 's', { spots: 0, n: 3 }), rug(14.0, 16.6, -18.4, -17.0, 0x3b6fa8)
+  rug(14.2, 16.4, -11.6, -11.0, 0xf2c230), pw('Planter_Tall_01', 17.5, -12.7, 's', { spots: 0 }), pw('SM_Crate_Plastic_01', 12.7, -18.9, 's', { spots: 0, n: 3 }), rug(14.0, 16.6, -18.4, -17.0, 0x3b6fa8),
+  pw('Table_Cafe_Round_01', 15.8, -7.6, 's', { spots: 0 }), pw('Chair_Metal_Cafe_01', 15.3, -7.6, 'b', { spots: 0 }), pw('Chair_Metal_Cafe_01', 16.3, -7.6, 'k', { spots: 0 }),
+  pw('ProduceBin_Round_01', 12.9, -10.9, 's', { spots: 0 }), pw('ProduceBin_Round_01', 12.9, -11.7, 's', { spots: 0 }), on('pets/animal-giraffe*2.6', 12.9, -10.9, 0.45, 1, 0.6), on('pets/animal-panda*2.4', 12.9, -11.7, 0.45, 1, 2.2),
+  pw('Gondola_Island_Low_10_Stocked', 14.0, -11.6, 's', { spots: 0 }), pw('Gondola_Island_Low_10_Stocked', 14.6, -11.6, 's', { spots: 0 }), rug(13.4, 17.0, -9.0, -8.6, 0xe84a8a)
 ]);
 
 // what each Checkouts level adds besides tills, as in plan.js: wagons and prize bins by the door, candy racks, a bench
