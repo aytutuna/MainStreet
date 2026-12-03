@@ -2205,7 +2205,7 @@ function entry(pc, s, e) {
     pc.sign = e.sign;
     if (e.sign === 1) pc.x.add(makeSign(s, b));
   } else if (e.staff) {
-    var f = crew(STAFF_COUNTER, e.staff[3] || 'idle');
+    var f = crew(e.staff[4] || STAFF_COUNTER, e.staff[3] || 'idle');
     f.obj.position.set(e.staff[0], 0, e.staff[1]);
     f.obj.rotation.y = faceRot(e.staff[2]);
     pc.x.add(f.obj);
@@ -11257,9 +11257,9 @@ function paneArt(kind) {
 }
 
 // the storefront: a stone base, red painted posts, eight panes with their winter scenes and a header of two logs under a cap of snow
-var PANES = ['snowman', 'presents', 'sled', 'tree', 'reindeer', 'nutcracker', 'snowman', 'tree'];
+var PANES = ['presents', 'sled', 'snowman', 'presents', 'tree', 'reindeer', 'nutcracker', 'tree'];
+var PANE_X = [[-16.9, -13.7], [-13.7, -10.5], [-10.5, -7.67], [-7.67, -4.83], [-4.83, -2], [2, 4.83], [4.83, 7.67], [7.67, 10.5]];
 function cabinFront(b, x0, x1, z, gaps) {
-    var scene = [-12, -9.5, -7, -4.5, -2, 2, 4.5, 7, 9.5, 12];
   whCuts(x0, x1, gaps).forEach(function (s) {
     var n = 0;
     for (var t = s[0]; t < s[1] - 0.01; t += 0.8) b.block(flat(CB.stone[n++ % 3]), t, Math.min(t + 0.78, s[1]), z - 0.15, z + 0.15, 0, 0.4);
@@ -11270,18 +11270,16 @@ function cabinFront(b, x0, x1, z, gaps) {
     b.block(flat(CB.red), s[1] - 0.07, s[1] + 0.07, z - 0.12, z + 0.12, 0.4, 1.18);
   });
   // the eight panes, each a glass sheet with its scene painted on, lit at night
-  for (var i = 0; i < 8; i++) {
-    var xa = scene[i < 4 ? i : i + 1];
-    var xb = scene[i < 4 ? i + 1 : i + 2];
+  PANE_X.forEach(function (px, i) {
     var tex = paneArt(PANES[i]);
     var mat = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000, transparent: true, opacity: 0.96, depthWrite: false, side: THREE.DoubleSide });
     glowMats.push(mat);
-    var pane = new THREE.Mesh(new THREE.PlaneGeometry(xb - xa - 0.2, 0.78), mat);
-    pane.position.set((xa + xb) / 2, 0.79, z + 0.02);
+    var pane = new THREE.Mesh(new THREE.PlaneGeometry(px[1] - px[0] - 0.2, 0.78), mat);
+    pane.position.set((px[0] + px[1]) / 2, 0.79, z + 0.02);
     root.add(pane);
-    b.block(flat(CB.red), xa + 0.05, xb - 0.05, z - 0.1, z + 0.1, 0.4, 0.43);
-    b.block(flat(CB.red), xa + 0.05, xb - 0.05, z - 0.1, z + 0.1, 1.15, 1.18);
-  }
+    b.block(flat(CB.red), px[0] + 0.05, px[1] - 0.05, z - 0.1, z + 0.1, 0.4, 0.43);
+    b.block(flat(CB.red), px[0] + 0.05, px[1] - 0.05, z - 0.1, z + 0.1, 1.15, 1.18);
+  });
 }
 
 var snowTex = null;
@@ -11329,28 +11327,30 @@ function snowEaveX(z0, z1, x, d, y0, y1, dirx) {
   return g;
 }
 
-// a string of lights along a line: bulbs of four colours that glow at night
-var CB_BULBS = null;
-function cbBulbMat(i) {
-  if (!CB_BULBS) {
-    CB_BULBS = [0xe8353a, 0x3fae5a, 0xf2b52c, 0x3f8fe0].map(function (c) {
-      var m = new THREE.MeshLambertMaterial({ color: c, emissive: 0x000000 });
-      glowMats.push(m);
-      return m;
-    });
-  }
-  return CB_BULBS[i % 4];
-}
+// a string of lights along a line: bulbs of four colours that glow at night, kept as positions and drawn as one instanced mesh a colour
+var CB_BULBS = [[], [], [], []];
 function cbBulbString(x0, y0, z0, x1, y1, z1, n, sag) {
-  var g = new THREE.Group();
-  var geo = new THREE.BoxGeometry(0.06, 0.07, 0.06);
   for (var i = 0; i <= n; i++) {
     var t = i / n;
-    var m = new THREE.Mesh(geo, cbBulbMat(i));
-    m.position.set(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - sag * 4 * t * (1 - t), z0 + (z1 - z0) * t);
-    g.add(m);
+    CB_BULBS[i % 4].push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - sag * 4 * t * (1 - t), z0 + (z1 - z0) * t);
   }
-  root.add(g);
+}
+function cbBulbsFlush() {
+  var geo = new THREE.BoxGeometry(0.06, 0.07, 0.06);
+  var mtx = new THREE.Matrix4();
+  [0xe8353a, 0x3fae5a, 0xf2b52c, 0x3f8fe0].forEach(function (c, ci) {
+    var list = CB_BULBS[ci];
+    if (!list.length) return;
+    var m = new THREE.MeshLambertMaterial({ color: c, emissive: 0x000000 });
+    glowMats.push(m);
+    var mesh = new THREE.InstancedMesh(geo, m, list.length / 3);
+    for (var i = 0; i < list.length; i += 3) {
+      mtx.makeTranslation(list[i], list[i + 1], list[i + 2]);
+      mesh.setMatrixAt(i / 3, mtx);
+    }
+    root.add(mesh);
+  });
+  CB_BULBS = [[], [], [], []];
 }
 
 // the porch: a timber deck across the front, a rail of candy-striped posts with a beam and a string of lights, and at the doors a gabled
@@ -11358,21 +11358,21 @@ function cbBulbString(x0, y0, z0, x1, y1, z1, n, sag) {
 function cabinPorch(x, hw) {
   var F = SH.front;
   var e = SH.edge;
-  var wg = SH.wing;
+  var we = SH.west;
   var b = new Batch();
-  b.slab(flat(CB.deck), -e - 0.2, wg + 0.3, F, F + 1.7, 0.01, 0.03);
-  for (var pz = F + 0.3; pz < F + 1.7; pz += 0.3) b.slab(flat(CB.deckDark), -e - 0.2, wg + 0.3, pz - 0.012, pz + 0.012, 0.04, 0.006);
-  var posts = [-10.4, -7.7, -5.0, 5.0, 7.7, 10.4, 13.1, 15.8, 18.4, x - hw - 0.1, x + hw + 0.1];
+  b.slab(flat(CB.deck), we - 0.2, e + 0.3, F, F + 1.7, 0.01, 0.03);
+  for (var pz = F + 0.3; pz < F + 1.7; pz += 0.3) b.slab(flat(CB.deckDark), we - 0.2, e + 0.3, pz - 0.012, pz + 0.012, 0.04, 0.006);
+  var posts = [-16.4, -13.5, -10.6, -7.8, -5.0, 5.0, 7.8, 10.4, x - hw - 0.1, x + hw + 0.1];
   posts.forEach(function (px) {
     var tall = Math.abs(px - x) < hw + 0.3;
     b.block(flat(CB.stone[1]), px - 0.14, px + 0.14, F + 1.5, F + 1.8, 0, 0.18);
     var top = tall ? 2.35 : 1.5;
     for (var y = 0.18, i = 0; y < top - 0.01; y += 0.2, i++) b.block(flat(i % 2 ? 0xf2f6fa : CB.red), px - 0.09, px + 0.09, F + 1.56, F + 1.74, y, Math.min(y + 0.2, top));
   });
-  b.block(flat(CB.logDark), -e - 0.2, x - hw - 0.1, F + 1.54, F + 1.76, 1.5, 1.66);
-  b.block(flat(CB.logDark), x + hw + 0.1, wg + 0.3, F + 1.54, F + 1.76, 1.5, 1.66);
-  b.block(flat(CB.snow), -e - 0.2, x - hw - 0.1, F + 1.5, F + 1.8, 1.66, 1.72);
-  b.block(flat(CB.snow), x + hw + 0.1, wg + 0.3, F + 1.5, F + 1.8, 1.66, 1.72);
+  b.block(flat(CB.logDark), we - 0.2, x - hw - 0.1, F + 1.54, F + 1.76, 1.5, 1.66);
+  b.block(flat(CB.logDark), x + hw + 0.1, e + 0.3, F + 1.54, F + 1.76, 1.5, 1.66);
+  b.block(flat(CB.snow), we - 0.2, x - hw - 0.1, F + 1.5, F + 1.8, 1.66, 1.72);
+  b.block(flat(CB.snow), x + hw + 0.1, e + 0.3, F + 1.5, F + 1.8, 1.66, 1.72);
   // the gabled frame: a tie beam across the posts, two rafters up to a ridge post, a collar, with snow along the rafters
   b.block(flat(CB.log[1]), x - hw - 0.25, x + hw + 0.25, F + 1.5, F + 1.8, 2.3, 2.46);
   b.block(flat(CB.logDark), x - 0.07, x + 0.07, F + 1.58, F + 1.72, 2.46, 3.0);
@@ -11382,7 +11382,7 @@ function cabinPorch(x, hw) {
     lodgeBeam(x + sd * (hw + 0.35), 2.6, F + 1.65, x, 3.2, F + 1.65, 0.1, 0.34, snowMat());
   });
   // a string of lights along the beam, in swags between the posts
-  var xs = [-e - 0.2].concat(posts.filter(function (p) { return Math.abs(p - x) > hw + 0.3; }).sort(function (a, c) { return a - c; }), [wg + 0.3]);
+  var xs = [we - 0.2].concat(posts.filter(function (p) { return Math.abs(p - x) > hw + 0.3; }).sort(function (a, c) { return a - c; }), [e + 0.3]);
   for (var i = 0; i < xs.length - 1; i++) {
     if (xs[i] < x && xs[i + 1] > x) continue;
     cbBulbString(xs[i] + 0.1, 1.46, F + 1.9, xs[i + 1] - 0.1, 1.46, F + 1.9, Math.max(3, Math.round((xs[i + 1] - xs[i]) / 0.4)), 0.14);
@@ -11403,7 +11403,7 @@ function cabinPorch(x, hw) {
   dir(g);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  var t1 = tl('sign.h_lodge_big');
+  var t1 = tl('sign.h_gable');
   fitFont(g, [t1], 920, 92);
   g.fillStyle = '#2f1008';
   g.fillText(t1, 514, 80, 920);
@@ -11438,6 +11438,7 @@ function cabinChimney(x, z) {
 // lights on them, one level at a time
 function buildCabinLot() {
   var lv = levels(4);
+  var isles = [-13, -6, 6, 13];
   var X0 = SH.lotX[0];
   var X1 = SH.lotX[1];
   var z0 = SH.lot[0];
@@ -11449,11 +11450,11 @@ function buildCabinLot() {
   [[X0 + 1.5, z0 + 1.4], [X1 - 1.5, z0 + 1.4], [X0 + 2.5, z1 - 1.2], [X1 - 3, z1 - 1.2], [-4, z0 + 2.7], [4, z0 + 2.7], [10, 6.3], [-14, 6]].forEach(function (c) { lv[0].add('roads/construction-cone', c[0], c[1], 0); });
   for (var l = 1; l <= 4; l++) lv[l].slab(asph, X0, X1, z0, z1, 0.008, 0.02);
   var lines = {};
-  for (var bx = -9.5; bx < 28; bx++) {
+  for (var bx = X0 + 2.5; bx < X1 - 1.4; bx++) {
     if (SH.walks.some(function (w) { return Math.abs(bx - w) < 2; }) || Math.abs(bx - lane) < 1.8) continue;
     for (var r = 0; r < 3; r++) {
       var row = LOT_ROWS[r];
-      if (r && LOT_ISLES.some(function (xi) { return Math.abs(bx - xi) < 1.9; })) continue;
+      if (r && isles.some(function (xi) { return Math.abs(bx - xi) < 1.9; })) continue;
       var unlock = Math.min(4, (Math.abs(bx) < 9 ? 1 : 2) + r);
       bays.push({ x: bx, z: (row[0] + row[1]) / 2, nose: row[2], lv: unlock, car: null, aisle: row[3] });
       var zf = row[2] < 0 ? row[0] : row[1];
@@ -11474,7 +11475,7 @@ function buildCabinLot() {
     for (var wl = 0; wl <= 4; wl++) lv[wl].slab(flat(0xd6dbe0), p[0] - p[1], p[0] + p[1], z0, z1 + 0.6, 0.012, 0.02);
   });
   // the islands between the aisles: level 2 a snow bank heaped round a mound, a corral on two; level 3 spruces; level 4 a lamp with lights
-  LOT_ISLES.forEach(function (xi, ii) {
+  isles.forEach(function (xi, ii) {
     for (var il = 2; il <= 4; il++) {
       lv[il].block(bank, xi - 1.4, xi + 1.4, 5.6, 8.4, 0, 0.16);
       lv[il].block(flat(CB.snowShade), xi - 1.1, xi + 1.1, 5.9, 8.1, 0.16, 0.26);
@@ -11496,18 +11497,18 @@ function buildCabinLot() {
     }
     lamp(lv[4], 'roads/light-square', xi + 0.9, 7.9, Math.PI);
   });
-  [[27.2, 28.7, 5.6, 8.4], [-11.7, -10.4, 5.6, 8.4]].forEach(function (r) {
+  [[X1 - 2.2, X1 - 0.7, 5.6, 8.4], [X0 + 0.7, X0 + 2.0, 5.6, 8.4]].forEach(function (r) {
     for (var el = 2; el <= 4; el++) {
       lv[el].block(bank, r[0], r[1], r[2], r[3], 0, 0.16);
       lv[el].block(flat(CB.snowShade), r[0] + 0.1, r[1] - 0.1, r[2] + 0.1, r[3] - 0.1, 0.16, 0.24);
     }
     for (var bl = 3; bl <= 4; bl++) for (var bz = r[2] + 0.6; bz < r[3]; bz += 1.4) lv[bl].add('holiday/tree-snow-c*1.0', (r[0] + r[1]) / 2, bz, bz * 1.7, 0.2);
   });
-  [[1, -8.8, 2.2], [1, 8.8, 2.2], [3, -3.6, 2.2], [3, 3.6, 2.2], [4, 16.8, 2.2], [4, 22.4, 2.85], [4, -11.0, 2.2], [4, 27.8, 2.85]].forEach(function (p) {
+  [[3, X0 + 0.5, 4.5], [3, X1 - 0.5, 4.5], [4, X0 + 0.5, 8.5], [4, X1 - 0.5, 8.5]].forEach(function (p) {
     for (var ul = p[0]; ul <= 4; ul++) lamp(lv[ul], 'roads/light-square', p[1], p[2], Math.PI);
   });
   // a snow bank along the street, open at the walkway, the footpath and the drives
-  [[-11.6, -1.5], [1.5, lane - 1.2], [lane + 1.2, 28.6]].forEach(function (c) {
+  [[X0 + 0.6, -1.5], [1.5, lane - 1.2], [lane + 1.2, X1 - 0.8]].forEach(function (c) {
     lv[4].block(bank, c[0], c[1], z1 + 0.15, z1 + 0.7, 0, 0.3);
     lv[4].block(flat(CB.snowShade), c[0] + 0.15, c[1] - 0.15, z1 + 0.25, z1 + 0.6, 0.3, 0.4);
   });
@@ -11567,10 +11568,11 @@ function buildCabinPylon() {
 // the trucks back in to the docks, unsold trees stand in rows on pallets, dumpsters and staff cars along the back fence
 function cabinCourt(b) {
   var sb = SH.sb;
-  var cz0 = -31;
+  var ae = SH.annex;
+  var cz0 = sb - 11;
   var cz1 = sb - 0.1;
   var cx0 = -14;
-  var cx1 = 20.2;
+  var cx1 = 14.4;
   var paint = flat(PAINT);
   var yel = flat(0xe8b923);
   b.slab(flat(0xd4dce2), cx0, cx1, cz0, cz1, 0.008, 0.02);
@@ -11585,33 +11587,33 @@ function cabinCourt(b) {
     b.block(flat(0x1f2229), d + 0.7, d + 1.0, sb - 0.32, sb - 0.1, 0.12, 0.5);
     [-1.6, 1.6].forEach(function (o) { b.block(flat(CB.log[0]), d + o - 0.09, d + o + 0.09, sb - 0.55, sb - 0.37, 0, 0.45); });
   });
-  for (var tx = -10; tx < 20; tx += 1.4) b.slab(paint, tx, tx + 0.7, SH.yard - 0.03, SH.yard + 0.03, 0.02, 0.008);
+  for (var tx = cx0 + 4; tx < cx1 - 0.2; tx += 1.4) b.slab(paint, tx, tx + 0.7, SH.yard - 0.03, SH.yard + 0.03, 0.02, 0.008);
   var gate = [SH.yard - 1.4, SH.yard + 1.4];
   lodgeFence(b, cx0, cz0, cx1, cz0);
   lodgeFence(b, cx0, cz0, cx0, cz1);
-  lodgeFence(b, cx0, cz1, -SH.edge - 0.12, cz1);
+  lodgeFence(b, cx0, cz1, -ae - 0.12, cz1);
   lodgeFence(b, cx1, cz0, cx1, cz1, [gate]);
-  lodgeFence(b, SH.wing + 0.12, cz1, cx1, cz1);
+  lodgeFence(b, ae + 0.12, cz1, cx1, cz1);
   var staff = ['car/sedan', 'car/suv', 'car/van', 'car/hatchback-sports'];
   for (var ex = -13.4; ex < -3.3; ex += 1.0) b.slab(flat(0x8a7c66), ex - 0.03, ex + 0.03, cz0 + 0.1, cz0 + 1.4, 0.02, 0.008);
   [[-12.9, 0], [-11.9, 1], [-9.9, 2], [-8.9, 3], [-6.9, 0], [-4.9, 1]].forEach(function (c) { b.add(staff[c[1]], c[0], cz0 + 0.75, Math.PI); });
-  // the unsold trees: two rows on timber pallets behind the docks' middle, a trailer of netted trees beside them
-  b.slab(flat(0xc9d2d9), -2.8, 5.8, -30.85, -28.7, 0.02, 0.01);
+  // the unsold trees: two rows on timber pallets behind the truck lane, about two apart so they stand free of each other
+  b.slab(flat(0xc9d2d9), 0, 12.6, cz0 + 2.4, cz0 + 5.3, 0.02, 0.01);
+  var treeRefs = ['holiday/tree*1.0', 'holiday/tree-snow-a*1.0', 'holiday/tree-snow-b*1.0', 'holiday/tree-snow-c*1.0'];
   var pn = 0;
-  for (var px = -2.2; px < 5.5; px += 1.1) {
-    [-30.3, -29.3].forEach(function (pz, i) {
-      pn++;
+  for (var px = 0.9; px < 12.4; px += 1.9) {
+    [cz0 + 3.1, cz0 + 4.6].forEach(function (pz) {
       b.add('pw/Pallet_01', px, pz, 0);
-      b.add(['holiday/tree*1.4', 'holiday/tree-snow-a*1.4', 'holiday/tree-snow-b*1.4', 'holiday/tree-snow-c*1.4'][pn % 4], px, pz, pn, 0.13);
+      b.add(treeRefs[pn++ % 4], px, pz, pn, 0.13);
     });
   }
-  // canoes are not sold here: a stack of pallets with wreaths waits by the dock apron, off the lane and the docks' backing paths
-  for (var sx = -13.3; sx < -10.4; sx += 0.9) {
-    b.add('pw/Pallet_01', sx, -22.2, 0);
-    b.add(sx > -12 ? 'pw/PalletLoad_Cases_01' : 'pw/PalletLoad_Water_01', sx, -22.2, 0);
+  // pallets wait by the dock apron, off the lane and the docks' backing paths
+  for (var sx = -7.4; sx < -5.6; sx += 0.9) {
+    b.add('pw/Pallet_01', sx, sb - 1.7, 0);
+    b.add(sx > -6.6 ? 'pw/PalletLoad_Cases_01' : 'pw/PalletLoad_Water_01', sx, sb - 1.7, 0);
   }
-  [[19.6, -22.4], [-13.2, -28.1], [5.0, -21.1], [-5.0, -21.1]].forEach(function (c) { b.add('roads/construction-cone', c[0], c[1], 0); });
-  b.add('pw/PalletJack_01', 4.4, -21.6, 0.3);
+  [[cx1 - 0.6, sb - 1.4], [cx0 + 0.8, sb - 2.8], [0, sb - 0.9]].forEach(function (c) { b.add('roads/construction-cone', c[0], c[1], 0); });
+  b.add('pw/PalletJack_01', 2.2, sb - 1.0, 0.3);
   for (var hx = cx0 + 0.6; hx < cx1; hx += 1.5) b.add(Math.floor(hx) & 1 ? 'holiday/tree-snow-b*1.4' : 'holiday/tree-snow-c*1.4', hx, cz0 - 0.6, hx * 1.7);
   for (var hz = cz0 + 0.6; hz < sb - 1; hz += 1.5) b.add('holiday/tree-snow-a*1.4', cx0 - 0.6, hz, hz * 1.7);
   [[-7.9, cz0 + 0.3], [-3.8, cz0 + 0.3], [12.0, cz0 + 0.3]].forEach(function (p) { lamp(b, 'roads/light-square', p[0], p[1], 0); });
@@ -11674,14 +11676,12 @@ function buildPorchYard() {
   lv[1].add('holiday/bench*1.0', x0 + 1.6, z1 - 1.0, 0);
   lv[1].add('holiday/bench*1.0', x1 - 1.6, z1 - 1.0, 0);
   lv[1].add('holiday/snowman*1.3', x0 + 0.8, dz0 + 0.8, 0.6);
-  // level 2: two lit trees at the gate, a lantern post at each corner and a string of lights along the rail
+  // level 2: two lit trees at the gate, a lantern post at each corner
   [[gx - 1.6, z1 - 1.2], [gx + 1.6, z1 - 1.2]].forEach(function (p, i) { lv[2].add('holiday/tree-decorated*2.0', p[0], p[1], i * 2.2, 0.1); });
   [[x0 + 0.4, dz0 + 0.4], [x1 - 0.4, dz0 + 0.4]].forEach(function (p) {
     lv[2].block(flat(CB.log[0]), p[0] - 0.05, p[0] + 0.05, p[1] - 0.05, p[1] + 0.05, 0.1, 1.9);
     lv[2].add('holiday/lantern-hanging*1.4', p[0], p[1], 0, 1.35);
   });
-  var sb = new Batch();
-  lv[2].take(sb);
   // level 3: a snowman family, a sled on the slope and a drift along the back
   [[x0 + 2.4, z0 + 5.2, 0.3], [x0 + 3.4, z0 + 5.4, -0.2], [x0 + 4.1, z0 + 5.0, 0.5]].forEach(function (p, i) { lv[3].add(i ? 'holiday/snowman*1.3' : 'holiday/snowman*1.8', p[0], p[1], p[2], 0.1); });
   lv[3].add('holiday/snowman-hat*1.3', x0 + 6.4, z0 + 5.8, 3.6, 0.1);
@@ -11698,58 +11698,77 @@ function buildPorchYard() {
   return finishYard(lv);
 }
 
+// snow spruces over the site, thinned out of the way of the building, the lot, the court and the road, the same every time
+function cabinSpruces() {
+  var refs = ['holiday/tree-snow-a*1.4', 'holiday/tree-snow-b*1.4', 'holiday/tree-snow-c*1.4', 'holiday/tree-snow-a*1.0', 'holiday/tree-snow-b*1.0', 'holiday/tree-snow-c*1.0'];
+  var keep = [[-20.5, 26.5, -28.5, 11], [-15.5, 15.5, -42, -26.5], [14, 26.5, -34.8, -29.2], [23, 27, -34, 11], [-25.5, -19.5, -3, 5]];
+  var b = new Batch();
+  for (var gx = -29; gx <= 29; gx += 2.7) {
+    for (var gz = -42; gz <= 8; gz += 2.7) {
+      var h = Math.sin(gx * 12.9898 + gz * 78.233) * 43758.5453;
+      h -= Math.floor(h);
+      var x = gx + (h - 0.5) * 1.8;
+      var z = gz + (Math.cos(gz * 3.1 + gx) * 0.5) * 0.9;
+      if (h < 0.4 || keep.some(function (r) { return x > r[0] && x < r[1] && z > r[2] && z < r[3]; })) continue;
+      b.add(refs[Math.floor(h * 100) % 6], x, z, h * 6.28);
+    }
+  }
+  root.add(b.group());
+}
+
 function buildAlpine() {
   var e = SH.edge;
+  var we = SH.west;
+  var ae = SH.annex;
   var F = SH.front;
   var bk = SH.back;
   var sb = SH.sb;
-  var wg = SH.wing;
   var b = new Batch();
   var pave = flat(0xd6dbe0);
   var asph = flat(0x464a54);
   var L0 = SH.lot[0];
   // snow lies over the whole site, under everything that is laid on it
   b.slab(flat(0xeaf0f5), SH.site[0][0] + 0.5, SH.site[0][1] - 0.5, SH.site[0][2] + 0.5, SH.site[0][3] - 0.2, 0.004, 0.008);
-  b.slab(pave, -e - 0.6, SH.garden.rect[1], F + 1.7, L0, 0, 0.02);
-  b.slab(pave, wg + 0.3, SH.garden.rect[1], F, F + 1.7, 0, 0.02);
+  b.slab(pave, we - 0.6, SH.garden.rect[1], F + 1.7, L0, 0, 0.02);
+  b.slab(pave, e + 0.3, SH.garden.rect[1], F, F + 1.7, 0, 0.02);
   b.slab(asph, SH.drive - 0.9, SH.drive + 0.9, 3.9, 10.5, 0.008, 0.02);
   b.slab(asph, SH.exit - 0.9, SH.exit + 0.9, 3.9, 10.5, 0.008, 0.02);
   b.slab(asph, SH.road - 1.0, SH.road + 1.0, SH.yard - 1.2, 10.5, 0.008, 0.02);
   cabinCourt(b);
-  // the east side of the building: a path and a row of spruces between the wing and the porch yard, a bed along the west side
-  b.slab(pave, wg + 0.3, wg + 0.75, -9.4, F, 0, 0.02);
-  for (var bz = -9.0; bz < F - 0.3; bz += 1.3) b.add(Math.floor(bz) & 1 ? 'holiday/tree-snow-a*1.0' : 'holiday/tree-snow-c*1.0', wg + 0.95, bz, bz * 1.7);
-  b.slab(flat(CB.snowShade), -e - 0.7, -e - 0.2, sb + 0.2, bk - 0.1, 0.1, 0.1);
-  for (var wz = sb + 0.8; wz < bk - 0.3; wz += 1.2) b.add('holiday/snow-pile*0.8', -e - 0.45, wz, wz * 1.7);
-  // by the lot's west end: a snowman family and a sled on the lawn
-  b.add('holiday/snowman*1.8', -14.6, 0.6, 0.5);
-  b.add('holiday/snowman*1.3', -15.4, 1.0, -0.3);
-  b.add('holiday/snowman-hat*1.3', -14.2, 1.5, 2);
-  b.add('holiday/sled*1.2', -13.9, 3.2, 0.9);
-  b.add('holiday/reindeer*1.5', -15.6, 2.8, 0.7);
+  // the east side of the building: a path and a row of spruces between the wall and the porch yard, a bed along the west side
+  b.slab(pave, e + 0.3, e + 0.75, SH.garden.rect[2], F, 0, 0.02);
+  for (var bz = SH.garden.rect[2] + 0.4; bz < F - 0.3; bz += 1.3) b.add(Math.floor(bz) & 1 ? 'holiday/tree-snow-a*1.0' : 'holiday/tree-snow-c*1.0', e + 1.1, bz, bz * 1.7);
+  b.slab(flat(CB.snowShade), we - 0.7, we - 0.2, bk + 0.5, F - 1.0, 0.1, 0.1);
+  for (var wz = bk + 1.2; wz < F - 1.0; wz += 1.2) b.add('holiday/snow-pile*0.8', we - 0.45, wz, wz * 1.7);
+  // on the lawn west of the lot: a snowman family, a sled and a reindeer
+  b.add('holiday/snowman*1.8', -21.6, 0.6, 0.5);
+  b.add('holiday/snowman*1.3', -22.4, 1.0, -0.3);
+  b.add('holiday/snowman-hat*1.3', -21.2, 1.6, 2);
+  b.add('holiday/sled*1.2', -21.0, 3.2, 0.9);
+  b.add('holiday/reindeer*1.5', -23.0, 2.6, 0.7);
   decor(SH.decor.out);
   root.add(b.group());
   var grounds = scatterNature(SH.nature.zones, SH.nature.clear, null, NATURE_SEED);
   plantNature(grounds, root);
   siteTrees = grounds.trees;
-  wash = new THREE.Mesh(new THREE.PlaneGeometry(wg + e, F - sb).rotateX(-Math.PI / 2), washMat);
-  wash.position.set((wg - e) / 2, 0.08, (F + sb) / 2);
+  cabinSpruces();
+  wash = new THREE.Mesh(new THREE.PlaneGeometry(e - we, F - sb).rotateX(-Math.PI / 2), washMat);
+  wash.position.set((e + we) / 2, 0.08, (F + sb) / 2);
   wash.renderOrder = 2;
   root.add(wash);
-  // the building: log walls round the hall and the wing, upright boards round the stockroom, all on a stone base with snow on top
+  // the building: log walls round the hall and the wing, upright boards round the annex, all on a stone base with snow on top
   var wb = new Batch();
   var gaps = PLAN.doors.map(function (d) { return [d, 1.0]; });
-  cabinWall(wb, 'z', -e, bk, F, 1.0, [[-4.8, 1.6]]);
-  cabinWall(wb, 'z', e, bk, F, 1.0, [[-3.9, 1.6]]);
-  cabinWall(wb, 'z', wg, bk, F, 1.0, []);
-  cabinWall(wb, 'x', bk, -e, wg, 1.45, gaps);
-  cabinWall(wb, 'z', -e, sb, bk, 1.45, [], true);
-  cabinWall(wb, 'z', wg, sb, bk, 1.45, [], true);
-  cabinWall(wb, 'z', e, sb, bk, 1.0, [[-18.3, 1.4]], true);
-  cabinWall(wb, 'x', sb, -e, wg, 1.7, PLAN.docks.map(function (d) { return [d, 2.4]; }), true);
-  [[-e, F], [e, F], [wg, F], [-e, bk], [wg, bk], [-e, sb], [wg, sb]].forEach(function (c) { wb.block(flat(CB.logDark), c[0] - 0.17, c[0] + 0.17, c[1] - 0.17, c[1] + 0.17, 0, c[1] === F ? 1.4 : 1.7); });
-  // log ends sticking out at the hall's corners, one course across and the next along
-  [[-e, F], [e, F], [wg, F], [-e, bk], [e, bk]].forEach(function (c, ci) {
+  cabinWall(wb, 'z', we, bk, F, 1.0, []);
+  cabinWall(wb, 'z', -e, bk, F, 1.0, [[-3.9, 1.6], [-18.3, 1.4]]);
+  cabinWall(wb, 'z', e, bk, F, 1.0, [[-10.85, 1.6]]);
+  cabinWall(wb, 'x', bk, we, e, 1.45, gaps);
+  cabinWall(wb, 'z', -ae, sb, bk, 1.45, [], true);
+  cabinWall(wb, 'z', ae, sb, bk, 1.45, [], true);
+  cabinWall(wb, 'x', sb, -ae, ae, 1.7, PLAN.docks.map(function (d) { return [d, 2.4]; }), true);
+  [[we, F], [-e, F], [e, F], [we, bk], [-e, bk], [e, bk], [-ae, sb], [ae, sb]].forEach(function (c) { wb.block(flat(CB.logDark), c[0] - 0.17, c[0] + 0.17, c[1] - 0.17, c[1] + 0.17, 0, c[1] === F ? 1.4 : 1.7); });
+  // log ends sticking out at the corners of the hall and wing, one course across and the next along
+  [[we, F], [-e, F], [e, F], [we, bk], [e, bk]].forEach(function (c, ci) {
     for (var y = 0.4, k = 0; y < 1.4; y += 0.2, k++) {
       var ex = k % 2 ? 0.34 : 0.17;
       var ez = k % 2 ? 0.17 : 0.34;
@@ -11763,7 +11782,7 @@ function buildAlpine() {
   });
   root.add(wb.group());
   var fb = new Batch();
-  cabinFront(fb, -e, wg, F, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
+  cabinFront(fb, we, e, F, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
   PLAN.entrances.forEach(function (en) {
     [-1, 1].forEach(function (sd) {
       var px = en.x + sd * (en.w / 2 + 0.05);
@@ -11772,13 +11791,13 @@ function buildAlpine() {
     });
   });
   root.add(fb.group());
-  // snow-covered eaves on the long sides, on the outside of the log walls, skipping the restroom block and the chimney, and over the wing
-  [[-13.3, -10.9, 1.05, 0.8], [-9.5, -6.8, 1.05, 0.8], [-2.7, 0.8, 1.05, 0.8], [-20.3, -13.7, 1.5, 1.25]].forEach(function (r) { root.add(snowEaveX(r[0], r[1], -e - 0.1, 0.9, r[2], r[3], -1)); });
-  [[-13.3, 0.8, 1.05, 0.8], [-20.3, -13.7, 1.5, 1.25]].forEach(function (r) { root.add(snowEaveX(r[0], r[1], wg + 0.1, 0.9, r[2], r[3], 1)); });
+  // snow-covered eaves on the long sides, on the outside of the log walls, skipping the restroom block and the chimney
+  [[-21.3, -19.5, 1.5, 1.25], [-17.5, -13.2, 1.5, 1.25], [-8.0, 0.8, 1.05, 0.8]].forEach(function (r) { root.add(snowEaveX(r[0], r[1], e + 0.1, 0.9, r[2], r[3], 1)); });
+  root.add(snowEaveX(-21.3, 0.8, we - 0.1, 0.9, 1.05, 0.8, -1));
   PLAN.entrances.forEach(function (en) { cabinPorch(en.x, en.w / 2 + 0.1); });
-  cabinChimney(-e - 0.85, -10.2);
+  cabinChimney(e + 0.85, -18.5);
   var hb = new Batch();
-  hb.slab(flat(0xe8b923), -e, e, bk - 0.08, bk + 0.08, 0.03, 0.01);
+  hb.slab(flat(0xe8b923), we, e, bk - 0.08, bk + 0.08, 0.03, 0.01);
   PLAN.doors.forEach(function (d) { hb.slab(flat(0xd9c9a8), d - 0.5, d + 0.5, bk - 0.2, bk + 0.2, 0.034, 0.008); });
   root.add(hb.group());
   PLAN.doors.forEach(function (d) {
@@ -11789,6 +11808,7 @@ function buildAlpine() {
   whDock();
   buildCabinPylon();
   buildDoors();
+  cbBulbsFlush();
 }
 
 function buildType(key) {
