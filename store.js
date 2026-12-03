@@ -10962,9 +10962,9 @@ function buildCampYard() {
   [[-0.25, 1.8], [0.25, 1.8], [-0.25, 0.2], [0.25, 0.2]].forEach(function (p) { lv[3].block(flat(LG.logDark), pcx + p[0] - 0.04, pcx + p[0] + 0.04, pcz + p[1] - 0.04, pcz + p[1] + 0.04, 0, 0.3); });
   lv[3].add('nature/canoe%=2f6fd0*1.1', pcx - 0.75, pcz + 0.8, 0.1, 0.05);
   // level 4: rowboats on the water, flags on log poles, lilies, lamps
-  lv[4].add('water/boat-row-small%=c8372d*0.4', pcx + 0.8, pcz - 0.2, 0.6, 0.05);
+  lv[4].add('water/boat-row-small%=c8372d*0.4', pcx + 1.0, pcz - 0.4, 0.6, 0.05);
   lv[4].add('water/boat-fishing-small*0.28', pcx - 0.6, pcz - 1.0, -0.4, 0.05);
-  lv[4].add('nature/lily_large*1.1', pcx - 1.1, pcz - 0.9, 0, 0.05);
+  lv[4].add('nature/lily_large*1.1', pcx - 1.3, pcz + 0.1, 0, 0.05);
   lv[4].add('nature/lily_small*1.1', pcx + 1.2, pcz + 0.4, 1, 0.05);
   [[x0 + 1.0, z0 + 1.4], [x1 - 1.0, z0 + 0.9], [x0 + 0.9, z1 - 1.6]].forEach(function (p, i) { lv[4].add('nature/tree_pineRoundC*0.8', p[0], p[1], i); });
   [[x1 - 0.7, z0 + 0.7, 0xd9482e], [x0 + 0.7, z0 + 0.7, 0x2f6fd0]].forEach(function (k) {
