@@ -26,6 +26,8 @@ jobs:
         run: node scripts/check_bundle.mjs
       - name: Language files
         run: node scripts/check_lang.mjs --all
+      - name: Pet store names fit their signs
+        run: node scripts/check_length.mjs
       - name: Display font covers the texts
         run: node scripts/check_font.mjs
       - name: Simulation and saves
