@@ -344,7 +344,7 @@ var skate1 = [
 ];
 var skate2 = N(L3, RSK[0] + 3.85, [['Grip tape spinner', SPIN], ['Bearing spinner', SPIN]]).concat(S(L4, RSK[0] + 3.1, [['Sticker spinner', SPIN], ['Skate tool spinner', SPIN, { on: [g1('tool/bolt-l', 0.12)] }], ['Wax spinner', SPIN], ['Wrist guard spinner', SPIN], ['Skate lace spinner', SPIN]]));
 var skatet = tail(RSK, 'front', { a: ['Skate crates', 'SM_Crate_Plastic_01', 3], gold: ['Golden skateboard', 'skate/skateboard', kf('skate/skateboard', 0.5)], cart: ['Skate cart', 'SM_ToolCart_01', ft('skate/skateboard', 0.4)], fx: ['Skate bin', 'SM_TrashCan_Steel_01'], clerk: 'Skate clerk',
-  mat: [RSK[0] + 1.2, RSK[0] + 2.4, -4.95, -4.55] });
+  mat: [RSK[0] + 3.4, RSK[0] + 4.4, -4.95, -4.6] });
 AREAS.skate = area(RSK, compose([skate0, skate1, skate2, skatet[0], skatet[1], skatet[2]]));
 
 // ---- Winter sports, in the wing on the east side: sleds, socks and snowmen along the east wall, a sled stand and a snow pile in the
