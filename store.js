@@ -11760,9 +11760,12 @@ function buildAlpine() {
   var wb = new Batch();
   var gaps = PLAN.doors.map(function (d) { return [d, 1.0]; });
   cabinWall(wb, 'z', we, bk, F, 1.0, []);
-  cabinWall(wb, 'z', -e, bk, F, 1.0, [[-3.9, 1.6], [-18.3, 1.4]]);
+  cabinWall(wb, 'z', -e, bk, F, 1.0, [[-3.9, 1.6]]);
+  cabinWall(wb, 'x', -13.9, we, -e, 1.0, []);
   cabinWall(wb, 'z', e, bk, F, 1.0, [[-10.85, 1.6]]);
-  cabinWall(wb, 'x', bk, we, e, 1.45, gaps);
+  // the break room's own door in the back wall, shut: staff come in from the yard behind the wing
+  cabinWall(wb, 'x', bk, we, e, 1.45, gaps.concat([[-13.7, 1.0]]));
+  wb.block(flat(0xa8322a), -14.2, -13.2, bk - 0.1, bk + 0.1, 0, 1.3);
   cabinWall(wb, 'z', -ae, sb, bk, 1.45, [], true);
   cabinWall(wb, 'z', ae, sb, bk, 1.45, [], true);
   cabinWall(wb, 'x', sb, -ae, ae, 1.7, PLAN.docks.map(function (d) { return [d, 2.4]; }), true);

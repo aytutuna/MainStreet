@@ -493,7 +493,7 @@ var wearGoods = cat(
     pw('Table_Promo_Tiered_01', 14.7, -3.5, 's', { spots: 0 }), pw(TIER, 15.35, -3.4, 's', { spots: 0, on: [g1('holiday/sock-red', 0.24), g1('holiday/sock-green', 0.24)] }),
     rug(13.2, 15.6, -1.4, -0.5, 0xc8e0f0), rug(16.2, 17.9, -4.7, -2.9, 0xe0e8f0)]);
 var wingFloor = [
-  room(12.4, 18.0, -6.3, 0.7, 'cabin'), room(12.4, 18.0, PZ, -6.5, 'cabin'),
+  room(12.4, 18.0, -6.3, 0.7, 'cabin'), room(12.4, 18.0, PZ - 0.7, -6.5, 'cabin'),
   // the wall between the winter wear and Santa's corner, low so the camera sees in, open at a doorway
   KIT.low(13.2, 18.0, -6.45, -6.25)
 ];
@@ -502,7 +502,7 @@ var santaGoods = [
   pw('SM_Shelving_Wire_Loaded_12', 14.4, -12.75, 's', { spots: 0 }), pw('SM_Crate_Plastic_01', 17.5, -10.8, 's', { spots: 0, n: 2 }), pw('WasteBin_01', 12.8, -9.2, 's', { spots: 0 }),
   pw('Planter_Tall_01', 17.5, -12.7, 's', { spots: 0 }), pw('DiningBench_01', 14.4, -7.2, 's', { spots: 0 }), pw('Planter_Tall_01', 12.9, -12.2, 's', { spots: 0 }), on(ft('holiday/snow-pile', 0.5), 17.6, -8.0, 0, 1, 0.5)
 ];
-var breakFloor = [room(12.2, 18.2, -19.6, -13.7, 'cream')];
+var breakFloor = [room(12.2, 18.2, -19.6, -12.9, 'cream')];
 tf(wearGoods, 1, 1.5, 0);
 tf(wingFloor, 1, 1.5, 0);
 tf(santaGoods, 1, 1.5, 0);
@@ -606,9 +606,9 @@ var SHELL_CABIN = {
     grid: [-18.5, -29.5, 120, 124],
     // the wing's outer wall, the hall's west and east walls, the low wall between the winter wear and Santa's corner, the annex's side
     // walls; gaps for the winter wear door, the break room door and the restrooms' door
-    walls: [[-17.5, -16.3, BK - 0.4, 1.5], [-11.1, -9.9, BK - 0.4, 1.5], [9.9, 11.1, BK - 0.4, 1.5], [-16.3, -11.7, -6.55, -6.15], [-AE - 0.6, -AE + 0.6, SBK, BK], [AE - 0.6, AE + 0.6, SBK, BK]],
+    walls: [[-17.5, -16.3, BK - 0.4, 1.5], [-11.1, -9.9, BK - 0.4, 1.5], [9.9, 11.1, BK - 0.4, 1.5], [-16.3, -11.7, -6.55, -6.15], [-16.3, -11.1, -14.2, -13.6], [-AE - 0.6, -AE + 0.6, SBK, BK], [AE - 0.6, AE + 0.6, SBK, BK]],
     back: [-17.5, 11.0, 99], front: [-17.5, 11.0, 11.0],
-    gaps: [[-11.3, -9.7, -4.7, -3.1], [-11.3, -9.7, -19.0, -17.6], [9.7, 11.3, -11.65, -10.05]]
+    gaps: [[-11.3, -9.7, -4.7, -3.1], [9.7, 11.3, -11.65, -10.05]]
   },
   lot: [3, 9.6], lotX: [-18.4, 23.4], walks: [0], aisle: 4.95, drive: 24.0, exit: -19.0, road: 24.8, curb: 10.2, yard: SBK - 4.5,
   stand: 0, busX: 6.5,
