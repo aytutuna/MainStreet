@@ -1353,6 +1353,8 @@ renew(AREAS.meat.ups, 10, [5, 6], { Multideck_Open_20: 'CoolerDoors_2Door_15' },
 renew(AREAS.frozen.ups, 12, [8, 11], { IslandFreezer_Open_20: 'IslandFreezer_Coffin_20' }, tl('piece.rn_frozen_lids'));
 
 export var PLAN = {
+  // models the garden draws that no piece names
+  models: ['surv/bucket'],
   // where the start view looks: the grocery entrance, the produce market and the east wing
   home: { x: 10.5, z: -4.5 },
   // the sales floor, the stockroom behind it, stock doors in the wall between and dock doors in the north wall

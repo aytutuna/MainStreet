@@ -548,7 +548,7 @@ export var PET = Object.assign({}, HARDWARE, {
   wingBoard: 'board.p_staff',
   bankFloor: 0xc9a77a,
   carry: { bag: ['pw/Bag_PetFood_01*0.9', 0.03], basket: ['pw/Basket_Hand_Full_01*1.2', 0.07], plant: ['pets/animal-dog*4', 0] },
-  models: ['pw/KitCab_Base_Door_10', 'pw/KitTop_10', 'pw/Register_Classic_01', 'pw/Basket_Hand_Full_01', 'pw/Bag_PetFood_01', 'pw/Planter_Tall_01', 'pw/Bowl_01',
+  models: ['pw/Bowl_01*3', 'pets/animal-dog*4.4', 'pets/animal-dog*4', 'pets/animal-fox*4', 'pw/KitCab_Base_Door_10', 'pw/KitTop_10', 'pw/Register_Classic_01', 'pw/Basket_Hand_Full_01', 'pw/Bag_PetFood_01', 'pw/Planter_Tall_01', 'pw/Bowl_01',
     'car/sedan', 'car/suv', 'car/van', 'car/delivery', 'roads/construction-cone', 'flora/sn-stylised-tree-8*0.42', 'furn/pottedPlant', 'pets/animal-dog*2.2', 'pets/animal-cat*2.2',
     'pw/Table_Cafe_Round_01', 'pw/Chair_Metal_Cafe_01', 'pw/DiningBench_01', 'forest/fence']
 });
