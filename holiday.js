@@ -440,13 +440,23 @@ var islands = cat(
 // ---- the wing, mirrored: winter wear along the west wall, Santa's corner behind it and the break room at the back
 var PZ = -13.0;
 var SANTA_X = 15.2;
+// Santa in his chair, built from boxes: red coat and legs, a black belt, a pink face with a white beard, a red hat with a white band and
+// pompom. He faces west, toward the hall in the first lodge's frame
+function santa(x, z) {
+  var s = 0.38;
+  return [hi(x - 0.2, x + 0.02, z - 0.13, z - 0.02, s - 0.04, s + 0.08, 0xb8322a), hi(x - 0.2, x + 0.02, z + 0.02, z + 0.13, s - 0.04, s + 0.08, 0xb8322a),
+    hi(x - 0.18, x + 0.2, z - 0.15, z + 0.15, s + 0.08, s + 0.46, 0xc8372d), hi(x - 0.19, x + 0.21, z - 0.16, z + 0.16, s + 0.22, s + 0.27, 0x24262c),
+    hi(x - 0.2, x - 0.17, z - 0.07, z + 0.07, s + 0.1, s + 0.46, 0xf5f2ea),
+    hi(x - 0.12, x + 0.12, z - 0.11, z + 0.11, s + 0.46, s + 0.66, 0xf0b8a0), hi(x - 0.15, x - 0.1, z - 0.1, z + 0.1, s + 0.46, s + 0.6, 0xf5f2ea),
+    hi(x - 0.13, x + 0.13, z - 0.12, z + 0.12, s + 0.66, s + 0.8, 0xc8372d), hi(x - 0.14, x + 0.14, z - 0.13, z + 0.13, s + 0.64, s + 0.69, 0xf5f2ea), hi(x - 0.04, x + 0.04, z - 0.04, z + 0.04, s + 0.8, s + 0.88, 0xf5f2ea)];
+}
 var WING = {
   rest: {
     rect: [12.4, 18.0, PZ, -6.6],
     visit: [],
     ups: [
-      pack(nm('A throne and a red rug'), rug(13.4, 17.0, -10.9, -8.5, 0xc8372d), det(13.5, 16.9, -10.8, -8.6, 0.065, 0.075, 0xf0e6d0), { m: 'furn/loungeChair%=c8372d*1', x: SANTA_X, z: -9.9, r: Math.PI, k: 1.5, y: 0.075, flat: 1 },
-        { staff: [SANTA_X, -9.95, 'k', 'sit', 'shop/character-employee@5,3>6,1;4,3>6,1'] }),
+      pack(nm('A throne and a red rug'), rug(13.4, 17.0, -10.9, -8.5, 0xc8372d), det(13.5, 16.9, -10.8, -8.6, 0.065, 0.075, 0xf0e6d0), { m: 'furn/loungeChair%=c8372d*1', x: SANTA_X, z: -9.9, r: -Math.PI / 2, k: 1.5, y: 0.075, flat: 1 },
+        santa(SANTA_X, -9.95)),
       pack(nm('A decorated tree'), on(ft('holiday/tree-decorated', 1.7), 17.0, -12.0, 0, 1, 0), on(ft('holiday/present-a-cube', 0.28), 16.5, -11.5, 0, 1, 0.3)),
       pack(nm('A stone fireplace'), hi(12.8, 14.5, PZ + 0.05, PZ + 0.6, 0, 1.0, 0x8f8a80), hi(13.0, 14.3, PZ + 0.1, PZ + 0.55, 0.25, 0.7, 0x2a2420), on(ft('candle/fire-basket', 0.5), 13.65, PZ + 0.45, 0.02, 1, 0),
         hi(12.7, 14.6, PZ + 0.02, PZ + 0.65, 1.0, 1.12, 0x6b4a2a)),
@@ -462,6 +472,8 @@ var WING = {
   lounge: KIT.copy(WING_HW.lounge)
 };
 tf(WING.lounge, false, 29.8, 11.8);
+// the same pieces are moved a second time below, mirrored
+SEEN = [];
 // the two locker banks stood across the doorway in the wall; they go either side of it
 WING.lounge.ups[0].piece.forEach(function (e, i) { if (e.pw) e.z = [-14.6, -15.5][i]; });
 tf(WING.rest, 1, 1.5, 0);
