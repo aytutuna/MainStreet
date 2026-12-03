@@ -51,6 +51,7 @@ const RATIO = [+(process.env.WO_LO || 0.9), +(process.env.WO_HI || 1.1)];
 function once(setup, keep) {
   reseed();
   setup();
+  run('clearRun()');
   run(keep ? 'S.cash = 0; S.x2 = 0; perkOff()' : 'S.cash = 0; clearShoppers(); S.x2 = 0');
   const m = run('[inRate(), capacity(), served(), baseRate() * bmul(), lostShare(), S.pl.hall]');
   run('S.st.lost = 0; S.st.srv = 0; offServedN = 0; var __c0 = S.cash');
@@ -140,6 +141,18 @@ for (const [name, code] of [['diner, bar only', "fillStore(); delete S.b.dining;
     seats = run('seats()');
   });
   row(name + ', ' + seats + ' seats', r);
+}
+
+// a row played twice with another between must give the same cash, or something of the earlier row is still in the sim
+{
+  const a = () => { run('reset(); fillStore(); S.pl.hall = 2; S.pi.hall = atPlace("hall", 2)'); };
+  const b = () => { run('reset(); fillStore(); S.pl.hall = 0; S.pi.hall = atPlace("hall", 0)'); };
+  seedNow = 7;
+  const first = once(a).ratio;
+  once(b);
+  seedNow = 7;
+  const again = once(a).ratio;
+  if (first !== again) { console.error('FAIL: a row played again after another gave ' + again + ' against ' + first + ': state is shared between rows'); failed = true; }
 }
 
 rows.forEach(r => console.log(r.join('  ')));

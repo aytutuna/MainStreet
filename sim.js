@@ -978,6 +978,20 @@ function clearShoppers() {
   perkOff();
 }
 
+// what a run of play leaves behind outside the floor: the perks, the income average and the off-screen stores' running totals
+function clearRun() {
+  perkOff();
+  offAt = 0;
+  offBase = offSrv = offFrac = offEarned = 0;
+  offEach = [];
+  offServedN = 0;
+  outT = 0;
+  hold = false;
+  tripN = 0;
+  eating = [];
+  rgNext = {};
+}
+
 // the shoppers, tills, crew and shelves of the store on screen
 function clearFloor() {
   offAt = 0;
