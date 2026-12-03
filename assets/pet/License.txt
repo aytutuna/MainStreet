@@ -1,0 +1,1 @@
+The icons in this folder were rendered for this game from its own Pipework Toon pieces (licence in assets/models/pw/License.txt) and Kenney Cube Pets (CC0, licence in assets/models/pets/License.txt).

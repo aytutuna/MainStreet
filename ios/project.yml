@@ -61,6 +61,8 @@ targets:
         buildPhase: resources
       - path: ../auto.js
         buildPhase: resources
+      - path: ../pet.js
+        buildPhase: resources
       - path: ../land.js
         buildPhase: resources
       - path: ../walls.js
