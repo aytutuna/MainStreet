@@ -362,11 +362,11 @@ var WING = {
     rect: [12.4, 18.0, PZ, -6.6],
     visit: [],
     ups: [
-      pack(nm('A throne chair and a red rug'), rug(13.4, 17.0, -10.9, -8.5, 0xc8372d), det(13.5, 16.9, -10.8, -8.6, 0.065, 0.075, 0xf0e6d0), { m: 'furn/loungeChair%=c8372d*1', x: SANTA_X, z: -9.9, r: Math.PI, k: 1.5, y: 0.075, flat: 1 }),
+      pack(nm('A throne and a red rug'), rug(13.4, 17.0, -10.9, -8.5, 0xc8372d), det(13.5, 16.9, -10.8, -8.6, 0.065, 0.075, 0xf0e6d0), { m: 'furn/loungeChair%=c8372d*1', x: SANTA_X, z: -9.9, r: Math.PI, k: 1.5, y: 0.075, flat: 1 }),
       pack(nm('A decorated tree'), on(ft('holiday/tree-decorated', 1.7), 17.0, -12.0, 0, 1, 0), on(ft('holiday/present-a-cube', 0.28), 16.5, -11.5, 0, 1, 0.3)),
       pack(nm('A stone fireplace'), hi(12.8, 14.5, PZ + 0.05, PZ + 0.6, 0, 1.0, 0x8f8a80), hi(13.0, 14.3, PZ + 0.1, PZ + 0.55, 0.25, 0.7, 0x2a2420), on(ft('candle/fire-basket', 0.5), 13.65, PZ + 0.45, 0.02, 1, 0),
         hi(12.7, 14.6, PZ + 0.02, PZ + 0.65, 1.0, 1.12, 0x6b4a2a)),
-      pack(nm('A backdrop and string lights'), KIT.bd('board.h_santa', 16.2, PZ + 0.04, 2.5, 0.7, 1.15, 0), lights([[14.0, -11.6], [16.4, -11.6]])),
+      pack(nm('A backdrop and lights'), KIT.bd('board.h_santa', 16.2, PZ + 0.04, 2.5, 0.7, 1.15, 0), lights([[14.0, -11.6], [16.4, -11.6]])),
       pack(nm('A helper elf'), { staff: [SANTA_X + 1.1, -8.7, 'n'] }),
       pack(nm('A pile of presents'), on(ft('holiday/present-a-cube', 0.4), 13.3, -7.4, 0, 1, 0.4), on(ft('holiday/present-b-round', 0.4), 13.8, -7.3, 0, 1, 0), on(ft('holiday/present-a-rectangle', 0.45), 13.6, -7.8, 0, 1, 1.2),
         on(ft('holiday/present-b-rectangle', 0.4), 14.3, -7.5, 0, 1, 0.2)),
