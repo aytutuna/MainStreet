@@ -9,6 +9,7 @@ import { AUTO } from './auto.js';
 import { PET } from './pet.js';
 import { TOYS } from './toys.js';
 import { SPORTS } from './sports.js';
+import { HOLIDAY } from './holiday.js';
 import * as LAND from './land.js';
 import { buildWalls } from './walls.js';
 import { buildDinerWalls } from './dinerwalls.js';
@@ -27,7 +28,7 @@ var STREET = 75;
 // the type on screen: its plan, and the shell round its interior
 var PLAN = SUPER;
 var SH = SUPER.shell;
-var PLANS = { super: SUPER, diner: DINER, hardware: HARDWARE, auto: AUTO, pet: PET, toy: TOYS, sports: SPORTS };
+var PLANS = { super: SUPER, diner: DINER, hardware: HARDWARE, auto: AUTO, pet: PET, toy: TOYS, sports: SPORTS, holiday: HOLIDAY };
 // the kits are drawn at different sizes; these bring them to the shop kit's people
 var SCALE = { car: 0.47, roads: 3, nature: 1.4, furn: 0.9, food: 0.5, sub: 3.2, toy: 1.1, forest: 0.9, golf: 0.45, pets: 0.08, tool: 0.03, pw: PW, pizza: 0.5 };
 
@@ -1579,6 +1580,26 @@ function finishMat(f) {
     }
     return ROOMMAT.lodge;
   }
+  // wide boards of warm walnut with cream knots, the alpine lodge's floor
+  if (f === 'cabin') {
+    if (!ROOMMAT.cabin) {
+      var cc = document.createElement('canvas');
+      cc.width = cc.height = 256;
+      var cg = cc.getContext('2d');
+      for (var cr = 0; cr < 6; cr++) {
+        var ct = 196 + ((cr * 7) % 3) * 6;
+        cg.fillStyle = 'rgb(' + ct + ',' + (ct - 62) + ',' + (ct - 112) + ')';
+        cg.fillRect(0, cr * 43, 256, 43);
+        cg.fillStyle = 'rgba(70,30,12,0.45)';
+        cg.fillRect(0, cr * 43, 256, 2);
+        cg.fillRect(((cr * 71) % 190) + 30, cr * 43, 2, 43);
+        cg.fillStyle = 'rgba(120,60,28,0.2)';
+        cg.fillRect(16 + cr * 11, cr * 43 + 16, 110, 2);
+      }
+      ROOMMAT.cabin = tiled(cc, 3);
+    }
+    return ROOMMAT.cabin;
+  }
   // long light boards laid end to end, the pet store's one floor
   if (f === 'planks') {
     if (!PLANKMAT) {
@@ -1954,7 +1975,8 @@ var DEPT = { produce: '#3f9e47', bakery: '#d98a3d', dairy: '#4a8fd6', meat: '#c8
   power: '#6a5acd', tires: '#4a4f5a', storage: '#b0703c', plumb: '#b8602a', elec: '#d9b92e', kbath: '#3a9fa0', care: '#2f8fc8', parts: '#c8372d', acc: '#e0873a', gear: '#6a7080', bays: '#3a4a6a',
   petfood: '#2f9e44', ptoys: '#e84a8a', fish: '#1d6fa5', small: '#7c5cff', cats: '#f08a24', dogs: '#b8643c', beds: '#c8372d', groom: '#1ea896',
   plush: '#e8855a', bricks: '#d93a30', figures: '#7c5cff', games: '#2f56a8', cars: '#e8b923', trains: '#3f8f4a', marble: '#2f9e8a', party: '#e84a8a',
-  camp: '#2f8f5a', angler: '#1d6fa5', golf: '#4fae45', skate: '#d9482e', trail: '#8a5a2e', paddle: '#2f6fd0', cooler: '#e8a21c', winter: '#6fb5d9' };
+  camp: '#2f8f5a', angler: '#1d6fa5', golf: '#4fae45', skate: '#d9482e', trail: '#8a5a2e', paddle: '#2f6fd0', cooler: '#e8a21c', winter: '#6fb5d9',
+  orn: '#c8372d', lamp: '#e8a21c', candle: '#9b5fc4', candy: '#e84a8a', tree: '#2f7a4a', gift: '#d9382e', xtoy: '#2f6fd0', xwear: '#4aa6c8' };
 var signIcons = {};
 
 function star(g, x, y, r) {
@@ -4422,7 +4444,7 @@ function svcMove(c, dt) {
   }
 }
 
-var SHELLS = { box: buildBox, warehouse: buildWarehouse, diner: buildDiner, autoblock: buildAutoBlock, petcottage: buildPetCottage, toybarn: buildToyBarn, lodge: buildLodge };
+var SHELLS = { box: buildBox, warehouse: buildWarehouse, diner: buildDiner, autoblock: buildAutoBlock, petcottage: buildPetCottage, toybarn: buildToyBarn, lodge: buildLodge, cabin: buildAlpine };
 
 // Trees, bushes, grass and flowers scattered over zones on a jittered grid; a zone is a rectangle with how many of each
 // kind to scatter per 100 square units, and spots in clear are left bare. The scatter is the same every time for the same
@@ -7528,7 +7550,7 @@ function gardenRoute(c) {
   var ex = sd * (16 + Math.random() * 4) - 2;
   var lane = SH.garden.lane;
   // the tent yard's visitors walk on to a tent, a campfire or the pond's edge instead of stopping on the grass by the gate
-  var stops = PLAN.camp && SH.garden.stops;
+  var stops = (PLAN.camp || PLAN.porch) && SH.garden.stops;
   var stop = stops && stops[Math.floor(Math.random() * Math.min(stops.length, Math.max(1, S.pl.garden)))];
   var pts = [{ x: ex, z: WALK_N }, { x: lane, z: WALK_N }, { x: lane, z: SH.lot[0] + 0.3 }, { x: gx, z: SH.lot[0] - 0.1 }, { x: gx, z: z + 0.7 },
     stop ? { x: stop[0], z: stop[1], wait: 1.8, act: 'pick-up', face: stop[2], plant: false }
@@ -11066,6 +11088,709 @@ function buildLodge() {
   buildDoors();
 }
 
+// The Alpine Lodge: a log cabin dressed for Christmas. Red-brown log walls on a pale stone base with a cap of snow, candy-striped porch
+// posts under a gabled frame that carries the name, snow-roofed eaves over window panes painted with winter scenes, strings of lights, a
+// stone chimney, a plowed lot with snow banks and spruces, and beyond the wing a snowy porch yard. Behind the stockroom a fenced truck
+// court with the unsold trees.
+var CB = { log: [0x8d4a2c, 0x9c5a38], logDark: 0x5e3320, stone: [0xb2aca2, 0x9c968c, 0xc0bbb1], snow: 0xf4f8fb, snowShade: 0xdde7f0, red: 0xb8322a, green: 0x2f6a45, cream: 0xf3e8cc,
+  deck: 0xa8764a, deckDark: 0x7f5632, board: 0x6e3f26, rib: 0x4d2a18 };
+
+// a wall along x at z, or along z at x, between a and c with gaps [middle, width]: a stone base under courses of logs with a cap of snow,
+// or upright boards for the stockroom
+function cabinWall(b, along, at, a, c, H, gaps, boards) {
+  function rc(lo, hi, th, y0, y1, col) {
+    if (along === 'x') b.block(flat(col), lo, hi, at - th, at + th, y0, y1);
+    else b.block(flat(col), at - th, at + th, lo, hi, y0, y1);
+  }
+  whCuts(a, c, gaps).forEach(function (s) {
+    var n = 0;
+    for (var t = s[0]; t < s[1] - 0.01; t += 0.8) rc(t, Math.min(t + 0.78, s[1]), along === 'x' && !boards && H > 1.4 ? 0.12 : 0.19, 0, 0.4, CB.stone[n++ % 3]);
+    if (boards) {
+      rc(s[0], s[1], 0.12, 0.4, H - 0.12, CB.board);
+      for (var q = Math.ceil(s[0] / 0.5) * 0.5; q < s[1]; q += 0.5) {
+        if (along === 'x') {
+          b.block(flat(CB.rib), q - 0.03, q + 0.03, at - 0.135, at - 0.12, 0.4, H - 0.12);
+          b.block(flat(CB.rib), q - 0.03, q + 0.03, at + 0.12, at + 0.135, 0.4, H - 0.12);
+        } else {
+          b.block(flat(CB.rib), at - 0.135, at - 0.12, q - 0.03, q + 0.03, 0.4, H - 0.12);
+          b.block(flat(CB.rib), at + 0.12, at + 0.135, q - 0.03, q + 0.03, 0.4, H - 0.12);
+        }
+      }
+    } else {
+      var i = 0;
+      for (var y = 0.4; y < H - 0.11; y += 0.2) rc(s[0] - (i % 2 ? 0.05 : 0), s[1] + (i % 2 ? 0 : 0.05), 0.13, y, Math.min(y + 0.19, H - 0.1), CB.log[i++ % 2]);
+    }
+    rc(s[0] - 0.03, s[1] + 0.03, 0.16, H - 0.1, H, CB.logDark);
+    // the snow on top, thicker than the wall and heaped a little in the middle
+    rc(s[0] - 0.05, s[1] + 0.05, 0.2, H, H + 0.07, CB.snow);
+    rc(s[0] + 0.1, s[1] - 0.1, 0.12, H + 0.07, H + 0.11, CB.snow);
+  });
+}
+
+// what is painted on a window pane: a tree, a snowman, presents, a nutcracker, a reindeer or a sled, in red, green and white
+var paneTex = {};
+function paneArt(kind) {
+  if (paneTex[kind]) return paneTex[kind];
+  var c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 160;
+  var g = c.getContext('2d');
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  // frost in the corners
+  g.strokeStyle = 'rgba(255,255,255,0.9)';
+  g.lineWidth = 3;
+  [[0, 0, 1, 1], [256, 0, -1, 1]].forEach(function (f) {
+    for (var i = 0; i < 4; i++) {
+      g.beginPath();
+      g.moveTo(f[0], f[1]);
+      g.lineTo(f[0] + f[2] * (30 + i * 12), f[1] + f[3] * (8 + i * 20));
+      g.stroke();
+    }
+  });
+  function ball(x, y, r, col) {
+    g.fillStyle = col;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  function box(x, y, w, h, col, rib) {
+    g.fillStyle = col;
+    g.fillRect(x, y, w, h);
+    g.fillStyle = rib;
+    g.fillRect(x + w / 2 - 3, y, 6, h);
+    g.fillRect(x, y + h / 2 - 3, w, 6);
+  }
+  if (kind === 'tree') {
+    g.fillStyle = '#2f6a45';
+    for (var t = 0; t < 3; t++) {
+      g.beginPath();
+      g.moveTo(128, 18 + t * 34);
+      g.lineTo(128 - 36 - t * 14, 70 + t * 34);
+      g.lineTo(128 + 36 + t * 14, 70 + t * 34);
+      g.closePath();
+      g.fill();
+    }
+    g.fillStyle = '#6b4a2a';
+    g.fillRect(120, 138, 16, 16);
+    [[110, 60, '#e8a21c'], [148, 96, '#c8372d'], [96, 112, '#2f6fd0'], [158, 130, '#e8a21c'], [124, 100, '#f2f6fa']].forEach(function (o) { ball(o[0], o[1], 6, o[2]); });
+    g.fillStyle = '#e8a21c';
+    g.fillRect(124, 8, 8, 12);
+  } else if (kind === 'snowman') {
+    ball(128, 118, 34, '#f2f6fa');
+    ball(128, 70, 25, '#f2f6fa');
+    ball(128, 34, 18, '#f2f6fa');
+    g.fillStyle = '#24262c';
+    g.fillRect(112, 8, 32, 10);
+    g.fillRect(118, 0, 20, 10);
+    ball(122, 32, 2.5, '#24262c');
+    ball(134, 32, 2.5, '#24262c');
+    g.fillStyle = '#e8892c';
+    g.beginPath();
+    g.moveTo(128, 36);
+    g.lineTo(150, 40);
+    g.lineTo(128, 44);
+    g.fill();
+    g.fillStyle = '#c8372d';
+    g.fillRect(110, 50, 36, 8);
+    ball(128, 90, 3, '#24262c');
+    ball(128, 108, 3, '#24262c');
+  } else if (kind === 'presents') {
+    box(40, 96, 56, 56, '#c8372d', '#f2f6fa');
+    box(104, 78, 70, 74, '#2f6a45', '#e8a21c');
+    box(182, 108, 46, 44, '#2f6fd0', '#f2f6fa');
+    g.strokeStyle = '#e8a21c';
+    g.lineWidth = 6;
+    g.beginPath();
+    g.arc(139, 72, 12, 0, Math.PI * 2);
+    g.stroke();
+  } else if (kind === 'nutcracker') {
+    g.fillStyle = '#c8372d';
+    g.fillRect(100, 56, 56, 74);
+    g.fillRect(94, 6, 68, 30);
+    g.fillStyle = '#f3e8cc';
+    g.fillRect(108, 36, 40, 24);
+    g.fillStyle = '#24262c';
+    g.fillRect(100, 110, 20, 40);
+    g.fillRect(136, 110, 20, 40);
+    g.fillStyle = '#e8a21c';
+    g.fillRect(100, 80, 56, 8);
+    ball(120, 46, 2.5, '#24262c');
+    ball(136, 46, 2.5, '#24262c');
+  } else if (kind === 'reindeer') {
+    g.fillStyle = '#8d5a32';
+    g.fillRect(84, 74, 90, 42);
+    g.fillRect(90, 116, 12, 34);
+    g.fillRect(156, 116, 12, 34);
+    g.fillRect(166, 40, 24, 50);
+    ball(188, 42, 16, '#8d5a32');
+    g.strokeStyle = '#6b4a2a';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(184, 28);
+    g.lineTo(176, 6);
+    g.moveTo(192, 28);
+    g.lineTo(206, 8);
+    g.stroke();
+    ball(200, 46, 5, '#c8372d');
+  } else {
+    g.fillStyle = '#c8372d';
+    g.fillRect(70, 96, 120, 20);
+    g.strokeStyle = '#8f6a45';
+    g.lineWidth = 6;
+    g.beginPath();
+    g.moveTo(56, 136);
+    g.lineTo(196, 136);
+    g.lineTo(206, 120);
+    g.moveTo(88, 116);
+    g.lineTo(88, 136);
+    g.moveTo(170, 116);
+    g.lineTo(170, 136);
+    g.stroke();
+    box(96, 66, 36, 30, '#2f6a45', '#e8a21c');
+    box(136, 74, 28, 22, '#2f6fd0', '#f2f6fa');
+  }
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  paneTex[kind] = tex;
+  return tex;
+}
+
+// the storefront: a stone base, red painted posts, eight panes with their winter scenes and a header of two logs under a cap of snow
+var PANES = ['snowman', 'presents', 'sled', 'tree', 'reindeer', 'nutcracker', 'snowman', 'tree'];
+function cabinFront(b, x0, x1, z, gaps) {
+    var scene = [-12, -9.5, -7, -4.5, -2, 2, 4.5, 7, 9.5, 12];
+  whCuts(x0, x1, gaps).forEach(function (s) {
+    var n = 0;
+    for (var t = s[0]; t < s[1] - 0.01; t += 0.8) b.block(flat(CB.stone[n++ % 3]), t, Math.min(t + 0.78, s[1]), z - 0.15, z + 0.15, 0, 0.4);
+    b.block(flat(CB.log[0]), s[0], s[1], z - 0.13, z + 0.13, 1.18, 1.34);
+    b.block(flat(CB.log[1]), s[0] - 0.05, s[1] + 0.05, z - 0.13, z + 0.13, 1.34, 1.5);
+    b.block(flat(CB.snow), s[0] - 0.08, s[1] + 0.08, z - 0.17, z + 0.17, 1.5, 1.58);
+    b.block(flat(CB.red), s[0] - 0.07, s[0] + 0.07, z - 0.12, z + 0.12, 0.4, 1.18);
+    b.block(flat(CB.red), s[1] - 0.07, s[1] + 0.07, z - 0.12, z + 0.12, 0.4, 1.18);
+  });
+  // the eight panes, each a glass sheet with its scene painted on, lit at night
+  for (var i = 0; i < 8; i++) {
+    var xa = scene[i < 4 ? i : i + 1];
+    var xb = scene[i < 4 ? i + 1 : i + 2];
+    var tex = paneArt(PANES[i]);
+    var mat = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000, transparent: true, opacity: 0.96, depthWrite: false, side: THREE.DoubleSide });
+    glowMats.push(mat);
+    var pane = new THREE.Mesh(new THREE.PlaneGeometry(xb - xa - 0.2, 0.78), mat);
+    pane.position.set((xa + xb) / 2, 0.79, z + 0.02);
+    root.add(pane);
+    b.block(flat(CB.red), xa + 0.05, xb - 0.05, z - 0.1, z + 0.1, 0.4, 0.43);
+    b.block(flat(CB.red), xa + 0.05, xb - 0.05, z - 0.1, z + 0.1, 1.15, 1.18);
+  }
+}
+
+var snowTex = null;
+function snowMat() {
+  if (!snowTex) {
+    var c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    var g = c.getContext('2d');
+    g.fillStyle = '#f4f8fb';
+    g.fillRect(0, 0, 64, 64);
+    for (var i = 0; i < 40; i++) {
+      g.fillStyle = i % 3 ? 'rgba(180,205,228,0.5)' : 'rgba(255,255,255,0.9)';
+      g.fillRect((i * 37) % 60, (i * 53) % 60, 5, 3);
+    }
+    snowTex = new THREE.CanvasTexture(c);
+    snowTex.colorSpace = THREE.SRGBColorSpace;
+    snowTex.wrapS = snowTex.wrapT = THREE.RepeatWrapping;
+  }
+  return new THREE.MeshLambertMaterial({ map: snowTex });
+}
+
+// a pent eave under snow: its high edge on the wall at y0, its low edge d out at y1, with a red fascia board on the low edge
+function snowEave(x0, x1, z, d, y0, y1, dirz) {
+  var g = new THREE.Group();
+  var len = Math.hypot(d, y0 - y1);
+  var geo = new THREE.BoxGeometry(x1 - x0, 0.09, len);
+  var uv = geo.attributes.uv;
+  for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / 1.0, uv.getY(i) * len / 1.0);
+  var s = new THREE.Mesh(geo, snowMat());
+  s.rotation.x = Math.atan2(y0 - y1, d) * (dirz || 1);
+  s.position.set((x0 + x1) / 2, (y0 + y1) / 2, z + (dirz || 1) * d / 2);
+  s.castShadow = true;
+  g.add(s);
+  var b = new Batch();
+  b.block(flat(CB.red), x0, x1, z + (dirz || 1) * d - 0.04, z + (dirz || 1) * d + 0.04, y1 - 0.14, y1 + 0.03);
+  g.add(b.group());
+  return g;
+}
+function snowEaveX(z0, z1, x, d, y0, y1, dirx) {
+  var g = new THREE.Group();
+  g.add(dirx > 0 ? snowEave(-z1, -z0, 0, d, y0, y1, 1) : snowEave(z0, z1, 0, d, y0, y1, 1));
+  g.rotation.y = dirx > 0 ? Math.PI / 2 : -Math.PI / 2;
+  g.position.x = x;
+  return g;
+}
+
+// a string of lights along a line: bulbs of four colours that glow at night
+var CB_BULBS = null;
+function cbBulbMat(i) {
+  if (!CB_BULBS) {
+    CB_BULBS = [0xe8353a, 0x3fae5a, 0xf2b52c, 0x3f8fe0].map(function (c) {
+      var m = new THREE.MeshLambertMaterial({ color: c, emissive: 0x000000 });
+      glowMats.push(m);
+      return m;
+    });
+  }
+  return CB_BULBS[i % 4];
+}
+function cbBulbString(x0, y0, z0, x1, y1, z1, n, sag) {
+  var g = new THREE.Group();
+  var geo = new THREE.BoxGeometry(0.06, 0.07, 0.06);
+  for (var i = 0; i <= n; i++) {
+    var t = i / n;
+    var m = new THREE.Mesh(geo, cbBulbMat(i));
+    m.position.set(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - sag * 4 * t * (1 - t), z0 + (z1 - z0) * t);
+    g.add(m);
+  }
+  root.add(g);
+}
+
+// the porch: a timber deck across the front, a rail of candy-striped posts with a beam and a string of lights, and at the doors a gabled
+// frame of logs under snow, carrying the name on a carved board. The frame is open, so it hides nothing behind it
+function cabinPorch(x, hw) {
+  var F = SH.front;
+  var e = SH.edge;
+  var wg = SH.wing;
+  var b = new Batch();
+  b.slab(flat(CB.deck), -e - 0.2, wg + 0.3, F, F + 1.7, 0.01, 0.03);
+  for (var pz = F + 0.3; pz < F + 1.7; pz += 0.3) b.slab(flat(CB.deckDark), -e - 0.2, wg + 0.3, pz - 0.012, pz + 0.012, 0.04, 0.006);
+  var posts = [-10.4, -7.7, -5.0, 5.0, 7.7, 10.4, 13.1, 15.8, 18.4, x - hw - 0.1, x + hw + 0.1];
+  posts.forEach(function (px) {
+    var tall = Math.abs(px - x) < hw + 0.3;
+    b.block(flat(CB.stone[1]), px - 0.14, px + 0.14, F + 1.5, F + 1.8, 0, 0.18);
+    var top = tall ? 2.35 : 1.5;
+    for (var y = 0.18, i = 0; y < top - 0.01; y += 0.2, i++) b.block(flat(i % 2 ? 0xf2f6fa : CB.red), px - 0.09, px + 0.09, F + 1.56, F + 1.74, y, Math.min(y + 0.2, top));
+  });
+  b.block(flat(CB.logDark), -e - 0.2, x - hw - 0.1, F + 1.54, F + 1.76, 1.5, 1.66);
+  b.block(flat(CB.logDark), x + hw + 0.1, wg + 0.3, F + 1.54, F + 1.76, 1.5, 1.66);
+  b.block(flat(CB.snow), -e - 0.2, x - hw - 0.1, F + 1.5, F + 1.8, 1.66, 1.72);
+  b.block(flat(CB.snow), x + hw + 0.1, wg + 0.3, F + 1.5, F + 1.8, 1.66, 1.72);
+  // the gabled frame: a tie beam across the posts, two rafters up to a ridge post, a collar, with snow along the rafters
+  b.block(flat(CB.log[1]), x - hw - 0.25, x + hw + 0.25, F + 1.5, F + 1.8, 2.3, 2.46);
+  b.block(flat(CB.logDark), x - 0.07, x + 0.07, F + 1.58, F + 1.72, 2.46, 3.0);
+  root.add(b.group());
+  [-1, 1].forEach(function (sd) {
+    lodgeBeam(x + sd * (hw + 0.25), 2.46, F + 1.65, x, 3.0, F + 1.65, 0.14, 0.14, flat(CB.log[0]));
+    lodgeBeam(x + sd * (hw + 0.35), 2.6, F + 1.65, x, 3.2, F + 1.65, 0.1, 0.34, snowMat());
+  });
+  // a string of lights along the beam, in swags between the posts
+  var xs = [-e - 0.2].concat(posts.filter(function (p) { return Math.abs(p - x) > hw + 0.3; }).sort(function (a, c) { return a - c; }), [wg + 0.3]);
+  for (var i = 0; i < xs.length - 1; i++) {
+    if (xs[i] < x && xs[i + 1] > x) continue;
+    cbBulbString(xs[i] + 0.1, 1.46, F + 1.9, xs[i + 1] - 0.1, 1.46, F + 1.9, Math.max(3, Math.round((xs[i + 1] - xs[i]) / 0.4)), 0.14);
+  }
+  cbBulbString(x - hw - 0.2, 2.44, F + 1.9, x, 3.0, F + 1.9, 6, 0);
+  cbBulbString(x + hw + 0.2, 2.44, F + 1.9, x, 3.0, F + 1.9, 6, 0);
+  // the name on a carved board hung from the tie beam
+  var c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 150;
+  var g = c.getContext('2d');
+  g.fillStyle = '#5a2418';
+  g.fillRect(0, 0, 1024, 150);
+  rr(g, 10, 10, 1004, 130, 18);
+  g.lineWidth = 6;
+  g.strokeStyle = '#f0dca8';
+  g.stroke();
+  dir(g);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  var t1 = tl('sign.h_lodge_big');
+  fitFont(g, [t1], 920, 92);
+  g.fillStyle = '#2f1008';
+  g.fillText(t1, 514, 80, 920);
+  g.fillStyle = '#f7e6b8';
+  g.fillText(t1, 512, 76, 920);
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  var w = 2 * hw + 0.5;
+  var bh = w * 150 / 1024;
+  var edge = flat(CB.logDark);
+  var glow = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000 });
+  glowMats.push(glow);
+  var board = new THREE.Mesh(new THREE.BoxGeometry(w, bh, 0.1), [edge, edge, edge, edge, glow, edge]);
+  board.position.set(x, 2.3 - bh / 2 - 0.02, F + 1.86);
+  board.castShadow = true;
+  root.add(board);
+}
+
+// the stone chimney on the west wall, behind the restrooms, with a cap of snow
+function cabinChimney(x, z) {
+  var b = new Batch();
+  var n = 0;
+  for (var y = 0; y < 4.4; y += 0.34) b.block(flat(CB.stone[n++ % 3]), x - 0.6, x + 0.6, z - 0.6, z + 0.6, y, y + 0.33);
+  b.block(flat(CB.stone[0]), x - 0.75, x + 0.75, z - 0.75, z + 0.75, 4.1, 4.3);
+  b.block(flat(CB.snow), x - 0.78, x + 0.78, z - 0.78, z + 0.78, 4.3, 4.4);
+  b.block(flat(0x4a4540), x - 0.34, x + 0.34, z - 0.34, z + 0.34, 4.4, 4.6);
+  root.add(b.group());
+}
+
+// the plowed lot: dark asphalt with painted stalls, snow banks along the edges and round the islands, spruces under snow and lamps with
+// lights on them, one level at a time
+function buildCabinLot() {
+  var lv = levels(4);
+  var X0 = SH.lotX[0];
+  var X1 = SH.lotX[1];
+  var z0 = SH.lot[0];
+  var z1 = SH.lot[1];
+  var lane = SH.garden.lane;
+  var bank = flat(CB.snow);
+  var asph = flat(0x464a54);
+  lv[0].slab(flat(0x6d7078), X0, X1, z0, z1, 0.006, 0.02);
+  [[X0 + 1.5, z0 + 1.4], [X1 - 1.5, z0 + 1.4], [X0 + 2.5, z1 - 1.2], [X1 - 3, z1 - 1.2], [-4, z0 + 2.7], [4, z0 + 2.7], [10, 6.3], [-14, 6]].forEach(function (c) { lv[0].add('roads/construction-cone', c[0], c[1], 0); });
+  for (var l = 1; l <= 4; l++) lv[l].slab(asph, X0, X1, z0, z1, 0.008, 0.02);
+  var lines = {};
+  for (var bx = -9.5; bx < 28; bx++) {
+    if (SH.walks.some(function (w) { return Math.abs(bx - w) < 2; }) || Math.abs(bx - lane) < 1.8) continue;
+    for (var r = 0; r < 3; r++) {
+      var row = LOT_ROWS[r];
+      if (r && LOT_ISLES.some(function (xi) { return Math.abs(bx - xi) < 1.9; })) continue;
+      var unlock = Math.min(4, (Math.abs(bx) < 9 ? 1 : 2) + r);
+      bays.push({ x: bx, z: (row[0] + row[1]) / 2, nose: row[2], lv: unlock, car: null, aisle: row[3] });
+      var zf = row[2] < 0 ? row[0] : row[1];
+      for (var u = unlock; u <= 4; u++) lv[u].block(bank, bx - 0.42, bx + 0.42, zf - 0.06, zf + 0.06, 0.01, 0.1);
+      [bx - 0.5, bx + 0.5].forEach(function (px) {
+        var key = px + ':' + r;
+        if (lines[key]) return;
+        lines[key] = 1;
+        for (var u2 = unlock; u2 <= 4; u2++) lv[u2].slab(flat(0xe8ecef), px - 0.025, px + 0.025, row[0] + 0.03, row[1] - 0.03, 0.02, 0.008);
+      });
+    }
+  }
+  for (var hu = 1; hu <= 4; hu++) {
+    lv[hu].slab(flat(0x3c63a8), 2.1, 2.9, z0 + 0.12, z0 + 1.13, 0.018, 0.008);
+    lv[hu].slab(flat(PAINT), 2.4, 2.6, z0 + 0.4, z0 + 0.8, 0.026, 0.008);
+  }
+  [[SH.walks[0], 1.2], [lane, 1.0]].forEach(function (p) {
+    for (var wl = 0; wl <= 4; wl++) lv[wl].slab(flat(0xd6dbe0), p[0] - p[1], p[0] + p[1], z0, z1 + 0.6, 0.012, 0.02);
+  });
+  // the islands between the aisles: level 2 a snow bank heaped round a mound, a corral on two; level 3 spruces; level 4 a lamp with lights
+  LOT_ISLES.forEach(function (xi, ii) {
+    for (var il = 2; il <= 4; il++) {
+      lv[il].block(bank, xi - 1.4, xi + 1.4, 5.6, 8.4, 0, 0.16);
+      lv[il].block(flat(CB.snowShade), xi - 1.1, xi + 1.1, 5.9, 8.1, 0.16, 0.26);
+    }
+    if (ii < 2) {
+      for (var cl2 = 2; cl2 <= 4; cl2++) {
+        lv[cl2].add('pw/CartCorral_Outdoor_30*1.5', xi, 6.4, 0, 0.1);
+        lv[cl2].add('pw/ShoppingCart_Nested_3_01*1.5', xi, 6.4, Math.PI / 2, 0.1);
+      }
+    } else {
+      for (var fl = 2; fl <= 4; fl++) {
+        lv[fl].add('holiday/snow-pile*1.2', xi - 0.6, 6.5, 0.4, 0.2);
+        lv[fl].add('holiday/snow-pile*0.8', xi + 0.7, 6.3, 1.4, 0.2);
+      }
+    }
+    for (var tl3 = 3; tl3 <= 4; tl3++) {
+      lv[tl3].add(['holiday/tree-snow-a*1.4', 'holiday/tree-snow-b*1.4', 'holiday/tree-snow-c*1.4'][ii % 3], xi - 0.3, 7.4, xi, 0.2);
+      lv[tl3].add(['holiday/tree-snow-b*1.0', 'holiday/tree-snow-c*1.0', 'holiday/tree-snow-a*1.0'][ii % 3], xi + 0.9, 7.7, xi * 1.7, 0.2);
+    }
+    lamp(lv[4], 'roads/light-square', xi + 0.9, 7.9, Math.PI);
+  });
+  [[27.2, 28.7, 5.6, 8.4], [-11.7, -10.4, 5.6, 8.4]].forEach(function (r) {
+    for (var el = 2; el <= 4; el++) {
+      lv[el].block(bank, r[0], r[1], r[2], r[3], 0, 0.16);
+      lv[el].block(flat(CB.snowShade), r[0] + 0.1, r[1] - 0.1, r[2] + 0.1, r[3] - 0.1, 0.16, 0.24);
+    }
+    for (var bl = 3; bl <= 4; bl++) for (var bz = r[2] + 0.6; bz < r[3]; bz += 1.4) lv[bl].add('holiday/tree-snow-c*1.0', (r[0] + r[1]) / 2, bz, bz * 1.7, 0.2);
+  });
+  [[1, -8.8, 2.2], [1, 8.8, 2.2], [3, -3.6, 2.2], [3, 3.6, 2.2], [4, 16.8, 2.2], [4, 22.4, 2.85], [4, -11.0, 2.2], [4, 27.8, 2.85]].forEach(function (p) {
+    for (var ul = p[0]; ul <= 4; ul++) lamp(lv[ul], 'roads/light-square', p[1], p[2], Math.PI);
+  });
+  // a snow bank along the street, open at the walkway, the footpath and the drives
+  [[-11.6, -1.5], [1.5, lane - 1.2], [lane + 1.2, 28.6]].forEach(function (c) {
+    lv[4].block(bank, c[0], c[1], z1 + 0.15, z1 + 0.7, 0, 0.3);
+    lv[4].block(flat(CB.snowShade), c[0] + 0.15, c[1] - 0.15, z1 + 0.25, z1 + 0.6, 0.3, 0.4);
+  });
+  var pl = finishPlace('lot', lv);
+  pl.pick = addPick('lot', (X0 + X1) / 2, (z0 + z1) / 2, X1 - X0, z1 - z0);
+}
+
+// the pylon by the street: the store's name carved on a red board between two log posts, under a cap of snow
+function buildCabinPylon() {
+  var g = new THREE.Group();
+  var posts = [];
+  [-1, 1].forEach(function (sd) {
+    var post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.4, 0.24), flat(CB.log[0]));
+    post.position.set(sd * 1.1, 1.7, -0.16);
+    post.castShadow = true;
+    g.add(post);
+    posts.push(post);
+  });
+  var c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  var cx = c.getContext('2d');
+  cx.fillStyle = '#5a2418';
+  cx.fillRect(0, 0, 512, 256);
+  rr(cx, 14, 14, 484, 228, 22);
+  cx.lineWidth = 6;
+  cx.strokeStyle = '#f0dca8';
+  cx.stroke();
+  dir(cx);
+  cx.textAlign = 'center';
+  cx.textBaseline = 'middle';
+  var t1 = tl('sign.h_lodge');
+  fitFont(cx, [t1], 440, 90);
+  cx.fillStyle = '#f7e6b8';
+  cx.fillText(t1, 256, 100, 440);
+  cx.fillStyle = '#9fd18f';
+  var t2 = tl('sign.h_gable');
+  fitFont(cx, [t2], 400, 52);
+  cx.fillText(t2, 256, 184, 400);
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  var mat = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000 });
+  var edge = flat(CB.logDark);
+  var board = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 0.16), [edge, edge, edge, edge, mat, edge]);
+  board.position.y = 2.7;
+  board.castShadow = true;
+  g.add(board);
+  var cap = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 0.3), flat(CB.snow));
+  cap.position.set(0, 3.45, 0);
+  g.add(cap);
+  g.position.set(SH.pylon[0], 0, SH.pylon[1]);
+  root.add(g);
+  pylon = { c: c, tex: tex, mat: mat, big: null, posts: posts, board: board, own: true };
+}
+
+// the truck court behind the stockroom: compacted snow, fenced all round with a gap on the east for the truck lane to the service road;
+// the trucks back in to the docks, unsold trees stand in rows on pallets, dumpsters and staff cars along the back fence
+function cabinCourt(b) {
+  var sb = SH.sb;
+  var cz0 = -31;
+  var cz1 = sb - 0.1;
+  var cx0 = -14;
+  var cx1 = 20.2;
+  var paint = flat(PAINT);
+  var yel = flat(0xe8b923);
+  b.slab(flat(0xd4dce2), cx0, cx1, cz0, cz1, 0.008, 0.02);
+  b.slab(flat(ASPHALT), cx1, SH.road + 1.0, SH.yard - 1.2, SH.yard + 1.2, 0.008, 0.02);
+  for (var dx = cx1 + 0.5; dx < SH.road - 0.8; dx += 1.2) b.slab(paint, dx, dx + 0.6, SH.yard - 0.03, SH.yard + 0.03, 0.02, 0.008);
+  PLAN.docks.forEach(function (d) {
+    b.slab(paint, d - 1.35, d - 1.29, sb - 3.4, sb - 0.6, 0.014, 0.006);
+    b.slab(paint, d + 1.29, d + 1.35, sb - 3.4, sb - 0.6, 0.014, 0.006);
+    b.slab(flat(0x8b8f99), d - 1.2, d + 1.2, sb - 0.6, sb - 0.3, 0.12, 0.12);
+    for (var h = 0; h < 6; h++) b.slab(h % 2 ? flat(0x24262c) : yel, d - 1.2 + h * 0.4, d - 0.8 + h * 0.4, sb - 0.72, sb - 0.6, 0.125, 0.006);
+    b.block(flat(0x1f2229), d - 1.0, d - 0.7, sb - 0.32, sb - 0.1, 0.12, 0.5);
+    b.block(flat(0x1f2229), d + 0.7, d + 1.0, sb - 0.32, sb - 0.1, 0.12, 0.5);
+    [-1.6, 1.6].forEach(function (o) { b.block(flat(CB.log[0]), d + o - 0.09, d + o + 0.09, sb - 0.55, sb - 0.37, 0, 0.45); });
+  });
+  for (var tx = -10; tx < 20; tx += 1.4) b.slab(paint, tx, tx + 0.7, SH.yard - 0.03, SH.yard + 0.03, 0.02, 0.008);
+  var gate = [SH.yard - 1.4, SH.yard + 1.4];
+  lodgeFence(b, cx0, cz0, cx1, cz0);
+  lodgeFence(b, cx0, cz0, cx0, cz1);
+  lodgeFence(b, cx0, cz1, -SH.edge - 0.12, cz1);
+  lodgeFence(b, cx1, cz0, cx1, cz1, [gate]);
+  lodgeFence(b, SH.wing + 0.12, cz1, cx1, cz1);
+  var staff = ['car/sedan', 'car/suv', 'car/van', 'car/hatchback-sports'];
+  for (var ex = -13.4; ex < -3.3; ex += 1.0) b.slab(flat(0x8a7c66), ex - 0.03, ex + 0.03, cz0 + 0.1, cz0 + 1.4, 0.02, 0.008);
+  [[-12.9, 0], [-11.9, 1], [-9.9, 2], [-8.9, 3], [-6.9, 0], [-4.9, 1]].forEach(function (c) { b.add(staff[c[1]], c[0], cz0 + 0.75, Math.PI); });
+  // the unsold trees: two rows on timber pallets behind the docks' middle, a trailer of netted trees beside them
+  b.slab(flat(0xc9d2d9), -2.8, 5.8, -30.85, -28.7, 0.02, 0.01);
+  var pn = 0;
+  for (var px = -2.2; px < 5.5; px += 1.1) {
+    [-30.3, -29.3].forEach(function (pz, i) {
+      pn++;
+      b.add('pw/Pallet_01', px, pz, 0);
+      b.add(['holiday/tree*1.4', 'holiday/tree-snow-a*1.4', 'holiday/tree-snow-b*1.4', 'holiday/tree-snow-c*1.4'][pn % 4], px, pz, pn, 0.13);
+    });
+  }
+  // canoes are not sold here: a stack of pallets with wreaths waits by the dock apron, off the lane and the docks' backing paths
+  for (var sx = -13.3; sx < -10.4; sx += 0.9) {
+    b.add('pw/Pallet_01', sx, -22.2, 0);
+    b.add(sx > -12 ? 'pw/PalletLoad_Cases_01' : 'pw/PalletLoad_Water_01', sx, -22.2, 0);
+  }
+  [[19.6, -22.4], [-13.2, -28.1], [5.0, -21.1], [-5.0, -21.1]].forEach(function (c) { b.add('roads/construction-cone', c[0], c[1], 0); });
+  b.add('pw/PalletJack_01', 4.4, -21.6, 0.3);
+  for (var hx = cx0 + 0.6; hx < cx1; hx += 1.5) b.add(Math.floor(hx) & 1 ? 'holiday/tree-snow-b*1.4' : 'holiday/tree-snow-c*1.4', hx, cz0 - 0.6, hx * 1.7);
+  for (var hz = cz0 + 0.6; hz < sb - 1; hz += 1.5) b.add('holiday/tree-snow-a*1.4', cx0 - 0.6, hz, hz * 1.7);
+  [[-7.9, cz0 + 0.3], [-3.8, cz0 + 0.3], [12.0, cz0 + 0.3]].forEach(function (p) { lamp(b, 'roads/light-square', p[0], p[1], 0); });
+}
+
+// the porch yard beside the lot: snowy ground with a few drifts until the levels bring the timber deck with its candy-striped rail and
+// gate, benches and a snowman; then lit trees and lanterns, a snowman family with a sled, reindeer, lamps, spruces and a sleigh
+function buildPorchYard() {
+  var lv = levels(4);
+  var x0 = SH.garden.rect[0];
+  var x1 = SH.garden.rect[1];
+  var z0 = SH.garden.rect[2];
+  var z1 = SH.garden.rect[3];
+  var gx = SH.garden.gate;
+  var step = (x1 - x0) / 5;
+  var dz0 = -3.7;
+  var wood = flat(CB.deck);
+  var wood2 = flat(CB.deckDark);
+  lv[0].slab(flat(0xe9eff4), x0, x1, z0, z1, 0.006, 0.02);
+  [[2.2, 5.4], [6.6, 7.4], [8.0, 3.6]].forEach(function (p, i) { lv[0].add(i ? 'holiday/snow-pile*0.8' : 'holiday/snow-pile*1.2', x0 + p[0], z0 + p[1], i * 1.3, 0.1); });
+  lv[0].add('holiday/tree-snow-a*1.4', x0 + 1.0, z0 + 1.2, 0.3);
+  lv[0].add('holiday/tree-snow-c*1.4', x1 - 1.2, z0 + 1.0, 1.1);
+  // level 1: the deck with its rail, the gate, the board over it, two benches and a snowman at the corner
+  lv[1].slab(wood, x0, x1, dz0, z1, 0.05, 0.05);
+  for (var pz = dz0 + 0.3; pz < z1; pz += 0.32) lv[1].slab(wood2, x0, x1, pz - 0.012, pz + 0.012, 0.075, 0.006);
+  var rb = new Batch();
+  function rail(xa, za, xb, zb, gaps) {
+    var along = Math.abs(xb - xa) >= Math.abs(zb - za);
+    var a0 = along ? Math.min(xa, xb) : Math.min(za, zb);
+    var a1 = along ? Math.max(xa, xb) : Math.max(za, zb);
+    var at = along ? za : xa;
+    var runs = [];
+    var p = a0;
+    (gaps || []).forEach(function (g) { runs.push([p, g[0]]); p = g[1]; });
+    runs.push([p, a1]);
+    function seg(v0, v1, y0, y1, th, col) {
+      if (along) rb.block(flat(col), v0, v1, at - th, at + th, y0, y1);
+      else rb.block(flat(col), at - th, at + th, v0, v1, y0, y1);
+    }
+    runs.forEach(function (r) {
+      if (r[1] - r[0] < 0.05) return;
+      var n = Math.max(1, Math.round((r[1] - r[0]) / 1.0));
+      var st = (r[1] - r[0]) / n;
+      for (var i = 0; i <= n; i++) for (var y = 0.1, k = 0; y < 0.9; y += 0.2, k++) seg(r[0] + i * st - 0.06, r[0] + i * st + 0.06, y, Math.min(y + 0.2, 0.9), 0.06, k % 2 ? 0xf2f6fa : CB.red);
+      seg(r[0], r[1], 0.84, 0.94, 0.04, CB.logDark);
+      seg(r[0], r[1], 0.5, 0.58, 0.03, CB.logDark);
+    });
+  }
+  rail(x0, dz0, x1, dz0);
+  rail(x0, dz0, x0, z1);
+  rail(x1, dz0, x1, z1);
+  rail(x0, z1, x1, z1, [[gx - step / 2, gx + step / 2]]);
+  [-1, 1].forEach(function (o) {
+    rb.block(flat(CB.red), gx + o * step / 2 - 0.1, gx + o * step / 2 + 0.1, z1 - 0.1, z1 + 0.1, 0.1, 1.35);
+    rb.block(flat(CB.snow), gx + o * step / 2 - 0.13, gx + o * step / 2 + 0.13, z1 - 0.13, z1 + 0.13, 1.35, 1.43);
+  });
+  rb.block(flat(CB.board), gx - step / 2, gx + step / 2, z1 - 0.05, z1 + 0.05, 1.0, 1.16);
+  lv[1].take(rb);
+  boardAtlas(lv[1], { text: 'board.h_porch', x: gx, y: 1.05, z: z1 + 0.07, w: step - 0.2, h: 0.28 });
+  lv[1].add('holiday/bench*1.0', x0 + 1.6, z1 - 1.0, 0);
+  lv[1].add('holiday/bench*1.0', x1 - 1.6, z1 - 1.0, 0);
+  lv[1].add('holiday/snowman*1.3', x0 + 0.8, dz0 + 0.8, 0.6);
+  // level 2: two lit trees at the gate, a lantern post at each corner and a string of lights along the rail
+  [[gx - 1.6, z1 - 1.2], [gx + 1.6, z1 - 1.2]].forEach(function (p, i) { lv[2].add('holiday/tree-decorated*2.0', p[0], p[1], i * 2.2, 0.1); });
+  [[x0 + 0.4, dz0 + 0.4], [x1 - 0.4, dz0 + 0.4]].forEach(function (p) {
+    lv[2].block(flat(CB.log[0]), p[0] - 0.05, p[0] + 0.05, p[1] - 0.05, p[1] + 0.05, 0.1, 1.9);
+    lv[2].add('holiday/lantern-hanging*1.4', p[0], p[1], 0, 1.35);
+  });
+  var sb = new Batch();
+  lv[2].take(sb);
+  // level 3: a snowman family, a sled on the slope and a drift along the back
+  [[x0 + 2.4, z0 + 5.2, 0.3], [x0 + 3.4, z0 + 5.4, -0.2], [x0 + 4.1, z0 + 5.0, 0.5]].forEach(function (p, i) { lv[3].add(i ? 'holiday/snowman*1.3' : 'holiday/snowman*1.8', p[0], p[1], p[2], 0.1); });
+  lv[3].add('holiday/snowman-hat*1.3', x0 + 6.4, z0 + 5.8, 3.6, 0.1);
+  lv[3].add('holiday/sled*1.2', x1 - 2.0, z0 + 3.0, 0.5, 0.1);
+  for (var d = 0; d < 5; d++) lv[3].add(d % 2 ? 'holiday/snow-pile*1.2' : 'holiday/snow-pile*0.8', x0 + 1.4 + d * 1.9, z0 + 0.5, d, 0.1);
+  // level 4: reindeer in the back corner, a sleigh with presents, spruces under snow, lamps
+  lv[4].add('holiday/reindeer*1.5', x1 - 1.8, z0 + 1.6, 3.9, 0.1);
+  lv[4].add('holiday/reindeer*1.5', x1 - 3.1, z0 + 2.2, 4.4, 0.1);
+  lv[4].add('holiday/sled-long*1.6', x0 + 3.0, z0 + 2.4, 0.2, 0.1);
+  lv[4].add('holiday/present-a-cube*1.4', x0 + 3.0, z0 + 2.4, 0.4, 0.45);
+  lv[4].add('holiday/present-b-round*1.4', x0 + 3.5, z0 + 2.5, 0.4, 0.45);
+  [[x0 + 0.9, z0 + 3.4, 'holiday/tree-snow-a*1.4'], [x1 - 0.8, z0 + 4.4, 'holiday/tree-snow-b*1.4'], [x0 + 0.9, dz0 - 1.2, 'holiday/tree-snow-c*1.4']].forEach(function (p, i) { lv[4].add(p[2], p[0], p[1], i, 0.1); });
+  [[x1 - 0.3, dz0 + 0.1], [x0 + 0.3, dz0 + 0.1], [x0 + 0.3, z1 - 0.8], [x1 - 0.3, z1 - 0.8]].forEach(function (p) { lamp(lv[4], 'roads/light-square', p[0], p[1], p[0] < (x0 + x1) / 2 ? Math.PI / 2 : -Math.PI / 2); });
+  return finishYard(lv);
+}
+
+function buildAlpine() {
+  var e = SH.edge;
+  var F = SH.front;
+  var bk = SH.back;
+  var sb = SH.sb;
+  var wg = SH.wing;
+  var b = new Batch();
+  var pave = flat(0xd6dbe0);
+  var asph = flat(0x464a54);
+  var L0 = SH.lot[0];
+  // snow lies over the whole site, under everything that is laid on it
+  b.slab(flat(0xeaf0f5), SH.site[0][0] + 0.5, SH.site[0][1] - 0.5, SH.site[0][2] + 0.5, SH.site[0][3] - 0.2, 0.004, 0.008);
+  b.slab(pave, -e - 0.6, SH.garden.rect[1], F + 1.7, L0, 0, 0.02);
+  b.slab(pave, wg + 0.3, SH.garden.rect[1], F, F + 1.7, 0, 0.02);
+  b.slab(asph, SH.drive - 0.9, SH.drive + 0.9, 3.9, 10.5, 0.008, 0.02);
+  b.slab(asph, SH.exit - 0.9, SH.exit + 0.9, 3.9, 10.5, 0.008, 0.02);
+  b.slab(asph, SH.road - 1.0, SH.road + 1.0, SH.yard - 1.2, 10.5, 0.008, 0.02);
+  cabinCourt(b);
+  // the east side of the building: a path and a row of spruces between the wing and the porch yard, a bed along the west side
+  b.slab(pave, wg + 0.3, wg + 0.75, -9.4, F, 0, 0.02);
+  for (var bz = -9.0; bz < F - 0.3; bz += 1.3) b.add(Math.floor(bz) & 1 ? 'holiday/tree-snow-a*1.0' : 'holiday/tree-snow-c*1.0', wg + 0.95, bz, bz * 1.7);
+  b.slab(flat(CB.snowShade), -e - 0.7, -e - 0.2, sb + 0.2, bk - 0.1, 0.1, 0.1);
+  for (var wz = sb + 0.8; wz < bk - 0.3; wz += 1.2) b.add('holiday/snow-pile*0.8', -e - 0.45, wz, wz * 1.7);
+  // by the lot's west end: a snowman family and a sled on the lawn
+  b.add('holiday/snowman*1.8', -14.6, 0.6, 0.5);
+  b.add('holiday/snowman*1.3', -15.4, 1.0, -0.3);
+  b.add('holiday/snowman-hat*1.3', -14.2, 1.5, 2);
+  b.add('holiday/sled*1.2', -13.9, 3.2, 0.9);
+  b.add('holiday/reindeer*1.5', -15.6, 2.8, 0.7);
+  decor(SH.decor.out);
+  root.add(b.group());
+  var grounds = scatterNature(SH.nature.zones, SH.nature.clear, null, NATURE_SEED);
+  plantNature(grounds, root);
+  siteTrees = grounds.trees;
+  wash = new THREE.Mesh(new THREE.PlaneGeometry(wg + e, F - sb).rotateX(-Math.PI / 2), washMat);
+  wash.position.set((wg - e) / 2, 0.08, (F + sb) / 2);
+  wash.renderOrder = 2;
+  root.add(wash);
+  // the building: log walls round the hall and the wing, upright boards round the stockroom, all on a stone base with snow on top
+  var wb = new Batch();
+  var gaps = PLAN.doors.map(function (d) { return [d, 1.0]; });
+  cabinWall(wb, 'z', -e, bk, F, 1.0, [[-4.8, 1.6]]);
+  cabinWall(wb, 'z', e, bk, F, 1.0, [[-3.9, 1.6]]);
+  cabinWall(wb, 'z', wg, bk, F, 1.0, []);
+  cabinWall(wb, 'x', bk, -e, wg, 1.45, gaps);
+  cabinWall(wb, 'z', -e, sb, bk, 1.45, [], true);
+  cabinWall(wb, 'z', wg, sb, bk, 1.45, [], true);
+  cabinWall(wb, 'z', e, sb, bk, 1.0, [[-18.3, 1.4]], true);
+  cabinWall(wb, 'x', sb, -e, wg, 1.7, PLAN.docks.map(function (d) { return [d, 2.4]; }), true);
+  [[-e, F], [e, F], [wg, F], [-e, bk], [wg, bk], [-e, sb], [wg, sb]].forEach(function (c) { wb.block(flat(CB.logDark), c[0] - 0.17, c[0] + 0.17, c[1] - 0.17, c[1] + 0.17, 0, c[1] === F ? 1.4 : 1.7); });
+  // log ends sticking out at the hall's corners, one course across and the next along
+  [[-e, F], [e, F], [wg, F], [-e, bk], [e, bk]].forEach(function (c, ci) {
+    for (var y = 0.4, k = 0; y < 1.4; y += 0.2, k++) {
+      var ex = k % 2 ? 0.34 : 0.17;
+      var ez = k % 2 ? 0.17 : 0.34;
+      wb.block(flat(CB.log[(k + ci) % 2]), c[0] - ex, c[0] + ex, c[1] - ez, c[1] + ez, y, y + 0.19);
+    }
+    wb.block(flat(CB.snow), c[0] - 0.2, c[0] + 0.2, c[1] - 0.2, c[1] + 0.2, 1.4, 1.48);
+  });
+  PLAN.docks.forEach(function (d) {
+    wb.block(flat(0xd5dae0), d - 1.2, d + 1.2, sb - 0.06, sb + 0.06, 1.45, 1.7);
+    [-1, 1].forEach(function (s) { wb.block(flat(CB.logDark), d + s * 1.25 - 0.06, d + s * 1.25 + 0.06, sb - 0.12, sb + 0.12, 0, 1.7); });
+  });
+  root.add(wb.group());
+  var fb = new Batch();
+  cabinFront(fb, -e, wg, F, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
+  PLAN.entrances.forEach(function (en) {
+    [-1, 1].forEach(function (sd) {
+      var px = en.x + sd * (en.w / 2 + 0.05);
+      fb.block(flat(CB.red), px - 0.1, px + 0.1, F - 0.12, F + 0.12, 0, 1.4);
+      fb.block(flat(CB.snow), px - 0.12, px + 0.12, F - 0.14, F + 0.14, 1.4, 1.48);
+    });
+  });
+  root.add(fb.group());
+  // snow-covered eaves on the long sides, on the outside of the log walls, skipping the restroom block and the chimney, and over the wing
+  [[-13.3, -10.9, 1.05, 0.8], [-9.5, -6.8, 1.05, 0.8], [-2.7, 0.8, 1.05, 0.8], [-20.3, -13.7, 1.5, 1.25]].forEach(function (r) { root.add(snowEaveX(r[0], r[1], -e - 0.1, 0.9, r[2], r[3], -1)); });
+  [[-13.3, 0.8, 1.05, 0.8], [-20.3, -13.7, 1.5, 1.25]].forEach(function (r) { root.add(snowEaveX(r[0], r[1], wg + 0.1, 0.9, r[2], r[3], 1)); });
+  PLAN.entrances.forEach(function (en) { cabinPorch(en.x, en.w / 2 + 0.1); });
+  cabinChimney(-e - 0.85, -10.2);
+  var hb = new Batch();
+  hb.slab(flat(0xe8b923), -e, e, bk - 0.08, bk + 0.08, 0.03, 0.01);
+  PLAN.doors.forEach(function (d) { hb.slab(flat(0xd9c9a8), d - 0.5, d + 0.5, bk - 0.2, bk + 0.2, 0.034, 0.008); });
+  root.add(hb.group());
+  PLAN.doors.forEach(function (d) {
+    stockDoor(d);
+    sdoors[sdoors.length - 1].leaf.visible = false;
+  });
+  buildCabinLot();
+  whDock();
+  buildCabinPylon();
+  buildDoors();
+}
+
 function buildType(key) {
   typeTexts();
   var c = { key: key, plan: PLANS[key], group: new THREE.Group(), shops: {}, order: [], places: {}, picks: [], fixed: [],
@@ -11091,7 +11816,8 @@ function buildType(key) {
   try {
     SHELLS[SH.kind]();
     buildAreas();
-    if (PLAN.camp) buildCampYard();
+    if (PLAN.porch) buildPorchYard();
+    else if (PLAN.camp) buildCampYard();
     else if (PLAN.play) buildPlayYard();
     else if (PLAN.run) buildDogRun();
     else if (PLAN.patio) buildPatio();
