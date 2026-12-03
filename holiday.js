@@ -490,7 +490,7 @@ var wearGoods = cat(
     { m: 'shop/clothing-rack@7,1>12,1;13,2>2,2;3,1>10,1', x: 16.0, z: -0.9, r: Math.PI, k: 1.1 }, { m: 'shop/mannequin', x: 17.0, z: -0.8, r: Math.PI + 0.3, k: 1.1 },
     pw(PAL, 17.2, -3.5, 's', { spots: 0 }), on(ft('holiday/sled', 0.55, RED), 17.2, -3.5, 0.061, 1, 0.3), pw(PAL, 17.2, -4.3, 's', { spots: 0 }), on(ft('holiday/sled', 0.55, BLU), 17.2, -4.3, 0.061, 1, -0.3),
     pw('Gondola_Island_Low_10_Stocked', 15.9, -3.3, 's', { spots: 0 }), pw('Gondola_Island_Low_10_Stocked', 16.5, -3.3, 's', { spots: 0 }),
-    pw('Table_Promo_Tiered_01', 13.6, -3.5, 's', { spots: 0 }), pw(TIER, 14.6, -3.4, 's', { spots: 0, on: [g1('holiday/sock-red', 0.24), g1('holiday/sock-green', 0.24)] }),
+    pw('Table_Promo_Tiered_01', 14.7, -3.5, 's', { spots: 0 }), pw(TIER, 15.35, -3.4, 's', { spots: 0, on: [g1('holiday/sock-red', 0.24), g1('holiday/sock-green', 0.24)] }),
     rug(13.2, 15.6, -1.4, -0.5, 0xc8e0f0), rug(16.2, 17.9, -4.7, -2.9, 0xe0e8f0)]);
 var wingFloor = [
   room(12.4, 18.0, -6.3, 0.7, 'cabin'), room(12.4, 18.0, PZ, -6.5, 'cabin'),
@@ -512,12 +512,14 @@ DECOR.wing = cat(wearGoods, WC.decor, wingFloor, santaGoods, breakFloor);
 // what each Checkouts level adds besides tills, as in plan.js: baskets and a pull sled by the door, candy cane bins, a gift wrap counter,
 // racks of treats, a bench
 var FZ = FRONT_Z - 0.55;
+// the gift wrap counter and the spinner racks stand east of the tills, where the Checkouts card sees them
+var GZ = -2.2;
 var FRONT = [
   [2, 'pw/Basket_Stack_01', -9.4, FZ, 0], [2, 'pw/Basket_Stack_01', -8.7, FZ, 0], [2, ft('holiday/sled-long', 0.7, RED), -7.9, FZ, Math.PI / 2],
   [4, 'pw/ProduceBin_Round_01', 4.6, FZ, Math.PI], [4, 'pw/ProduceBin_Round_01', 5.4, FZ, Math.PI], [4, 'pw/ProduceBin_Round_01', -4.8, FZ, Math.PI],
-  [7, 'pw/SM_WorkTable_15', 7.0, FZ, Math.PI], [7, ft('holiday/present-a-rectangle', 0.3), 6.8, FZ, 0.2, 0.46], [7, ft('holiday/present-b-round', 0.22, RED), 7.3, FZ, 0, 0.46], [7, 'pw/SM_Gondola_Wall_Peg_10_Stocked', 7.0, FZ - 0.35, Math.PI],
-  [8, 'pw/SpinnerRack_01_Stocked', 9.0, FZ + 0.05, Math.PI], [8, 'pw/SpinnerRack_01_Stocked', 9.4, FZ + 0.05, Math.PI], [8, 'pw/SpinnerRack_01_Stocked', 9.8, FZ + 0.05, Math.PI],
-  [8, 'pw/SpinnerRack_01_Stocked', 10.2, FZ + 0.05, Math.PI], [8, 'pw/VendingMachine_Drink_01', 8.0, FZ + 0.05, Math.PI], [10, 'pw/DiningBench_01', -6.9, FZ, Math.PI]
+  [7, 'pw/SM_WorkTable_15', 7.8, GZ, Math.PI], [7, ft('holiday/present-a-rectangle', 0.3), 7.6, GZ, 0.2, 0.46], [7, ft('holiday/present-b-round', 0.22, RED), 8.1, GZ, 0, 0.46], [7, 'pw/SM_Gondola_Wall_Peg_10_Stocked', 7.8, GZ + 0.4, Math.PI],
+  [8, 'pw/SpinnerRack_01_Stocked', 9.0, GZ, Math.PI], [8, 'pw/SpinnerRack_01_Stocked', 9.4, GZ, Math.PI], [8, 'pw/SpinnerRack_01_Stocked', 9.8, GZ, Math.PI],
+  [8, 'pw/SpinnerRack_01_Stocked', 10.2, GZ, Math.PI], [8, 'pw/VendingMachine_Drink_01', 6.0, FZ + 0.05, Math.PI], [10, 'pw/DiningBench_01', -6.9, FZ, Math.PI]
 ];
 // the level 4 bins hold candy canes, drawn with them
 [4.6, 5.4, -4.8].forEach(function (cx, i) { FRONT.push([4, ft('holiday/candy-cane-' + (i % 2 ? 'green' : 'red'), 0.4), cx, FZ, 0.4, 0.36]); });
