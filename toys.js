@@ -280,6 +280,7 @@ function testTrack(a) {
 var cars1 = deco(S(L1, RCA[0] + 0.02, [['Test track table', 'Workbench_Wood_01', { n: 2, free: true }], ['Race car pallet', PAL, { gap: 0.15, n: 2, free: true, on: [car(6, 0.55), car(7, 0.55)].map(function (e) { e[4] = 0.061; return e; }) }],
   ['Toy garage case', GLASS, { gap: 0.15, on: [car(0, 0.4), car(2, 0.4)] }], ['Car ramp stand', TIER, { gap: 0.15, on: [car(1, 0.4)] }], ['Truck display', PROMO, { gap: 0.15, on: [car(4, 0.45), car(3, 0.45)] }]]),
 function (a, i) { return i === 0 ? testTrack(a) : []; });
+cars1[0].mv = 'test';
 var cars2 = S(L2, RCA[0] + 0.02, [['Toy car gondola', GIL, { on: [car(0, 0.4)] }], ['Carry case gondola', GI], ['Track piece gondola', GIL, { on: [car(5, 0.4)] }], ['Remote control gondola', GI],
   ['Racing set pegs', GIP], ['Garage playset gondola', GI], ['Car spinner', SPIN, { on: [car(3, 0.3)] }]]);
 var cat_ = tail(RCA, 'back', { a: ['Car boxes', 'SM_Tote_Lidded_01', 2], gold: ['Golden racer', 'toy/vehicle-racer', 1.2], cart: ['Car cart', 'toy/vehicle-suv*0.5'], fx: ['Car bin', 'SM_Crate_Plastic_01'], clerk: 'Car clerk' });
@@ -308,15 +309,20 @@ function track(out, x0, x1, z0, z1, y) {
   });
   return out;
 }
+// names a piece for the code that moves things on it (the train, the racers), whatever its pieces are drawn as
+function mark(u, what) {
+  u.mv = what;
+  return u;
+}
 var trains1 = [
   upl(nm('Train table with track'), [hi(TT.x - TT.w / 2, TT.x + TT.w / 2, TT.z - TT.d / 2, TT.z + TT.d / 2, TT.y - 0.06, TT.y, 0x3f8f4a)].concat(
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(function (c) { return hi(TT.x + c[0] * (TT.w / 2 - 0.08) - 0.04, TT.x + c[0] * (TT.w / 2 - 0.08) + 0.04, TT.z + c[1] * (TT.d / 2 - 0.08) - 0.04, TT.z + c[1] * (TT.d / 2 - 0.08) + 0.04, 0, TT.y - 0.06, 0x6b4a2a); }),
     track([], TT.x - TT.w / 2 + 0.15, TT.x + TT.w / 2 - 0.15, TT.z - 0.38, TT.z + 0.38, TT.y))),
-  up(nm('Steam engine'), det(TT.x - 1.62, TT.x - 1.42, TT.z + 0.3, TT.z + 0.46, TT.y, TT.y + 0.07, 0x2a2a30), det(TT.x - 1.58, TT.x - 1.46, TT.z + 0.34, TT.z + 0.42, TT.y + 0.07, TT.y + 0.1, 0x2a2a30)),
-  up(nm('Freight cars'), det(TT.x - 0.9, TT.x - 0.6, TT.z + 0.3, TT.z + 0.44, TT.y, TT.y + 0.06, 0xb0703c), det(TT.x - 0.5, TT.x - 0.3, TT.z + 0.3, TT.z + 0.44, TT.y, TT.y + 0.06, 0x3a7a9a)),
-  up(nm('Station and tunnel'), hi(TT.x + 0.5, TT.x + 1.0, TT.z + 0.04, TT.z + 0.24, TT.y, TT.y + 0.16, 0xe8dcc8), det(TT.x + 0.46, TT.x + 1.04, TT.z + 0.02, TT.z + 0.26, TT.y + 0.16, TT.y + 0.2, 0xc0392b),
-    hi(TT.x - 1.6, TT.x - 1.2, TT.z + 0.0, TT.z + 0.4, TT.y, TT.y + 0.22, 0x8a8f99)),
-  up(nm('Trees and hills'), on('nature/tree_small*0.35', TT.x + 0.2, TT.z + 0.3, TT.y, 1, 0), on('nature/tree_small*0.3', TT.x - 0.4, TT.z + 0.32, TT.y, 1, 1), on('nature/tree_small*0.28', TT.x + 1.3, TT.z + 0.28, TT.y, 1, 2))
+  mark(up(nm('Steam engine'), det(TT.x - 1.0, TT.x - 0.82, TT.z - 0.12, TT.z + 0.06, TT.y, TT.y + 0.07, 0x2a2a30), det(TT.x - 0.97, TT.x - 0.85, TT.z - 0.09, TT.z + 0.03, TT.y + 0.07, TT.y + 0.1, 0x2a2a30)), 'engine'),
+  mark(up(nm('Freight cars'), det(TT.x - 0.6, TT.x - 0.3, TT.z - 0.1, TT.z + 0.04, TT.y, TT.y + 0.06, 0xb0703c), det(TT.x - 0.28, TT.x - 0.1, TT.z - 0.1, TT.z + 0.04, TT.y, TT.y + 0.06, 0x3a7a9a)), 'freight'),
+  up(nm('Station and tunnel'), hi(TT.x + 0.5, TT.x + 1.0, TT.z - 0.12, TT.z + 0.08, TT.y, TT.y + 0.16, 0xe8dcc8), det(TT.x + 0.46, TT.x + 1.04, TT.z - 0.14, TT.z + 0.1, TT.y + 0.16, TT.y + 0.2, 0xc0392b),
+    hi(TT.x - 1.5, TT.x - 1.2, TT.z - 0.12, TT.z + 0.1, TT.y, TT.y + 0.2, 0x8a8f99)),
+  up(nm('Trees and hills'), on('nature/tree_small*0.3', TT.x + 0.12, TT.z - 0.02, TT.y, 1, 0), on('nature/tree_small*0.26', TT.x + 0.32, TT.z + 0.05, TT.y, 1, 1), on('nature/tree_small*0.28', TT.x + 1.15, TT.z - 0.03, TT.y, 1, 2))
 ];
 var trains2 = S(L2, RTR[0] + 0.02, [['Train set gondola', GI], ['Track pack gondola', GIL], ['Locomotive gondola', GI, { on: [k('train/train-diesel-a*0.15')] }], ['Rail accessory pegs', GIP], ['Model scenery gondola', GIL],
   ['Wooden train spinner', SPIN, { on: [k('holiday/train-locomotive*0.5')] }], ['Train whistle spinner', SPIN]]);
@@ -542,9 +548,9 @@ DECOR.out = cat(apron, [
   { m: 'furn/bench', x: -4.4, z: 1.75, r: Math.PI, k: 1.5 }, { m: 'furn/bench', x: 4.4, z: 1.75, r: Math.PI, k: 1.5 },
   pw('Planter_Tall_01', -3.2, 2.5, 's', { spots: 0 }), pw('Planter_Tall_01', 3.2, 2.5, 's', { spots: 0 }), pw('Planter_Tall_01', -11.4, 2.3, 's', { spots: 0 }), pw('Planter_Tall_01', 11.4, 2.3, 's', { spots: 0 }),
   pw('Planter_Tall_01', -3.4, -21.0, 's', { spots: 0 }), pw('Planter_Tall_01', 3.4, -21.0, 's', { spots: 0 }),
-  pw('SM_Dumpster_01', 11.9, -25.3, 'b', { spots: 0 }), pw('SM_Dumpster_01', 13.2, -25.3, 'b', { spots: 0 }),
-  pw('CardboardBale_01', 17.2, -25.5, 's', { spots: 0 }), pw('CardboardBale_01', 18.3, -25.5, 's', { spots: 0 }),
-  pw('Pallet_01', 17.0, -24.4, 's', { spots: 0 }), pw('PalletLoad_Cases_01', 17.0, -24.4, 's', { spots: 0 }), pw('Pallet_01', 18.6, -24.4, 's', { spots: 0 }), pw('PalletLoad_Water_01', 18.6, -24.4, 's', { spots: 0 }),
+  pw('SM_Dumpster_01', 11.9, -30.1, 'b', { spots: 0 }), pw('SM_Dumpster_01', 13.2, -30.1, 'b', { spots: 0 }),
+  pw('CardboardBale_01', 17.2, -30.3, 's', { spots: 0 }), pw('CardboardBale_01', 18.3, -30.3, 's', { spots: 0 }),
+  pw('Pallet_01', 17.0, -29.2, 's', { spots: 0 }), pw('PalletLoad_Cases_01', 17.0, -29.2, 's', { spots: 0 }), pw('Pallet_01', 18.6, -29.2, 's', { spots: 0 }), pw('PalletLoad_Water_01', 18.6, -29.2, 's', { spots: 0 }),
   pw('SM_Crate_Plastic_01', -12.6, -22.4, 's', { spots: 0, n: 3 }), pw('SM_Crate_Plastic_01', -12.6, -21.5, 's', { spots: 0, n: 3 })
 ]);
 
@@ -573,13 +579,13 @@ var SHELL_TOY = {
     back: [-12.4, 12.4, 99], front: [-12.4, 19.0, 19.0],
     gaps: [[-12.8, -11.2, -5.6, -4.0], [11.2, 12.8, -4.7, -3.1]]
   },
-  lot: [3, 9.6], lotX: [-12, 29.4], walks: [0], aisle: 4.95, drive: 29.8, exit: -12.6, road: 30.6, curb: 10.2, yard: -22.0,
+  lot: [3, 9.6], lotX: [-12, 29.4], walks: [0], aisle: 4.95, drive: 29.8, exit: -12.6, road: 30.6, curb: 10.2, yard: -25.0,
   stand: 0, busX: 6.5,
   spots: { lot: [0, 6.4], taxi: [0, 10], dock: [0, -21.4] },
   tags: { hall: [0, 1.3, -1.5], lot: [-4, 0.8, 6.4], taxi: [0, 1.2, 10.2], dock: [0, 1.0, -19.8] },
   garden: { rect: [19.6, 29.4, -9.4, 1.0], gate: 24.5, till: [20.6, 1.55], lane: 25.8, desk: 'pw/Table_Cafe_Round_01' },
   wingDoor: { out: [11.9, -3.9], in: [12.8, -3.9], bar: false, wc: WC.door },
-  bounds: [-30, 30, -30, 14], zoom: [8, 150], fit: 44, turn: Math.PI / 4,
+  bounds: [-30, 30, -34, 14], zoom: [8, 150], fit: 44, turn: Math.PI / 4,
   light: { target: [0, -7], at: [-19, 23, 9], box: [-40, 40, 34, -34] },
   pylon: [-7.2, 9.8],
   site: [[-44, 40, -38, 9.4]],
@@ -591,7 +597,7 @@ var SHELL_TOY = {
       { r: [19.8, 31, -28, -11.4], tr: ['oak', 'col'], t: 5, b: 14, g: 10, f: 8, k: 1.2 },
       { r: [-31, 31, -40, -28], tr: ['pine', 'oak'], t: 14, b: 8, g: 0, f: 0, k: 0 }
     ],
-    clear: [[-14, 30.6, 3, 10.6], [-17.5, -12.4, -8.2, -2], [-14, 19.8, -26.5, -21.4], [28.4, 32, -26, 10.6], [20, 31.8, -23.8, -20.2]]
+    clear: [[-14, 30.6, 3, 10.6], [-17.5, -12.4, -8.2, -2], [-14.6, 19.8, -31.6, -20.6], [28.4, 32, -26, 10.6], [20, 31.8, -23.8, -20.2]]
   },
   decor: { out: DECOR.out, stock: DECOR.stock }
 };

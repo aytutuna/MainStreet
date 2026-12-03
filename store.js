@@ -10055,7 +10055,7 @@ function buildToyPylon() {
 // the truck court behind the stockroom, fenced all round with a gap on the east for the truck lane to the service road
 function toyCourt(b) {
   var sb = SH.sb;
-  var cz0 = -26.2;
+  var cz0 = -31;
   var cz1 = sb - 0.1;
   var cx0 = -14;
   var cx1 = 20.2;
@@ -10092,10 +10092,10 @@ function toyCourt(b) {
   for (var ex = -13.4; ex < -3.3; ex += 1.0) b.slab(paint, ex - 0.03, ex + 0.03, cz0 + 0.1, cz0 + 1.4, 0.02, 0.008);
   [[-12.9, 0], [-11.9, 1], [-9.9, 2], [-8.9, 3], [-6.9, 0], [-4.9, 1]].forEach(function (c) { b.add(staff[c[1]], c[0], cz0 + 0.75, Math.PI); });
   // the pallet store behind the docks' middle: a painted yard with two rows of loaded pallets, roll cages, trolleys and a forklift
-  [[-2.8, 5.8, -26.05, -26.0], [-2.8, 5.8, -23.95, -23.9], [-2.8, -2.75, -26.05, -23.9], [5.75, 5.8, -26.05, -23.9]].forEach(function (r) { b.slab(yel, r[0], r[1], r[2], r[3], 0.02, 0.008); });
+  [[-2.8, 5.8, -30.85, -30.8], [-2.8, 5.8, -28.75, -28.7], [-2.8, -2.75, -30.85, -28.7], [5.75, 5.8, -30.85, -28.7]].forEach(function (r) { b.slab(yel, r[0], r[1], r[2], r[3], 0.02, 0.008); });
   var pn = 0;
   for (var px = -2.2; px < 5.5; px += 0.9) {
-    [-25.55, -24.55].forEach(function (pz, i) {
+    [-30.35, -29.35].forEach(function (pz, i) {
       pn++;
       if (i && pn % 5 === 0) return;
       b.add('pw/Pallet_01', px, pz, 0);
@@ -10104,15 +10104,28 @@ function toyCourt(b) {
       else b.add(kind ? 'pw/PalletLoad_Water_01' : 'pw/PalletLoad_Cases_01', px, pz, 0);
     });
   }
-  [6.3, 6.9, 7.5].forEach(function (rx) { b.add('pw/RollCage_Loaded_01', rx, -25.6, 0); });
-  [8.5, 9.2].forEach(function (rx) { b.add('pw/DeliveryBoxes_Dolly_01', rx, -25.4, 0); });
-  forklift(b, 10.3, -25.9);
+  [6.3, 6.9, 7.5].forEach(function (rx) { b.add('pw/RollCage_Loaded_01', rx, -30.4, 0); });
+  [8.5, 9.2].forEach(function (rx) { b.add('pw/DeliveryBoxes_Dolly_01', rx, -30.2, 0); });
+  forklift(b, 10.3, -30.7);
   // the bin pen at the east end: a baler, with the dumpsters, bales and pallets of the plan's outside pieces round it
-  b.block(flat(0x2f56a8), 14.4, 16.0, -25.9, -24.9, 0.02, 0.95);
-  b.block(flat(0x1f2229), 14.6, 15.8, -24.95, -24.85, 0.2, 0.5);
-  b.block(flat(0xe8b923), 14.4, 16.0, -25.9, -25.8, 0.95, 1.05);
-  [[11.2, 16.8, -26.05, -26.0], [11.2, 16.8, -24.4, -24.35], [11.2, 11.25, -26.05, -24.35], [16.75, 16.8, -26.05, -24.35]].forEach(function (r) { b.slab(yel, r[0], r[1], r[2], r[3], 0.02, 0.008); });
-  [[19.6, -22.4], [-13.2, -23.3], [5.0, -21.1], [-5.0, -21.1]].forEach(function (c) { b.add('roads/construction-cone', c[0], c[1], 0); });
+  b.block(flat(0x2f56a8), 14.4, 16.0, -30.7, -29.7, 0.02, 0.95);
+  b.block(flat(0x1f2229), 14.6, 15.8, -29.75, -29.65, 0.2, 0.5);
+  b.block(flat(0xe8b923), 14.4, 16.0, -30.7, -30.6, 0.95, 1.05);
+  [[11.2, 16.8, -30.85, -30.8], [11.2, 16.8, -29.2, -29.15], [11.2, 11.25, -30.85, -29.15], [16.75, 16.8, -30.85, -29.15]].forEach(function (r) { b.slab(yel, r[0], r[1], r[2], r[3], 0.02, 0.008); });
+  [[19.6, -22.4], [-13.2, -28.1], [5.0, -21.1], [-5.0, -21.1]].forEach(function (c) { b.add('roads/construction-cone', c[0], c[1], 0); });
+  // staging beside the dock apron, kept off the lane and the docks' backing paths: pallets and cages waiting to go in, returns and bales
+  for (var sx = -13.3; sx < -10.4; sx += 0.9) {
+    b.add('pw/Pallet_01', sx, -22.2, 0);
+    b.add(sx > -12 ? 'pw/PalletLoad_Cases_01' : 'pw/PalletLoad_Water_01', sx, -22.2, 0);
+    b.add('pw/RollCage_Loaded_01', sx, -23.5, 0);
+  }
+  for (var ux = 12.6; ux < 19.4; ux += 0.9) {
+    b.add('pw/Pallet_01', ux, -22.0, 0);
+    b.add(ux < 15 ? 'pw/PalletLoad_Cases_01' : 'pw/SM_Sack_Stack_01', ux, -22.0, 0);
+    if (ux < 17) b.add('pw/CardboardBale_01', ux, -23.3, 0);
+  }
+  b.add('pw/PalletJack_01', 4.4, -21.6, 0.3);
+  [-1.5, 1.5].forEach(function (cx) { b.add('pw/RollCage_Loaded_01', cx, -21.8, 0); });
   // planters and a hedge outside the fence
   for (var hx = cx0 + 0.6; hx < cx1; hx += 1.2) b.add('nature/plant_bush', hx, cz0 - 0.5, hx * 1.7);
   for (var hz = cz0 + 0.6; hz < sb - 1; hz += 1.2) b.add('nature/plant_bush', cx0 - 0.5, hz, hz * 1.7);
@@ -10363,8 +10376,8 @@ function buildToyBarn() {
 function toyMovers() {
   var t = { time: 0, s: 0 };
   var ups = PLAN.areas.trains.ups;
-  t.engine = ups.findIndex(function (u) { return u.piece.some(function (p) { return p.m && /^train\/train-locomotive-a\*/.test(p.m); }); });
-  t.freight = ups.findIndex(function (u) { return u.piece.some(function (p) { return p.m && /^train\/train-carriage-box\*/.test(p.m); }); });
+  t.engine = ups.findIndex(function (u) { return u.mv === 'engine'; });
+  t.freight = ups.findIndex(function (u) { return u.mv === 'freight'; });
   // the oval of the track table, as the plan lays it
   var tt = { x0: -1.75, x1: 1.75, z0: -12.05 + 0.62 - 0.38, z1: -12.05 + 0.62 + 0.38, y: 0.42 };
   t.r = (tt.z1 - tt.z0) / 2;
@@ -10388,10 +10401,8 @@ function toyMovers() {
   t.cars = [holder('train/train-carriage-box*0.17'), holder('train/train-carriage-tank*0.17')];
   // the test track: lanes read off the plan's table, the outer two raced
   var lanes = [];
-  var ci = -1;
-  PLAN.areas.cars.ups.forEach(function (u, i) {
-    u.piece.forEach(function (p) { if (p.box && p.box[4] === 0.36 && p.box[5] === 0.375) { lanes.push(p.box); ci = i; } });
-  });
+  var ci = PLAN.areas.cars.ups.findIndex(function (u) { return u.mv === 'test'; });
+  PLAN.areas.cars.ups[ci].piece.forEach(function (p) { if (p.box && p.box[4] === 0.36 && p.box[5] === 0.375) lanes.push(p.box); });
   t.test = ci;
   if (lanes.length >= 3) {
     t.lane = { x0: lanes[0][0] + 0.2, x1: lanes[0][1] - 0.15, z: [(lanes[0][2] + lanes[0][3]) / 2, (lanes[2][2] + lanes[2][3]) / 2], y: 0.375 };
