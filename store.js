@@ -10505,7 +10505,7 @@ function lodgeWall(b, along, at, a, c, H, gaps, boards) {
   }
   whCuts(a, c, gaps).forEach(function (s) {
     var n = 0;
-    for (var t = s[0]; t < s[1] - 0.01; t += 0.8) rc(t, Math.min(t + 0.78, s[1]), 0.19, 0, 0.4, LG.stone[n++ % 3]);
+    for (var t = s[0]; t < s[1] - 0.01; t += 0.8) rc(t, Math.min(t + 0.78, s[1]), along === 'x' && !boards && H > 1.4 ? 0.12 : 0.19, 0, 0.4, LG.stone[n++ % 3]);
     if (boards) {
       rc(s[0], s[1], 0.12, 0.4, H - 0.12, LG.board);
       for (var q = Math.ceil(s[0] / 0.5) * 0.5; q < s[1]; q += 0.5) {
