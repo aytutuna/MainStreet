@@ -641,7 +641,7 @@ export var TOYS = Object.assign({}, HARDWARE, {
     'car/sedan', 'car/suv', 'car/van', 'car/delivery', 'roads/construction-cone', 'flora/sn-stylised-tree-8*0.42', 'furn/pottedPlant', 'pets/animal-giraffe*3',
     'pw/Table_Cafe_Round_01', 'pw/DiningBench_01', 'pw/CartCorral_Outdoor_30*1.5', 'forest/fence',
     'pw/ShoppingCart_Nested_3_01*1.5', 'flora/sn-stylised-tree-8*0.25', 'furn/bench', 'toy/item-cone', 'nature/flower_redA', 'nature/flower_yellowA', 'nature/flower_purpleA',
-    'pets/animal-giraffe*9', 'pets/animal-elephant*9', 'pets/animal-panda*9', 'pets/animal-lion*9',
+    'pets/animal-giraffe*8', 'pets/animal-elephant*8', 'pets/animal-panda*8', 'pets/animal-lion*8', 'pw/SM_Sack_Stack_01',
     'brick/none-hq-brick-2x4%=d93a30*3', 'brick/none-hq-brick-2x4%=f2c230*3', 'brick/none-hq-brick-2x4%=2f6fd0*3', 'brick/none-hq-brick-2x2%=3fa34d*3',
     'brick/none-hq-brick-2x2%=f2c230*3', 'brick/none-hq-brick-slope-2x2%=d93a30*3',
     'toy/vehicle-racer*0.65', 'toy/vehicle-suv*0.65', 'toy/vehicle-speedster*0.65', 'toy/vehicle-truck*0.65', 'toy/vehicle-racer*0.25', 'toy/vehicle-speedster*0.25',

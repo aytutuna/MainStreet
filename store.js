@@ -9901,10 +9901,10 @@ function toyTower(x, hw) {
 function toyMascots() {
   var b = new Batch();
   var F = SH.front;
-  [['giraffe', -10.4, TB.yellow], ['elephant', -6.6, TB.blue], ['panda', 6.6, TB.red], ['lion', 10.4, TB.green]].forEach(function (m) {
+  [['pets/animal-giraffe*8', -10.4, TB.yellow], ['pets/animal-elephant*8', -6.6, TB.blue], ['pets/animal-panda*8', 6.6, TB.red], ['pets/animal-lion*8', 10.4, TB.green]].forEach(function (m) {
     b.block(flat(TB.white), m[1] - 0.8, m[1] + 0.8, F + 1.05, F + 1.95, 0, 0.08);
     b.block(flat(m[2]), m[1] - 0.72, m[1] + 0.72, F + 1.1, F + 1.9, 0.08, 0.34);
-    b.add('pets/animal-' + m[0] + '*8', m[1], F + 1.55, 0, 0.34);
+    b.add(m[0], m[1], F + 1.55, 0, 0.34);
   });
   root.add(b.group());
 }

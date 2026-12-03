@@ -14,6 +14,7 @@ const { DINER } = await import('../diner.js');
 const { HARDWARE } = await import('../hardware.js');
 const { AUTO } = await import('../auto.js');
 const { PET } = await import('../pet.js');
+const { NATURE } = await import('../plan.js');
 const { TOYS } = await import('../toys.js');
 const code = fs.readFileSync(path.join(root, 'store.js'), 'utf8');
 const kinds = (code.match(/var SHELLS = \{([^}]*)\}/) || [, ''])[1].split(',').map(s => s.split(':')[0].trim()).filter(Boolean);
@@ -106,5 +107,27 @@ for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARD
   if (!Array.isArray(sh.decor.out) || !Array.isArray(sh.decor.stock)) fail(name + ': shell.decor needs out and stock');
 }
 
+
+// the toy barn's building code names models in store.js; one that is in no list the type loads draws nothing, so each must be in TOYS.models
+// or in a piece of its plan (the plan's own refs are loaded with it), or be a shared scenery model
+{
+  const seen = new Set();
+  const walk = v => {
+    if (typeof v === 'string') { if (v.indexOf('/') > 0) seen.add(v.replace(/^w+:/, '')); } else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.keys(v).forEach(k => walk(v[k]));
+  };
+  [TOYS.shell.decor, TOYS.areas, TOYS.front, TOYS.decor, TOYS.wing, TOYS.models, TOYS.carry, NATURE, LAND.REFS, (code.match(/var CARS = \[([^\]]*)\]/) || [, ''])[1].match(/[a-z]+\/[a-z-]+/g) || []].forEach(walk);
+  // the models every type loads, listed in store.js
+  // a model with a swap is drawn as its replacement, which is what the type loads
+  walk([...code.slice(code.indexOf('var SWAP = '), code.indexOf('var SWAP = ') + 600).matchAll(/'([a-z]+\/[^']+)':/g)].map(m => m[1]));
+  walk((code.slice(code.indexOf("walk(['food/plate-rectangle"), code.indexOf('// a swapped model is never drawn')).match(/'[a-z]+\/[^']+'/g) || []).map(r => r.slice(1, -1)));
+  const start = code.indexOf('var stripeTex = null;');
+  const end = code.indexOf('function buildType(');
+  const groups = fs.readdirSync(path.join(root, 'assets', 'models')).filter(d => fs.statSync(path.join(root, 'assets', 'models', d)).isDirectory());
+  const re = new RegExp("['\"]((?:" + groups.join('|') + ")/[A-Za-z0-9_\-]+(?:[*%@~][^'\"]*)?)['\"]", 'g');
+  const bad = new Set();
+  for (const m of code.slice(start, end).matchAll(re)) if (!seen.has(m[1]) && !m[1].endsWith('-')) bad.add(m[1]);
+  // refs built from a name in code (the mascots, the pets) are checked by their written form
+  if (bad.size) fail('toy: store.js draws models its plan does not load: ' + [...bad].join(' '));
+}
 if (failed) process.exit(1);
 console.log('shells ok: super, diner, hardware, auto, pet, toy');
