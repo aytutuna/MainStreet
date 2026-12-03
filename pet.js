@@ -51,6 +51,7 @@ Object.assign(SZ, {
   NewspaperRack_01: [0.9, 0.365, 1.1],
   PalletJack_01: [0.54, 1.57, 1.2],
   PalletLoad_Cases_01: [1.207, 1.007, 1.5],
+  PalletLoad_Water_01: [1.207, 1.007, 1.2],
   Pallet_01: [1.25, 1, 0.122],
   Planter_Tall_01: [0.49, 0.48, 1.138],
   Register_Classic_01: [0.42, 0.487, 0.37],
@@ -68,7 +69,8 @@ Object.assign(SZ, {
   SM_Gondola_Wall_Tall_10_Stocked: [1, 0.55, 2.2],
   SM_Light_Strip_4ft_01: [1.234, 0.126, 0.324],
   SM_PaintBrush_01: [0.24, 0.052, 0.044],
-  SM_Shelving_HD_Loaded_01: [1.83, 0.61, 1.8],
+  SM_Sack_Stack_01: [0.58, 0.58, 0.649],
+  SM_Shelving_Wire_Loaded_12: [1.22, 0.47, 1.8],
   SM_ToolCart_01: [0.78, 0.5, 0.942],
   SM_Tote_Lidded_01: [0.614, 0.422, 0.352],
   SM_TrashCan_Steel_01: [0.503, 0.476, 0.707],
@@ -83,6 +85,7 @@ Object.assign(SZ, {
   Table_Cafe_Round_01: [0.8, 0.8, 0.75],
   Table_Promo_Tiered_01_Stocked: [1.2, 0.8, 1.1],
   TrashRecycle_Station_01: [1, 0.583, 1.1],
+  WasteBin_01: [0.248, 0.325, 0.34],
   Workbench_Wood_01: [1.8, 0.644, 0.9]
 });
 /*END*/
@@ -176,7 +179,7 @@ function tree(a, hgt, c1, c2) {
     det(x - 0.2, x + 0.04, z - 0.16, z + 0.16, 0.3, 0.34, c2),
     det(x - 0.04, x + 0.24, z - 0.14, z + 0.14, 0.52, 0.56, c2),
     det(x - 0.17, x + 0.17, z - 0.17, z + 0.17, hgt, hgt + 0.04, c2),
-    on('pets/animal-cat*2.2', x, z, hgt + 0.04, 1, 0.5), on('pets/animal-cat*1.8', x + 0.14, z, 0.56, 1, 2.2)];
+    on('pets/animal-tiger*2.4', x, z, hgt + 0.04, 1, 0.5), on('pets/animal-fox*2', x + 0.14, z, 0.56, 1, 2.2)];
 }
 // a puppy pen: a ring of fence on straw on a pallet, with a puppy in it
 function pen(a, ref, kk) {
@@ -185,8 +188,8 @@ function pen(a, ref, kk) {
   var hx = a.w / 2 - 0.02;
   var hz = a.d / 2 - 0.02;
   return [det(x - hx, x + hx, z - hz, z + hz, 0.12, 0.14, STRAW),
-    { m: 'forest/fence', x: x, z: z - hz, r: 0, k: a.w * 0.8, y: 0.12, flat: 1 }, { m: 'forest/fence', x: x, z: z + hz, r: 0, k: a.w * 0.8, y: 0.12, flat: 1 },
-    { m: 'forest/fence', x: x - hx, z: z, r: Math.PI / 2, k: a.d * 0.8, y: 0.12, flat: 1 }, { m: 'forest/fence', x: x + hx, z: z, r: Math.PI / 2, k: a.d * 0.8, y: 0.12, flat: 1 },
+    det(x - hx, x + hx, z - hz - 0.015, z - hz + 0.015, 0.14, 0.3, 0x9a6a3a), det(x - hx, x + hx, z + hz - 0.015, z + hz + 0.015, 0.14, 0.3, 0x9a6a3a),
+    det(x - hx - 0.015, x - hx + 0.015, z - hz, z + hz, 0.14, 0.3, 0x9a6a3a), det(x + hx - 0.015, x + hx + 0.015, z - hz, z + hz, 0.14, 0.3, 0x9a6a3a),
     on(ref, x, z, 0.14, 1, 0.6)];
 }
 // a golden show piece on a low plinth
@@ -269,7 +272,7 @@ AREAS.small = area(RS, compose([small0, small1, small2, st[0], st[1], st[2]]));
 
 // ---- Cats: condos along the wall, trees and scratching posts, then cat food, litter and toys
 var RC = [0.55, 4.8, -10.94, -7.5];
-var CATS = ['pets/animal-cat*2.6', 'pets/animal-tiger*2.4', 'pets/animal-cat*2.4'];
+var CATS = ['pets/animal-tiger*2.6', 'pets/animal-fox*2.6', 'pets/animal-tiger*2.4'];
 var cats0 = deco(S(L0, RC[0] + 0.02, ['Kitten condo', 'Tabby condo', 'Siamese condo', 'Ginger condo', 'Calico condo', 'Black cat condo', 'Senior cat condo'].map(function (n) { return [n, CAB]; }), W0),
   function (a, i) { return cage(a, 2, [CATS[i % 3], CATS[(i + 1) % 3]], 1, 0, 0.3); });
 var cats1 = deco(S(L1, RC[0] + 0.02, ['Tall cat tree', 'Scratching post', 'Cat tower', 'Corner cat tree', 'Cat hammock tree'].map(function (n) { return [n, PAL, { gap: 0.1 }]; })),
@@ -366,7 +369,7 @@ var WING = {
       pack(nm('An exam table'), pw(STEEL, 14.4, -8.6, 's', { spots: 0, on: [['pets/animal-dog*1.5', 0, 0, 0, 0.45, 1]] })),
       pack(nm('A scale and a sink'), pw('Scale_Counter_01', 16.9, -7.0, 's', { spots: 0 }), pw('SM_Vanity_Sink_01', 12.4, -10.25, 's', { spots: 0 }), KIT.wp('MirrorCabinet_01', 12.4, -10.55, 's', 0.45)),
       pack(nm('Medicine cabinets'), pw('GarageCab_Tall_05', 13.6, -10.3, 's', { spots: 0, n: 2 }), pw('GarageCab_Tall_05', 16.3, -10.3, 's', { spots: 0, n: 2 })),
-      pack(nm('A wall chart and a lamp'), KIT.wp('Menu_Board_Wall_01', 15.0, -10.5, 's', 0.5), KIT.wp('SM_Light_Strip_4ft_01', 14.4, -8.6, 's', 1.0)),
+      pack(nm('A wall chart and a lamp'), KIT.wp('Menu_Board_Wall_01', 17.0, -10.5, 's', 0.5), KIT.wp('SM_Light_Strip_4ft_01', 14.4, -8.6, 's', 1.0)),
       pack(nm('A vet in a white coat'), { staff: [15.4, -8.6, 'b'] }),
       pack(nm('An instrument trolley and a microscope'), pw('SM_ToolCart_01', 13.2, -8.1, 's', { spots: 0, on: [['furn/laptop', 0, 0, 0, 0.47, 0.7]] })),
       pack(nm('A waiting bench and a magazine rack'), pw('DiningBench_01', 12.4, -6.8, 'n', { spots: 0 }), pw('NewspaperRack_01', 17.3, -6.9, 'n', { spots: 0 })),
@@ -378,7 +381,7 @@ var WING = {
 shift(WING.lounge, 30.0, 14.1);
 
 var DOORS = [-5.5, 5.5];
-var DOCKS = [-4.5, 4.5];
+var DOCKS = [0];
 var FRONT_Z = 1.0;
 var DECOR = { front: [], stock: [], out: [], side: [], wing: [] };
 // the customer restrooms: a block outside the west wall near the front, its door in the wall at z -3.8
@@ -387,6 +390,14 @@ DECOR.wing = cat(WC.decor, [
   room(11.4, 17.7, -6.4, 0.7, 'checker'), room(11.4, 17.7, VZ, -6.4, 'cream'), room(12.0, 17.8, -17.0, -11.0, 'cream'),
   // the wall between the salon and the vet, low so the camera sees in, open at a doorway
   KIT.low(11.4, 13.4, -6.1, -5.9), KIT.low(15.0, 17.7, -6.1, -5.9)
+], [
+  // what stands in the vet's room and the break room from the first day: shelves of supplies, crates, a second exam bench with a patient,
+  // plants and rugs
+  pw('SM_Shelving_Wire_Loaded_12', 15.0, -10.45, 's', { spots: 0 }), pw('SM_Shelving_Wire_Loaded_12', 17.2, -9.3, 'k', { spots: 0 }),
+  pw('SM_Crate_Plastic_01', 17.2, -7.9, 's', { spots: 0, n: 2 }), pw('WasteBin_01'.replace('SM_', ''), 12.0, -7.8, 's', { spots: 0 }),
+  pw(STEEL, 12.7, -8.6, 's', { spots: 0, on: [['pets/animal-tiger*1.4', 0, 0, 0, 0.45, 1]] }), rug(15.8, 17.4, -8.6, -7.6, 0xc9a77a),
+  pw('SM_Shelving_Wire_Loaded_12', 13.4, -16.9, 's', { spots: 0 }), pw('SM_Shelving_Wire_Loaded_12', 15.2, -16.9, 's', { spots: 0 }),
+  pw('Planter_Tall_01', 17.5, -11.6, 's', { spots: 0 }), pw('SM_Crate_Plastic_01', 12.6, -11.6, 's', { spots: 0, n: 3 }), rug(14.0, 16.6, -14.4, -13.0, 0x8f3b3b)
 ]);
 
 // what each Checkouts level adds besides tills, as in plan.js: racks and carriers by the door, jars and recycling, a bench
@@ -396,22 +407,37 @@ var FRONT = [
   [8, 'pw/TrashRecycle_Station_01', 9.4, FRONT_Z - 0.55, Math.PI], [8, 'pw/SM_Cooler_01', 10.1, FRONT_Z - 0.55, Math.PI], [8, 'pw/NewspaperRack_01', -10.0, FRONT_Z - 0.55, Math.PI],
   [10, 'pw/DiningBench_01', -6.6, FRONT_Z - 0.55, Math.PI], [10, 'pw/Planter_Tall_01', 6.6, FRONT_Z - 0.55, 0], [10, 'pw/Bowl_01', -2.8, FRONT_Z - 0.4, 0]
 ];
-DECOR.front = cat([
+var frontRuns = [];
+[[-3.3, 'n'], [-3.25, 's'], [-1.5, 'n'], [-1.45, 's']].forEach(function (r) {
+  var list = [GI, GIL, GI, GIP, GI, GIL, GI, GIP, GI].map(function (m) { return ['Shop mat', m]; });
+  (r[1] === 'n' ? N : S)(r[0], -9.6, list.slice(0, 8), { gap: 0.02, s: 0 }).forEach(function (u) { frontRuns = frontRuns.concat(u.piece); });
+});
+DECOR.front = cat(frontRuns, [
   pw('Planter_Tall_01', -2.9, FRONT_Z - 0.45, 's', { spots: 0 }), pw('Planter_Tall_01', 2.9, FRONT_Z - 0.45, 's', { spots: 0 }),
   { m: 'furn/bench', x: -5.6, z: FRONT_Z - 0.5, r: Math.PI, k: 1.5 }, { m: 'furn/bench', x: 5.8, z: FRONT_Z - 0.5, r: Math.PI, k: 1.5 }
 ]);
 // the stockroom: a back row and a middle row of racking with the docks and the stock doors left clear, pallets of bags, a pallet jack
-var stockRacks = [];
-[-16.75, -14.0].forEach(function (rz, i) {
-  for (var sx = -9.8; sx < 11.2; sx += 1.85) {
-    if (DOCKS.some(function (d) { return Math.abs(sx - d) < 2.3; }) && i === 0) continue;
-    if (DOORS.some(function (d) { return Math.abs(sx - d) < 1.6; }) && i === 1) continue;
-    stockRacks.push({ m: 'pw/SM_Shelving_HD_Loaded_01', x: sx, z: rz, r: i ? Math.PI : 0, k: 2 });
+var stockGoods = [];
+var STOCK = ['food', 'litter', 'hay', 'cases', 'bedding', 'food', 'crates', 'water'];
+for (var gz = 0; gz < 2; gz++) {
+  for (var gx = 0; gx < 11; gx++) {
+    var sx = -9.4 + gx * 1.8;
+    var sz = gz ? -13.2 : -15.6;
+    if (Math.abs(sx) < 1.5 && !gz) continue;
+    if (DOORS.some(function (d) { return Math.abs(sx - d) < 1.3; }) && gz) continue;
+    var kind = STOCK[(gx + gz * 3) % STOCK.length];
+    stockGoods.push(pw('Pallet_01', sx, sz, 's', { spots: 0 }));
+    if (kind === 'food') stockGoods.push(pw('Bag_PetFood_01', sx - 0.2, sz - 0.1, 's', { spots: 0, n: 2 }), pw('Bag_PetFood_01', sx - 0.2, sz + 0.1, 's', { spots: 0, n: 2, y: 0.3 }));
+    else if (kind === 'litter') stockGoods.push(pw('PalletLoad_Cases_01', sx, sz, 's', { spots: 0 }));
+    else if (kind === 'hay') stockGoods.push(pw('SM_Sack_Stack_01', sx, sz, 's', { spots: 0 }));
+    else if (kind === 'cases') stockGoods.push(pw('PalletLoad_Water_01', sx, sz, 's', { spots: 0 }));
+    else if (kind === 'bedding') stockGoods.push(pw('SM_Sack_Stack_01', sx - 0.2, sz, 's', { spots: 0 }), pw('Bag_PetFood_01', sx + 0.25, sz, 's', { spots: 0, n: 1 }));
+    else stockGoods.push(pw('SM_Crate_Plastic_01', sx, sz, 's', { spots: 0, n: 3 }));
   }
-});
-DECOR.stock = cat(stockRacks, [
-  pw('Pallet_01', -1.8, -15.9, 's', { spots: 0 }), pw('Bag_PetFood_01', -1.95, -15.9, 's', { spots: 0, n: 2 }), pw('Pallet_01', 1.8, -15.9, 's', { spots: 0 }), pw('PalletLoad_Cases_01', 1.8, -15.9, 's', { spots: 0 }),
-  pw('PalletJack_01', 2.9, -12.4, 's', { spots: 0 }), pw('RollCage_Loaded_01', -2.6, -12.4, 's', { spots: 0 }), pw('DeliveryBoxes_Dolly_01', 0.2, -12.4, 's', { spots: 0 })
+}
+DECOR.stock = cat(stockGoods, [
+  pw('RollCage_Loaded_01', -2.6, -12.4, 's', { spots: 0 }), pw('PalletJack_01', 2.9, -12.4, 's', { spots: 0 }), pw('DeliveryBoxes_Dolly_01', 0.2, -12.4, 's', { spots: 0 }),
+  pw('SM_Shelving_Wire_Loaded_12', -10.2, -16.9, 'b', { spots: 0 }), pw('SM_Shelving_Wire_Loaded_12', 7.0, -16.9, 's', { spots: 0 }), pw('SM_Shelving_Wire_Loaded_12', 9.0, -16.9, 's', { spots: 0 })
 ]);
 // outside: the patio between the front and the lot with benches, tables, planters and a water bowl for the dogs
 var patio = [];
@@ -423,13 +449,12 @@ DECOR.out = cat(patio, [
   pw('Planter_Tall_01', -3.3, 2.5, 's', { spots: 0 }), pw('Planter_Tall_01', 3.3, 2.5, 's', { spots: 0 }), pw('Planter_Tall_01', -10.4, 2.3, 's', { spots: 0 }), pw('Planter_Tall_01', 10.4, 2.3, 's', { spots: 0 }),
   pw('Bowl_01', -2.2, 2.7, 's', { spots: 0 }), pw('Bowl_01', 2.2, 2.7, 's', { spots: 0 }),
   pw('SM_Dumpster_01', 13.2, -19.4, 'b', { spots: 0 }), pw('SM_Dumpster_01', 15.6, -19.4, 'b', { spots: 0 }),
-  pw('Pallet_01', -2.0, -19.3, 's', { spots: 0 }), pw('Bag_PetFood_01', -2.15, -19.3, 's', { spots: 0, n: 2 }), pw('Pallet_01', 0, -19.3, 's', { spots: 0 }), pw('PalletLoad_Cases_01', 0, -19.3, 's', { spots: 0 }),
-  pw('Pallet_01', 2.0, -19.3, 's', { spots: 0 }), pw('Bag_PetFood_01', 1.85, -19.3, 's', { spots: 0, n: 2 }), pw('Pallet_01', 7.6, -19.0, 's', { spots: 0 }), pw('SM_Crate_Plastic_01', 7.6, -19.0, 's', { spots: 0, n: 3 }),
-  { m: 'car/tractor-shovel', x: 1.0, z: -22.9, r: 0.4, k: 1 }, pw('RollCage_Loaded_01', -2.6, -22.4, 's', { spots: 0 }), pw('DeliveryBoxes_Dolly_01', 6.4, -22.6, 's', { spots: 0 }), pw('PalletJack_01'.replace('SM_', ''), -0.6, -21.6, 's', { spots: 0 })
+  pw('Pallet_01', -2.6, -19.3, 's', { spots: 0 }), pw('Bag_PetFood_01', -2.75, -19.3, 's', { spots: 0, n: 2 }), pw('Pallet_01', 2.6, -19.3, 's', { spots: 0 }), pw('PalletLoad_Cases_01', 2.6, -19.3, 's', { spots: 0 }),
+  { m: 'car/tractor-shovel', x: -2.9, z: -22.0, r: 0.4, k: 1 }, pw('RollCage_Loaded_01', 3.0, -22.0, 's', { spots: 0 }), pw('DeliveryBoxes_Dolly_01', 1.6, -22.2, 's', { spots: 0 })
 ]);
 
 function cards() {
-  var out = { lot: [-9, 16, 3, 9.4], dock: [-9, 9, -19, -14] };
+  var out = { lot: [-8, 15, 3.2, 9.2], dock: [-5, 5, -17.4, -12], hall: [-8, 6, -3.8, 0.4], garden: [-23.2, -17, -6, 0.8], rest: [11.8, 17.4, -10.4, -6.6], lounge: [12.4, 17.4, -16.6, -11.4] };
   [['fish', RF], ['small', RS], ['cats', RC], ['dogs', RD]].forEach(function (d) {
     var r = d[1];
     out[d[0]] = [r[0] + 0.4, r[1] - 0.2, r[2] + 0.2, -7.0];
@@ -457,7 +482,7 @@ var SHELL_PET = {
   stand: 0, busX: 6.5,
   spots: { lot: [0, 6.2], taxi: [0, 10], dock: [0, -19.8] },
   tags: { hall: [0, 1.3, -1.5], lot: [-4, 0.8, 6.2], taxi: [0, 1.2, 10.2], dock: [0, 1.0, -18.6] },
-  garden: { rect: [-26.5, -16.6, -10.0, 1.0], gate: -21.55, till: [-20.1, 1.55], lane: -13.4 },
+  garden: { rect: [-23.6, -16.6, -6.5, 1.0], gate: -20.1, till: [-18.65, 1.55], lane: -13.4 },
   wingDoor: { out: [9.9, -3.9], in: [11.8, -3.9], bar: false, wc: WC.door },
   bounds: [-30, 26, -28, 14], zoom: [8, 150], fit: 40, turn: Math.PI / 4,
   light: { target: [-3, -6], at: [-19, 23, 9], box: [-40, 36, 34, -34] },
@@ -485,8 +510,10 @@ export var PET = Object.assign({}, HARDWARE, {
   hall: [-11, 11, -11, 1], stock: [-11, 18, -17.5, -11], doors: DOORS, docks: DOCKS,
   idle: [-9, -7.5, -3.4, -1.8, 1.8, 3.4, 7.5, 9].map(function (x) { return [x, -12.0]; }),
   // the checkout bank runs along the front, with the entrance's way kept clear
-  bank: { x: -10.4, z: -1.0, cross: -3.8, exit: -0.2, span: 10.4, gap: [-2.4, 2.4] },
-  desk: { x: 8.4, z: -1.3, n: 1 },
+  bank: { x: -5.4, z: -1.0, cross: -3.8, exit: -0.2, span: 10.4, gap: [-2.4, 2.4] },
+  desk: { x: -9.8, z: 0.0, n: 1 },
+  // a card frames its zone with little to spare
+  cardPad: 0.5,
   areas: AREAS,
   cards: cards(),
   order: ['petfood', 'ptoys', 'fish', 'small', 'cats', 'dogs', 'beds', 'groom'],

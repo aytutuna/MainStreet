@@ -9334,19 +9334,19 @@ function petPortal(x, zs, hw) {
   var b = new Batch();
   var z = zs - 0.1;
   [-1, 1].forEach(function (sd) {
-    b.block(flat(PC.post), x + sd * hw - 0.1, x + sd * hw + 0.1, z - 0.1, z + 0.1, 0, 1.25);
+    b.block(flat(PC.post), x + sd * hw - 0.1, x + sd * hw + 0.1, z - 0.1, z + 0.1, 0, 1.0);
     b.block(flat(PC.stone), x + sd * hw - 0.16, x + sd * hw + 0.16, z - 0.16, z + 0.16, 0, 0.25);
   });
-  b.block(flat(PC.post), x - hw - 0.2, x + hw + 0.2, z - 0.09, z + 0.09, 1.12, 1.26);
-  b.block(flat(PC.post), x - hw - 0.2, x + hw + 0.2, zs - 1.05, zs - 0.9, 1.12, 1.26);
+  b.block(flat(PC.post), x - hw - 0.2, x + hw + 0.2, z - 0.09, z + 0.09, 0.9, 1.02);
+  b.block(flat(PC.post), x - hw - 0.2, x + hw + 0.2, zs - 0.8, zs - 0.7, 0.9, 1.02);
   root.add(b.group());
   var half = hw + 0.35;
-  var rise = 0.5;
+  var rise = 0.34;
   var ang = Math.atan2(rise, half);
   [-1, 1].forEach(function (sd) {
-    var s = tileSlab(Math.hypot(half, rise) + 0.1, 1.2);
+    var s = tileSlab(Math.hypot(half, rise) + 0.1, 1.0);
     s.rotation.z = sd * ang;
-    s.position.set(x - sd * half / 2, 1.26 + rise / 2, zs - 0.45);
+    s.position.set(x - sd * half / 2, 1.02 + rise / 2, zs - 0.4);
     root.add(s);
   });
   // the gable end: boards in a triangle facing the street
@@ -9367,7 +9367,7 @@ function petPortal(x, zs, hw) {
   sh.lineTo(0, 0);
   var face = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide }));
   face.scale.set(2 * half, rise, 1);
-  face.position.set(x - half, 1.26, zs + 0.12);
+  face.position.set(x - half, 1.02, zs + 0.12);
   face.castShadow = true;
   root.add(face);
   // the hanging board under the beam
@@ -9390,7 +9390,7 @@ function petPortal(x, zs, hw) {
   var btex = new THREE.CanvasTexture(bc);
   btex.colorSpace = THREE.SRGBColorSpace;
   var bd = new THREE.Mesh(new THREE.BoxGeometry(2 * hw - 0.3, 0.34, 0.05), [flat(PC.post), flat(PC.post), flat(PC.post), flat(PC.post), new THREE.MeshLambertMaterial({ map: btex }), flat(PC.post)]);
-  bd.position.set(x, 0.95, z + 0.04);
+  bd.position.set(x, 0.75, z + 0.04);
   bd.rotation.x = 0.2;
   bd.castShadow = true;
   root.add(bd);
@@ -9418,9 +9418,9 @@ function buildPetCottage() {
   [SH.road - 0.9, SH.road + 0.9].forEach(function (x) { b.slab(paint, x - 0.025, x + 0.025, SH.yard - 1.5, 9.5, 0.02, 0.008); });
   // the back court: asphalt behind the stockroom, fenced all round with a gap for the truck lane that runs to the road, a trailer parked
   // at its west end and the bin pen east of it
-  var cz0 = -24;
-  b.slab(asph, -9, 9, cz0, sb - 0.3, 0.008, 0.02);
-  b.slab(asph, 9, SH.road + 1.0, SH.yard - 1.2, SH.yard + 1.2, 0.008, 0.02);
+  var cz0 = -23.4;
+  b.slab(asph, -4, 4, cz0, sb - 0.3, 0.008, 0.02);
+  b.slab(asph, 4, SH.road + 1.0, SH.yard - 1.2, SH.yard + 1.2, 0.008, 0.02);
   PLAN.docks.forEach(function (d) {
     b.slab(paint, d - 1.35, d - 1.29, sb - 4.6, sb - 0.6, 0.014, 0.006);
     b.slab(paint, d + 1.29, d + 1.35, sb - 4.6, sb - 0.6, 0.014, 0.006);
@@ -9428,10 +9428,9 @@ function buildPetCottage() {
     b.block(flat(0x1f2229), d - 1.0, d - 0.7, sb - 0.32, sb - 0.1, 0.12, 0.5);
     b.block(flat(0x1f2229), d + 0.7, d + 1.0, sb - 0.32, sb - 0.1, 0.12, 0.5);
   });
-  whFence(b, -9, cz0, 9, cz0);
-  whFence(b, -9, cz0, -9, sb - 0.3);
-  whFence(b, 9, cz0, 9, sb - 0.3, [[SH.yard - 1.4, SH.yard + 1.4]]);
-  whTrailer(b, -7.5, sb - 0.6, 4.4);
+  whFence(b, -4, cz0, 4, cz0);
+  whFence(b, -4, cz0, -4, sb - 0.3);
+  whFence(b, 4, cz0, 4, sb - 0.3, [[SH.yard - 1.4, SH.yard + 1.4]]);
   whFence(b, 11.8, sb - 3.0, 17.0, sb - 3.0);
   whFence(b, 11.8, sb - 3.0, 11.8, sb - 0.3);
   whFence(b, 17.0, sb - 3.0, 17.0, sb - 0.3);
@@ -9623,7 +9622,7 @@ function buildDogRun() {
   var z1 = SH.garden.rect[3];
   var gx = SH.garden.gate;
   var step = (x1 - x0) / 5;
-  [[2.2, 4.0], [5.6, 2.0]].forEach(function (p, i) { lv[0].add('furn/bench', x0 + p[0], z0 + p[1], i ? 0 : -Math.PI / 2); });
+  [[2.2, 4.0], [5.0, 2.0], [1.0, 6.2]].forEach(function (p, i) { lv[0].add('furn/bench', x0 + p[0], z0 + p[1], i % 2 ? 0 : -Math.PI / 2); });
   lv[0].add('nature/flower_yellowA', x0 + 3.5, z0 + 6.0, 1);
   // level 1: the turf, the fence all round with the gate on the front, the pavement to the gate and the board over it
   lv[1].slab(flat(0x8fbf6a), x0, x1, z0, z1, 0.006, 0.02);
@@ -9642,7 +9641,7 @@ function buildDogRun() {
   var red = flat(0xd9522b);
   var blue = flat(0x3b82c4);
   // level 2: a row of jumps, a weave of poles, a tunnel and a seesaw
-  [[3.2, 2.2], [3.2, 4.6], [3.2, 7.0]].forEach(function (p) {
+  [[2.0, 1.6], [2.0, 3.4], [2.0, 5.2]].forEach(function (p) {
     var jx = x0 + p[0];
     var jz = z0 + p[1];
     lv[2].block(wood, jx - 0.6, jx - 0.54, jz - 0.04, jz + 0.04, 0, 0.5);
@@ -9650,16 +9649,16 @@ function buildDogRun() {
     lv[2].block(red, jx - 0.6, jx + 0.6, jz - 0.03, jz + 0.03, 0.34, 0.4);
     lv[2].block(white, jx - 0.6, jx + 0.6, jz - 0.03, jz + 0.03, 0.44, 0.5);
   });
-  for (var wp = 0; wp < 6; wp++) lv[2].block(white, x0 + 6.0 - 0.03, x0 + 6.0 + 0.03, z0 + 1.6 + wp * 0.5 - 0.03, z0 + 1.6 + wp * 0.5 + 0.03, 0, 0.6);
-  lv[2].block(blue, x0 + 5.4, x0 + 7.4, z0 + 4.6, z0 + 5.4, 0, 0.5);
-  lv[2].block(flat(0x2d5d95), x0 + 5.6, x0 + 7.2, z0 + 4.7, z0 + 5.3, 0.5, 0.6);
-  lv[2].block(wood, x0 + 5.6, x0 + 7.4, z0 + 6.6, z0 + 7.3, 0.12, 0.2);
-  lv[2].block(red, x0 + 6.4, x0 + 6.6, z0 + 6.5, z0 + 7.4, 0, 0.14);
+  for (var wp = 0; wp < 6; wp++) lv[2].block(white, x0 + 3.6 - 0.03, x0 + 3.6 + 0.03, z0 + 1.4 + wp * 0.45 - 0.03, z0 + 1.4 + wp * 0.45 + 0.03, 0, 0.6);
+  lv[2].block(blue, x0 + 4.4, x0 + 6.2, z0 + 3.4, z0 + 4.1, 0, 0.5);
+  lv[2].block(flat(0x2d5d95), x0 + 4.6, x0 + 6.0, z0 + 3.5, z0 + 4.0, 0.5, 0.6);
+  lv[2].block(wood, x0 + 3.2, x0 + 5.0, z0 + 5.4, z0 + 6.0, 0.12, 0.2);
+  lv[2].block(red, x0 + 3.95, x0 + 4.25, z0 + 5.3, z0 + 6.1, 0, 0.14);
   // level 3: a timber pergola with a canvas shade on four posts, with benches under it
-  var sx0 = x1 - 3.6;
-  var sx1 = x1 - 0.4;
-  var sz0 = z0 + 0.5;
-  var sz1 = z0 + 3.2;
+  var sx0 = x1 - 3.0;
+  var sx1 = x1 - 0.3;
+  var sz0 = z0 + 0.4;
+  var sz1 = z0 + 2.4;
   [[sx0, sz0], [sx1, sz0], [sx0, sz1], [sx1, sz1]].forEach(function (p) { lv[3].block(flat(PC.post), p[0] - 0.08, p[0] + 0.08, p[1] - 0.08, p[1] + 0.08, 0, 1.2); });
   [sz0, sz1].forEach(function (z) { lv[3].block(flat(PC.post), sx0 - 0.2, sx1 + 0.2, z - 0.07, z + 0.07, 1.12, 1.22); });
   for (var sl = 0; sl <= 8; sl++) lv[3].block(flat(PC.post), sx0 - 0.2 + sl * (sx1 - sx0 + 0.4) / 8 - 0.04, sx0 - 0.2 + sl * (sx1 - sx0 + 0.4) / 8 + 0.04, sz0 - 0.2, sz1 + 0.2, 1.22, 1.28);
@@ -9667,13 +9666,13 @@ function buildDogRun() {
   lv[3].add('furn/bench', (sx0 + sx1) / 2, sz0 + 0.8, 0);
   lv[3].add('furn/bench', (sx0 + sx1) / 2, sz1 - 0.6, Math.PI);
   // level 4: water bowls, waste stations, lamps and a few dogs at play
-  [[1.0, 1.0], [8.4, 5.0]].forEach(function (p) { lv[4].add('pw/Bowl_01*3', x0 + p[0], z0 + p[1], 0); });
-  [[0.7, 4.8], [8.9, 5.4], [0.7, 8.6]].forEach(function (p) {
+  [[1.0, 1.0], [5.6, 4.4], [1.2, 6.8]].forEach(function (p) { lv[4].add('pw/Bowl_01*3', x0 + p[0], z0 + p[1], 0); });
+  [[0.6, 3.6], [6.4, 4.6], [0.6, 6.9]].forEach(function (p) {
     lv[4].block(flat(0x3f6f4a), x0 + p[0] - 0.05, x0 + p[0] + 0.05, z0 + p[1] - 0.05, z0 + p[1] + 0.05, 0, 0.5);
     lv[4].block(flat(0x2f2f35), x0 + p[0] - 0.1, x0 + p[0] + 0.1, z0 + p[1] - 0.08, z0 + p[1] + 0.08, 0.5, 0.62);
   });
-  [[x0 + 0.3, z0 + 0.3], [x1 - 0.3, z0 + 5.5], [x0 + 0.3, z1 - 2.5]].forEach(function (p) { lamp(lv[4], 'roads/light-square', p[0], p[1], Math.PI); });
-  [['pets/animal-dog*4', 4.0, 5.6, 0.8], ['pets/animal-dog*3.6', 7.6, 2.4, -1.2], ['pets/animal-fox*3.6', 2.0, 8.4, 2.4]].forEach(function (a) { lv[4].add(a[0], x0 + a[1], z0 + a[2], a[3]); });
+  [[x0 + 0.3, z0 + 0.3], [x1 - 0.3, z0 + 4.2], [x0 + 0.3, z1 - 1.5]].forEach(function (p) { lamp(lv[4], 'roads/light-square', p[0], p[1], Math.PI); });
+  [['pets/animal-dog*4.4', 3.0, 4.4, 0.8], ['pets/animal-dog*4', 5.6, 2.6, -1.2], ['pets/animal-fox*4', 1.6, 6.0, 2.4], ['pets/animal-dog*4', 5.0, 6.4, 1.2]].forEach(function (a) { lv[4].add(a[0], x0 + a[1], z0 + a[2], a[3]); });
   var pl = finishYard(lv);
   return pl;
 }
@@ -10120,8 +10119,9 @@ function areaRect(id) {
 
 // how far back the camera sits to show a whole area in the part of the screen between the meters and the card
 function frameDist(r) {
-  var w = r[1] - r[0] + 1.6;
-  var d = r[3] - r[2] + 3;
+  var pad = PLAN.cardPad === undefined ? 1.6 : PLAN.cardPad;
+  var w = r[1] - r[0] + pad;
+  var d = r[3] - r[2] + pad * 1.9;
   return fit(Math.max(w, d * Math.sin(TILT) * cw / Math.max(80, ch - IT - IB)));
 }
 
