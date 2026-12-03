@@ -65,7 +65,16 @@ var BIZ = [
   { id: 'cars', name: tl('dept.cars'), ic: 'toybarn/cars', c0: 73000, g: 1.135, s: 804, w: 7.6 },
   { id: 'trains', name: tl('dept.trains'), ic: 'toybarn/trains', c0: 4500000, g: 1.1, s: 6860, w: 16.8 },
   { id: 'marble', name: tl('dept.marble'), ic: 'toybarn/marble', c0: 6100000, g: 1.156, s: 58700, w: 13.2 },
-  { id: 'party', name: tl('dept.party'), ic: 'toybarn/party', c0: 60000000, g: 1.171, s: 501000, w: 14.4 }
+  { id: 'party', name: tl('dept.party'), ic: 'toybarn/party', c0: 60000000, g: 1.171, s: 501000, w: 14.4 },
+  // the Trailhead Lodge's, on the same curve a seventh time
+  { id: 'camp', name: tl('dept.camp'), ic: 'lodge/camp', c0: 4, g: 1.165, s: 6, w: 18.8 },
+  { id: 'angler', name: tl('dept.angler'), ic: 'lodge/angler', c0: 35, g: 1.202, s: 1.29, w: 14 },
+  { id: 'golf', name: tl('dept.golf'), ic: 'lodge/golf', c0: 320, g: 1.169, s: 11, w: 8.1 },
+  { id: 'skate', name: tl('dept.skate'), ic: 'lodge/skate', c0: 3500, g: 1.201, s: 94, w: 10.4 },
+  { id: 'trail', name: tl('dept.trail'), ic: 'lodge/trail', c0: 73000, g: 1.135, s: 804, w: 7.6 },
+  { id: 'paddle', name: tl('dept.paddle'), ic: 'lodge/paddle', c0: 4500000, g: 1.1, s: 6860, w: 16.8 },
+  { id: 'cooler', name: tl('dept.cooler'), ic: 'lodge/cooler', c0: 6100000, g: 1.156, s: 58700, w: 13.2 },
+  { id: 'winter', name: tl('dept.winter'), ic: 'lodge/winter', c0: 60000000, g: 1.171, s: 501000, w: 14.4 }
 ];
 
 // a department has UPS upgrades, each one more thing in it, and they come in items of one kind each: sell raises what
@@ -193,6 +202,22 @@ var ITEMS = {
   marble: { it: [[tl('item.marble.0'), 'sell'], [tl('item.marble.1'), 'sell'], [tl('item.marble.2'), 'sell'], [tl('item.marble.3'), 'draw'], [tl('item.marble.4'), 'draw'], [tl('item.marble.5'), 'staff']],
     of: '020030120532110221132023544443' },
   party: { it: [[tl('item.party.0'), 'sell'], [tl('item.party.1'), 'sell'], [tl('item.party.2'), 'sell'], [tl('item.party.3'), 'draw'], [tl('item.party.4'), 'draw'], [tl('item.party.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  camp: { it: [[tl('item.camp.0'), 'sell'], [tl('item.camp.1'), 'sell'], [tl('item.camp.2'), 'sell'], [tl('item.camp.3'), 'draw'], [tl('item.camp.4'), 'draw'], [tl('item.camp.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  angler: { it: [[tl('item.angler.0'), 'sell'], [tl('item.angler.1'), 'sell'], [tl('item.angler.2'), 'sell'], [tl('item.angler.3'), 'draw'], [tl('item.angler.4'), 'draw'], [tl('item.angler.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  golf: { it: [[tl('item.golf.0'), 'sell'], [tl('item.golf.1'), 'sell'], [tl('item.golf.2'), 'sell'], [tl('item.golf.3'), 'draw'], [tl('item.golf.4'), 'draw'], [tl('item.golf.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  skate: { it: [[tl('item.skate.0'), 'sell'], [tl('item.skate.1'), 'sell'], [tl('item.skate.2'), 'sell'], [tl('item.skate.3'), 'draw'], [tl('item.skate.4'), 'draw'], [tl('item.skate.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  trail: { it: [[tl('item.trail.0'), 'sell'], [tl('item.trail.1'), 'sell'], [tl('item.trail.2'), 'sell'], [tl('item.trail.3'), 'draw'], [tl('item.trail.4'), 'draw'], [tl('item.trail.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  paddle: { it: [[tl('item.paddle.0'), 'sell'], [tl('item.paddle.1'), 'sell'], [tl('item.paddle.2'), 'sell'], [tl('item.paddle.3'), 'draw'], [tl('item.paddle.4'), 'draw'], [tl('item.paddle.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  cooler: { it: [[tl('item.cooler.0'), 'sell'], [tl('item.cooler.1'), 'sell'], [tl('item.cooler.2'), 'sell'], [tl('item.cooler.3'), 'draw'], [tl('item.cooler.4'), 'draw'], [tl('item.cooler.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  winter: { it: [[tl('item.winter.0'), 'sell'], [tl('item.winter.1'), 'sell'], [tl('item.winter.2'), 'sell'], [tl('item.winter.3'), 'draw'], [tl('item.winter.4'), 'draw'], [tl('item.winter.5'), 'staff']],
     of: '020030120532110221132023544443' }
 };
 
@@ -400,6 +425,31 @@ var TYPES = [
       lounge: { name: tl('hplace.lounge'), after: 'party', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('hplace.lounge.next.' + n); }), it: [0, 1, 2, 3].map(function (n) { return tl('hplace.lounge.it.' + n); }) }
     }
   },
+  {
+    id: 'sports', mul: 2430, cost: 5904900, voc: 'sports', sign: ['sign.s_lodge', 'sign.s_lodge_big'],
+    depts: ['camp', 'angler', 'golf', 'skate', 'trail', 'paddle', 'cooler', 'winter'],
+    // a shopper takes the gear for the trip off the front shelves, one in two goes on to the trail, paddle or kitchen departments, and one in
+    // three stops at the winter shop on the way out
+    trip: [{ of: ['camp', 'angler', 'golf', 'skate'], p: 1 }, { of: ['trail', 'paddle', 'cooler'], p: 0.5 }, { of: ['winter'], p: 0.35 }],
+    places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
+    fx: {
+      // counter 2, wheelbarrows, self checkouts, firewood bins, counter 3, self checkouts, rental desk, snack racks, self checkouts, bench
+      hall: { tot: { s: 1, tl: 0.349, ts: 0.484 }, at: [{ tl: 1 }, { s: 2 }, { ts: 1 }, { s: 2 }, { tl: 1 }, { ts: 1 }, { tl: 1, s: 2 }, { s: 3 }, { ts: 1 }, { s: 0.5 }] },
+      // the tent yard and its pond bring campers in to try the tents and the boats, a few more at every piece
+      garden: { tot: { d: 0.2 }, at: [{ d: 2 }, { d: 1 }, { d: 1 }, { d: 1 }] },
+      // the rental room brings trip groups in instead of raising what a camper spends
+      rest: { tot: { d: 0.24 }, at: [{ d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }] },
+      lounge: { tot: { p: 0.665 }, at: [{ p: 2 }, { p: 1.5 }, { p: 1.5 }, { p: 3 }, { p: 1.5 }, { p: 0.5 }, { p: 2.5 }, { p: 3 }, { p: 0.5 }, { p: 2 }] }
+    },
+    pl: {
+      lot: { name: PL.lot.name, after: 'angler', next: PL.lot.next, it: PL.lot.it },
+      hall: { name: PL.hall.name, after: 'camp', next: [PL.hall.next[0], tl('lplace.hall.next.1'), PL.hall.next[2], tl('lplace.hall.next.3'), PL.hall.next[4], PL.hall.next[5], tl('lplace.hall.next.6'), tl('lplace.hall.next.7'), PL.hall.next[8], tl('lplace.hall.next.9')], it: [PL.hall.it[0], tl('hplace.hall.it.1'), tl('lplace.hall.it.2')] },
+      dock: { name: PL.dock.name, after: 'camp', next: PL.dock.next, it: PL.dock.it },
+      garden: { name: tl('lplace.garden'), after: 'paddle', next: [0, 1, 2, 3].map(function (n) { return tl('lplace.garden.next.' + n); }), it: [tl('lplace.garden.it.0')] },
+      rest: { name: tl('lplace.rest'), after: 'trail', next: [0, 1, 2, 3, 4, 5, 6, 7].map(function (n) { return tl('lplace.rest.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('lplace.rest.it.' + n); }) },
+      lounge: { name: tl('hplace.lounge'), after: 'winter', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('hplace.lounge.next.' + n); }), it: [0, 1, 2, 3].map(function (n) { return tl('hplace.lounge.it.' + n); }) }
+    }
+  },
   { id: 'test', test: true, plan: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 1 }
 ];
 var TY = {};
@@ -555,7 +605,7 @@ var ACHS = [
   { id: 'all3', t: 2, k: 'all', n: 1e18, name: tl('ach.all3.name'), text: tl('ach.all3.text') },
   { id: 'st1', t: 0, k: 'store', n: 2, name: tl('ach.st1.name'), text: tl('ach.st1.text') },
   { id: 'st2', t: 1, k: 'store', n: 3, name: tl('ach.st2.name'), text: tl('ach.st2.text') },
-  { id: 'st3', t: 2, k: 'store', n: 6, name: tl('ach.st3.name'), text: tl('ach.st3.text') },
+  { id: 'st3', t: 2, k: 'store', n: 7, name: tl('ach.st3.name'), text: tl('ach.st3.text') },
   { id: 'dep1', t: 0, k: 'dep', n: 6, name: tl('ach.dep1.name'), text: tl('ach.dep1.text') },
   { id: 'dep2', t: 1, k: 'dep', n: 12, name: tl('ach.dep2.name'), text: tl('ach.dep2.text') },
   { id: 'dep3', t: 2, k: 'dep', n: 18, name: tl('ach.dep3.name'), text: tl('ach.dep3.text') },
