@@ -651,7 +651,6 @@ export var HOLIDAY = Object.assign({}, HARDWARE, {
   yard: undefined,
   svc: undefined,
   run: undefined,
-  play: true,
   porch: true,
   floor: [
     { r: [HW, HE, BK, 1], finish: 'cabin' },

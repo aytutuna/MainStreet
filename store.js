@@ -11848,7 +11848,7 @@ function buildType(key) {
     buildFront();
     buildWing();
     // the toy barn's name is on its tower, a second board over the doors would overlap it: only its OPEN card goes by the doors
-    PLAN.entrances.forEach(PLAN.play ? openCard : doorSign);
+    PLAN.entrances.forEach((PLAN.play || PLAN.porch) ? openCard : doorSign);
     decor(PLAN.decor.side || []);
     root.add(still.b.group(), still.x);
     // the lot's, the taxi stand's and the dock's tags first, so they draw under the areas'
