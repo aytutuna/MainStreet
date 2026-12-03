@@ -10515,7 +10515,7 @@ function lodgeWall(b, along, at, a, c, H, gaps, boards) {
       }
     } else {
       var i = 0;
-      for (var y = 0.4; y + 0.2 <= H - 0.09; y += 0.2) rc(s[0] - (i % 2 ? 0.05 : 0), s[1] + (i % 2 ? 0 : 0.05), 0.13, y, y + 0.19, LG.log[i++ % 2]);
+      for (var y = 0.4; y < H - 0.11; y += 0.2) rc(s[0] - (i % 2 ? 0.05 : 0), s[1] + (i % 2 ? 0 : 0.05), 0.13, y, Math.min(y + 0.19, H - 0.1), LG.log[i++ % 2]);
     }
     rc(s[0] - 0.03, s[1] + 0.03, 0.16, H - 0.1, H, LG.logDark);
   });
@@ -10877,9 +10877,9 @@ function lodgeCourt(b) {
   b.add('nature/log_stackLarge%=9a6a3c*1.1', 8.4, -30.1, Math.PI / 2, 0.3);
   // canoes and rowboats on timber racks beside the dock apron, off the lane and the docks' backing paths
   for (var cx2 = 12.8; cx2 < 18.6; cx2 += 1.9) {
-    b.block(flat(LG.logDark), cx2 - 0.55, cx2 - 0.47, -23.5, -22.3, 0, 0.3);
-    b.block(flat(LG.logDark), cx2 + 0.47, cx2 + 0.55, -23.5, -22.3, 0, 0.3);
-    b.add(cx2 < 15 ? 'nature/canoe%=d9482e*1.1' : 'water/boat-row-small%=c8372d*0.4', cx2, -22.9, cx2 < 15 ? 0 : Math.PI / 2, 0.3);
+    b.block(flat(LG.logDark), cx2 - 0.55, cx2 + 0.55, -23.4, -23.3, 0, 0.3);
+    b.block(flat(LG.logDark), cx2 - 0.55, cx2 + 0.55, -22.5, -22.4, 0, 0.3);
+    b.add(cx2 < 15 ? 'nature/canoe%=d9482e*1.1' : 'water/boat-row-small%=c8372d*0.4', cx2, -22.9, cx2 < 15 ? Math.PI / 2 : 0, 0.3);
   }
   [[19.6, -22.4], [-13.2, -28.1], [5.0, -21.1], [-5.0, -21.1]].forEach(function (c) { b.add('roads/construction-cone', c[0], c[1], 0); });
   // staging beside the dock apron: pallets waiting to go in
@@ -10932,9 +10932,9 @@ function buildCampYard() {
   [0, 1].forEach(function (i) { lv[1].add(tents[i][0], tents[i][1], tents[i][2], tents[i][3]); });
   // level 2: four more tents, two campfire pits ringed by logs, and a picnic bench
   [2, 3, 4, 5].forEach(function (i) { lv[2].add(tents[i][0], tents[i][1], tents[i][2], tents[i][3]); });
-  [[22.1, -4.2], [25.2, -5.6]].forEach(function (p, i) {
+  [[22.1, -4.2], [24.6, -5.8]].forEach(function (p, i) {
     lv[2].add('surv/campfire-pit*1.5', p[0], p[1], 0);
-    lv[2].add('nature/log%=9a6a3c*1', p[0] + 0.7, p[1] + 0.2, 1.2 + i);
+    lv[2].add('nature/log%=9a6a3c*1', p[0] + (i ? 0.7 : 0.7), p[1] + 0.2, 1.2 + i);
     lv[2].add('nature/log%=9a6a3c*1', p[0] - 0.7, p[1] - 0.1, 0.2 + i);
     lv[2].add('furn/bench', p[0], p[1] - 0.9, 0);
     lv[2].add('nature/stump_round%=8a5a2e', p[0] + 0.1, p[1] + 0.8, i);
@@ -10942,11 +10942,11 @@ function buildCampYard() {
   lv[2].add('nature/flower_redA', x0 + 0.8, z0 + 1.0, 1);
   lv[2].add('nature/flower_yellowA', x1 - 0.9, z1 - 2.0, 2);
   // level 3: the pond in the back corner with a stone rim, a dock out over the water and a canoe tied up
-  var pcx = 27.6;
+  var pcx = 27.2;
   var pcz = -5.6;
   var water = new THREE.MeshLambertMaterial({ color: 0x4aa6c8 });
-  lv[3].geom(patch(ellipsePts(pcx, pcz, 1.9, 2.0, 36), []), water, 0.03);
-  lv[3].geom(patch(ellipsePts(pcx, pcz, 2.1, 2.2, 36), [ellipsePts(pcx, pcz, 1.9, 2.0, 36)]), flat(0x9c9488), 0.05);
+  lv[3].geom(patch(ellipsePts(pcx, pcz, 1.8, 1.9, 36), []), water, 0.03);
+  lv[3].geom(patch(ellipsePts(pcx, pcz, 2.0, 2.1, 36), [ellipsePts(pcx, pcz, 1.8, 1.9, 36)]), flat(0x9c9488), 0.05);
   lv[3].block(wood, pcx - 0.3, pcx + 0.3, pcz - 0.2, pcz + 1.9, 0.07, 0.12);
   [[-0.25, 1.8], [0.25, 1.8], [-0.25, 0.2], [0.25, 0.2]].forEach(function (p) { lv[3].block(flat(LG.logDark), pcx + p[0] - 0.04, pcx + p[0] + 0.04, pcz + p[1] - 0.04, pcz + p[1] + 0.04, 0, 0.3); });
   lv[3].add('nature/canoe%=2f6fd0*1.1', pcx - 0.75, pcz + 0.8, 0.1, 0.05);
@@ -10960,7 +10960,7 @@ function buildCampYard() {
     lv[4].block(flat(LG.log[0]), k[0] - 0.04, k[0] + 0.04, k[1] - 0.04, k[1] + 0.04, 0, 2.2);
     lv[4].block(flat(k[2]), k[0] + 0.04, k[0] + 0.62, k[1] - 0.015, k[1] + 0.015, 1.7, 2.15);
   });
-  [[x1 - 0.3, z0 + 3.0], [x0 + 0.3, z0 + 3.0], [x0 + 0.3, z1 - 0.8], [x1 - 0.3, z1 - 0.8]].forEach(function (p) { lamp(lv[4], 'roads/light-square', p[0], p[1], p[0] < (x0 + x1) / 2 ? Math.PI / 2 : -Math.PI / 2); });
+  [[x1 - 0.3, z0 + 5.4], [x0 + 0.3, z0 + 3.0], [x0 + 0.3, z1 - 0.8], [x1 - 0.3, z1 - 0.8]].forEach(function (p) { lamp(lv[4], 'roads/light-square', p[0], p[1], p[0] < (x0 + x1) / 2 ? Math.PI / 2 : -Math.PI / 2); });
   return finishYard(lv);
 }
 
@@ -10976,6 +10976,7 @@ function buildLodge() {
   var L0 = SH.lot[0];
   // the pavement across the front from the west end to the tent yard
   b.slab(pave, -e - 0.6, SH.garden.rect[1], F + 1.7, L0, 0, 0.02);
+  b.slab(pave, wg + 0.3, SH.garden.rect[1], F, F + 1.7, 0, 0.02);
   // the drive in on the east side, the way out on the west, the service road for the trucks down the east edge
   b.slab(asph, SH.drive - 0.9, SH.drive + 0.9, 3.9, 10.5, 0.008, 0.02);
   b.slab(asph, SH.exit - 0.9, SH.exit + 0.9, 3.9, 10.5, 0.008, 0.02);
@@ -11027,7 +11028,7 @@ function buildLodge() {
   root.add(shingleEave(2.7, e - 0.4, F + 0.12, 0.9, 1.45, 1.15, 1));
   root.add(shingleEave(e + 0.4, wg - 0.2, F + 0.12, 0.9, 1.45, 1.15, 1));
   PLAN.entrances.forEach(function (en) { lodgePorch(en.x, en.w / 2 + 0.1); });
-  lodgeChimney(-e - 1.1, -10.2);
+  lodgeChimney(-e - 0.65, -10.2);
   var hb = new Batch();
   hb.slab(flat(0xe8b923), -e, e, bk - 0.08, bk + 0.08, 0.03, 0.01);
   PLAN.doors.forEach(function (d) { hb.slab(flat(0xd9c9a8), d - 0.5, d + 0.5, bk - 0.2, bk + 0.2, 0.034, 0.008); });
