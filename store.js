@@ -8,6 +8,7 @@ import { HARDWARE } from './hardware.js';
 import { AUTO } from './auto.js';
 import { PET } from './pet.js';
 import { TOYS } from './toys.js';
+import { SPORTS } from './sports.js';
 import * as LAND from './land.js';
 import { buildWalls } from './walls.js';
 import { buildDinerWalls } from './dinerwalls.js';
@@ -26,7 +27,7 @@ var STREET = 75;
 // the type on screen: its plan, and the shell round its interior
 var PLAN = SUPER;
 var SH = SUPER.shell;
-var PLANS = { super: SUPER, diner: DINER, hardware: HARDWARE, auto: AUTO, pet: PET, toy: TOYS };
+var PLANS = { super: SUPER, diner: DINER, hardware: HARDWARE, auto: AUTO, pet: PET, toy: TOYS, sports: SPORTS };
 // the kits are drawn at different sizes; these bring them to the shop kit's people
 var SCALE = { car: 0.47, roads: 3, nature: 1.4, furn: 0.9, food: 0.5, sub: 3.2, toy: 1.1, forest: 0.9, golf: 0.45, pets: 0.08, tool: 0.03, pw: PW, pizza: 0.5 };
 
@@ -1558,6 +1559,26 @@ function finishMat(f) {
     }
     return WOODMAT;
   }
+  // wide boards of pale pine with a warm grain, the lodge's floor
+  if (f === 'lodge') {
+    if (!ROOMMAT.lodge) {
+      var lc = document.createElement('canvas');
+      lc.width = lc.height = 256;
+      var lg = lc.getContext('2d');
+      for (var lr = 0; lr < 6; lr++) {
+        var lt = 226 + ((lr * 7) % 3) * 5;
+        lg.fillStyle = 'rgb(' + lt + ',' + (lt - 30) + ',' + (lt - 78) + ')';
+        lg.fillRect(0, lr * 43, 256, 43);
+        lg.fillStyle = 'rgba(110,70,30,0.4)';
+        lg.fillRect(0, lr * 43, 256, 2);
+        lg.fillRect(((lr * 83) % 190) + 24, lr * 43, 2, 43);
+        lg.fillStyle = 'rgba(150,100,50,0.18)';
+        lg.fillRect(20 + lr * 9, lr * 43 + 18, 120, 2);
+      }
+      ROOMMAT.lodge = tiled(lc, 3);
+    }
+    return ROOMMAT.lodge;
+  }
   // long light boards laid end to end, the pet store's one floor
   if (f === 'planks') {
     if (!PLANKMAT) {
@@ -1932,7 +1953,8 @@ var DEPT = { produce: '#3f9e47', bakery: '#d98a3d', dairy: '#4a8fd6', meat: '#c8
   pizza: '#d6402f', coffee: '#8a5a3c', salad: '#4f9a40', takeout: '#d9a21f', dining: '#a8453f', hand: '#d98a1f', paint: '#2f9e9a', oil: '#8a9a2a', batt: '#c8453d', lawn: '#4f9a40',
   power: '#6a5acd', tires: '#4a4f5a', storage: '#b0703c', plumb: '#b8602a', elec: '#d9b92e', kbath: '#3a9fa0', care: '#2f8fc8', parts: '#c8372d', acc: '#e0873a', gear: '#6a7080', bays: '#3a4a6a',
   petfood: '#2f9e44', ptoys: '#e84a8a', fish: '#1d6fa5', small: '#7c5cff', cats: '#f08a24', dogs: '#b8643c', beds: '#c8372d', groom: '#1ea896',
-  plush: '#e8855a', bricks: '#d93a30', figures: '#7c5cff', games: '#2f56a8', cars: '#e8b923', trains: '#3f8f4a', marble: '#2f9e8a', party: '#e84a8a' };
+  plush: '#e8855a', bricks: '#d93a30', figures: '#7c5cff', games: '#2f56a8', cars: '#e8b923', trains: '#3f8f4a', marble: '#2f9e8a', party: '#e84a8a',
+  camp: '#2f8f5a', angler: '#1d6fa5', golf: '#4fae45', skate: '#d9482e', trail: '#8a5a2e', paddle: '#2f6fd0', cooler: '#e8a21c', winter: '#6fb5d9' };
 var signIcons = {};
 
 function star(g, x, y, r) {
@@ -4400,7 +4422,7 @@ function svcMove(c, dt) {
   }
 }
 
-var SHELLS = { box: buildBox, warehouse: buildWarehouse, diner: buildDiner, autoblock: buildAutoBlock, petcottage: buildPetCottage, toybarn: buildToyBarn };
+var SHELLS = { box: buildBox, warehouse: buildWarehouse, diner: buildDiner, autoblock: buildAutoBlock, petcottage: buildPetCottage, toybarn: buildToyBarn, lodge: buildLodge };
 
 // Trees, bushes, grass and flowers scattered over zones on a jittered grid; a zone is a rectangle with how many of each
 // kind to scatter per 100 square units, and spots in clear are left bare. The scatter is the same every time for the same
@@ -10464,6 +10486,562 @@ function toyStep(dt) {
   });
 }
 
+// The Trailhead Lodge: a log-and-stone outfitter. A stone base and log walls, low enough for the camera to look in over them, a porch
+// of timber posts along the front with a gabled entrance frame carrying the name, green shingle eaves over the windows, a stone chimney,
+// a gravel lot with log curbs and beyond the wing a tent yard with a paddling pond. Behind the stockroom a fenced woodyard and truck court.
+var LG = { log: [0x9b6a3b, 0xa97a4c], logDark: 0x6e4a28, stone: [0x9c9488, 0x8a8377, 0xaaa294], shingle: 0x4f7a4a, shingleDark: 0x3f6a3d, deck: 0xb58250, deckDark: 0x8f6338, cream: 0xf0e4c8,
+  board: 0x7b5634, rib: 0x5d3f22 };
+
+// a wall along x at z, or along z at x, between a and c with gaps [middle, width]: a stone base under courses of logs, or upright boards
+// for the stockroom
+function lodgeWall(b, along, at, a, c, H, gaps, boards) {
+  function rc(lo, hi, th, y0, y1, col) {
+    if (along === 'x') b.block(flat(col), lo, hi, at - th, at + th, y0, y1);
+    else b.block(flat(col), at - th, at + th, lo, hi, y0, y1);
+  }
+  whCuts(a, c, gaps).forEach(function (s) {
+    var n = 0;
+    for (var t = s[0]; t < s[1] - 0.01; t += 0.8) rc(t, Math.min(t + 0.78, s[1]), 0.15, 0, 0.4, LG.stone[n++ % 3]);
+    if (boards) {
+      rc(s[0], s[1], 0.12, 0.4, H - 0.12, LG.board);
+      for (var q = Math.ceil(s[0] / 0.5) * 0.5; q < s[1]; q += 0.5) {
+        if (along === 'x') {
+          b.block(flat(LG.rib), q - 0.03, q + 0.03, at - 0.135, at - 0.12, 0.4, H - 0.12);
+          b.block(flat(LG.rib), q - 0.03, q + 0.03, at + 0.12, at + 0.135, 0.4, H - 0.12);
+        } else {
+          b.block(flat(LG.rib), at - 0.135, at - 0.12, q - 0.03, q + 0.03, 0.4, H - 0.12);
+          b.block(flat(LG.rib), at + 0.12, at + 0.135, q - 0.03, q + 0.03, 0.4, H - 0.12);
+        }
+      }
+    } else {
+      var i = 0;
+      for (var y = 0.4; y + 0.2 <= H - 0.09; y += 0.2) rc(s[0] - (i % 2 ? 0.05 : 0), s[1] + (i % 2 ? 0 : 0.05), 0.13, y, y + 0.19, LG.log[i++ % 2]);
+    }
+    rc(s[0] - 0.03, s[1] + 0.03, 0.16, H - 0.1, H, LG.logDark);
+  });
+}
+
+// the storefront: a stone base, glass between log posts and a header of two logs
+function lodgeFront(b, x0, x1, z, gaps) {
+  whCuts(x0, x1, gaps).forEach(function (s) {
+    var n = 0;
+    for (var t = s[0]; t < s[1] - 0.01; t += 0.8) b.block(flat(LG.stone[n++ % 3]), t, Math.min(t + 0.78, s[1]), z - 0.15, z + 0.15, 0, 0.4);
+    b.block(flat(LG.log[0]), s[0], s[1], z - 0.13, z + 0.13, 1.0, 1.19);
+    b.block(flat(LG.log[1]), s[0] - 0.05, s[1] + 0.05, z - 0.13, z + 0.13, 1.19, 1.38);
+    var pane = new THREE.Mesh(new THREE.BoxGeometry(s[1] - s[0] - 0.1, 0.56, 0.03), glass);
+    pane.position.set((s[0] + s[1]) / 2, 0.69, z);
+    root.add(pane);
+    for (var p = Math.ceil(s[0] / 1.5) * 1.5; p < s[1] + 0.01; p += 1.5) b.block(flat(LG.logDark), p - 0.07, p + 0.07, z - 0.12, z + 0.12, 0.4, 1.0);
+    b.block(flat(LG.logDark), s[0] - 0.07, s[0] + 0.07, z - 0.12, z + 0.12, 0.4, 1.0);
+    b.block(flat(LG.logDark), s[1] - 0.07, s[1] + 0.07, z - 0.12, z + 0.12, 0.4, 1.0);
+  });
+}
+
+var shingleTex = null;
+function shingleMat() {
+  if (!shingleTex) {
+    var c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    var g = c.getContext('2d');
+    for (var r = 0; r < 8; r++) {
+      g.fillStyle = r % 2 ? '#4f7a4a' : '#5a8755';
+      g.fillRect(0, r * 8, 64, 8);
+      g.fillStyle = 'rgba(0,0,0,0.28)';
+      g.fillRect(0, r * 8 + 7, 64, 1);
+      for (var q = (r % 2) * 8; q < 64; q += 16) g.fillRect(q, r * 8, 1, 7);
+    }
+    shingleTex = new THREE.CanvasTexture(c);
+    shingleTex.colorSpace = THREE.SRGBColorSpace;
+    shingleTex.wrapS = shingleTex.wrapT = THREE.RepeatWrapping;
+  }
+  return new THREE.MeshLambertMaterial({ map: shingleTex });
+}
+
+// a pent eave of green shingles: its high edge on the wall at y0, its low edge d out at y1, with a log fascia on the low edge. On the side
+// of a wall that faces away from the shop, so it hides nothing the camera looks for
+function shingleEave(x0, x1, z, d, y0, y1, dirz) {
+  var g = new THREE.Group();
+  var len = Math.hypot(d, y0 - y1);
+  var geo = new THREE.BoxGeometry(x1 - x0, 0.05, len);
+  var uv = geo.attributes.uv;
+  for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / 1.0, uv.getY(i) * len / 1.0);
+  var s = new THREE.Mesh(geo, shingleMat());
+  s.rotation.x = Math.atan2(y0 - y1, d) * (dirz || 1);
+  s.position.set((x0 + x1) / 2, (y0 + y1) / 2, z + (dirz || 1) * d / 2);
+  s.castShadow = true;
+  g.add(s);
+  var b = new Batch();
+  b.block(flat(LG.logDark), x0, x1, z + (dirz || 1) * d - 0.04, z + (dirz || 1) * d + 0.04, y1 - 0.12, y1 + 0.04);
+  g.add(b.group());
+  return g;
+}
+
+// a straight stick between two points, w thick across and h tall
+function lodgeBeam(x0, y0, z0, x1, y1, z1, w, h, mat) {
+  var len = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+  var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, len), mat);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  m.lookAt(x1, y1, z1);
+  m.castShadow = true;
+  root.add(m);
+  return m;
+}
+
+// the porch: a timber deck across the front, a log beam on posts along its edge, and at the doors a gabled frame of logs carrying the
+// name on a carved board. The frame is open, so it hides nothing behind it
+function lodgePorch(x, hw) {
+  var F = SH.front;
+  var e = SH.edge;
+  var wg = SH.wing;
+  var b = new Batch();
+  var dk = flat(LG.deck);
+  b.slab(dk, -e - 0.2, wg + 0.3, F, F + 1.7, 0.01, 0.03);
+  for (var pz = F + 0.3; pz < F + 1.7; pz += 0.3) b.slab(flat(LG.deckDark), -e - 0.2, wg + 0.3, pz - 0.012, pz + 0.012, 0.04, 0.006);
+  var posts = [];
+  [-10.4, -7.7, -5.0, 5.0, 7.7, 10.4, 13.1, 15.8, 18.4].forEach(function (px) { posts.push(px); });
+  posts.push(x - hw - 0.1, x + hw + 0.1);
+  posts.forEach(function (px) {
+    var tall = Math.abs(px - x) < hw + 0.3;
+    b.block(flat(LG.stone[1]), px - 0.14, px + 0.14, F + 1.5, F + 1.8, 0, 0.18);
+    b.block(flat(LG.log[0]), px - 0.09, px + 0.09, F + 1.56, F + 1.74, 0.18, tall ? 2.35 : 1.5);
+  });
+  b.block(flat(LG.logDark), -e - 0.2, x - hw - 0.1, F + 1.54, F + 1.76, 1.5, 1.66);
+  b.block(flat(LG.logDark), x + hw + 0.1, wg + 0.3, F + 1.54, F + 1.76, 1.5, 1.66);
+  // the gabled frame: a tie beam across the posts, two rafters up to a ridge post, a collar and two braces
+  b.block(flat(LG.log[1]), x - hw - 0.25, x + hw + 0.25, F + 1.5, F + 1.8, 2.3, 2.46);
+  b.block(flat(LG.logDark), x - 0.07, x + 0.07, F + 1.58, F + 1.72, 2.46, 3.0);
+  root.add(b.group());
+  [-1, 1].forEach(function (sd) {
+    lodgeBeam(x + sd * (hw + 0.25), 2.46, F + 1.65, x, 3.0, F + 1.65, 0.14, 0.14, flat(LG.log[0]));
+    // the green shingle fascia along the rafter
+    lodgeBeam(x + sd * (hw + 0.3), 2.5, F + 1.65, x, 3.06, F + 1.65, 0.07, 0.34, shingleMat());
+  });
+  // the name on a carved board hung from the tie beam
+  var c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 150;
+  var g = c.getContext('2d');
+  g.fillStyle = '#5a3a1c';
+  g.fillRect(0, 0, 1024, 150);
+  rr(g, 10, 10, 1004, 130, 18);
+  g.lineWidth = 6;
+  g.strokeStyle = '#d9b27a';
+  g.stroke();
+  dir(g);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  var t1 = tl('sign.s_lodge_big');
+  fitFont(g, [t1], 920, 92);
+  g.fillStyle = '#2f1d0c';
+  g.fillText(t1, 514, 80, 920);
+  g.fillStyle = '#f4dfae';
+  g.fillText(t1, 512, 76, 920);
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  var w = 2 * hw + 0.5;
+  var bh = w * 150 / 1024;
+  var edge = flat(LG.logDark);
+  var glow = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000 });
+  glowMats.push(glow);
+  var board = new THREE.Mesh(new THREE.BoxGeometry(w, bh, 0.1), [edge, edge, edge, edge, glow, edge]);
+  board.position.set(x, 2.3 - bh / 2 - 0.02, F + 1.86);
+  board.castShadow = true;
+  root.add(board);
+}
+
+// the stone chimney on the west wall, behind the restrooms
+function lodgeChimney(x, z) {
+  var b = new Batch();
+  var n = 0;
+  for (var y = 0; y < 3.4; y += 0.34) {
+    b.block(flat(LG.stone[n++ % 3]), x - 0.5, x + 0.5, z - 0.5, z + 0.5, y, y + 0.33);
+    if (y > 2.5) break;
+  }
+  b.block(flat(LG.stone[0]), x - 0.62, x + 0.62, z - 0.62, z + 0.62, 3.1, 3.25);
+  b.block(flat(0x4a4540), x - 0.28, x + 0.28, z - 0.28, z + 0.28, 3.25, 3.4);
+  root.add(b.group());
+}
+
+var LOT_ROWS = [[3.0, 4.4, -1, 5.0], [5.6, 7.0, 1, 5.0], [7.0, 8.4, -1, 9.0]];
+var LOT_ISLES = [-6, 6, 14, 20];
+
+// the lot in front: bare gravel with cones, then gravel with nose-in stalls against the porch and a double row across the first aisle,
+// the second aisle along the street, log-edged islands with pines, a log at the head of every stall, lamps, and a hedge bed along the
+// street, one level at a time
+function buildLodgeLot() {
+  var lv = levels(4);
+  var X0 = SH.lotX[0];
+  var X1 = SH.lotX[1];
+  var z0 = SH.lot[0];
+  var z1 = SH.lot[1];
+  var lane = SH.garden.lane;
+  var log = flat(0x8a5a2e);
+  var gravel = flat(0xa89a82);
+  lv[0].slab(flat(GRAVEL), X0, X1, z0, z1, 0.006, 0.02);
+  [[X0 + 1.5, z0 + 1.4], [X1 - 1.5, z0 + 1.4], [X0 + 2.5, z1 - 1.2], [X1 - 3, z1 - 1.2], [-4, z0 + 2.7], [4, z0 + 2.7], [10, 6.3], [-14, 6]].forEach(function (c) { lv[0].add('roads/construction-cone', c[0], c[1], 0); });
+  for (var l = 1; l <= 4; l++) lv[l].slab(gravel, X0, X1, z0, z1, 0.008, 0.02);
+  var lines = {};
+  for (var bx = -9.5; bx < 28; bx++) {
+    if (SH.walks.some(function (w) { return Math.abs(bx - w) < 2; }) || Math.abs(bx - lane) < 1.8) continue;
+    for (var r = 0; r < 3; r++) {
+      var row = LOT_ROWS[r];
+      if (r && LOT_ISLES.some(function (xi) { return Math.abs(bx - xi) < 1.9; })) continue;
+      var unlock = Math.min(4, (Math.abs(bx) < 9 ? 1 : 2) + r);
+      bays.push({ x: bx, z: (row[0] + row[1]) / 2, nose: row[2], lv: unlock, car: null, aisle: row[3] });
+      var zf = row[2] < 0 ? row[0] : row[1];
+      for (var u = unlock; u <= 4; u++) lv[u].block(log, bx - 0.42, bx + 0.42, zf - 0.07, zf + 0.07, 0.01, 0.15);
+      [bx - 0.5, bx + 0.5].forEach(function (px) {
+        var key = px + ':' + r;
+        if (lines[key]) return;
+        lines[key] = 1;
+        for (var u2 = unlock; u2 <= 4; u2++) lv[u2].slab(flat(0x8a7c66), px - 0.025, px + 0.025, row[0] + 0.03, row[1] - 0.03, 0.02, 0.008);
+      });
+    }
+  }
+  // the bay for the disabled at the walkway's east side, the first stall of the porch row
+  for (var hu = 1; hu <= 4; hu++) {
+    lv[hu].slab(flat(0x3c63a8), 2.1, 2.9, z0 + 0.12, z0 + 1.13, 0.018, 0.008);
+    lv[hu].slab(flat(PAINT), 2.4, 2.6, z0 + 0.4, z0 + 0.8, 0.026, 0.008);
+  }
+  // the walkway across the lot and the footpath to the tent yard
+  [[SH.walks[0], 1.2], [lane, 1.0]].forEach(function (p) {
+    for (var wl = 0; wl <= 4; wl++) lv[wl].slab(flat(PAVE), p[0] - p[1], p[0] + p[1], z0, z1 + 0.6, 0.012, 0.02);
+  });
+  // the islands between the aisles, level 2: a log kerb and grass, a cart corral on two of them; level 3: pines and bushes; level 4: a lamp
+  LOT_ISLES.forEach(function (xi, ii) {
+    for (var il = 2; il <= 4; il++) {
+      lv[il].block(log, xi - 1.4, xi + 1.4, 5.6, 8.4, 0, 0.12);
+      lv[il].slab(flat(0x6fae4a), xi - 1.3, xi + 1.3, 5.7, 8.3, 0.13, 0.02);
+    }
+    if (ii < 2) {
+      for (var cl2 = 2; cl2 <= 4; cl2++) {
+        lv[cl2].add('pw/CartCorral_Outdoor_30*1.5', xi, 6.4, 0, 0.1);
+        lv[cl2].add('pw/ShoppingCart_Nested_3_01*1.5', xi, 6.4, Math.PI / 2, 0.1);
+      }
+    } else {
+      for (var fl = 2; fl <= 4; fl++) {
+        lv[fl].add('nature/flower_redA', xi - 0.8, 6.3, 0, 0.1);
+        lv[fl].add('nature/flower_yellowA', xi + 0.2, 6.3, 1, 0.1);
+        lv[fl].add('nature/flower_purpleA', xi + 0.9, 6.5, 2, 0.1);
+      }
+    }
+    for (var tl3 = 3; tl3 <= 4; tl3++) {
+      lv[tl3].add('nature/tree_pineRoundC*0.8', xi - 0.3, 7.5, xi, 0.1);
+      lv[tl3].add('nature/plant_bush', xi + 0.9, 7.7, xi * 1.7, 0.1);
+      lv[tl3].add('nature/plant_bush', xi - 1.0, 7.2, xi * 0.7, 0.1);
+    }
+    lamp(lv[4], 'roads/light-square', xi + 0.9, 7.9, Math.PI);
+  });
+  // the narrow beds either end of the double row
+  [[27.2, 28.7, 5.6, 8.4], [-11.7, -10.4, 5.6, 8.4]].forEach(function (r) {
+    for (var el = 2; el <= 4; el++) {
+      lv[el].block(log, r[0], r[1], r[2], r[3], 0, 0.12);
+      lv[el].slab(flat(0x6fae4a), r[0] + 0.1, r[1] - 0.1, r[2] + 0.1, r[3] - 0.1, 0.13, 0.02);
+    }
+    for (var bl = 3; bl <= 4; bl++) for (var bz = r[2] + 0.5; bz < r[3]; bz += 0.8) lv[bl].add('nature/plant_bush', (r[0] + r[1]) / 2, bz, bz * 1.7, 0.1);
+  });
+  // lamps along the porch edge and at the lot's corners
+  [[1, -8.8, z0 + 0.1], [1, 8.8, z0 + 0.1], [3, -3.6, z0 + 0.1], [3, 4.4, z0 + 0.1], [4, 16.8, z0 + 0.1], [4, 22.4, z0 + 0.1], [4, -11.0, z0 + 0.1], [4, 27.8, z0 + 0.1]].forEach(function (p) {
+    for (var ul = p[0]; ul <= 4; ul++) lamp(lv[ul], 'roads/light-square', p[1], p[2], Math.PI);
+  });
+  // a hedge bed along the street, open at the walkway, the footpath and the drives
+  [[-11.6, -1.5], [1.5, lane - 1.2], [lane + 1.2, 28.6]].forEach(function (c) {
+    lv[4].slab(flat(0x6b5a45), c[0], c[1], z1 + 0.15, z1 + 0.6, 0.1, 0.1);
+    for (var hx = c[0] + 0.4; hx < c[1] - 0.2; hx += 0.9) {
+      var atPost = SH.pylon && [-1.1, 1.1].some(function (o) { return Math.abs(hx - SH.pylon[0] - o) < 0.4; });
+      if (!atPost) lv[4].add('nature/plant_bush', hx, z1 + 0.38, hx * 1.7);
+    }
+  });
+  var pl = finishPlace('lot', lv);
+  pl.pick = addPick('lot', (X0 + X1) / 2, (z0 + z1) / 2, X1 - X0, z1 - z0);
+}
+
+// the pylon by the street: the store's name carved on a board between two log posts
+function buildLodgePylon() {
+  var g = new THREE.Group();
+  var posts = [];
+  [-1, 1].forEach(function (sd) {
+    var post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.4, 0.24), flat(LG.log[0]));
+    post.position.set(sd * 1.1, 1.7, -0.16);
+    post.castShadow = true;
+    g.add(post);
+    posts.push(post);
+  });
+  var c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  var cx = c.getContext('2d');
+  cx.fillStyle = '#5a3a1c';
+  cx.fillRect(0, 0, 512, 256);
+  rr(cx, 14, 14, 484, 228, 22);
+  cx.lineWidth = 6;
+  cx.strokeStyle = '#d9b27a';
+  cx.stroke();
+  dir(cx);
+  cx.textAlign = 'center';
+  cx.textBaseline = 'middle';
+  var t1 = tl('sign.s_lodge');
+  fitFont(cx, [t1], 440, 90);
+  cx.fillStyle = '#f4dfae';
+  cx.fillText(t1, 256, 100, 440);
+  cx.fillStyle = '#9fd18f';
+  var t2 = tl('sign.s_gable');
+  fitFont(cx, [t2], 400, 52);
+  cx.fillText(t2, 256, 184, 400);
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  var mat = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000 });
+  var edge = flat(LG.logDark);
+  var board = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 0.16), [edge, edge, edge, edge, mat, edge]);
+  board.position.y = 2.7;
+  board.castShadow = true;
+  g.add(board);
+  g.position.set(SH.pylon[0], 0, SH.pylon[1]);
+  root.add(g);
+  pylon = { c: c, tex: tex, mat: mat, big: null, posts: posts, board: board, own: true };
+}
+
+// a run of split-rail log fence from (x0, z0) to (x1, z1): a post every unit and two rails, gaps [from, to] left open
+function lodgeFence(b, x0, z0, x1, z1, gaps) {
+  var along = Math.abs(x1 - x0) >= Math.abs(z1 - z0);
+  var a0 = along ? Math.min(x0, x1) : Math.min(z0, z1);
+  var a1 = along ? Math.max(x0, x1) : Math.max(z0, z1);
+  var at = along ? z0 : x0;
+  function put(p0, p1, y0, y1, th, col) {
+    if (along) b.block(flat(col), p0, p1, at - th, at + th, y0, y1);
+    else b.block(flat(col), at - th, at + th, p0, p1, y0, y1);
+  }
+  var p = a0;
+  var runs = [];
+  (gaps || []).slice().sort(function (g, h) { return g[0] - h[0]; }).forEach(function (g) { runs.push([p, g[0]]); p = g[1]; });
+  runs.push([p, a1]);
+  runs.forEach(function (r) {
+    if (r[1] - r[0] < 0.05) return;
+    var n = Math.max(1, Math.round((r[1] - r[0]) / 1.1));
+    var st = (r[1] - r[0]) / n;
+    for (var i = 0; i <= n; i++) put(r[0] + i * st - 0.07, r[0] + i * st + 0.07, 0, 0.85, 0.07, LG.log[0]);
+    put(r[0], r[1], 0.62, 0.72, 0.03, LG.log[1]);
+    put(r[0], r[1], 0.32, 0.42, 0.03, LG.log[1]);
+  });
+}
+
+// the woodyard and truck court behind the stockroom, fenced all round with a gap on the east for the truck lane to the service road: the
+// trucks back in to the docks, log stacks stand in rows with a flatbed loaded with logs, and canoes wait on racks by the dock apron
+function lodgeCourt(b) {
+  var sb = SH.sb;
+  var cz0 = -31;
+  var cz1 = sb - 0.1;
+  var cx0 = -14;
+  var cx1 = 20.2;
+  var ground = flat(0xa89a82);
+  var paint = flat(PAINT);
+  var yel = flat(0xe8b923);
+  b.slab(ground, cx0, cx1, cz0, cz1, 0.008, 0.02);
+  b.slab(flat(ASPHALT), cx1, SH.road + 1.0, SH.yard - 1.2, SH.yard + 1.2, 0.008, 0.02);
+  for (var dx = cx1 + 0.5; dx < SH.road - 0.8; dx += 1.2) b.slab(paint, dx, dx + 0.6, SH.yard - 0.03, SH.yard + 0.03, 0.02, 0.008);
+  PLAN.docks.forEach(function (d) {
+    b.slab(paint, d - 1.35, d - 1.29, sb - 3.4, sb - 0.6, 0.014, 0.006);
+    b.slab(paint, d + 1.29, d + 1.35, sb - 3.4, sb - 0.6, 0.014, 0.006);
+    b.slab(flat(0x8b8f99), d - 1.2, d + 1.2, sb - 0.6, sb - 0.3, 0.12, 0.12);
+    for (var h = 0; h < 6; h++) b.slab(h % 2 ? flat(0x24262c) : yel, d - 1.2 + h * 0.4, d - 0.8 + h * 0.4, sb - 0.72, sb - 0.6, 0.125, 0.006);
+    b.block(flat(0x1f2229), d - 1.0, d - 0.7, sb - 0.32, sb - 0.1, 0.12, 0.5);
+    b.block(flat(0x1f2229), d + 0.7, d + 1.0, sb - 0.32, sb - 0.1, 0.12, 0.5);
+    [-1.6, 1.6].forEach(function (o) { b.block(flat(LG.log[0]), d + o - 0.09, d + o + 0.09, sb - 0.55, sb - 0.37, 0, 0.45); });
+  });
+  for (var tx = -10; tx < 20; tx += 1.4) b.slab(paint, tx, tx + 0.7, SH.yard - 0.03, SH.yard + 0.03, 0.02, 0.008);
+  // the fence all round, open at the building's walls and at the truck gate
+  var gate = [SH.yard - 1.4, SH.yard + 1.4];
+  lodgeFence(b, cx0, cz0, cx1, cz0);
+  lodgeFence(b, cx0, cz0, cx0, cz1);
+  lodgeFence(b, cx0, cz1, -SH.edge - 0.12, cz1);
+  lodgeFence(b, cx1, cz0, cx1, cz1, [gate]);
+  lodgeFence(b, SH.wing + 0.12, cz1, cx1, cz1);
+  // employee parking along the back fence: marked stalls and a few cars
+  var staff = ['car/sedan', 'car/suv', 'car/van', 'car/hatchback-sports'];
+  for (var ex = -13.4; ex < -3.3; ex += 1.0) b.slab(flat(0x8a7c66), ex - 0.03, ex + 0.03, cz0 + 0.1, cz0 + 1.4, 0.02, 0.008);
+  [[-12.9, 0], [-11.9, 1], [-9.9, 2], [-8.9, 3], [-6.9, 0], [-4.9, 1]].forEach(function (c) { b.add(staff[c[1]], c[0], cz0 + 0.75, Math.PI); });
+  // the woodyard behind the docks' middle: two rows of log stacks on a timber-edged pad, with a flatbed carrying logs beside it
+  b.slab(flat(0x8f7a5a), -2.8, 5.8, -30.85, -28.7, 0.02, 0.01);
+  [[-2.8, 5.8, -30.88, -30.8], [-2.8, 5.8, -28.75, -28.67]].forEach(function (r) { b.block(flat(LG.log[0]), r[0], r[1], r[2], r[3], 0, 0.14); });
+  var pn = 0;
+  for (var px = -2.1; px < 5.4; px += 1.2) {
+    [-30.2, -29.3].forEach(function (pz, i) {
+      pn++;
+      if (i && pn % 4 === 0) return;
+      b.add(pn % 2 ? 'nature/log_stackLarge%=9a6a3c*1.1' : 'nature/log_stack%=9a6a3c*1.1', px, pz, 0);
+    });
+  }
+  b.add('car/truck-flat', 8.4, -30.1, Math.PI / 2);
+  b.add('nature/log_stackLarge%=9a6a3c*1.1', 8.4, -30.1, Math.PI / 2, 0.3);
+  // canoes and rowboats on timber racks beside the dock apron, off the lane and the docks' backing paths
+  for (var cx2 = 12.8; cx2 < 18.6; cx2 += 1.9) {
+    b.block(flat(LG.logDark), cx2 - 0.55, cx2 - 0.47, -23.5, -22.3, 0, 0.3);
+    b.block(flat(LG.logDark), cx2 + 0.47, cx2 + 0.55, -23.5, -22.3, 0, 0.3);
+    b.add(cx2 < 15 ? 'nature/canoe%=d9482e*1.1' : 'water/boat-row-small%=c8372d*0.4', cx2, -22.9, cx2 < 15 ? 0 : Math.PI / 2, 0.3);
+  }
+  [[19.6, -22.4], [-13.2, -28.1], [5.0, -21.1], [-5.0, -21.1]].forEach(function (c) { b.add('roads/construction-cone', c[0], c[1], 0); });
+  // staging beside the dock apron: pallets waiting to go in
+  for (var sx = -13.3; sx < -10.4; sx += 0.9) {
+    b.add('pw/Pallet_01', sx, -22.2, 0);
+    b.add(sx > -12 ? 'pw/PalletLoad_Cases_01' : 'pw/PalletLoad_Water_01', sx, -22.2, 0);
+    b.add('nature/log_stack%=9a6a3c*0.9', sx, -23.5, 0);
+  }
+  b.add('pw/PalletJack_01', 4.4, -21.6, 0.3);
+  // a hedge outside the fence and lamps
+  for (var hx = cx0 + 0.6; hx < cx1; hx += 1.2) b.add('nature/plant_bush', hx, cz0 - 0.5, hx * 1.7);
+  for (var hz = cz0 + 0.6; hz < sb - 1; hz += 1.2) b.add('nature/plant_bush', cx0 - 0.5, hz, hz * 1.7);
+  [[-7.9, cz0 + 0.3], [2.0, cz0 + 0.3], [12.0, cz0 + 0.3]].forEach(function (p) { lamp(b, 'roads/light-square', p[0], p[1], 0); });
+}
+
+// the tent yard beside the lot: a lawn with benches and stumps until the levels bring the yard's fence, gate and first tents, more tents
+// round two campfire pits with log seats, a pond with a dock and a canoe, then rowboats, flags, lamps and lilies
+function buildCampYard() {
+  var lv = levels(4);
+  var x0 = SH.garden.rect[0];
+  var x1 = SH.garden.rect[1];
+  var z0 = SH.garden.rect[2];
+  var z1 = SH.garden.rect[3];
+  var gx = SH.garden.gate;
+  var step = (x1 - x0) / 5;
+  var wood = flat(LG.deck);
+  // level 0: the lawn with a bench, stumps and flowers
+  [[0.9, 8.0, -Math.PI / 2], [8.6, 2.0, Math.PI / 2], [2.6, 8.6, 0]].forEach(function (p) { lv[0].add('furn/bench', x0 + p[0], z0 + p[1], p[2]); });
+  lv[0].add('nature/stump_round%=8a5a2e', x0 + 1.6, z0 + 5.4, 0.4);
+  lv[0].add('nature/stump_old%=8a5a2e', x0 + 6.4, z0 + 7.4, 1.4);
+  lv[0].add('nature/flower_yellowA', x0 + 3.5, z0 + 6.0, 1);
+  lv[0].add('nature/flower_redA', x0 + 6.0, z0 + 3.0, 2);
+  // level 1: trampled grass, a log fence all round with the gate on the lot side, the path to the gate, the board over it and two tents
+  lv[1].slab(flat(0x9bb86a), x0, x1, z0, z1, 0.006, 0.02);
+  lv[1].slab(flat(PAVE), gx - step / 2, gx + step / 2, z1, SH.lot[0], 0.004, 0.02);
+  var fb = new Batch();
+  lodgeFence(fb, x0, z0, x1, z0);
+  lodgeFence(fb, x0, z0, x0, z1);
+  lodgeFence(fb, x1, z0, x1, z1);
+  lodgeFence(fb, x0, z1, x1, z1, [[gx - step / 2, gx + step / 2]]);
+  [-1, 1].forEach(function (o) {
+    fb.block(flat(LG.log[0]), gx + o * step / 2 - 0.1, gx + o * step / 2 + 0.1, z1 - 0.1, z1 + 0.1, 0, 1.3);
+    fb.block(flat(LG.logDark), gx + o * step / 2 - 0.12, gx + o * step / 2 + 0.12, z1 - 0.12, z1 + 0.12, 1.3, 1.38);
+  });
+  fb.block(flat(LG.board), gx - step / 2, gx + step / 2, z1 - 0.05, z1 + 0.05, 0.96, 1.12);
+  lv[1].take(fb);
+  boardAtlas(lv[1], { text: 'board.s_tentyard', x: gx, y: 0.7, z: z1 + 0.07, w: step - 0.2, h: 0.28 });
+  var tents = [['nature/tent_detailedOpen%=2f8f5a*1', 21.0, -8.2, Math.PI], ['nature/tent_smallOpen%=e8a21c*1', 23.1, -8.2, Math.PI], ['nature/tent_detailedClosed%=d9482e*1', 25.0, -8.3, Math.PI],
+    ['nature/tent_smallClosed%=2f6fd0*1', 21.2, -5.9, Math.PI], ['nature/tent_detailedClosed%=e8a21c*1', 23.2, -5.9, Math.PI], ['nature/tent_smallOpen%=d9482e*1', 20.9, -3.7, Math.PI]];
+  [0, 1].forEach(function (i) { lv[1].add(tents[i][0], tents[i][1], tents[i][2], tents[i][3]); });
+  // level 2: four more tents, two campfire pits ringed by logs, and a picnic bench
+  [2, 3, 4, 5].forEach(function (i) { lv[2].add(tents[i][0], tents[i][1], tents[i][2], tents[i][3]); });
+  [[22.1, -4.2], [25.2, -5.6]].forEach(function (p, i) {
+    lv[2].add('surv/campfire-pit*1.5', p[0], p[1], 0);
+    lv[2].add('nature/log%=9a6a3c*1', p[0] + 0.7, p[1] + 0.2, 1.2 + i);
+    lv[2].add('nature/log%=9a6a3c*1', p[0] - 0.7, p[1] - 0.1, 0.2 + i);
+    lv[2].add('furn/bench', p[0], p[1] - 0.9, 0);
+    lv[2].add('nature/stump_round%=8a5a2e', p[0] + 0.1, p[1] + 0.8, i);
+  });
+  lv[2].add('nature/flower_redA', x0 + 0.8, z0 + 1.0, 1);
+  lv[2].add('nature/flower_yellowA', x1 - 0.9, z1 - 2.0, 2);
+  // level 3: the pond in the back corner with a stone rim, a dock out over the water and a canoe tied up
+  var pcx = 27.6;
+  var pcz = -5.6;
+  var water = new THREE.MeshLambertMaterial({ color: 0x4aa6c8 });
+  lv[3].geom(patch(ellipsePts(pcx, pcz, 1.9, 2.0, 36), []), water, 0.03);
+  lv[3].geom(patch(ellipsePts(pcx, pcz, 2.1, 2.2, 36), [ellipsePts(pcx, pcz, 1.9, 2.0, 36)]), flat(0x9c9488), 0.05);
+  lv[3].block(wood, pcx - 0.3, pcx + 0.3, pcz - 0.2, pcz + 1.9, 0.07, 0.12);
+  [[-0.25, 1.8], [0.25, 1.8], [-0.25, 0.2], [0.25, 0.2]].forEach(function (p) { lv[3].block(flat(LG.logDark), pcx + p[0] - 0.04, pcx + p[0] + 0.04, pcz + p[1] - 0.04, pcz + p[1] + 0.04, 0, 0.3); });
+  lv[3].add('nature/canoe%=2f6fd0*1.1', pcx - 0.75, pcz + 0.8, 0.1, 0.05);
+  // level 4: rowboats on the water, flags on log poles, lilies, lamps
+  lv[4].add('water/boat-row-small%=c8372d*0.4', pcx + 0.6, pcz - 0.6, 0.6, 0.05);
+  lv[4].add('water/boat-fishing-small*0.28', pcx + 0.3, pcz - 1.3, -0.4, 0.05);
+  lv[4].add('nature/lily_large*1.1', pcx - 1.1, pcz - 0.9, 0, 0.05);
+  lv[4].add('nature/lily_small*1.1', pcx + 1.2, pcz + 0.4, 1, 0.05);
+  [[x0 + 1.0, z0 + 1.4], [x1 - 1.0, z0 + 0.9], [x0 + 0.9, z1 - 1.6]].forEach(function (p, i) { lv[4].add('nature/tree_pineRoundC*0.8', p[0], p[1], i); });
+  [[x1 - 0.7, z0 + 0.7, 0xd9482e], [x0 + 0.7, z0 + 0.7, 0x2f6fd0]].forEach(function (k) {
+    lv[4].block(flat(LG.log[0]), k[0] - 0.04, k[0] + 0.04, k[1] - 0.04, k[1] + 0.04, 0, 2.2);
+    lv[4].block(flat(k[2]), k[0] + 0.04, k[0] + 0.62, k[1] - 0.015, k[1] + 0.015, 1.7, 2.15);
+  });
+  [[x1 - 0.3, z0 + 3.0], [x0 + 0.3, z0 + 3.0], [x0 + 0.3, z1 - 0.8], [x1 - 0.3, z1 - 0.8]].forEach(function (p) { lamp(lv[4], 'roads/light-square', p[0], p[1], p[0] < (x0 + x1) / 2 ? Math.PI / 2 : -Math.PI / 2); });
+  return finishYard(lv);
+}
+
+function buildLodge() {
+  var e = SH.edge;
+  var F = SH.front;
+  var bk = SH.back;
+  var sb = SH.sb;
+  var wg = SH.wing;
+  var b = new Batch();
+  var pave = flat(PAVE);
+  var asph = flat(ASPHALT);
+  var L0 = SH.lot[0];
+  // the pavement across the front from the west end to the tent yard
+  b.slab(pave, -e - 0.6, SH.garden.rect[1], F + 1.7, L0, 0, 0.02);
+  // the drive in on the east side, the way out on the west, the service road for the trucks down the east edge
+  b.slab(asph, SH.drive - 0.9, SH.drive + 0.9, 3.9, 10.5, 0.008, 0.02);
+  b.slab(asph, SH.exit - 0.9, SH.exit + 0.9, 3.9, 10.5, 0.008, 0.02);
+  b.slab(asph, SH.road - 1.0, SH.road + 1.0, SH.yard - 1.2, 10.5, 0.008, 0.02);
+  lodgeCourt(b);
+  // the east side of the building: a path and a hedge between the wing and the tent yard, a bed along the west side
+  b.slab(pave, wg + 0.3, wg + 0.9, -9.4, F, 0, 0.02);
+  for (var bz = -9.0; bz < F - 0.3; bz += 0.9) b.add('nature/plant_bush', wg + 1.25, bz, bz * 1.7);
+  var soil = flat(0x6b5a45);
+  b.slab(soil, -e - 0.7, -e - 0.2, sb + 0.2, bk - 0.1, 0.1, 0.1);
+  for (var wz = sb + 0.6; wz < bk - 0.3; wz += 0.8) b.add('nature/plant_bush', -e - 0.45, wz, wz * 1.7);
+  decor(SH.decor.out);
+  root.add(b.group());
+  var grounds = scatterNature(SH.nature.zones, SH.nature.clear, null, NATURE_SEED);
+  plantNature(grounds, root);
+  siteTrees = grounds.trees;
+  wash = new THREE.Mesh(new THREE.PlaneGeometry(wg + e, F - sb).rotateX(-Math.PI / 2), washMat);
+  wash.position.set((wg - e) / 2, 0.08, (F + sb) / 2);
+  wash.renderOrder = 2;
+  root.add(wash);
+  // the building: log walls round the hall and the wing, upright boards round the stockroom, all on a stone base
+  var wb = new Batch();
+  var gaps = PLAN.doors.map(function (d) { return [d, 1.0]; });
+  lodgeWall(wb, 'z', -e, bk, F, 1.0, [[-4.8, 1.6]]);
+  lodgeWall(wb, 'z', e, bk, F, 1.0, [[-3.9, 1.6]]);
+  lodgeWall(wb, 'z', wg, bk, F, 1.0, []);
+  lodgeWall(wb, 'x', bk, -e, wg, 1.45, gaps);
+  lodgeWall(wb, 'z', -e, sb, bk, 1.45, [], true);
+  lodgeWall(wb, 'z', wg, sb, bk, 1.45, [], true);
+  lodgeWall(wb, 'z', e, sb, bk, 1.0, [[-18.3, 1.4]], true);
+  lodgeWall(wb, 'x', sb, -e, wg, 1.7, PLAN.docks.map(function (d) { return [d, 2.4]; }), true);
+  [[-e, F], [e, F], [wg, F], [-e, bk], [wg, bk], [-e, sb], [wg, sb]].forEach(function (c) { wb.block(flat(LG.logDark), c[0] - 0.17, c[0] + 0.17, c[1] - 0.17, c[1] + 0.17, 0, c[1] === F ? 1.4 : 1.7); });
+  PLAN.docks.forEach(function (d) {
+    wb.block(flat(0xd5dae0), d - 1.2, d + 1.2, sb - 0.06, sb + 0.06, 1.45, 1.7);
+    [-1, 1].forEach(function (s) { wb.block(flat(LG.logDark), d + s * 1.25 - 0.06, d + s * 1.25 + 0.06, sb - 0.12, sb + 0.12, 0, 1.7); });
+  });
+  root.add(wb.group());
+  var fb = new Batch();
+  lodgeFront(fb, -e, wg, F, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
+  PLAN.entrances.forEach(function (en) {
+    [-1, 1].forEach(function (sd) {
+      var px = en.x + sd * (en.w / 2 + 0.05);
+      fb.block(flat(LG.log[0]), px - 0.1, px + 0.1, F - 0.12, F + 0.12, 0, 1.4);
+    });
+  });
+  root.add(fb.group());
+  // green shingle eaves over the windows either side of the entrance and over the wing
+  root.add(shingleEave(-e + 0.4, -2.7, F + 0.12, 0.9, 1.45, 1.15, 1));
+  root.add(shingleEave(2.7, e - 0.4, F + 0.12, 0.9, 1.45, 1.15, 1));
+  root.add(shingleEave(e + 0.4, wg - 0.2, F + 0.12, 0.9, 1.45, 1.15, 1));
+  PLAN.entrances.forEach(function (en) { lodgePorch(en.x, en.w / 2 + 0.1); });
+  lodgeChimney(-e - 1.1, -10.2);
+  var hb = new Batch();
+  hb.slab(flat(0xe8b923), -e, e, bk - 0.08, bk + 0.08, 0.03, 0.01);
+  PLAN.doors.forEach(function (d) { hb.slab(flat(0xd9c9a8), d - 0.5, d + 0.5, bk - 0.2, bk + 0.2, 0.034, 0.008); });
+  root.add(hb.group());
+  PLAN.doors.forEach(function (d) {
+    stockDoor(d);
+    sdoors[sdoors.length - 1].leaf.visible = false;
+  });
+  buildLodgeLot();
+  whDock();
+  buildLodgePylon();
+  buildDoors();
+}
+
 function buildType(key) {
   typeTexts();
   var c = { key: key, plan: PLANS[key], group: new THREE.Group(), shops: {}, order: [], places: {}, picks: [], fixed: [],
@@ -10489,7 +11067,8 @@ function buildType(key) {
   try {
     SHELLS[SH.kind]();
     buildAreas();
-    if (PLAN.play) buildPlayYard();
+    if (PLAN.camp) buildCampYard();
+    else if (PLAN.play) buildPlayYard();
     else if (PLAN.run) buildDogRun();
     else if (PLAN.patio) buildPatio();
     else if (PLAN.svc) buildService();
