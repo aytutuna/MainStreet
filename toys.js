@@ -193,33 +193,33 @@ function boxes(n, kk) {
 }
 
 // ---- Plush and soft toys: the cube pets on tall walls, tables and bins at the front of the hall
-var RPL = [-11.6, -6.4, -7.4, -4.8];
+var RPL = [-11.7, -6.5, -7.4, -4.6];
 var PA = [['giraffe', 'cow'], ['elephant', 'koala'], ['lion', 'tiger'], ['panda', 'bunny'], ['monkey', 'fox'], ['penguin', 'polar'], ['bunny', 'cat']];
 var plush0 = N(L3, RPL[0] + 0.02, ['Giraffe plush wall', 'Elephant plush wall', 'Lion plush wall', 'Panda plush wall', 'Monkey plush wall', 'Penguin plush wall', 'Bunny plush wall']
   .map(function (n, i) { return [n, GWT, { on: [an(PA[i][0], 2.3), an(PA[i][1], 2.1)] }]; }));
 var plush1 = S(L4, RPL[0] + 0.02, [['Plush dump bin', DUMP, { on: [an('dog', 1.6), an('pig', 1.6)] }], ['Teddy table', PROMO, { gap: 0.1, on: [an('koala', 1.5), an('bunny', 1.5)] }],
   ['Jumbo plush pallet', PAL, { gap: 0.1, free: true, on: [k('pets/animal-elephant*4', 0, 0, 1, 0.061)] }], ['Plush peg island', GIP, { gap: 0.1, on: [an('chick', 1.8)] }],
   ['Round plush bin', PBIN, { gap: 0.1, on: [an('hog', 1.6), an('cat', 1.6)] }]]);
-var plush2 = N(L3, RPL[0] + 3.7, ['Pillow pal spinner', 'Plush keyring spinner', 'Plush puppet spinner', 'Blanket spinner'].map(function (n, i) { return [n, SPIN, { on: [an(['bee', 'chick', 'fox', 'deer'][i], 1.4)] }]; }))
-  .concat(S(L4, RPL[0] + 3.5, ['Plush clip spinner', 'Plush backpack spinner', 'Sleep mask spinner'].map(function (n, i) { return [n, SPIN, { on: [an(['crab', 'beaver', 'caterpillar'][i], 1.4)] }]; })));
+var plush2 = N(L3, RPL[0] + 3.85, ['Pillow pal spinner', 'Plush keyring spinner'].map(function (n, i) { return [n, SPIN, { on: [an(['bee', 'chick'][i], 1.4)] }]; }))
+  .concat(S(L4, RPL[0] + 3.1, ['Plush puppet spinner', 'Blanket spinner', 'Plush clip spinner', 'Plush backpack spinner', 'Sleep mask spinner'].map(function (n, i) { return [n, SPIN, { on: [an(['fox', 'deer', 'crab', 'beaver', 'caterpillar'][i], 1.4)] }]; })));
 var plt = tail(RPL, 'front', { a: ['Prize boxes', 'SM_Tote_Lidded_01', 2], gold: ['Golden giraffe', 'pets/animal-giraffe', 3], cart: ['Plush cart', 'pets/animal-bunny*1.8'], fx: ['Plush bin', PBIN], clerk: 'Plush clerk' });
 AREAS.plush = area(RPL, compose([plush0, plush1, plush2, plt[0], plt[1], plt[2]]));
 
 // ---- Building bricks: tall walls of boxed sets with a build on top, the build table, bulk bins and the spinners of small parts
-var RBR = [-5.4, -0.6, -7.4, -4.8];
+var RBR = [-5.6, -0.4, -7.4, -4.6];
 var BR = ['brick-2x4', 'brick-2x2', 'brick-1x4', 'brick-slope-2x2', 'brick-2x6', 'brick-1x2', 'brick-slope-3x2'];
 var bricks0 = N(L3, RBR[0] + 0.02, ['Space brick wall', 'City brick wall', 'Castle brick wall', 'Racing brick wall', 'Dino brick wall', 'Pirate brick wall', 'Brick baseplate wall']
   .map(function (n, i) { return [n, GWP, { on: [bk(BR[i], tc(i), 0.9), bk(BR[(i + 3) % 7], tc(i + 4), 0.9)] }]; }));
 var bricks1 = S(L4, RBR[0] + 0.02, [['Brick build table', PROMO, { on: [bk('brick-2x4', 'e63946', 0.8), bk('brick-2x2', 'ffbe0b', 0.8), bk('brick-2x2', '457b9d', 0.8)] }],
-  ['Bulk brick bins', BULK, { n: 2, gap: 0.1 }], ['Brick tower pallet', PAL, { gap: 0.1, free: true, on: [bk('brick-2x6', '2a9d8f', 1.1), bk('brick-2x4', 'f4a261', 1.1)].map(function (e, i) { e[3] = 1; e[4] = 0.061 + i * 0.1; return e; }) }],
+  ['Bulk brick bins', BULK, { gap: 0.05 }], ['Brick tower pallet', PAL, { gap: 0.1, free: true, on: [bk('brick-2x6', '2a9d8f', 1.1), bk('brick-2x4', 'f4a261', 1.1)].map(function (e, i) { e[3] = 1; e[4] = 0.061 + i * 0.1; return e; }) }],
   ['Brick plate rack', GIP, { gap: 0.1, on: [bk('plate-4x4', '06d6a0', 0.9)] }], ['Brick tub stand', DUMP, { gap: 0.1, on: [bk('brick-1x8', 'ff6b9d', 0.7)] }]]);
-var bricks2 = N(L3, RBR[0] + 3.5, ['Minifigure spinner', 'Brick light spinner', 'Brick tool spinner', 'Sticker spinner'].map(function (n, i) { return [n, SPIN, { on: [bk('brick-1x1', tc(i + 2), 1.2)] }]; }))
-  .concat(S(L4, RBR[0] + 3.3, ['Brick keyring spinner', 'Brick magnet spinner', 'Window and door spinner'].map(function (n, i) { return [n, SPIN, { on: [bk('brick-1x2', tc(i + 5), 1.2)] }]; })));
+var bricks2 = N(L3, RBR[0] + 3.85, ['Minifigure spinner', 'Brick light spinner'].map(function (n, i) { return [n, SPIN, { on: [bk('brick-1x1', tc(i + 2), 1.2)] }]; }))
+  .concat(S(L4, RBR[0] + 3.1, ['Brick tool spinner', 'Sticker spinner', 'Brick keyring spinner', 'Brick magnet spinner', 'Window and door spinner'].map(function (n, i) { return [n, SPIN, { on: [bk('brick-1x2', tc(i + 5), 1.2)] }]; })));
 var brt = tail(RBR, 'front', { a: ['Brick crates', 'SM_Crate_Plastic_01', 3], gold: ['Golden brick', 'brick'], cart: ['Brick cart', 'brick/none-hq-brick-2x4%=e63946*1.4'], fx: ['Brick tub', 'FoodTub_Stack_01'], clerk: 'Brick clerk' });
 AREAS.bricks = area(RBR, compose([bricks0, bricks1, bricks2, brt[0], brt[1], brt[2]]));
 
 // ---- Figures and dolls: walls of action figures and dolls, a dollhouse, a collector's case and the spinners of clothes and cards
-var RFI = [0.6, 5.4, -7.4, -4.8];
+var RFI = [0.4, 5.6, -7.4, -4.6];
 var DOLL = ['chars/character-male-a', 'chars/character-female-b', 'chars/character-male-c', 'chars/character-female-d', 'chars/character-male-e', 'chars/character-female-f', 'chars/character-male-b'];
 function doll(i, kk) {
   return k(DOLL[i % 7] + '*' + (kk || 0.45));
@@ -232,32 +232,32 @@ function dollhouse(a) {
 }
 var fig0 = N(L3, RFI[0] + 0.02, ['Hero figure wall', 'Robot figure wall', 'Dinosaur figure wall', 'Fashion doll wall', 'Baby doll wall', 'Princess doll wall', 'Monster figure wall']
   .map(function (n, i) { return [n, GWP, { on: [doll(i), doll(i + 3)] }]; }));
-var fig1 = deco(S(L4, RFI[0] + 0.02, [['Dollhouse', PAL, { free: true }], ['Collector case', GLASS, { gap: 0.1, on: [doll(2, 0.35), doll(4, 0.35)] }], ['Action figure pallet', PAL, { gap: 0.1, free: true, on: [doll(1, 0.5), doll(5, 0.5)] }],
-  ['Doll accessory pegs', GIP, { gap: 0.1, on: [doll(3, 0.4)] }], ['Figure play table', PROMO, { gap: 0.1, on: [doll(0, 0.4), doll(6, 0.4)] }]]),
+var fig1 = deco(S(L4, RFI[0] + 0.02, [['Dollhouse', PAL, { free: true }], ['Collector case', GLASS, { gap: 0.05, on: [doll(2, 0.35), doll(4, 0.35)] }], ['Action figure pallet', PAL, { gap: 0.05, free: true, on: [doll(1, 0.5), doll(5, 0.5)] }],
+  ['Doll accessory pegs', GIP, { gap: 0.05, on: [doll(3, 0.4)] }], ['Figure play table', PROMO, { gap: 0.05, on: [doll(0, 0.4), doll(6, 0.4)] }]]),
 function (a, i) { return i === 0 ? dollhouse(a) : []; });
-var fig2 = N(L3, RFI[0] + 3.5, ['Doll clothes spinner', 'Figure accessory spinner', 'Trading card spinner', 'Doll shoe spinner'].map(function (n, i) { return [n, SPIN, { on: [doll(i + 1, 0.3)] }]; }))
-  .concat(S(L4, RFI[0] + 3.3, ['Hair bow spinner', 'Cape and mask spinner', 'Sticker book spinner'].map(function (n, i) { return [n, SPIN, { on: [doll(i + 2, 0.3)] }]; })));
+var fig2 = N(L3, RFI[0] + 3.85, ['Doll clothes spinner', 'Figure accessory spinner'].map(function (n, i) { return [n, SPIN, { on: [doll(i + 1, 0.3)] }]; }))
+  .concat(S(L4, RFI[0] + 3.1, ['Trading card spinner', 'Doll shoe spinner', 'Hair bow spinner', 'Cape and mask spinner', 'Sticker book spinner'].map(function (n, i) { return [n, SPIN, { on: [doll(i + 2, 0.3)] }]; })));
 var fit = tail(RFI, 'front', { a: ['Doll boxes', 'SM_Tote_Lidded_01', 2], gold: ['Golden doll', 'chars/character-female-c', 0.9], cart: ['Doll cart', 'chars/character-male-b*0.5'], fx: ['Doll basket', 'Basket_Hand_Full_01'], clerk: 'Doll clerk' });
 AREAS.figures = area(RFI, compose([fig0, fig1, fig2, fit[0], fit[1], fit[2]]));
 
 // ---- Games and prizes: walls of board games and puzzles, the arcade row, and the spinners of cards, dice and balls
-var RGA = [6.4, 11.6, -7.4, -4.8];
+var RGA = [6.5, 11.7, -7.4, -4.6];
 var games0 = N(L3, RGA[0] + 0.02, ['Board game wall', 'Card game wall', 'Family game wall', 'Puzzle wall', 'Jigsaw wall', 'Brain teaser wall', 'Dice game wall']
   .map(function (n, i) { return [n, GWT, { on: [bx(tc(i), 0.55), bx(tc(i + 3), 0.55)] }]; }));
-var ARC = [['Pinball machine', 'arcade/pinball', 0.5], ['Basketball arcade game', 'arcade/basketball-game', 0.65], ['Air hockey table', 'arcade/air-hockey', 1.0], ['Dance machine', 'arcade/dance-machine', 0.72], ['Claw machine', 'arcade/claw-machine', 0.65]];
-var gx = RGA[0] + 0.1;
+var ARC = [['Pinball machine', 'arcade/pinball', 0.5], ['Arcade cabinet', 'arcade/arcade-machine', 0.4], ['Basketball arcade game', 'arcade/basketball-game', 0.65], ['Ticket machine', 'arcade/ticket-machine', 0.4], ['Claw machine', 'arcade/claw-machine', 0.65]];
+var gx = RGA[0] + 0.05;
 var games1 = ARC.map(function (a) {
   var x = gx + a[2] / 2;
-  gx += a[2] + 0.12;
+  gx += a[2] + 0.05;
   return up(nm(a[0]), [a[1], x, L4 + 0.3, 's', null, null, 1, null]);
 });
-var games2 = N(L3, RGA[0] + 3.7, ['Prize ticket spinner', 'Dice spinner', 'Playing card spinner', 'Puzzle cube spinner'].map(function (n, i) { return [n, SPIN, { on: [bx(tc(i + 2), 0.3)] }]; }))
-  .concat(S(L4, RGA[0] + 3.7, ['Game token spinner', 'Yo-yo spinner', 'Bouncy ball spinner'].map(function (n, i) { return [n, SPIN, { on: [bx(tc(i + 5), 0.3)] }]; })));
+var games2 = N(L3, RGA[0] + 3.85, ['Prize ticket spinner', 'Dice spinner'].map(function (n, i) { return [n, SPIN, { on: [bx(tc(i + 2), 0.3)] }]; }))
+  .concat(S(L4, RGA[0] + 3.1, ['Playing card spinner', 'Puzzle cube spinner', 'Game token spinner', 'Yo-yo spinner', 'Bouncy ball spinner'].map(function (n, i) { return [n, SPIN, { on: [bx(tc(i + 5), 0.3)] }]; })));
 var gat = tail(RGA, 'front', { a: ['Prize crates', 'SM_Crate_Plastic_01', 3], gold: ['Golden arcade cabinet', 'arcade/arcade-machine', 1.2], cart: ['Prize cart', 'arcade/prizes*0.5'], fx: ['Prize basket', 'Basket_Hand_Full_01'], clerk: 'Prize clerk' });
 AREAS.games = area(RGA, compose([games0, games1, games2, gat[0], gat[1], gat[2]]));
 
 // ---- Toy cars and racers: walls of cars and trucks, the test track table, the ramps and garages, then the gondolas of sets
-var RCA = [-11.6, -4.8, -13.44, -10.0];
+var RCA = [-11.6, -4.8, -13.44, -9.3];
 var CV = ['vehicle-suv', 'vehicle-racer', 'vehicle-truck', 'vehicle-speedster', 'vehicle-monster-truck', 'vehicle-vintage-racer', 'vehicle-drag-racer', 'vehicle-racer-low'];
 function car(i, kk) {
   return k('toy/' + CV[i % CV.length] + '*' + (kk || 0.45));
@@ -287,10 +287,10 @@ AREAS.cars = area(RCA, compose([cars0, cars1, cars2, cat_[0], cat_[1], cat_[2]])
 
 // ---- Model trains: walls of train sets, the running train table, then the gondolas of track, engines and scenery. The table is built a
 // piece at a time: the felt and the oval of track, the engine, the carriages, the station and the trees
-var RTR = [-3.0, 3.0, -13.44, -10.0];
+var RTR = [-3.0, 3.0, -13.44, -9.3];
 var TT = { x: 0, z: L1 + 0.62, w: 3.8, d: 1.1, y: 0.4 };
 var trains0 = S(L0, RTR[0] + 0.02, ['Starter train set wall', 'Steam train wall', 'Freight train wall', 'Express train wall', 'Wooden train wall', 'Tram set wall', 'Rail accessory wall']
-  .map(function (n, i) { return [n, GWP, { n: i % 2 ? 1 : 2, gap: 0.02, on: [k(['train/train-locomotive-a', 'train/train-diesel-a', 'train/train-carriage-box', 'train/train-electric-bullet-a', 'holiday/train-locomotive', 'train/train-tram-classic', 'train/train-carriage-tank'][i] + '*' + (i === 4 ? 0.7 : 0.17))] }]; }));
+  .map(function (n, i) { return [n, GWP, { n: i % 3 ? 1 : 2, gap: 0.02, on: [k(['train/train-locomotive-a', 'train/train-diesel-a', 'train/train-carriage-box', 'train/train-electric-bullet-a', 'holiday/train-locomotive', 'train/train-tram-classic', 'train/train-carriage-tank'][i] + '*' + (i === 4 ? 0.7 : 0.17))] }]; }));
 function track(out, x0, x1, z0, z1, y) {
   // two rails and sleepers round a rounded loop with straight sides
   var r = (z1 - z0) / 2;
@@ -324,7 +324,7 @@ var trt = tail(RTR, 'back', { a: ['Train boxes', 'SM_Tote_Lidded_01', 2], gold: 
 AREAS.trains = area(RTR, compose([trains0, trains1, trains2, trt[0], trt[1], trt[2]]));
 
 // ---- Marble runs: walls of kits, the tower that grows a level at a time, a race table and a spiral, then the gondolas of runs
-var RMA = [4.8, 11.6, -13.44, -10.0];
+var RMA = [4.8, 11.6, -13.44, -9.3];
 var MV = ['marble/straight', 'marble/bend', 'marble/curve', 'marble/funnel', 'marble/slant-a', 'marble/split', 'marble/tunnel'];
 function mb(i, kk, c) {
   return k(MV[i % MV.length] + '%=' + (c || tc(i)) + '*' + (kk || 0.3));
