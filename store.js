@@ -9899,7 +9899,7 @@ function toyMascots() {
   root.add(b.group());
 }
 
-var TOY_ROWS = [[3.0, 4.25, -1, 4.95], [5.65, 6.9, 1, 4.95], [7.1, 8.35, -1, 8.975]];
+var TOY_ROWS = [[3.0, 4.4, -1, 5.0], [5.6, 7.0, 1, 5.0], [7.0, 8.4, -1, 9.0]];
 var TOY_ISLES = [-6, 6, 14, 20];
 
 // the lot in front: bare gravel with cones, then asphalt with nose-in stalls against the apron and a double row across the first aisle,
@@ -9949,8 +9949,8 @@ function buildToyLot() {
   // the islands between the aisles, level 2: a kerb and grass, a cart corral on two of them; level 3: a tree and bushes; level 4: a lamp
   TOY_ISLES.forEach(function (xi, ii) {
     for (var il = 2; il <= 4; il++) {
-      lv[il].block(flat(0xcfc9bd), xi - 1.4, xi + 1.4, 5.65, 8.35, 0, 0.1);
-      lv[il].slab(flat(0x6fae4a), xi - 1.3, xi + 1.3, 5.75, 8.25, 0.11, 0.02);
+      lv[il].block(flat(0xcfc9bd), xi - 1.4, xi + 1.4, 5.6, 8.4, 0, 0.1);
+      lv[il].slab(flat(0x6fae4a), xi - 1.3, xi + 1.3, 5.7, 8.3, 0.11, 0.02);
     }
     if (ii < 2) {
       for (var cl2 = 2; cl2 <= 4; cl2++) {
@@ -9972,7 +9972,7 @@ function buildToyLot() {
     lamp(lv[4], 'roads/light-square', xi + 0.9, 7.9, Math.PI);
   });
   // the narrow beds either end of the double row, east of the footpath and at the lot's west end
-  [[27.2, 28.7, 5.65, 8.35], [-11.7, -10.4, 5.65, 8.35]].forEach(function (r) {
+  [[27.2, 28.7, 5.6, 8.4], [-11.7, -10.4, 5.6, 8.4]].forEach(function (r) {
     for (var el = 2; el <= 4; el++) {
       lv[el].block(flat(0xcfc9bd), r[0], r[1], r[2], r[3], 0, 0.1);
       lv[el].slab(flat(0x6fae4a), r[0] + 0.1, r[1] - 0.1, r[2] + 0.1, r[3] - 0.1, 0.11, 0.02);
@@ -10477,7 +10477,8 @@ function buildType(key) {
     else buildGarden();
     buildFront();
     buildWing();
-    PLAN.entrances.forEach(doorSign);
+    // the toy barn's name is on its tower, a second board over the doors would overlap it
+    if (!PLAN.play) PLAN.entrances.forEach(doorSign);
     decor(PLAN.decor.side || []);
     root.add(still.b.group(), still.x);
     // the lot's, the taxi stand's and the dock's tags first, so they draw under the areas'
