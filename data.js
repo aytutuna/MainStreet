@@ -327,9 +327,10 @@ var TYPES = [
   {
     id: 'pet', mul: 270, cost: 72900, voc: 'pet', sign: ['sign.p_pet', 'sign.p_pet_big'],
     depts: ['petfood', 'ptoys', 'fish', 'small', 'cats', 'dogs', 'beds', 'groom'],
-    // an owner buys food and then one or two extras: toys, a bed, something for the tank or the cage; one in three goes on to the cats
-    // and dogs, and one in three books the groomer
-    trip: [{ of: ['petfood'], p: 1 }, { of: ['ptoys', 'beds', 'fish', 'small'], p: 0.7 }, { of: ['cats', 'dogs'], p: 0.35 }, { of: ['groom'], p: 0.3 }],
+    // an owner buys food and then an extra: toys, a bed, something for the tank or the cage; one in three books the groomer, and one in
+    // three goes on to look at the cats and dogs. The groups with two or more departments come first or last in the list, since the
+    // sampling of the second and third groups is tied to their share
+    trip: [{ of: ['petfood'], p: 1 }, { of: ['ptoys', 'beds', 'fish', 'small'], p: 0.7 }, { of: ['groom'], p: 0.3 }, { of: ['cats', 'dogs'], p: 0.35 }],
     places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
     fx: {
       // counter 2, leash racks, self checkouts, carriers, counter 3, self checkouts, tag desk, treat jars, self checkouts, bench
