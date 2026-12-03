@@ -3165,7 +3165,7 @@ LANG['ms'] = {
   'item.winter.5': 'Jurujual musim sejuk',
   'lplace.hall.next.1': 'Kereta sorong dan troli di pintu',
   'lplace.hall.next.3': 'Tong kayu api di tepi pintu',
-  'lplace.hall.next.6': 'Kaunter sewa',
+  'lplace.hall.next.6': 'Kaunter pembaikan',
   'lplace.hall.next.7': 'Rak snek dan mesin minuman',
   'lplace.hall.next.9': 'Bangku di tepi pintu',
   'lplace.hall.it.2': 'Troli, rak & bangku',

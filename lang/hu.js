@@ -3164,7 +3164,7 @@ LANG['hu'] = {
   'item.winter.5': 'Téli eladók',
   'lplace.hall.next.1': 'Talicskák és kocsik az ajtónál',
   'lplace.hall.next.3': 'Tűzifaládák az ajtónál',
-  'lplace.hall.next.6': 'Kölcsönzőpult',
+  'lplace.hall.next.6': 'Javítópult',
   'lplace.hall.next.7': 'Rágcsálnivaló-állványok és italautomata',
   'lplace.hall.next.9': 'Pad az ajtónál',
   'lplace.hall.it.2': 'Kocsik, állványok, pad',

@@ -3257,7 +3257,7 @@ LANG['sl'] = {
   'item.winter.5': 'Prodajalci zimske opreme',
   'lplace.hall.next.1': 'Samokolnice in vozički pri vratih',
   'lplace.hall.next.3': 'Koši z drvmi pri vratih',
-  'lplace.hall.next.6': 'Pult izposojevalnice',
+  'lplace.hall.next.6': 'Pult za popravila',
   'lplace.hall.next.7': 'Stojala s prigrizki in avtomat za pijačo',
   'lplace.hall.next.9': 'Klop pri vratih',
   'lplace.hall.it.2': 'Vozički, stojala in klop',

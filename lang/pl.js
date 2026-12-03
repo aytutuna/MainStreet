@@ -3257,7 +3257,7 @@ LANG['pl'] = {
   'item.winter.5': 'Sprzedawcy zimowi',
   'lplace.hall.next.1': 'Taczki i wózki przy drzwiach',
   'lplace.hall.next.3': 'Kosze na drewno przy drzwiach',
-  'lplace.hall.next.6': 'Lada wypożyczalni',
+  'lplace.hall.next.6': 'Lada napraw',
   'lplace.hall.next.7': 'Stojaki z przekąskami i automat z napojami',
   'lplace.hall.next.9': 'Ławka przy drzwiach',
   'lplace.hall.it.2': 'Wózki, stojaki i ławka',

@@ -3165,7 +3165,7 @@ LANG['fi'] = {
   'item.winter.5': 'Talvimyyjät',
   'lplace.hall.next.1': 'Kottikärryjä ja kärryjä ovella',
   'lplace.hall.next.3': 'Polttopuulaareja oven vieressä',
-  'lplace.hall.next.6': 'Vuokratiski',
+  'lplace.hall.next.6': 'Korjaustiski',
   'lplace.hall.next.7': 'Välipalatelineitä ja juoma-automaatti',
   'lplace.hall.next.9': 'Penkki oven vieressä',
   'lplace.hall.it.2': 'Kärryt, telineet & penkki',

@@ -3166,7 +3166,7 @@ LANG['hi'] = {
   'item.winter.5': 'विंटर क्लर्क',
   'lplace.hall.next.1': 'दरवाज़े पर ठेले और कार्ट',
   'lplace.hall.next.3': 'दरवाज़े के पास लकड़ी के बिन',
-  'lplace.hall.next.6': 'किराये का डेस्क',
+  'lplace.hall.next.6': 'मरम्मत डेस्क',
   'lplace.hall.next.7': 'स्नैक रैक और ड्रिंक मशीन',
   'lplace.hall.next.9': 'दरवाज़े के पास बेंच',
   'lplace.hall.it.2': 'कार्ट, रैक और बेंच',

@@ -3166,7 +3166,7 @@ LANG['tr'] = {
   'item.winter.5': 'Kış görevlileri',
   'lplace.hall.next.1': 'Kapıda el arabaları ve alışveriş arabaları',
   'lplace.hall.next.3': 'Kapı yanında odun kutuları',
-  'lplace.hall.next.6': 'Bir kiralama masası',
+  'lplace.hall.next.6': 'Bir onarım masası',
   'lplace.hall.next.7': 'Atıştırmalık rafları ve bir içecek makinesi',
   'lplace.hall.next.9': 'Kapı yanında bir bank',
   'lplace.hall.it.2': 'Arabalar, raflar & bank',

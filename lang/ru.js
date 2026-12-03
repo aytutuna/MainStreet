@@ -3167,7 +3167,7 @@ LANG['ru'] = {
   'item.winter.5': 'Зимние продавцы',
   'lplace.hall.next.1': 'Тачки и тележки у входа',
   'lplace.hall.next.3': 'Корзины с дровами у входа',
-  'lplace.hall.next.6': 'Стойка проката',
+  'lplace.hall.next.6': 'Стойка ремонта',
   'lplace.hall.next.7': 'Стойки со снеками и автомат с напитками',
   'lplace.hall.next.9': 'Скамейка у входа',
   'lplace.hall.it.2': 'Тележки, стойки, скамья',

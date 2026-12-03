@@ -3165,7 +3165,7 @@ LANG['id'] = {
   'item.winter.5': 'Pramuniaga musim dingin',
   'lplace.hall.next.1': 'Gerobak dorong dan troli di pintu',
   'lplace.hall.next.3': 'Tong kayu bakar di dekat pintu',
-  'lplace.hall.next.6': 'Meja penyewaan',
+  'lplace.hall.next.6': 'Meja perbaikan',
   'lplace.hall.next.7': 'Rak camilan dan mesin minuman',
   'lplace.hall.next.9': 'Bangku di dekat pintu',
   'lplace.hall.it.2': 'Troli, rak & bangku',

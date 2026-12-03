@@ -3166,7 +3166,7 @@ LANG['ro'] = {
   'item.winter.5': 'Vânzători de iarnă',
   'lplace.hall.next.1': 'Roabe și cărucioare la intrare',
   'lplace.hall.next.3': 'Coșuri cu lemne de foc la intrare',
-  'lplace.hall.next.6': 'Un birou de închirieri',
+  'lplace.hall.next.6': 'Un birou de reparații',
   'lplace.hall.next.7': 'Rafturi cu gustări și un automat de băuturi',
   'lplace.hall.next.9': 'O bancă la intrare',
   'lplace.hall.it.2': 'Cărucioare, rafturi, bancă',

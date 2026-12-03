@@ -3167,7 +3167,7 @@ LANG['uk'] = {
   'item.winter.5': 'Зимові продавці',
   'lplace.hall.next.1': 'Тачки й візки біля дверей',
   'lplace.hall.next.3': 'Ящики з дровами біля дверей',
-  'lplace.hall.next.6': 'Стійка прокату',
+  'lplace.hall.next.6': 'Стійка ремонту',
   'lplace.hall.next.7': 'Стійки з перекусами й автомат із напоями',
   'lplace.hall.next.9': 'Лавка біля дверей',
   'lplace.hall.it.2': 'Візки, стійки й лавка',

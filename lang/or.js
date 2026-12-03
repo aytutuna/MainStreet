@@ -3169,7 +3169,7 @@ LANG['or'] = {
   'item.winter.5': 'ଶୀତ ବିକ୍ରେତା',
   'lplace.hall.next.1': 'ଦ୍ୱାରରେ ଠେଲାଗାଡ଼ି ଓ କାର୍ଟ',
   'lplace.hall.next.3': 'ଦ୍ୱାର ପାଖରେ ଜାଳେଣି କାଠ ବିନ୍',
-  'lplace.hall.next.6': 'ଏକ ଭଡ଼ା ଡେସ୍କ',
+  'lplace.hall.next.6': 'ଏକ ମରାମତି ଡେସ୍କ',
   'lplace.hall.next.7': 'ଜଳଖିଆ ରାକ୍ ଓ ପାନୀୟ ମେସିନ୍',
   'lplace.hall.next.9': 'ଦ୍ୱାର ପାଖରେ ଏକ ବେଞ୍ଚ',
   'lplace.hall.it.2': 'କାର୍ଟ, ରାକ୍ ଓ ବେଞ୍ଚ',

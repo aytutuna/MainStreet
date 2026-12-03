@@ -3166,7 +3166,7 @@ LANG['ur'] = {
   'item.winter.5': 'سرمائی کلرک',
   'lplace.hall.next.1': 'دروازے پر ٹھیلے اور ٹرالیاں',
   'lplace.hall.next.3': 'دروازے کے پاس لکڑی کے ڈبے',
-  'lplace.hall.next.6': 'کرائے کی ڈیسک',
+  'lplace.hall.next.6': 'مرمت کی ڈیسک',
   'lplace.hall.next.7': 'اسنیک ریک اور ڈرنک مشین',
   'lplace.hall.next.9': 'دروازے کے پاس بینچ',
   'lplace.hall.it.2': 'ٹرالیاں، ریک اور بینچ',

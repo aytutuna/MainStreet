@@ -3127,7 +3127,7 @@ LANG['fr-FR'] = {
   'item.winter.5': 'Vendeurs d’hiver',
   'lplace.hall.next.1': 'Des brouettes et des chariots à l’entrée',
   'lplace.hall.next.3': 'Des bacs de bois de chauffage près de la porte',
-  'lplace.hall.next.6': 'Un comptoir de location',
+  'lplace.hall.next.6': 'Un comptoir de réparation',
   'lplace.hall.next.7': 'Des présentoirs de snacks et un distributeur de boissons',
   'lplace.hall.next.9': 'Un banc près de la porte',
   'lplace.hall.it.2': 'Chariots, présentoirs & banc',

@@ -3127,7 +3127,7 @@ LANG['es-MX'] = {
   'item.winter.5': 'Vendedores de invierno',
   'lplace.hall.next.1': 'Carretillas y carritos en la puerta',
   'lplace.hall.next.3': 'Cubetas de leña junto a la puerta',
-  'lplace.hall.next.6': 'Un mostrador de alquiler',
+  'lplace.hall.next.6': 'Un mostrador de reparaciones',
   'lplace.hall.next.7': 'Expositores de snacks y una máquina de bebidas',
   'lplace.hall.next.9': 'Un banco junto a la puerta',
   'lplace.hall.it.2': 'Carritos, soportes y banco',

@@ -3162,7 +3162,7 @@ LANG['ja'] = {
   'item.winter.5': 'ウィンター店員',
   'lplace.hall.next.1': '入口に一輪車とカート',
   'lplace.hall.next.3': '入口そばに薪ボックス',
-  'lplace.hall.next.6': 'レンタルデスク',
+  'lplace.hall.next.6': '修理デスク',
   'lplace.hall.next.7': 'スナックラックとドリンクの自販機',
   'lplace.hall.next.9': '入口そばのベンチ',
   'lplace.hall.it.2': 'カート・ラック・ベンチ',

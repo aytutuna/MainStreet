@@ -3165,7 +3165,7 @@ LANG['nl'] = {
   'item.winter.5': 'Wintermedewerkers',
   'lplace.hall.next.1': 'Kruiwagens en karretjes bij de deur',
   'lplace.hall.next.3': 'Brandhoutbakken bij de deur',
-  'lplace.hall.next.6': 'Een verhuurbalie',
+  'lplace.hall.next.6': 'Een reparatiebalie',
   'lplace.hall.next.7': 'Snackrekken en een drankautomaat',
   'lplace.hall.next.9': 'Een bankje bij de deur',
   'lplace.hall.it.2': 'Karretjes, rekken & bankje',

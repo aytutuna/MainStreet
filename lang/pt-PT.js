@@ -3127,7 +3127,7 @@ LANG['pt-PT'] = {
   'item.winter.5': 'Funcionários de inverno',
   'lplace.hall.next.1': 'Carrinhos de mão e de compras na porta',
   'lplace.hall.next.3': 'Cestos de lenha na porta',
-  'lplace.hall.next.6': 'Um balcão de aluguer',
+  'lplace.hall.next.6': 'Um balcão de reparações',
   'lplace.hall.next.7': 'Expositores de petiscos e uma máquina de bebidas',
   'lplace.hall.next.9': 'Um banco na porta',
   'lplace.hall.it.2': 'Carrinhos, expositores e banco',

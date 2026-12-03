@@ -3164,7 +3164,7 @@ LANG['vi'] = {
   'item.winter.5': 'Nhân viên mùa đông',
   'lplace.hall.next.1': 'Xe cút kít và xe đẩy ở cửa',
   'lplace.hall.next.3': 'Thùng củi cạnh cửa',
-  'lplace.hall.next.6': 'Một quầy cho thuê',
+  'lplace.hall.next.6': 'Một quầy sửa chữa',
   'lplace.hall.next.7': 'Giá đồ ăn vặt và máy nước uống',
   'lplace.hall.next.9': 'Một băng ghế cạnh cửa',
   'lplace.hall.it.2': 'Xe đẩy, giá & ghế',

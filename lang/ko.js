@@ -3123,7 +3123,7 @@ LANG['ko'] = {
   'item.winter.5': '겨울 직원',
   'lplace.hall.next.1': '입구에 수레와 카트',
   'lplace.hall.next.3': '입구 옆 장작 통',
-  'lplace.hall.next.6': '대여 데스크',
+  'lplace.hall.next.6': '수리 데스크',
   'lplace.hall.next.7': '간식 진열대와 음료 자판기',
   'lplace.hall.next.9': '입구 옆 벤치',
   'lplace.hall.it.2': '카트, 진열대, 벤치',

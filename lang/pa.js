@@ -3169,7 +3169,7 @@ LANG['pa'] = {
   'item.winter.5': 'ਸਰਦੀ ਵਿਕਰੇਤਾ',
   'lplace.hall.next.1': 'ਦਰਵਾਜ਼ੇ ਤੇ ਰੇਹੜੀਆਂ ਤੇ ਕਾਰਟ',
   'lplace.hall.next.3': 'ਦਰਵਾਜ਼ੇ ਕੋਲ ਬਾਲਣ ਲੱਕੜ ਡੱਬੇ',
-  'lplace.hall.next.6': 'ਇੱਕ ਕਿਰਾਇਆ ਡੈਸਕ',
+  'lplace.hall.next.6': 'ਇੱਕ ਮੁਰੰਮਤ ਡੈਸਕ',
   'lplace.hall.next.7': 'ਸਨੈਕ ਰੈਕ ਅਤੇ ਡ੍ਰਿੰਕ ਮਸ਼ੀਨ',
   'lplace.hall.next.9': 'ਦਰਵਾਜ਼ੇ ਕੋਲ ਇੱਕ ਬੈਂਚ',
   'lplace.hall.it.2': 'ਕਾਰਟ, ਰੈਕ ਅਤੇ ਬੈਂਚ',

@@ -3124,7 +3124,7 @@ LANG['no'] = {
   'item.winter.5': 'Vinterekspeditører',
   'lplace.hall.next.1': 'Trillebårer og vogner ved døra',
   'lplace.hall.next.3': 'Vedkasser ved døra',
-  'lplace.hall.next.6': 'En utleiedisk',
+  'lplace.hall.next.6': 'En reparasjonsdisk',
   'lplace.hall.next.7': 'Snacksstativer og en drikkeautomat',
   'lplace.hall.next.9': 'En benk ved døra',
   'lplace.hall.it.2': 'Vogner, stativer & benk',

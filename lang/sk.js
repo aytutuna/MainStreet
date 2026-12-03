@@ -3167,7 +3167,7 @@ LANG['sk'] = {
   'item.winter.5': 'Predavači zimného tovaru',
   'lplace.hall.next.1': 'Fúriky a vozíky pri dverách',
   'lplace.hall.next.3': 'Koše na drevo pri dverách',
-  'lplace.hall.next.6': 'Pult požičovne',
+  'lplace.hall.next.6': 'Pult opráv',
   'lplace.hall.next.7': 'Stojany s maškrtami a automat na nápoje',
   'lplace.hall.next.9': 'Lavička pri dverách',
   'lplace.hall.it.2': 'Vozíky, stojany a lavička',

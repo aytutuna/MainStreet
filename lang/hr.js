@@ -3166,7 +3166,7 @@ LANG['hr'] = {
   'item.winter.5': 'Zimski prodavači',
   'lplace.hall.next.1': 'Kolica i tačke kraj vrata',
   'lplace.hall.next.3': 'Koševi s drvima za ogrjev kraj vrata',
-  'lplace.hall.next.6': 'Pult za najam',
+  'lplace.hall.next.6': 'Pult za popravke',
   'lplace.hall.next.7': 'Stalci s grickalicama i aparat za pića',
   'lplace.hall.next.9': 'Klupa kraj vrata',
   'lplace.hall.it.2': 'Kolica, stalci, klupa',

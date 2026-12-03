@@ -3475,7 +3475,7 @@ LANG['en'] = {
   'item.winter.5': 'Winter clerks',
   'lplace.hall.next.1': 'Wheelbarrows and carts at the door',
   'lplace.hall.next.3': 'Firewood bins by the door',
-  'lplace.hall.next.6': 'A rental desk',
+  'lplace.hall.next.6': 'A repair desk',
   'lplace.hall.next.7': 'Snack racks and a drink machine',
   'lplace.hall.next.9': 'A bench by the door',
   'lplace.hall.it.2': 'Carts, racks & bench',

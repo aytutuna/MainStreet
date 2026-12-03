@@ -3165,7 +3165,7 @@ LANG['sv'] = {
   'item.winter.5': 'Vinterexpediter',
   'lplace.hall.next.1': 'Skottkärror och vagnar vid dörren',
   'lplace.hall.next.3': 'Vedlådor vid dörren',
-  'lplace.hall.next.6': 'En uthyrningsdisk',
+  'lplace.hall.next.6': 'En reparationsdisk',
   'lplace.hall.next.7': 'Mellanmålsställ och en dryckesautomat',
   'lplace.hall.next.9': 'En bänk vid dörren',
   'lplace.hall.it.2': 'Vagnar, ställ & bänk',

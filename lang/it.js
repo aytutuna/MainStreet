@@ -3127,7 +3127,7 @@ LANG['it'] = {
   'item.winter.5': 'Commessi invernali',
   'lplace.hall.next.1': 'Carriole e carrelli all\'ingresso',
   'lplace.hall.next.3': 'Ceste di legna vicino all\'ingresso',
-  'lplace.hall.next.6': 'Un banco noleggio',
+  'lplace.hall.next.6': 'Un banco riparazioni',
   'lplace.hall.next.7': 'Espositori di snack e un distributore di bevande',
   'lplace.hall.next.9': 'Una panchina vicino all\'ingresso',
   'lplace.hall.it.2': 'Carrelli, rastrelliere, panca',

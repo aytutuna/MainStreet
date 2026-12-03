@@ -3164,7 +3164,7 @@ LANG['zh-Hans'] = {
   'item.winter.5': '冬季店员',
   'lplace.hall.next.1': '门口的手推车和购物车',
   'lplace.hall.next.3': '门边的木柴筐',
-  'lplace.hall.next.6': '一张租赁台',
+  'lplace.hall.next.6': '一张维修台',
   'lplace.hall.next.7': '零食架和饮料机',
   'lplace.hall.next.9': '门边的长椅',
   'lplace.hall.it.2': '推车、货架和长椅',

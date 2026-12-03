@@ -3166,7 +3166,7 @@ LANG['gu'] = {
   'item.winter.5': 'વિન્ટર કારકુન',
   'lplace.hall.next.1': 'દરવાજે ઠેલા અને કાર્ટ',
   'lplace.hall.next.3': 'દરવાજા પાસે લાકડાંના બિન',
-  'lplace.hall.next.6': 'ભાડાનું ડેસ્ક',
+  'lplace.hall.next.6': 'રિપેર ડેસ્ક',
   'lplace.hall.next.7': 'નાસ્તાના રૅક અને ડ્રિન્ક મશીન',
   'lplace.hall.next.9': 'દરવાજા પાસે બેન્ચ',
   'lplace.hall.it.2': 'કાર્ટ, રૅક અને બેન્ચ',

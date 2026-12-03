@@ -3167,7 +3167,7 @@ LANG['he'] = {
   'item.winter.5': 'מוכרי חורף',
   'lplace.hall.next.1': 'מריצות ועגלות ליד הדלת',
   'lplace.hall.next.3': 'סלי עצי הסקה ליד הדלת',
-  'lplace.hall.next.6': 'דלפק השכרה',
+  'lplace.hall.next.6': 'דלפק תיקונים',
   'lplace.hall.next.7': 'מעמדי חטיפים ומכונת שתייה',
   'lplace.hall.next.9': 'ספסל ליד הדלת',
   'lplace.hall.it.2': 'עגלות, מעמדים וספסל',

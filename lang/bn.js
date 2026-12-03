@@ -3166,7 +3166,7 @@ LANG['bn'] = {
   'item.winter.5': 'শীতের বিক্রয়কর্মী',
   'lplace.hall.next.1': 'দরজায় ঠেলাগাড়ি ও কার্ট',
   'lplace.hall.next.3': 'দরজার পাশে কাঠের বিন',
-  'lplace.hall.next.6': 'ভাড়ার ডেস্ক',
+  'lplace.hall.next.6': 'মেরামতের ডেস্ক',
   'lplace.hall.next.7': 'স্ন্যাক র‍্যাক ও ড্রিংক মেশিন',
   'lplace.hall.next.9': 'দরজার পাশে বেঞ্চ',
   'lplace.hall.it.2': 'কার্ট, র‍্যাক ও বেঞ্চ',

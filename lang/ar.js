@@ -3124,7 +3124,7 @@ LANG['ar'] = {
   'item.winter.5': 'بائعو الشتاء',
   'lplace.hall.next.1': 'عربات يد وعربات نقل عند الباب',
   'lplace.hall.next.3': 'صناديق حطب عند الباب',
-  'lplace.hall.next.6': 'مكتب تأجير',
+  'lplace.hall.next.6': 'مكتب إصلاح المعدات',
   'lplace.hall.next.7': 'حوامل وجبات خفيفة وآلة مشروبات',
   'lplace.hall.next.9': 'مقعد عند الباب',
   'lplace.hall.it.2': 'عربات وحوامل ومقعد',

@@ -3162,7 +3162,7 @@ LANG['zh-Hant'] = {
   'item.winter.5': '冬季店員',
   'lplace.hall.next.1': '門口的手推車和購物車',
   'lplace.hall.next.3': '門邊的木柴筐',
-  'lplace.hall.next.6': '一張租賃台',
+  'lplace.hall.next.6': '一張維修台',
   'lplace.hall.next.7': '零食架和飲料機',
   'lplace.hall.next.9': '門邊的長椅',
   'lplace.hall.it.2': '推車、貨架和長椅',
