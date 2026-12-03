@@ -98,7 +98,7 @@ if (args.includes('--all')) {
 const SAME = new Set(['OK', 'Wi-Fi', 'RevenueCat', 'Google', 'Pixabay', 'Main Street', 'Main Street Idle']);
 const NAMES = /^reg\.\w+\.name$/;
 const SAME_WORD = {
-  'sign.main_street': '*', 'sign.p_pet': '*', 'dept.groom': 'id ms', 'piece.hn_groomer': 'cs el id ms pl sk', 'common.min': '*', 'stats.per_min': '*', 'common.h_min': '*',
+  'sign.main_street': '*', 'sign.p_pet': '*', 'dept.groom': 'id ms', 'piece.hn_groomer': 'id ms pl', 'common.min': '*', 'stats.per_min': '*', 'common.h_min': '*',
   'place.taxi.it.0': '*', 'ach.tier.bronze': '*', 'ach.tier.gold': '*', 'ach.tier.silver': '*',
   'piece.monitor': '*', 'piece.monster_truck': '*', 'piece.sofa': '*', 'piece.blender': '*', 'piece.sideboard': '*',
   'piece.toaster': '*', 'piece.batteries': '*', 'piece.home_theater': '*', 'piece.recycling': '*',
