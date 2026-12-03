@@ -7506,7 +7506,7 @@ function gardenRoute(c) {
   var ex = sd * (16 + Math.random() * 4) - 2;
   var lane = SH.garden.lane;
   var pts = [{ x: ex, z: WALK_N }, { x: lane, z: WALK_N }, { x: lane, z: SH.lot[0] + 0.3 }, { x: gx, z: SH.lot[0] - 0.1 }, { x: gx, z: z + 0.7 },
-    { x: gx, z: z, wait: 1.8, act: 'pick-up', face: west ? -Math.PI / 2 : Math.PI / 2, plant: !PLAN.run }, { x: gx, z: SH.garden.rect[3] + 0.45, pick: true }];
+    { x: gx, z: z, wait: 1.8, act: 'pick-up', face: west ? -Math.PI / 2 : Math.PI / 2, plant: !(PLAN.run || PLAN.play) }, { x: gx, z: SH.garden.rect[3] + 0.45, pick: true }];
   start(p, pts, { cust: c });
   // a visitor to the dog run walks in with the dog beside them and leaves with it
   if (PLAN.run) p.plant.visible = true;
@@ -9902,9 +9902,9 @@ function toyMascots() {
   var b = new Batch();
   var F = SH.front;
   [['giraffe', -10.4, TB.yellow], ['elephant', -6.6, TB.blue], ['panda', 6.6, TB.red], ['lion', 10.4, TB.green]].forEach(function (m) {
-    b.block(flat(TB.white), m[1] - 0.8, m[1] + 0.8, F + 0.85, F + 1.95, 0, 0.08);
-    b.block(flat(m[2]), m[1] - 0.72, m[1] + 0.72, F + 0.9, F + 1.9, 0.08, 0.34);
-    b.add('pets/animal-' + m[0] + '*9', m[1], F + 1.4, 0, 0.34);
+    b.block(flat(TB.white), m[1] - 0.8, m[1] + 0.8, F + 1.05, F + 1.95, 0, 0.08);
+    b.block(flat(m[2]), m[1] - 0.72, m[1] + 0.72, F + 1.1, F + 1.9, 0.08, 0.34);
+    b.add('pets/animal-' + m[0] + '*8', m[1], F + 1.55, 0, 0.34);
   });
   root.add(b.group());
 }
@@ -9927,7 +9927,7 @@ function buildToyLot() {
   [[X0 + 1.5, z0 + 1.4], [X1 - 1.5, z0 + 1.4], [X0 + 2.5, z1 - 1.2], [X1 - 3, z1 - 1.2], [-4, z0 + 2.7], [4, z0 + 2.7], [10, 6.3], [-14, 6]].forEach(function (c) { lv[0].add('roads/construction-cone', c[0], c[1], 0); });
   for (var l = 1; l <= 4; l++) lv[l].slab(flat(ASPHALT), X0, X1, z0, z1, 0.008, 0.02);
   var lines = {};
-  for (var bx = -10.5; bx < 28; bx++) {
+  for (var bx = -9.5; bx < 28; bx++) {
     if (SH.walks.some(function (w) { return Math.abs(bx - w) < 2; }) || Math.abs(bx - lane) < 1.8) continue;
     for (var r = 0; r < 3; r++) {
       var row = TOY_ROWS[r];
@@ -10189,7 +10189,7 @@ function buildPlayYard() {
   var cx = (x0 + x1) / 2;
   var cz = -6.2;
   // level 0: the lawn with benches, flowers and a few cones
-  [[0.9, 8.0, -Math.PI / 2], [8.6, 2.0, Math.PI / 2], [5.0, 8.6, 0]].forEach(function (p) { lv[0].add('furn/bench', x0 + p[0], z0 + p[1], p[2]); });
+  [[0.9, 8.0, -Math.PI / 2], [8.6, 2.0, Math.PI / 2], [2.6, 8.6, 0]].forEach(function (p) { lv[0].add('furn/bench', x0 + p[0], z0 + p[1], p[2]); });
   lv[0].add('nature/flower_yellowA', x0 + 3.5, z0 + 6.0, 1);
   lv[0].add('nature/flower_redA', x0 + 6.0, z0 + 3.0, 2);
   lv[0].add('toy/item-cone', x0 + 2.0, z0 + 2.0, 0);

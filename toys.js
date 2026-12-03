@@ -363,13 +363,13 @@ var RPA = [12.4, 18.0, -6.0, 0.6];
 var WGX = 18.34;
 var PRES = ['present-a-cube', 'present-a-rectangle', 'present-a-round', 'present-b-cube', 'present-b-round'];
 function pres(i, kk) {
-  return k('holiday/' + PRES[i % 5] + '%=' + tc(i) + '*' + (kk || 0.8));
+  return k('holiday/' + PRES[i % 5] + '%=' + tc(i) + '*' + (kk || 0.45));
 }
 var party0 = strip('k', WGX - 0.06, -5.7, [['Present wall', GWP, { on: [pres(0), pres(1)] }], ['Gift bag wall', GWP, { on: [pres(2), pres(3)] }], ['Lantern wall', GWP, { on: [k('holiday/lantern*0.9'), k('holiday/lantern*0.9')] }],
   ['Candy cane wall', GWP, { on: [k('holiday/candy-cane-red*0.9'), k('holiday/candy-cane-green*0.9')] }], ['Lollipop wall', GWP, { on: [k('food/lollypop*1.6'), k('food/lollypop*1.6')] }],
   ['Cupcake wall', GWP, { on: [k('food/cake*1.0'), k('food/cake*1.0')] }], ['Party candy wall', GWP, { on: [k('food/candy-bar-wrapper*1.4'), k('food/candy-bar-wrapper*1.4')] }]], { gap: 0.04 });
-var party1 = S(-2.4, 12.9, [['Gift wrap counter', 'ServiceDesk_20', { on: [pres(1, 0.7), pres(4, 0.7)] }], ['Gift bag stand', SPIN, { gap: 0.1 }], ['Cake and cupcake table', PROMO, { gap: 0.1, on: [k('food/cake-birthday*1.0'), k('food/cake*0.9')] }],
-  ['Present pallet', PAL, { gap: 0.1, free: true, on: [pres(0, 1.0), pres(3, 1.0)].map(function (e, i) { e[1] = i ? 0.15 : -0.12; e[4] = 0.061; return e; }) }], ['Card rack', SPIN, { gap: 0.1 }]]);
+var party1 = S(-2.4, 12.9, [['Gift wrap counter', 'ServiceDesk_20', { on: [pres(1, 0.4), pres(4, 0.4)] }], ['Gift bag stand', SPIN, { gap: 0.1 }], ['Cake and cupcake table', PROMO, { gap: 0.1, on: [k('food/cake-birthday*1.0'), k('food/cake*0.9')] }],
+  ['Present pallet', PAL, { gap: 0.1, free: true, on: [pres(0, 0.5), pres(3, 0.5)].map(function (e, i) { e[1] = i ? 0.15 : -0.12; e[4] = 0.061; return e; }) }], ['Card rack', SPIN, { gap: 0.1 }]]);
 var party2 = S(-5.95, 13.45, [['Party plate wall', GW], ['Streamer wall', GWT], ['Candle wall', GWP], ['Party hat wall', GWP], ['Party favor wall', GW], ['Balloon weight wall', GWP], ['Napkin wall', GW]]);
 // the pieces that end a department in the wing, each with its own place
 function tailAt(t) {
@@ -381,8 +381,8 @@ function tailAt(t) {
     [staff(t.clerk[0], t.clerk[1], t.clerk[2], t.clerk[3] || 's'), HELP]
   ];
 }
-var pat = tailAt({ a: ['Gift boxes', 'SM_Tote_Lidded_01', 2, 17.2, -5.1], lights: [[13.9, -1.1], [16.2, -4.1]], gold: ['Golden cake', 'food/cake-birthday', 16.6, -0.3, 1.8],
-  cart: ['Gift cart', 'SM_ToolCart_01', 'holiday/present-a-cube*0.8', 13.0, 0.1], mat: [16.0, -1.0], stool: [17.0, -1.3], bin: [13.0, -4.9], fx: ['Gift basket', 'Basket_Hand_Full_01', 13.1, -5.5], clerk: ['Gift clerk', 15.2, -3.4, 'n'] });
+var pat = tailAt({ a: ['Gift boxes', 'SM_Tote_Lidded_01', 2, 17.2, -5.1], lights: [[13.9, -1.1], [16.2, -4.1]], gold: ['Golden cake', 'food/cake-birthday', 16.6, -0.3, 0.8],
+  cart: ['Gift cart', 'SM_ToolCart_01', 'holiday/present-a-cube*0.45', 13.0, 0.1], mat: [16.0, -1.0], stool: [17.0, -1.3], bin: [13.0, -4.9], fx: ['Gift basket', 'Basket_Hand_Full_01', 13.1, -5.5], clerk: ['Gift clerk', 15.2, -3.4, 'n'] });
 AREAS.party = area(RPA, compose([party0, party1, party2, pat[0], pat[1], pat[2]]));
 
 // The party room behind the gift department and the break room at the east end of the stockroom are places built a piece at a time
@@ -411,11 +411,11 @@ var WING = {
     rect: [12.4, 18.0, PZ, -6.6],
     visit: [],
     ups: [
-      pack(nm('A long party table'), pw('DiningTable_Rect_01', 15.2, -10.0, 's', { spots: 0 }), pw(CH[0], 14.6, -10.7, 's', { spots: 0 }), pw(CH[0], 15.8, -10.7, 's', { spots: 0 }), pw(CH[0], 14.6, -9.3, 'n', { spots: 0 }),
-        pw(CH[0], 15.8, -9.3, 'n', { spots: 0 }), pw(CH[0], 13.9, -10.0, 'b', { spots: 0 }), pw(CH[0], 16.5, -10.0, 'k', { spots: 0 })),
-      pack(nm('A birthday cake'), on('food/cake-birthday*1.2', 15.2, -10.0, 0.4, 1, 0), on('food/muffin*1.4', 14.6, -10.0, 0.4, 1, 0), on('food/muffin*1.4', 15.8, -10.0, 0.4, 1, 0)),
-      pack(nm('A gift table'), pw('Table_Cafe_Round_01', 17.0, -12.2, 's', { spots: 0 }), on('holiday/present-a-cube%=e63946*0.8', 16.85, -12.2, 0.38, 1, 0), on('holiday/present-b-round%=457b9d*0.8', 17.15, -12.2, 0.38, 1, 0)),
-      pack(nm('A banner and lights'), KIT.bd('board.t_party', 15.2, -12.92, 2.2, 0.6, 1.0, 0), lights([[14.0, -10.0], [16.4, -10.0]])),
+      pack(nm('A long party table'), pw('DiningTable_Rect_01', 15.2, -10.0, 's', { spots: 0, n: 2 }), pw(CH[0], 14.7, -10.33, 's', { spots: 0 }), pw(CH[0], 15.7, -10.33, 's', { spots: 0 }), pw(CH[0], 14.7, -9.67, 'n', { spots: 0 }),
+        pw(CH[0], 15.7, -9.67, 'n', { spots: 0 }), pw(CH[0], 14.2, -10.0, 'b', { spots: 0 }), pw(CH[0], 16.2, -10.0, 'k', { spots: 0 })),
+      pack(nm('A birthday cake'), on('food/cake-birthday*1.2', 15.2, -10.0, 0.4, 1, 0), on('food/muffin*1.4', 14.5, -10.0, 0.4, 1, 0), on('food/muffin*1.4', 15.9, -10.0, 0.4, 1, 0)),
+      pack(nm('A gift table'), pw('Table_Cafe_Round_01', 17.0, -12.2, 's', { spots: 0 }), on('holiday/present-a-cube%=e63946*0.45', 16.85, -12.2, 0.38, 1, 0), on('holiday/present-b-round%=457b9d*0.45', 17.15, -12.2, 0.38, 1, 0)),
+      pack(nm('A banner and lights'), KIT.bd('board.t_party', 15.2, -13.2, 2.2, 0.6, 1.0, 0), lights([[14.0, -10.0], [16.4, -10.0]])),
       pack(nm('A party host'), { staff: [15.2, -8.5, 'n'] }),
       pack(nm('A candy stand'), pw('Table_Promo_Tiered_01', 13.2, -12.3, 's', { spots: 0 }), on('food/lollypop*2', 13.0, -12.3, 0.45, 1, 0), on('holiday/candy-cane-red*1.2', 13.4, -12.3, 0.45, 1, 0)),
       pack(nm('A play mat'), rug(12.9, 14.7, -8.2, -6.9, 0xff8fb1), on('furn/cardboardBoxClosed%=2a9d8f*0.5', 13.4, -7.5, 0, 1, 0), on('pets/animal-elephant*2.4', 14.1, -7.5, 0, 1, 0.5)),
@@ -434,9 +434,9 @@ var FRONT_Z = 1.0;
 var DECOR = { front: [], stock: [], out: [], side: [], wing: [] };
 // the customer restrooms: a block outside the west wall near the front, its door in the wall at z -4.8
 var WC = KIT.wc(-12.2, -1, -6.5, -3.1, -4.8);
-var wingGoods = cat(flatp(N(0.55, 14.2, [['Shop mat', GWT, { s: 0, on: [pres(0, 0.9), pres(2, 0.9)] }], ['Shop mat', GI, { s: 0 }], ['Shop mat', SPIN, { s: 0 }], ['Shop mat', SPIN, { s: 0 }], ['Shop mat', GIP, { s: 0 }], ['Shop mat', GWT, { s: 0, on: [pres(3, 0.9), pres(4, 0.9)] }]], { gap: 0.06, s: 0 })),
+var wingGoods = cat(flatp(N(0.55, 14.2, [['Shop mat', GWT, { s: 0, on: [pres(0, 0.45), pres(2, 0.45)] }], ['Shop mat', GI, { s: 0 }], ['Shop mat', SPIN, { s: 0 }], ['Shop mat', SPIN, { s: 0 }], ['Shop mat', GIP, { s: 0 }], ['Shop mat', GWT, { s: 0, on: [pres(3, 0.45), pres(4, 0.45)] }]], { gap: 0.06, s: 0 })),
   [{ m: 'shop/clothing-rack', x: 13.6, z: -0.9, r: Math.PI, k: 1.1 }, { m: 'shop/clothing-rack', x: 14.4, z: -0.9, r: Math.PI, k: 1.1 }, { m: 'shop/clothing-rack', x: 15.2, z: -0.9, r: Math.PI, k: 1.1 },
-    pw('ProduceBin_Round_01', 17.3, -3.2, 's', { spots: 0 }), pw('ProduceBin_Round_01', 17.3, -4.0, 's', { spots: 0 }), on('holiday/present-a-round%=e63946*1.6', 17.3, -3.2, 0.45, 1, 0), on('holiday/present-b-round%=2f6fd0*1.6', 17.3, -4.0, 0.45, 1, 0),
+    pw('ProduceBin_Round_01', 17.3, -3.2, 's', { spots: 0 }), pw('ProduceBin_Round_01', 17.3, -4.0, 's', { spots: 0 }), on('holiday/present-a-round%=e63946*0.5', 17.3, -3.2, 0.45, 1, 0), on('holiday/present-b-round%=2f6fd0*0.5', 17.3, -4.0, 0.45, 1, 0),
     pw('Gondola_Island_Low_10_Stocked', 15.9, -3.3, 's', { spots: 0 }), pw('Gondola_Island_Low_10_Stocked', 16.5, -3.3, 's', { spots: 0 }),
     rug(13.2, 15.6, -1.4, -0.5, 0xd8b4f0)]);
 DECOR.wing = cat(wingGoods, WC.decor, [
@@ -457,7 +457,7 @@ var FRONT = [
   [2, 'pw/SM_Wheelbarrow_01*0.8', -9.6, FRONT_Z - 0.55, 0], [2, 'pw/SM_Wheelbarrow_01*0.8', -8.8, FRONT_Z - 0.55, 0], [2, 'pw/ShoppingCart_Nested_3_01*1.2', -7.9, FRONT_Z - 0.55, Math.PI / 2],
   [4, 'pw/DumpBin_Wire_01_Stocked', 4.6, FRONT_Z - 0.55, Math.PI], [4, 'pw/DumpBin_Wire_01_Stocked', 5.4, FRONT_Z - 0.55, Math.PI], [4, 'pw/ProduceBin_Round_01', -4.8, FRONT_Z - 0.55, Math.PI],
   [8, 'pw/SpinnerRack_01_Stocked', 9.0, FRONT_Z - 0.5, Math.PI], [8, 'pw/SpinnerRack_01_Stocked', 9.4, FRONT_Z - 0.5, Math.PI], [8, 'pw/SpinnerRack_01_Stocked', 9.8, FRONT_Z - 0.5, Math.PI],
-  [8, 'pw/SpinnerRack_01_Stocked', 10.2, FRONT_Z - 0.5, Math.PI], [10, 'pw/DiningBench_01', -6.9, FRONT_Z - 0.55, Math.PI], [10, 'pw/Planter_Tall_01', 6.8, FRONT_Z - 0.55, 0]
+  [8, 'pw/SpinnerRack_01_Stocked', 10.2, FRONT_Z - 0.5, Math.PI], [10, 'pw/DiningBench_01', -6.9, FRONT_Z - 0.55, Math.PI], [10, 'toy/vehicle-racer*0.9', 6.8, FRONT_Z - 0.55, 0], [7, 'pw/ServiceDesk_20', 7.8, FRONT_Z - 0.55, Math.PI], [8, 'shop/gacha-machine', 11.0, FRONT_Z - 0.5, Math.PI]
 ];
 // the centre aisle: four rows of feature tables and dump bins along the front of the hall, kept clear of the checkout bank
 var frontRuns = [];
@@ -541,8 +541,8 @@ DECOR.stock = cat(wallRacks, stockGoods, [
 ]);
 // outside: coin rides and benches by the doors, planters on the apron, the back court's bins, bales and pallets
 var apron = [];
-[-8.5, 8.5].forEach(function (px) {
-  apron.push({ m: 'toy/vehicle-racer', x: px, z: 2.3, r: Math.PI, k: 1.6 });
+[-7.0, 7.0].forEach(function (px) {
+  apron.push({ m: 'toy/vehicle-racer', x: px, z: 2.3, r: Math.PI, k: 0.9 });
 });
 DECOR.out = cat(apron, [
   { m: 'furn/bench', x: -4.4, z: 1.75, r: Math.PI, k: 1.5 }, { m: 'furn/bench', x: 4.4, z: 1.75, r: Math.PI, k: 1.5 },
