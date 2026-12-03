@@ -10755,7 +10755,7 @@ function buildLodgeLot() {
     for (var bl = 3; bl <= 4; bl++) for (var bz = r[2] + 0.5; bz < r[3]; bz += 0.8) lv[bl].add('nature/plant_bush', (r[0] + r[1]) / 2, bz, bz * 1.7, 0.1);
   });
   // lamps on the porch deck between its posts, and on the pavement strip past its east end; none stands in a stall
-  [[1, -8.8, 2.62], [1, 8.8, 2.62], [3, -3.6, 2.62], [3, 3.6, 2.62], [4, 16.8, 2.62], [4, 22.4, 2.85], [4, -11.0, 2.62], [4, 27.8, 2.85]].forEach(function (p) {
+  [[1, -8.8, 2.2], [1, 8.8, 2.2], [3, -3.6, 2.2], [3, 3.6, 2.2], [4, 16.8, 2.2], [4, 22.4, 2.85], [4, -11.0, 2.2], [4, 27.8, 2.85]].forEach(function (p) {
     for (var ul = p[0]; ul <= 4; ul++) lamp(lv[ul], 'roads/light-square', p[1], p[2], Math.PI);
   });
   // a hedge bed along the street, open at the walkway, the footpath and the drives
