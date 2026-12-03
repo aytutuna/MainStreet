@@ -380,7 +380,7 @@ var TYPES = [
     depts: ['plush', 'bricks', 'figures', 'games', 'cars', 'trains', 'marble', 'party'],
     // a parent takes a gift off the front shelves, one family in two goes on to the cars, trains or marble runs, and one in three
     // stops at the party aisle on the way out
-    trip: [{ of: ['plush', 'bricks', 'figures', 'games'], p: 1 }, { of: ['cars', 'trains', 'marble'], p: 0.5 }, { of: ['party'], p: 0.35 }],
+    trip: [{ of: ['plush', 'bricks', 'figures', 'games'], p: 1 }, { of: ['cars', 'trains', 'marble'], p: 0.55 }, { of: ['party'], p: 0.35 }],
     places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
     fx: {
       // counter 2, wagons, self checkouts, prize bins, counter 3, self checkouts, gift wrap counter, candy racks, self checkouts, bench
