@@ -74,7 +74,16 @@ var BIZ = [
   { id: 'trail', name: tl('dept.trail'), ic: 'lodge/trail', c0: 73000, g: 1.135, s: 804, w: 7.6 },
   { id: 'paddle', name: tl('dept.paddle'), ic: 'lodge/paddle', c0: 4500000, g: 1.1, s: 6860, w: 16.8 },
   { id: 'cooler', name: tl('dept.cooler'), ic: 'lodge/cooler', c0: 6100000, g: 1.156, s: 58700, w: 13.2 },
-  { id: 'winter', name: tl('dept.winter'), ic: 'lodge/winter', c0: 60000000, g: 1.171, s: 501000, w: 14.4 }
+  { id: 'winter', name: tl('dept.winter'), ic: 'lodge/winter', c0: 60000000, g: 1.171, s: 501000, w: 14.4 },
+  // the Alpine Lodge's, on the same curve an eighth time
+  { id: 'orn', name: tl('dept.orn'), ic: 'alpine/ornaments', c0: 4, g: 1.165, s: 6, w: 18.8 },
+  { id: 'lamp', name: tl('dept.lamp'), ic: 'alpine/lights', c0: 35, g: 1.202, s: 1.29, w: 14 },
+  { id: 'candle', name: tl('dept.candle'), ic: 'alpine/candles', c0: 320, g: 1.169, s: 11, w: 8.1 },
+  { id: 'candy', name: tl('dept.candy'), ic: 'alpine/candy', c0: 3500, g: 1.201, s: 94, w: 10.4 },
+  { id: 'tree', name: tl('dept.tree'), ic: 'alpine/trees', c0: 73000, g: 1.135, s: 804, w: 7.6 },
+  { id: 'gift', name: tl('dept.gift'), ic: 'alpine/gifts', c0: 4500000, g: 1.1, s: 6860, w: 16.8 },
+  { id: 'xtoy', name: tl('dept.xtoy'), ic: 'alpine/toys', c0: 6100000, g: 1.156, s: 58700, w: 13.2 },
+  { id: 'xwear', name: tl('dept.xwear'), ic: 'alpine/wear', c0: 60000000, g: 1.171, s: 501000, w: 14.4 }
 ];
 
 // a department has UPS upgrades, each one more thing in it, and they come in items of one kind each: sell raises what
@@ -218,6 +227,22 @@ var ITEMS = {
   cooler: { it: [[tl('item.cooler.0'), 'sell'], [tl('item.cooler.1'), 'sell'], [tl('item.cooler.2'), 'sell'], [tl('item.cooler.3'), 'draw'], [tl('item.cooler.4'), 'draw'], [tl('item.cooler.5'), 'staff']],
     of: '020030120532110221132023544443' },
   winter: { it: [[tl('item.winter.0'), 'sell'], [tl('item.winter.1'), 'sell'], [tl('item.winter.2'), 'sell'], [tl('item.winter.3'), 'draw'], [tl('item.winter.4'), 'draw'], [tl('item.winter.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  orn: { it: [[tl('item.orn.0'), 'sell'], [tl('item.orn.1'), 'sell'], [tl('item.orn.2'), 'sell'], [tl('item.orn.3'), 'draw'], [tl('item.orn.4'), 'draw'], [tl('item.orn.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  lamp: { it: [[tl('item.lamp.0'), 'sell'], [tl('item.lamp.1'), 'sell'], [tl('item.lamp.2'), 'sell'], [tl('item.lamp.3'), 'draw'], [tl('item.lamp.4'), 'draw'], [tl('item.lamp.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  candle: { it: [[tl('item.candle.0'), 'sell'], [tl('item.candle.1'), 'sell'], [tl('item.candle.2'), 'sell'], [tl('item.candle.3'), 'draw'], [tl('item.candle.4'), 'draw'], [tl('item.candle.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  candy: { it: [[tl('item.candy.0'), 'sell'], [tl('item.candy.1'), 'sell'], [tl('item.candy.2'), 'sell'], [tl('item.candy.3'), 'draw'], [tl('item.candy.4'), 'draw'], [tl('item.candy.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  tree: { it: [[tl('item.tree.0'), 'sell'], [tl('item.tree.1'), 'sell'], [tl('item.tree.2'), 'sell'], [tl('item.tree.3'), 'draw'], [tl('item.tree.4'), 'draw'], [tl('item.tree.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  gift: { it: [[tl('item.gift.0'), 'sell'], [tl('item.gift.1'), 'sell'], [tl('item.gift.2'), 'sell'], [tl('item.gift.3'), 'draw'], [tl('item.gift.4'), 'draw'], [tl('item.gift.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  xtoy: { it: [[tl('item.xtoy.0'), 'sell'], [tl('item.xtoy.1'), 'sell'], [tl('item.xtoy.2'), 'sell'], [tl('item.xtoy.3'), 'draw'], [tl('item.xtoy.4'), 'draw'], [tl('item.xtoy.5'), 'staff']],
+    of: '020030120532110221132023544443' },
+  xwear: { it: [[tl('item.xwear.0'), 'sell'], [tl('item.xwear.1'), 'sell'], [tl('item.xwear.2'), 'sell'], [tl('item.xwear.3'), 'draw'], [tl('item.xwear.4'), 'draw'], [tl('item.xwear.5'), 'staff']],
     of: '020030120532110221132023544443' }
 };
 
@@ -450,6 +475,32 @@ var TYPES = [
       lounge: { name: tl('hplace.lounge'), after: 'winter', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('hplace.lounge.next.' + n); }), it: [0, 1, 2, 3].map(function (n) { return tl('hplace.lounge.it.' + n); }) }
     }
   },
+  {
+    id: 'holiday', mul: 7290, cost: 53144100, voc: 'holiday', sign: ['sign.h_lodge', 'sign.h_lodge_big'],
+    depts: ['orn', 'lamp', 'candle', 'candy', 'tree', 'gift', 'xtoy', 'xwear'],
+    // a shopper takes the decorations and the sweets off the front shelves, one in two goes on to the trees, the gifts or the toys, and one in
+    // three tries on something from the winter wear
+    trip: [{ of: ['orn', 'lamp', 'candle', 'candy'], p: 1 }, { of: ['tree', 'gift', 'xtoy'], p: 0.5 }, { of: ['xwear'], p: 0.35 }],
+    places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
+    fx: {
+      // counter 2, baskets and a sled, self checkouts, candy cane bins, counter 3, self checkouts, gift card desk, cocoa and treat racks, self checkouts, bench
+      hall: { tot: { s: 1, tl: 0.349, ts: 0.484 }, at: [{ tl: 1 }, { s: 2 }, { ts: 1 }, { s: 2 }, { tl: 1 }, { ts: 1 }, { tl: 1, s: 2 }, { s: 3 }, { ts: 1 }, { s: 0.5 }] },
+      // the porch and its lit trees bring shoppers in off the street, a few more at every piece
+      garden: { tot: { d: 0.2 }, at: [{ d: 2 }, { d: 1 }, { d: 1 }, { d: 1 }] },
+      // Santa brings families in instead of raising what a shopper spends
+      rest: { tot: { d: 0.24 }, at: [{ d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }] },
+      // the wrap counter makes the staff quicker at the till and with the stock
+      lounge: { tot: { p: 0.665 }, at: [{ p: 2 }, { p: 1.5 }, { p: 1.5 }, { p: 3 }, { p: 1.5 }, { p: 0.5 }, { p: 2.5 }, { p: 3 }, { p: 0.5 }, { p: 2 }] }
+    },
+    pl: {
+      lot: { name: tl('xplace.lot'), after: 'lamp', next: PL.lot.next, it: PL.lot.it },
+      hall: { name: PL.hall.name, after: 'orn', next: [PL.hall.next[0], tl('xplace.hall.next.1'), PL.hall.next[2], tl('xplace.hall.next.3'), PL.hall.next[4], PL.hall.next[5], tl('xplace.hall.next.6'), tl('xplace.hall.next.7'), PL.hall.next[8], tl('xplace.hall.next.9')], it: [PL.hall.it[0], tl('hplace.hall.it.1'), tl('xplace.hall.it.2')] },
+      dock: { name: PL.dock.name, after: 'orn', next: PL.dock.next, it: PL.dock.it },
+      garden: { name: tl('xplace.garden'), after: 'tree', next: [0, 1, 2, 3].map(function (n) { return tl('xplace.garden.next.' + n); }), it: [tl('xplace.garden.it.0')] },
+      rest: { name: tl('xplace.rest'), after: 'xtoy', next: [0, 1, 2, 3, 4, 5, 6, 7].map(function (n) { return tl('xplace.rest.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('xplace.rest.it.' + n); }) },
+      lounge: { name: tl('xplace.lounge'), after: 'xwear', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('xplace.lounge.next.' + n); }), it: [0, 1, 2, 3].map(function (n) { return tl('xplace.lounge.it.' + n); }) }
+    }
+  },
   { id: 'test', test: true, plan: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 1 }
 ];
 var TY = {};
@@ -605,7 +656,7 @@ var ACHS = [
   { id: 'all3', t: 2, k: 'all', n: 1e18, name: tl('ach.all3.name'), text: tl('ach.all3.text') },
   { id: 'st1', t: 0, k: 'store', n: 2, name: tl('ach.st1.name'), text: tl('ach.st1.text') },
   { id: 'st2', t: 1, k: 'store', n: 3, name: tl('ach.st2.name'), text: tl('ach.st2.text') },
-  { id: 'st3', t: 2, k: 'store', n: 7, name: tl('ach.st3.name'), text: tl('ach.st3.text') },
+  { id: 'st3', t: 2, k: 'store', n: 8, name: tl('ach.st3.name'), text: tl('ach.st3.text') },
   { id: 'dep1', t: 0, k: 'dep', n: 6, name: tl('ach.dep1.name'), text: tl('ach.dep1.text') },
   { id: 'dep2', t: 1, k: 'dep', n: 12, name: tl('ach.dep2.name'), text: tl('ach.dep2.text') },
   { id: 'dep3', t: 2, k: 'dep', n: 18, name: tl('ach.dep3.name'), text: tl('ach.dep3.text') },
