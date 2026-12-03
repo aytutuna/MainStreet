@@ -13,8 +13,10 @@ const load = code => {
   return ctx.LANG[code];
 };
 const en = load('en');
-const mine = k => /^piece\.hn_/.test(k) && !base.has(k) || /^(dept|item)\.(petfood|ptoys|fish|small|cats|dogs|beds|groom)/.test(k) || /^(sign\.p_|board\.p_)/.test(k);
+const mine = k => /^piece\.hn_/.test(k) && !base.has(k) || /^(dept|item)\.(petfood|ptoys|fish|small|cats|dogs|beds|groom)/.test(k) || /^(sign\.p_|board\.p_)/.test(k)
+  || /^piece\.hn_/.test(k) && !baseToy.has(k) || /^(dept|item)\.(plush|bricks|figures|games|cars|trains|marble|party)/.test(k) || /^(sign\.t_|board\.t_)/.test(k);
 const base = new Set(JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'fixtures', 'piece-keys-before-pet.json'), 'utf8')));
+const baseToy = new Set(JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'fixtures', 'piece-keys-before-toy.json'), 'utf8')));
 const codes = process.argv.length > 2 ? process.argv.slice(2) : fs.readdirSync(path.join(root, 'lang')).map(f => f.replace('.js', '')).filter(c => c !== 'en');
 // the signs cut text by what is drawn, so a letter with its marks counts once (Thai, Devanagari and the other Indic scripts)
 const seg = new Intl.Segmenter();
