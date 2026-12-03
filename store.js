@@ -11450,7 +11450,7 @@ function buildCabinLot() {
   [[X0 + 1.5, z0 + 1.4], [X1 - 1.5, z0 + 1.4], [X0 + 2.5, z1 - 1.2], [X1 - 3, z1 - 1.2], [-4, z0 + 2.7], [4, z0 + 2.7], [10, 6.3], [-14, 6]].forEach(function (c) { lv[0].add('roads/construction-cone', c[0], c[1], 0); });
   for (var l = 1; l <= 4; l++) lv[l].slab(asph, X0, X1, z0, z1, 0.008, 0.02);
   var lines = {};
-  for (var bx = X0 + 2.5; bx < X1 - 1.4; bx++) {
+  for (var bx = X0 + 2.9; bx < X1 - 2.7; bx++) {
     if (SH.walks.some(function (w) { return Math.abs(bx - w) < 2; }) || Math.abs(bx - lane) < 1.8) continue;
     for (var r = 0; r < 3; r++) {
       var row = LOT_ROWS[r];
