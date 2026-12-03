@@ -63,6 +63,8 @@ targets:
         buildPhase: resources
       - path: ../pet.js
         buildPhase: resources
+      - path: ../toys.js
+        buildPhase: resources
       - path: ../land.js
         buildPhase: resources
       - path: ../walls.js
