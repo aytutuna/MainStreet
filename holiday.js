@@ -520,7 +520,7 @@ var FRONT = [
   [4, 'pw/ProduceBin_Round_01', 4.6, FZ, Math.PI], [4, 'pw/ProduceBin_Round_01', 5.4, FZ, Math.PI], [4, 'pw/ProduceBin_Round_01', -4.8, FZ, Math.PI],
   [7, 'pw/SM_WorkTable_15', 7.8, GZ, Math.PI], [7, ft('holiday/present-a-rectangle', 0.3), 7.6, GZ, 0.2, 0.46], [7, ft('holiday/present-b-round', 0.22, RED), 8.1, GZ, 0, 0.46], [7, 'pw/SM_Gondola_Wall_Peg_10_Stocked', 7.8, GZ - 0.45, 0],
   [8, 'pw/SpinnerRack_01_Stocked', 9.0, GZ, Math.PI], [8, 'pw/SpinnerRack_01_Stocked', 9.4, GZ, Math.PI], [8, 'pw/SpinnerRack_01_Stocked', 9.8, GZ, Math.PI],
-  [8, 'pw/SpinnerRack_01_Stocked', 10.2, GZ, Math.PI], [8, 'pw/VendingMachine_Drink_01', 6.0, FZ + 0.05, Math.PI], [10, 'pw/DiningBench_01', -6.9, FZ, Math.PI]
+  [8, 'pw/SpinnerRack_01_Stocked', 10.2, GZ, Math.PI], [8, 'pw/VendingMachine_Drink_01', 6.3, GZ, Math.PI], [10, 'pw/DiningBench_01', -6.9, FZ, Math.PI]
 ];
 // the level 4 bins hold candy canes, drawn with them
 [4.6, 5.4, -4.8].forEach(function (cx, i) { FRONT.push([4, ft('holiday/candy-cane-' + (i % 2 ? 'green' : 'red'), 0.4), cx, FZ, 0.4, 0.36]); });
@@ -599,7 +599,7 @@ DECOR.out = cat([
 ]);
 
 function cards() {
-  var out = { lot: [-16, 22, 3.2, 9.4], dock: [-8.5, 8.5, -27.4, -22.5], hall: [-9, 8, -4.2, 0.4], garden: [12.5, 22.6, -8.2, 0.8], rest: [-16.3, -11.1, -12.8, -7.0], lounge: [-16.1, -10.9, -20.4, -15.2] };
+  var out = { lot: [-16, 22, 3.2, 9.4], dock: [-8.5, 8.5, -27.4, -22.5], hall: [-9, 10.6, -4.2, 0.4], garden: [12.5, 22.6, -8.2, 0.8], rest: [-16.3, -11.1, -12.8, -7.0], lounge: [-16.1, -10.9, -20.4, -15.2] };
   ['tree', 'orn', 'candy'].forEach(function (id) {
     var v = AREAS[id].vacant;
     out[id] = [v[0] + 0.3, v[1] - 0.2, v[2] + 0.2, v[3] - 0.3];
