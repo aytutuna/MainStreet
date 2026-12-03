@@ -11737,6 +11737,9 @@ function buildAlpine() {
   cabinCourt(b);
   // the east side of the building: a path and a row of spruces between the wall and the porch yard, a bed along the west side
   b.slab(pave, e + 0.3, e + 0.75, SH.garden.rect[2], F, 0, 0.02);
+  // the shoveled path from the break room's back door to the truck court
+  b.slab(flat(0x9a9ca2), -14.3, -13.1, bk - 5.2, bk - 0.2, 0.1, 0.02);
+  b.slab(flat(0x9a9ca2), -14.3, -8.5, bk - 5.2, bk - 4.2, 0.1, 0.02);
   for (var bz = SH.garden.rect[2] + 0.4; bz < F - 0.3; bz += 1.3) b.add(Math.floor(bz) & 1 ? 'holiday/tree-snow-a*1.0' : 'holiday/tree-snow-c*1.0', e + 1.1, bz, bz * 1.7);
   b.slab(flat(CB.snowShade), we - 0.7, we - 0.2, bk + 0.5, F - 1.0, 0.1, 0.1);
   for (var wz = bk + 1.2; wz < F - 1.0; wz += 1.2) b.add('holiday/snow-pile*0.8', we - 0.45, wz, wz * 1.7);
