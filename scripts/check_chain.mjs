@@ -777,7 +777,7 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   const got = run('S.all') - a1;
   if (!near(got, model * 600 + run('offRate()') * 600, 0.12)) fail('a filled parts depot on screen earned ' + got + ' in 600 s, the model says ' + (model + run('offRate()')) * 600);
   if (!(run('TY.auto.mul') > run('TY.hardware.mul') && run('TY.auto.cost') > run('TY.hardware.cost'))) fail('the parts depot is not worth more than the hardware store');
-  if (run("ACHS.filter(function (a) { return a.k === 'store'; }).map(function (a) { return a.n; }).join()") !== '2,3,5') fail('the store achievements do not reach the fifth store');
+  if (run("ACHS.filter(function (a) { return a.k === 'store'; }).map(function (a) { return a.n; }).join()") !== '2,3,6') fail('the store achievements do not reach the sixth store');
   run('save()');
   const parsed = JSON.parse(store[key]);
   if (!parsed.cs[3] || parsed.cs[3].t !== 'auto') fail('the parts depot was saved as another type');
@@ -867,6 +867,83 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   run('S = fresh()');
   run('load()');
   if (run('nStores()') !== 4 || run('nextType().id') !== 'pet' || !run('moreTypes()')) fail('a save with four stores does not offer the pet emporium next');
+}
+
+// the toy barn, the sixth store
+{
+  run('reset()');
+  run('fillStore()');
+  run('S.cash = 1e9');
+  run('move()');
+  run('fillStore()');
+  run('S.cash = 1e12');
+  run('move()');
+  run('fillStore()');
+  run('S.cash = 1e30');
+  run('move()');
+  run('fillStore()');
+  run('S.cash = 1e40');
+  run('move()');
+  run('fillStore()');
+  run('S.cash = 1e50');
+  if (run('nextType().id') !== 'toy') fail('the type after the toy barn is not the toy barn');
+  if (!run('move()') || run('here().t') !== 'toy' || run('S.cur') !== 5 || run('nStores()') !== 6 || !aliased()) fail('a full toy barn did not open the toy barn as store six');
+  const depts = run('kind().depts');
+  if (depts.join() !== 'plush,bricks,figures,games,cars,trains,marble,party') fail('the toy barn has the departments ' + depts.join());
+  if (depts.some(id => run('ITEMS.' + id + '.of.length') !== 30 || run('BZ.' + id + '.items.reduce(function (n, x) { return n + x.at.length; }, 0)') !== 30)) fail('a toy barn department does not have 30 upgrades');
+  if (run('opened()') !== 1 || !run("has('plush')") || run("avail('figures')") || !run("avail('bricks')")) fail('the toy barn does not start with plush alone');
+  for (const other of ['produce', 'grill', 'hand', 'oil', 'petfood']) if (run("avail('" + other + "')") || run("buy('" + other + "', 0)") !== null) fail(other + ' could be bought in the toy barn');
+  for (let i = 1; i < depts.length; i++) {
+    run('S.cash = 1e40');
+    run("S.b['" + depts[i - 1] + "'] = atLevel('" + depts[i - 1] + "', 30)");
+    if (!run("avail('" + depts[i] + "')")) fail(depts[i] + ' did not open after ' + depts[i - 1]);
+    if (!run("buy('" + depts[i] + "', 0)")) fail(depts[i] + ' could not be bought');
+  }
+  const pd = run('Object.keys(kind().pd).sort()');
+  if (pd.join() !== 'dock,garden,hall,lot,lounge,rest') fail('the toy barn has the places ' + pd.join());
+  if (run('PL.hall.name') !== 'Checkouts' || run('PL.garden.name') !== 'Play Yard' || run('PL.rest.name') !== 'Birthday Party Room' || run('PL.lounge.name') !== 'Break Room' || run('PL.hall.items.length') !== 3) fail('a place is not worded as the toy barn words it');
+  if (run('PL.lot.after') !== 'bricks' || run('PL.dock.after') !== 'plush' || run('PL.garden.after') !== 'trains' || run('PL.rest.after') !== 'cars' || run('PL.lounge.after') !== 'party') fail('a toy barn place comes after the wrong department');
+  if (run("tk('stats.shoppers')") !== 'stats.shoppers.toys' || run("tl(tk('hud.vip_tip'))") !== 'Big haul!' || run("tl(tk('hud.rush.bus'))") !== 'Birthday rush') fail('the toy barn does not word its families and birthday rushes');
+  run('S.cash = 1e40');
+  if (run("placeCost('taxi')") !== 0 || run("buyPlace('taxi', 0)") !== null) fail('a taxi stand could be bought in the toy barn');
+  run('view(4)');
+  if (run('PL.hall.name') !== 'Counter' || run('PL.garden.name') !== 'Dog Run') fail('the pet emporium lost its wording after the toy barn was on screen');
+  run('view(5)');
+  run('S.cs[5].b = {}');
+  run('fillStore()');
+  if (run('S.pl.taxi') !== 0 || run('S.pl.serv') !== 0 || run('S.pl.head') !== 0) fail('a toy barn that was filled has a place it does not have');
+  if (run('S.pl.hall') !== 10 || run('S.pl.rest') !== 8 || run('S.pl.lounge') !== 10 || run('S.pl.garden') !== 4) fail('a filled toy barn is missing a place level');
+  if (run('opened()') !== 8 || !(run('rate()') > 0)) fail('a filled toy barn does not earn');
+  const a1 = run('S.all');
+  const model = run('rate()');
+  play(600);
+  const got = run('S.all') - a1;
+  if (!near(got, model * 600 + run('offRate()') * 600, 0.12)) fail('a filled toy barn on screen earned ' + got + ' in 600 s, the model says ' + (model + run('offRate()')) * 600);
+  if (!(run('TY.toy.mul') > run('TY.pet.mul') && run('TY.toy.cost') > run('TY.pet.cost'))) fail('the toy barn is not worth more than the pet emporium');
+  run('save()');
+  const parsed = JSON.parse(store[key]);
+  if (!parsed.cs[5] || parsed.cs[5].t !== 'toy') fail('the toy barn was saved as another type');
+  run('S = fresh()');
+  run('load()');
+  if (run('nStores()') !== 6 || run('here().t') !== 'toy' || run('PL.garden.name') !== 'Play Yard' || run('opened()') !== 8 || !aliased()) fail('the toy barn did not come back as saved');
+  // a save with five stores keeps working and offers the toy barn next
+  run('reset()');
+  run('fillStore()');
+  run('S.cash = 1e9');
+  run('move()');
+  run('fillStore()');
+  run('S.cash = 1e12');
+  run('move()');
+  run('fillStore()');
+  run('S.cash = 1e30');
+  run('move()');
+  run('fillStore()');
+  run('S.cash = 1e40');
+  run('move()');
+  run('save()');
+  run('S = fresh()');
+  run('load()');
+  if (run('nStores()') !== 5 || run('nextType().id') !== 'toy' || !run('moreTypes()')) fail('a save with five stores does not offer the toy barn next');
 }
 
 // goals read the same in every store: a goal about a department reads the first store whose type has it, and a done goal
