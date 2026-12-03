@@ -7328,7 +7328,7 @@ function giveUp(p) {
   p.i = 1;
   say(p, tl(p.cust.empty ? 'tag.shelves_empty' : PLAN.bar ? 'tag.no_seat' : tk('tag.lines_too_long')));
   if (p.cust.garden) {
-    p.plant.visible = false;
+    if (!PLAN.run) p.plant.visible = false;
     p.path = [{ x: o.x, z: o.z }].concat(p.after(0));
   } else if (PLAN.bar) {
     leave(p, o.x, o.z);

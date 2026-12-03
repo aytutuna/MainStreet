@@ -389,7 +389,7 @@ var WING = {
 };
 shift(WING.lounge, 29.6, 14.1);
 // the two locker banks stood across the doorway in the wall; they go either side of it
-WING.lounge.ups[0].piece.forEach(function (e, i) { if (e.pw) e.z = [-11.6, -16.7][i]; });
+WING.lounge.ups[0].piece.forEach(function (e, i) { if (e.pw) e.z = [-11.6, -14.2][i]; });
 
 var DOORS = [-5.5, 5.5];
 var DOCKS = [0];
@@ -414,14 +414,14 @@ DECOR.wing = cat(WC.decor, [
 var FRONT = [
   [2, 'pw/SpinnerRack_01_Stocked', -8.6, FRONT_Z - 0.55, 0], [2, 'pw/SpinnerRack_01_Stocked', -7.9, FRONT_Z - 0.55, 0], [2, 'pw/SpinnerRack_01_Stocked', -7.2, FRONT_Z - 0.55, 0],
   [4, 'pw/SM_Tote_Lidded_01', 4.6, FRONT_Z - 0.55, Math.PI], [4, 'pw/SM_Tote_Lidded_01', 5.2, FRONT_Z - 0.55, Math.PI], [4, 'pw/SM_Tote_Lidded_01', -4.6, FRONT_Z - 0.55, Math.PI],
-  [8, 'pw/KitCab_Base_Door_10', 9.0, FRONT_Z - 0.5, Math.PI], [8, 'pw/FoodTub_Stack_01', 8.65, FRONT_Z - 0.5, Math.PI, 0.44], [8, 'pw/FoodTub_Stack_01', 9.0, FRONT_Z - 0.5, Math.PI, 0.44],
-  [8, 'pw/FoodTub_Stack_01', 9.35, FRONT_Z - 0.5, Math.PI, 0.44], [8, 'pw/SM_Tote_Lidded_01', 10.2, FRONT_Z - 0.5, Math.PI, 0],
+  [8, 'pw/KitCab_Base_Door_10', 9.0, FRONT_Z - 0.5, Math.PI], [8, 'pw/FoodTub_Stack_01', 8.83, FRONT_Z - 0.5, Math.PI, 0.44], [8, 'pw/FoodTub_Stack_01', 9.0, FRONT_Z - 0.5, Math.PI, 0.44],
+  [8, 'pw/FoodTub_Stack_01', 9.17, FRONT_Z - 0.5, Math.PI, 0.44], [8, 'pw/SM_Tote_Lidded_01', 10.2, FRONT_Z - 0.5, Math.PI, 0],
   [10, 'pw/DiningBench_01', -6.7, FRONT_Z - 0.55, Math.PI], [10, 'pw/Planter_Tall_01', 6.6, FRONT_Z - 0.55, 0], [10, 'pw/Bowl_01', -2.8, FRONT_Z - 0.4, 0]
 ];
 var frontRuns = [];
-[[-3.3, 'n', 6], [-3.25, 's', 6], [-1.5, 'n', 3], [-1.45, 's', 3]].forEach(function (r) {
+[[-3.3, 'n', 6], [-3.25, 's', 6], [-1.5, 'n', 2], [-1.45, 's', 2]].forEach(function (r) {
   var list = [GI, GIL, GI, GIP, GI, GIL, GI, GIP, GI].map(function (m) { return ['Shop mat', m]; });
-  (r[1] === 'n' ? N : S)(r[0], -10.2, list.slice(0, r[2]), { gap: 0.02, s: 0 }).forEach(function (u) { frontRuns = frontRuns.concat(u.piece); });
+  (r[1] === 'n' ? N : S)(r[0], -8.9, list.slice(0, r[2]), { gap: 0.02, s: 0 }).forEach(function (u) { frontRuns = frontRuns.concat(u.piece); });
 });
 DECOR.front = cat(frontRuns, [
   pw('Planter_Tall_01', -2.9, FRONT_Z - 0.45, 's', { spots: 0 }), pw('Planter_Tall_01', 2.9, FRONT_Z - 0.45, 's', { spots: 0 }),
@@ -547,7 +547,7 @@ export var PET = Object.assign({}, HARDWARE, {
     ['pw/KitTop_10', -0.15, -0.85, -Math.PI / 2, 0.44], ['pw/KitTop_10', -0.15, -0.35, -Math.PI / 2, 0.44], ['pw/KitTop_10', -0.15, 0.15, -Math.PI / 2, 0.44], ['pw/Register_Classic_01', -0.15, 0.2, -Math.PI / 2, 0.48]],
   wingBoard: 'board.p_staff',
   bankFloor: 0xc9a77a,
-  carry: { bag: ['pw/Bag_PetFood_01*0.9', 0.03], basket: ['pw/Basket_Hand_Full_01*1.2', 0.07], plant: ['pets/animal-dog*1.6', 0.12] },
+  carry: { bag: ['pw/Bag_PetFood_01*0.9', 0.03], basket: ['pw/Basket_Hand_Full_01*1.2', 0.07], plant: ['pets/animal-dog*4', 0] },
   models: ['pw/KitCab_Base_Door_10', 'pw/KitTop_10', 'pw/Register_Classic_01', 'pw/Basket_Hand_Full_01', 'pw/Bag_PetFood_01', 'pw/Planter_Tall_01', 'pw/Bowl_01',
     'car/sedan', 'car/suv', 'car/van', 'car/delivery', 'roads/construction-cone', 'flora/sn-stylised-tree-8*0.42', 'furn/pottedPlant', 'pets/animal-dog*2.2', 'pets/animal-cat*2.2',
     'pw/Table_Cafe_Round_01', 'pw/Chair_Metal_Cafe_01', 'pw/DiningBench_01', 'forest/fence']

@@ -41,6 +41,14 @@ for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARD
   if (typeof plan.bank.span !== 'number' || !(plan.bank.span > 0)) fail(name + ': bank.span is missing');
   if (!sh.wingDoor || !sh.wingDoor.out || !sh.wingDoor.in) fail(name + ': shell.wingDoor needs out and in');
   if (!sh.tags.hall) fail(name + ': no tag anchor for the hall');
+  // the customer restrooms' doorway, inside and out, must not be covered by anything standing in front of the hall
+  if (plan.wc) {
+    [plan.wc.door.out, plan.wc.door.in].forEach(pt => {
+      (plan.decor.front || []).concat((plan.front || []).map(f => ({ x: f[2], z: f[3] }))).forEach(e => {
+        if (typeof e.x === 'number' && typeof e.z === 'number' && !e.flat && Math.abs(e.x - pt[0]) < 0.8 && Math.abs(e.z - pt[1]) < 0.5) fail(name + ': a front piece at ' + e.x.toFixed(2) + ', ' + e.z.toFixed(2) + ' covers the restroom door point ' + pt.map(v => v.toFixed(2)).join(', '));
+      });
+    });
+  }
   // the checkout bank, built from the east end west, skipping the way in: every lane with its counter and queue, every kiosk and the
   // attendant stay inside the hall and clear of what stands in front of the bank
   if (!plan.bar) {
