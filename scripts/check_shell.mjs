@@ -41,6 +41,28 @@ for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARD
   if (typeof plan.bank.span !== 'number' || !(plan.bank.span > 0)) fail(name + ': bank.span is missing');
   if (!sh.wingDoor || !sh.wingDoor.out || !sh.wingDoor.in) fail(name + ': shell.wingDoor needs out and in');
   if (!sh.tags.hall) fail(name + ': no tag anchor for the hall');
+  // the checkout bank, built from the east end west, skipping the way in: every lane with its counter and queue, every kiosk and the
+  // attendant stay inside the hall and clear of what stands in front of the bank
+  if (!plan.bar) {
+    const tw = plan.tillW || { lane: 1.9, self: 1.3 };
+    const kinds = ['lane', 'lane', 'self', 'self', 'lane', 'self', 'self', 'self', 'self'];
+    const gap = plan.bank.gap;
+    let cx = plan.bank.x + kinds.reduce((w, k) => w + tw[k], 0) + (gap ? gap[1] - gap[0] : 0);
+    let lo = plan.bank.x - 0.45;
+    let hi = -1e9;
+    kinds.forEach(k => {
+      cx -= tw[k];
+      if (gap && cx < gap[1] && cx + tw[k] > gap[0]) cx = gap[0] - tw[k];
+      lo = Math.min(lo, k === 'lane' ? cx + 0.95 - 1.05 : cx + 0.15);
+      hi = Math.max(hi, k === 'lane' ? cx + 0.95 + 0.6 : cx + 0.9);
+    });
+    const hw = plan.west === undefined ? -sh.edge : plan.west;
+    if (lo < hw - 0.1 || hi > sh.edge - 0.3) fail(name + ': the checkout bank reaches x ' + lo.toFixed(2) + ' to ' + hi.toFixed(2) + ', outside the hall ' + hw + ' to ' + sh.edge);
+    (plan.decor.front || []).forEach(e => {
+      if (typeof e.x !== 'number' || typeof e.z !== 'number' || e.flat) return;
+      if (e.z > plan.bank.z - 1.7 && e.z < plan.bank.z + 1.0 && e.x > lo - 0.3 && e.x < hi + 0.3 && !(gap && e.x > gap[0] && e.x < gap[1])) fail(name + ': a front piece at ' + e.x.toFixed(2) + ', ' + e.z.toFixed(2) + ' stands in the checkout bank');
+    });
+  }
   // routing takes the nearest entrance and the walkway of the same index, so they have to be in the same order
   plan.entrances.forEach((en, i) => {
     const w = sh.walks[i];
