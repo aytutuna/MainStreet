@@ -50,14 +50,19 @@ for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARD
     let cx = plan.bank.x + kinds.reduce((w, k) => w + tw[k], 0) + (gap ? gap[1] - gap[0] : 0);
     let lo = plan.bank.x - 0.45;
     let hi = -1e9;
+    const kiosks = [];
     kinds.forEach(k => {
       cx -= tw[k];
       if (gap && cx < gap[1] && cx + tw[k] > gap[0]) cx = gap[0] - tw[k];
+      if (k === 'self') kiosks.push(cx + 0.35 + 0.55);
       lo = Math.min(lo, k === 'lane' ? cx + 0.95 - 1.05 : cx + 0.15);
       hi = Math.max(hi, k === 'lane' ? cx + 0.95 + 0.6 : cx + 0.9);
     });
     const hw = plan.west === undefined ? -sh.edge : plan.west;
     if (lo < hw - 0.1 || hi > sh.edge - 0.3) fail(name + ': the checkout bank reaches x ' + lo.toFixed(2) + ' to ' + hi.toFixed(2) + ', outside the hall ' + hw + ' to ' + sh.edge);
+    // the attendant (bank.x - 0.25, a little behind the bank) and the podium he stands at must not stand where a kiosk's customer does
+    const att = plan.bank.x - 0.25;
+    kiosks.forEach(kx => { if (Math.abs(kx - att) < 0.6) fail(name + ': the attendant at x ' + att.toFixed(2) + ' stands where the customer of the kiosk at x ' + kx.toFixed(2) + ' does'); });
     (plan.decor.front || []).forEach(e => {
       if (typeof e.x !== 'number' || typeof e.z !== 'number' || e.flat) return;
       if (e.z > plan.bank.z - 1.7 && e.z < plan.bank.z + 1.0 && e.x > lo - 0.3 && e.x < hi + 0.3 && !(gap && e.x > gap[0] && e.x < gap[1])) fail(name + ': a front piece at ' + e.x.toFixed(2) + ', ' + e.z.toFixed(2) + ' stands in the checkout bank');

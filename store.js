@@ -2927,7 +2927,7 @@ function buildFront() {
       hall.lv[it[0]].add('pw/CartCorral_Indoor_20', it[2] + 0.5, it[3], 0);
       hall.lv[it[0]].add('pw/ShoppingCart_Nested_3_01', it[2] + 0.5, it[3], Math.PI / 2);
       w = 1.2;
-    } else hall.lv[it[0]].add(it[1], it[2], it[3], it[4]);
+    } else hall.lv[it[0]].add(it[1], it[2], it[3], it[4], it[5]);
     hall.solids.push({ r: [it[2] - 0.3, it[2] + w - 0.1, it[3] - 0.3, it[3] + 0.3], lv: it[0] });
   });
   // what a level adds without people in it is one merged batch
@@ -7496,8 +7496,10 @@ function gardenRoute(c) {
   var ex = sd * (16 + Math.random() * 4) - 2;
   var lane = SH.garden.lane;
   var pts = [{ x: ex, z: WALK_N }, { x: lane, z: WALK_N }, { x: lane, z: SH.lot[0] + 0.3 }, { x: gx, z: SH.lot[0] - 0.1 }, { x: gx, z: z + 0.7 },
-    { x: gx, z: z, wait: 1.8, act: 'pick-up', face: west ? -Math.PI / 2 : Math.PI / 2, plant: true }, { x: gx, z: SH.garden.rect[3] + 0.45, pick: true }];
+    { x: gx, z: z, wait: 1.8, act: 'pick-up', face: west ? -Math.PI / 2 : Math.PI / 2, plant: !PLAN.run }, { x: gx, z: SH.garden.rect[3] + 0.45, pick: true }];
   start(p, pts, { cust: c });
+  // a visitor to the dog run walks in with the dog beside them and leaves with it
+  if (PLAN.run) p.plant.visible = true;
   c.p = p;
   var out = [{ x: gx, z: SH.lot[0] - 0.1 }, { x: lane, z: SH.lot[0] + 0.3 }, { x: lane, z: WALK_N }, { x: ex, z: WALK_N }];
   p.after = function () { return out; };
