@@ -17,6 +17,7 @@ const { PET } = await import('../pet.js');
 const { NATURE } = await import('../plan.js');
 const { TOYS } = await import('../toys.js');
 const { SPORTS } = await import('../sports.js');
+const { HOLIDAY } = await import('../holiday.js');
 const code = fs.readFileSync(path.join(root, 'store.js'), 'utf8').split(String.fromCharCode(13)).join('');
 const kinds = (code.match(/var SHELLS = \{([^}]*)\}/) || [, ''])[1].split(',').map(s => s.split(':')[0].trim()).filter(Boolean);
 
@@ -28,7 +29,7 @@ const need = {
   array: ['lot', 'lotX', 'walks', 'bounds', 'zoom']
 };
 
-for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARDWARE], ['auto', AUTO], ['pet', PET], ['toy', TOYS], ['sports', SPORTS]]) {
+for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARDWARE], ['auto', AUTO], ['pet', PET], ['toy', TOYS], ['sports', SPORTS], ['holiday', HOLIDAY]]) {
   const sh = plan.shell;
   bad = false;
   if (!sh) { fail(name + ': no shell'); continue; }
@@ -127,7 +128,7 @@ for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARD
     return done;
   };
   const shellFn = kind => (code.match(/var SHELLS = \{([^}]*)\}/)[1].split(',').map(p => p.split(':').map(x => x.trim())).find(p => p[0] === kind) || [])[1];
-  const yardFn = plan => (plan.camp ? 'buildCampYard' : plan.play ? 'buildPlayYard' : plan.run ? 'buildDogRun' : plan.patio ? 'buildPatio' : plan.svc ? 'buildService' : plan.yard ? 'buildNursery' : plan.drive ? 'buildDrive' : 'buildGarden');
+  const yardFn = plan => (plan.porch ? 'buildPorchYard' : plan.camp ? 'buildCampYard' : plan.play ? 'buildPlayYard' : plan.run ? 'buildDogRun' : plan.patio ? 'buildPatio' : plan.svc ? 'buildService' : plan.yard ? 'buildNursery' : plan.drive ? 'buildDrive' : 'buildGarden');
   const groups = fs.readdirSync(path.join(root, 'assets', 'models')).filter(d => fs.statSync(path.join(root, 'assets', 'models', d)).isDirectory());
   const re = new RegExp('[\'"]((?:' + groups.join('|') + ')/[A-Za-z0-9_\\-]+(?:[*%@~][^\'"]*)?)[\'"]', 'g');
   const shared = new Set();
@@ -138,11 +139,11 @@ for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARD
   [NATURE, LAND.REFS, (code.match(/var CARS = \[([^\]]*)\]/) || [, ''])[1].match(/[a-z]+\/[a-z-]+/g) || []].forEach(v => walkInto(shared, v));
   walkInto(shared, [...code.slice(code.indexOf('var SWAP = '), code.indexOf('var SWAP = ') + 600).matchAll(/'([a-z]+\/[^']+)'/g)].map(m => m[1]));
   walkInto(shared, (code.slice(code.indexOf("walk(['food/plate-rectangle"), code.indexOf('// a swapped model is never drawn')).match(/'[a-z]+\/[^']+'/g) || []).map(r => r.slice(1, -1)));
-  for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARDWARE], ['auto', AUTO], ['pet', PET], ['toy', TOYS], ['sports', SPORTS]]) {
+  for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARDWARE], ['auto', AUTO], ['pet', PET], ['toy', TOYS], ['sports', SPORTS], ['holiday', HOLIDAY]]) {
     const own = new Set(shared);
     [plan.shell.decor, plan.areas, plan.front, plan.decor, plan.wing, plan.models, plan.carry].forEach(v => walkInto(own, v));
     // the building code picks one yard and draws a bar only for a bar plan
-    const skip = ['buildCampYard', 'buildPlayYard', 'buildDogRun', 'buildPatio', 'buildService', 'buildNursery', 'buildDrive', 'buildGarden', 'buildType'].filter(f => f !== yardFn(plan)).concat(plan.bar ? [] : ['buildBar']);
+    const skip = ['buildPorchYard', 'buildCampYard', 'buildPlayYard', 'buildDogRun', 'buildPatio', 'buildService', 'buildNursery', 'buildDrive', 'buildGarden', 'buildType'].filter(f => f !== yardFn(plan)).concat(plan.bar ? [] : ['buildBar']);
     const fns = reach([shellFn(plan.shell.kind), 'buildAreas', 'buildFront', 'buildWing', 'openCard', 'doorSign', 'decor', yardFn(plan)], skip);
     const bad = new Set();
     for (const f of fns) for (const m of body[f].matchAll(re)) if (!own.has(m[1]) && body[f].slice(m.index - 4, m.index) !== '=== ') bad.add(m[1]);
@@ -150,4 +151,4 @@ for (const [name, plan] of [['super', PLAN], ['diner', DINER], ['hardware', HARD
   }
 }
 if (failed) process.exit(1);
-console.log('shells ok: super, diner, hardware, auto, pet, toy, sports');
+console.log('shells ok: super, diner, hardware, auto, pet, toy, sports, holiday');
