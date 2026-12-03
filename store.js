@@ -603,13 +603,15 @@ function dayStep(dt) {
   scene.background.copy(skyNight).lerp(skyDay, k);
   scene.fog.color.copy(scene.background);
   bulbMat.emissive.copy(lampOn).multiplyScalar(1 - k);
-  doorMats.forEach(function (m) { m.emissive.setScalar((0.3 + 0.7 * (1 - k)) * (1 - 0.9 * closedK)); });
+  doorMats.concat(glowMats).forEach(function (m) { m.emissive.setScalar((0.3 + 0.7 * (1 - k)) * (1 - 0.9 * closedK)); });
   poolMat.opacity = 0.5 * (1 - k);
   poolMat.visible = k < 0.98;
   washMat.opacity = 0.2 * (1 - k) * (1 - 0.8 * closedK);
   wash.visible = k < 0.98;
-  paintOpen(closedK < 0.5);
-  openSign.mat.emissive.setScalar(closedK > 0.5 ? 0 : 0.35 + 0.65 * (1 - k));
+  if (openSign) {
+    paintOpen(closedK < 0.5);
+    openSign.mat.emissive.setScalar(closedK > 0.5 ? 0 : 0.35 + 0.65 * (1 - k));
+  }
   waterU.t.value = (dayT * 0.9) % (10 * Math.PI);
   waterU.sun.value = k;
   lifeStep(dt, k);
@@ -2531,6 +2533,10 @@ function doorSign(en) {
   root.add(b);
   m.userData.name = en.name;
   doorMats.push(m);
+  openCard(en);
+}
+// the OPEN / CLOSED card on the sill by the doors
+function openCard(en) {
   var cd = new THREE.Mesh(openBoard(), openSign.faces);
   cd.scale.setScalar(0.75);
   cd.position.set(en.x, 0.72, SH.front + 0.3);
@@ -2538,6 +2544,8 @@ function doorSign(en) {
   root.add(cd);
 }
 var doorMats = [];
+// name boards that glow at night but are not repainted with the doors' look
+var glowMats = [];
 
 // a staffed lane: the counter, its cashier, the light pole with the lane number on it, and the baskets left at the end. Its line runs north up the west side of the counter, the one paying at the front
 function lane(hall, li, lv, x) {
@@ -9881,7 +9889,9 @@ function toyTower(x, hw) {
   var w = bx1 - bx0 - 0.2;
   var edge = flat(TB.blue);
   var bh = w * 120 / 1024;
-  var board = new THREE.Mesh(new THREE.BoxGeometry(w, bh, 0.1), [edge, edge, edge, edge, new THREE.MeshLambertMaterial({ map: tex }), edge]);
+  var glow = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000 });
+  glowMats.push(glow);
+  var board = new THREE.Mesh(new THREE.BoxGeometry(w, bh, 0.1), [edge, edge, edge, edge, glow, edge]);
   board.position.set(x, 2.6 - bh / 2 - 0.02, z1);
   board.castShadow = true;
   root.add(board);
@@ -10477,8 +10487,8 @@ function buildType(key) {
     else buildGarden();
     buildFront();
     buildWing();
-    // the toy barn's name is on its tower, a second board over the doors would overlap it
-    if (!PLAN.play) PLAN.entrances.forEach(doorSign);
+    // the toy barn's name is on its tower, a second board over the doors would overlap it: only its OPEN card goes by the doors
+    PLAN.entrances.forEach(PLAN.play ? openCard : doorSign);
     decor(PLAN.decor.side || []);
     root.add(still.b.group(), still.x);
     // the lot's, the taxi stand's and the dock's tags first, so they draw under the areas'
