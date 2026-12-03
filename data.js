@@ -483,13 +483,13 @@ var TYPES = [
     trip: [{ of: ['orn', 'lamp', 'candle', 'candy'], p: 1 }, { of: ['tree', 'gift', 'xtoy'], p: 0.5 }, { of: ['xwear'], p: 0.35 }],
     places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
     fx: {
-      // counter 2, baskets and a sled, self checkouts, candy cane bins, counter 3, self checkouts, gift card desk, cocoa and treat racks, self checkouts, bench
+      // counter 2, baskets and a sled, self checkouts, candy cane bins, counter 3, self checkouts, gift wrap counter, cocoa and treat racks, self checkouts, bench
       hall: { tot: { s: 1, tl: 0.349, ts: 0.484 }, at: [{ tl: 1 }, { s: 2 }, { ts: 1 }, { s: 2 }, { tl: 1 }, { ts: 1 }, { tl: 1, s: 2 }, { s: 3 }, { ts: 1 }, { s: 0.5 }] },
       // the porch and its lit trees bring shoppers in off the street, a few more at every piece
       garden: { tot: { d: 0.2 }, at: [{ d: 2 }, { d: 1 }, { d: 1 }, { d: 1 }] },
       // Santa brings families in instead of raising what a shopper spends
       rest: { tot: { d: 0.24 }, at: [{ d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }] },
-      // the wrap counter makes the staff quicker at the till and with the stock
+      // the break room makes the staff quicker at the till and with the stock
       lounge: { tot: { p: 0.665 }, at: [{ p: 2 }, { p: 1.5 }, { p: 1.5 }, { p: 3 }, { p: 1.5 }, { p: 0.5 }, { p: 2.5 }, { p: 3 }, { p: 0.5 }, { p: 2 }] }
     },
     pl: {
@@ -498,7 +498,7 @@ var TYPES = [
       dock: { name: PL.dock.name, after: 'orn', next: PL.dock.next, it: PL.dock.it },
       garden: { name: tl('xplace.garden'), after: 'tree', next: [0, 1, 2, 3].map(function (n) { return tl('xplace.garden.next.' + n); }), it: [tl('xplace.garden.it.0')] },
       rest: { name: tl('xplace.rest'), after: 'xtoy', next: [0, 1, 2, 3, 4, 5, 6, 7].map(function (n) { return tl('xplace.rest.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('xplace.rest.it.' + n); }) },
-      lounge: { name: tl('xplace.lounge'), after: 'xwear', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('xplace.lounge.next.' + n); }), it: [0, 1, 2, 3].map(function (n) { return tl('xplace.lounge.it.' + n); }) }
+      lounge: { name: tl('hplace.lounge'), after: 'xwear', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('hplace.lounge.next.' + n); }), it: [0, 1, 2, 3].map(function (n) { return tl('hplace.lounge.it.' + n); }) }
     }
   },
   { id: 'test', test: true, plan: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 1 }
