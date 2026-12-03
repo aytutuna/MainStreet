@@ -462,7 +462,7 @@ var FRONT = [
 // the centre aisle: four rows of feature tables and dump bins along the front of the hall, kept clear of the checkout bank
 var frontRuns = [];
 var FR = [PROMO, DUMP, GI, GIP, PROMO, GIL, DUMP, GIP, GI];
-[[-3.3, 'n', 6], [-3.25, 's', 6], [-1.5, 'n', 2], [-1.45, 's', 2]].forEach(function (r) {
+[[-3.25, 's', 6], [-1.5, 'n', 2], [-1.45, 's', 2]].forEach(function (r) {
   var list = FR.map(function (m, i) { return ['Shop mat', m, { on: m === PROMO || m === DUMP ? [an(['bear', 'cat', 'dog', 'koala'][i % 4].replace('bear', 'panda'), 1.5), an('bunny', 1.4)] : [] }]; });
   (r[1] === 'n' ? N : S)(r[0], -9.4, list.slice(0, r[2]), { gap: 0.02, s: 0 }).forEach(function (u) { frontRuns = frontRuns.concat(u.piece); });
 });
