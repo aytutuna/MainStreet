@@ -3450,7 +3450,7 @@ LANG['no'] = {
   'xplace.lot': 'Snøparkering',
   'xplace.hall.next.1': 'Kurver og en trekkjelke ved døra',
   'xplace.hall.next.3': 'Kasser med sukkerstokker ved døra',
-  'xplace.hall.next.6': 'En gavekortdisk',
+  'xplace.hall.next.6': 'En innpakningsdisk for gaver',
   'xplace.hall.next.7': 'Godteristativer og en drikkeautomat',
   'xplace.hall.next.9': 'En benk ved døra',
   'xplace.hall.it.2': 'Kurver, stativer & benk',
@@ -3682,4 +3682,6 @@ LANG['no'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Reinsdyr og snøhaug',
   'piece.hn_a_throne_and_a_red_rug': 'Trone og rødt teppe',
   'piece.hn_a_backdrop_and_lights': 'Bakgrunn og lys',
+  'piece.hn_cookie_tin_wall': 'Kjeksboksvegg',
+  'piece.hn_cake_box_rack': 'Kakeeskerek',
 };

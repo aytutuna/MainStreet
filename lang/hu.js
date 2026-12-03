@@ -3490,7 +3490,7 @@ LANG['hu'] = {
   'xplace.lot': 'Havas parkoló',
   'xplace.hall.next.1': 'Kosarak és húzós szánkó az ajtónál',
   'xplace.hall.next.3': 'Cukorbotos ládák az ajtónál',
-  'xplace.hall.next.6': 'Ajándékkártya-pult',
+  'xplace.hall.next.6': 'Ajándékcsomagoló pult',
   'xplace.hall.next.7': 'Nasi-állványok és italautomata',
   'xplace.hall.next.9': 'Pad az ajtónál',
   'xplace.hall.it.2': 'Kosarak, állványok, pad',
@@ -3722,4 +3722,6 @@ LANG['hu'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Rénszarvas és hókupac',
   'piece.hn_a_throne_and_a_red_rug': 'Trónszék és piros szőnyeg',
   'piece.hn_a_backdrop_and_lights': 'Háttér és fényfüzér',
+  'piece.hn_cookie_tin_wall': 'Kekszesdoboz-fal',
+  'piece.hn_cake_box_rack': 'Tortásdoboz-állvány',
 };

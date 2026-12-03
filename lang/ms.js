@@ -3491,7 +3491,7 @@ LANG['ms'] = {
   'xplace.lot': 'Lot Salji',
   'xplace.hall.next.1': 'Bakul dan kereta salji tarik di pintu',
   'xplace.hall.next.3': 'Tong tongkat gula di tepi pintu',
-  'xplace.hall.next.6': 'Kaunter kad hadiah',
+  'xplace.hall.next.6': 'Kaunter bungkus hadiah',
   'xplace.hall.next.7': 'Rak manisan dan mesin minuman',
   'xplace.hall.next.9': 'Bangku di tepi pintu',
   'xplace.hall.it.2': 'Bakul, rak & bangku',
@@ -3723,4 +3723,6 @@ LANG['ms'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Rusa kutub dan salji',
   'piece.hn_a_throne_and_a_red_rug': 'Takhta & permaidani merah',
   'piece.hn_a_backdrop_and_lights': 'Latar dan lampu',
+  'piece.hn_cookie_tin_wall': 'Dinding tin biskut',
+  'piece.hn_cake_box_rack': 'Rak kotak kek',
 };

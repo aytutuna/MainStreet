@@ -3583,7 +3583,7 @@ LANG['pl'] = {
   'xplace.lot': 'Zaśnieżony parking',
   'xplace.hall.next.1': 'Koszyki i sanki do ciągnięcia przy drzwiach',
   'xplace.hall.next.3': 'Kosze z cukrowymi laskami przy drzwiach',
-  'xplace.hall.next.6': 'Stanowisko kart podarunkowych',
+  'xplace.hall.next.6': 'Stanowisko pakowania prezentów',
   'xplace.hall.next.7': 'Stojaki ze słodkościami i automat z napojami',
   'xplace.hall.next.9': 'Ławka przy drzwiach',
   'xplace.hall.it.2': 'Koszyki, stojaki i ławka',
@@ -3815,4 +3815,6 @@ LANG['pl'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Renifer i zaspa śniegu',
   'piece.hn_a_throne_and_a_red_rug': 'Tronowy fotel i dywan',
   'piece.hn_a_backdrop_and_lights': 'Tło i lampki',
+  'piece.hn_cookie_tin_wall': 'Ściana puszek z ciastkami',
+  'piece.hn_cake_box_rack': 'Regał z pudłami na ciasta',
 };

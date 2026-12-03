@@ -3453,7 +3453,7 @@ LANG['it'] = {
   'xplace.lot': 'Parcheggio innevato',
   'xplace.hall.next.1': 'Cestini e uno slittino all\'ingresso',
   'xplace.hall.next.3': 'Ceste di bastoncini di zucchero all\'ingresso',
-  'xplace.hall.next.6': 'Un banco carte regalo',
+  'xplace.hall.next.6': 'Un banco pacchi regalo',
   'xplace.hall.next.7': 'Espositori di dolcetti e un distributore di bevande',
   'xplace.hall.next.9': 'Una panchina vicino all\'ingresso',
   'xplace.hall.it.2': 'Cestini, scaffali, panca',
@@ -3685,4 +3685,6 @@ LANG['it'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Renna e mucchio di neve',
   'piece.hn_a_throne_and_a_red_rug': 'Trono e tappeto rosso',
   'piece.hn_a_backdrop_and_lights': 'Uno sfondo e delle luci',
+  'piece.hn_cookie_tin_wall': 'Parete latte biscotti',
+  'piece.hn_cake_box_rack': 'Scaffale scatole torte',
 };

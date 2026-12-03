@@ -3492,7 +3492,7 @@ LANG['ml'] = {
   'xplace.lot': 'മഞ്ഞുമൂടിയ പാർക്കിംഗ്',
   'xplace.hall.next.1': 'വാതിൽക്കൽ കൊട്ടകളും വലിക്കുന്ന സ്ലെഡും',
   'xplace.hall.next.3': 'വാതിലിനടുത്ത് കാൻഡി കെയ്ൻ ബിന്നുകൾ',
-  'xplace.hall.next.6': 'ഗിഫ്റ്റ് കാർഡ് മേശ',
+  'xplace.hall.next.6': 'ഗിഫ്റ്റ് റാപ്പ് മേശ',
   'xplace.hall.next.7': 'പലഹാര റാക്കുകളും പാനീയ യന്ത്രവും',
   'xplace.hall.next.9': 'വാതിലിനടുത്ത് ഒരു ബെഞ്ച്',
   'xplace.hall.it.2': 'കൊട്ട, റാക്ക്, ബെഞ്ച്',
@@ -3724,4 +3724,6 @@ LANG['ml'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'റെയിൻഡീറും മഞ്ഞുകൂനയും',
   'piece.hn_a_throne_and_a_red_rug': 'സിംഹാസനവും ചുവന്ന പരവതാനിയും',
   'piece.hn_a_backdrop_and_lights': 'പശ്ചാത്തലവും വിളക്കുകളും',
+  'piece.hn_cookie_tin_wall': 'കുക്കി ടിൻ ചുമർ',
+  'piece.hn_cake_box_rack': 'കേക്ക് ബോക്സ് റാക്ക്',
 };

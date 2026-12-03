@@ -3491,7 +3491,7 @@ LANG['fi'] = {
   'xplace.lot': 'Lumipeitteinen parkki',
   'xplace.hall.next.1': 'Koreja ja vetokelkka ovella',
   'xplace.hall.next.3': 'Karkkitankolaareja oven vieressä',
-  'xplace.hall.next.6': 'Lahjakorttitiski',
+  'xplace.hall.next.6': 'Lahjapaperointitiski',
   'xplace.hall.next.7': 'Herkkutelineitä ja juoma-automaatti',
   'xplace.hall.next.9': 'Penkki oven vieressä',
   'xplace.hall.it.2': 'Korit, telineet & penkki',
@@ -3723,4 +3723,6 @@ LANG['fi'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Poro ja lumikasa',
   'piece.hn_a_throne_and_a_red_rug': 'Valtaistuin ja punamatto',
   'piece.hn_a_backdrop_and_lights': 'Tausta ja valot',
+  'piece.hn_cookie_tin_wall': 'Keksirasiaseinä',
+  'piece.hn_cake_box_rack': 'Kakkulaatikkoteline',
 };

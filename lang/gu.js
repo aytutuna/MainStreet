@@ -3492,7 +3492,7 @@ LANG['gu'] = {
   'xplace.lot': 'સ્નો લૉટ',
   'xplace.hall.next.1': 'દરવાજે ટોપલીઓ અને ખેંચવાની સ્લેજ',
   'xplace.hall.next.3': 'દરવાજા પાસે કૅન્ડી કેનના બિન',
-  'xplace.hall.next.6': 'ગિફ્ટ કાર્ડ ડેસ્ક',
+  'xplace.hall.next.6': 'ગિફ્ટ રૅપ કાઉન્ટર',
   'xplace.hall.next.7': 'નાસ્તાના રૅક અને ડ્રિન્ક મશીન',
   'xplace.hall.next.9': 'દરવાજા પાસે બેન્ચ',
   'xplace.hall.it.2': 'ટોપલી, રૅક અને બેન્ચ',
@@ -3724,4 +3724,6 @@ LANG['gu'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'રેન્ડિયર અને બરફનો ઢગલો',
   'piece.hn_a_throne_and_a_red_rug': 'સિંહાસન અને લાલ ગાલીચો',
   'piece.hn_a_backdrop_and_lights': 'બૅકડ્રૉપ અને લાઇટ',
+  'piece.hn_cookie_tin_wall': 'કૂકી ટિન વૉલ',
+  'piece.hn_cake_box_rack': 'કેક બૉક્સ રૅક',
 };

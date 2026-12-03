@@ -3492,7 +3492,7 @@ LANG['mr'] = {
   'xplace.lot': 'बर्फाळ पार्किंग',
   'xplace.hall.next.1': 'दारात टोपल्या आणि ओढायचा स्लेज',
   'xplace.hall.next.3': 'दाराजवळ कँडी केनचे डबे',
-  'xplace.hall.next.6': 'गिफ्ट कार्ड डेस्क',
+  'xplace.hall.next.6': 'गिफ्ट रॅप डेस्क',
   'xplace.hall.next.7': 'खाऊचे रॅक आणि शीतपेय मशीन',
   'xplace.hall.next.9': 'दाराजवळ एक बाक',
   'xplace.hall.it.2': 'टोपल्या, रॅक, बाक',
@@ -3724,6 +3724,8 @@ LANG['mr'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'रेनडिअर आणि बर्फाचा ढीग',
   'piece.hn_a_throne_and_a_red_rug': 'राजासन आणि लाल गालिचा',
   'piece.hn_a_backdrop_and_lights': 'पार्श्वभूमी आणि दिवे',
+  'piece.hn_cookie_tin_wall': 'कुकी डबे भिंत',
+  'piece.hn_cake_box_rack': 'केक बॉक्स रॅक',
 };
 
 

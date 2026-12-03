@@ -3492,7 +3492,7 @@ LANG['hr'] = {
   'xplace.lot': 'Snježni parking',
   'xplace.hall.next.1': 'Košare i sanjke za vučenje kraj vrata',
   'xplace.hall.next.3': 'Koševi sa šećernim štapićima kraj vrata',
-  'xplace.hall.next.6': 'Pult s poklon-karticama',
+  'xplace.hall.next.6': 'Pult za pakiranje poklona',
   'xplace.hall.next.7': 'Stalci s poslasticama i aparat za pića',
   'xplace.hall.next.9': 'Klupa kraj vrata',
   'xplace.hall.it.2': 'Košare, stalci i klupa',
@@ -3724,4 +3724,6 @@ LANG['hr'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Sob i gomila snijega',
   'piece.hn_a_throne_and_a_red_rug': 'Prijestolje i crveni tepih',
   'piece.hn_a_backdrop_and_lights': 'Kulisa i lampice',
+  'piece.hn_cookie_tin_wall': 'Zid limenki keksa',
+  'piece.hn_cake_box_rack': 'Stalak kutija za torte',
 };

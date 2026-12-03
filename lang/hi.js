@@ -3492,7 +3492,7 @@ LANG['hi'] = {
   'xplace.lot': 'स्नो लॉट',
   'xplace.hall.next.1': 'दरवाज़े पर टोकरियाँ और खींचने वाली स्लेज',
   'xplace.hall.next.3': 'दरवाज़े के पास कैंडी केन के बिन',
-  'xplace.hall.next.6': 'गिफ़्ट कार्ड डेस्क',
+  'xplace.hall.next.6': 'गिफ़्ट रैप काउंटर',
   'xplace.hall.next.7': 'स्नैक रैक और ड्रिंक मशीन',
   'xplace.hall.next.9': 'दरवाज़े के पास बेंच',
   'xplace.hall.it.2': 'टोकरी, रैक और बेंच',
@@ -3724,5 +3724,7 @@ LANG['hi'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'रेनडियर और बर्फ़ का ढेर',
   'piece.hn_a_throne_and_a_red_rug': 'राजसी कुर्सी और कालीन',
   'piece.hn_a_backdrop_and_lights': 'बैकड्रॉप और लाइट',
+  'piece.hn_cookie_tin_wall': 'कुकी टिन वॉल',
+  'piece.hn_cake_box_rack': 'केक बॉक्स रैक',
 };
 

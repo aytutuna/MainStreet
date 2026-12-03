@@ -3495,7 +3495,7 @@ LANG['te'] = {
   'xplace.lot': 'మంచు పార్కింగ్',
   'xplace.hall.next.1': 'తలుపు దగ్గర బుట్టలు, లాగే స్లెడ్జ్',
   'xplace.hall.next.3': 'తలుపు దగ్గర మిఠాయి కర్ర డబ్బాలు',
-  'xplace.hall.next.6': 'బహుమతి కార్డు కౌంటర్',
+  'xplace.hall.next.6': 'బహుమతి ప్యాకింగ్ కౌంటర్',
   'xplace.hall.next.7': 'చిరుతిళ్ల ర్యాక్‌లు, డ్రింక్ మెషీన్',
   'xplace.hall.next.9': 'తలుపు దగ్గర ఒక బెంచీ',
   'xplace.hall.it.2': 'బుట్టలు, ర్యాక్‌లు & బెంచీ',
@@ -3727,4 +3727,6 @@ LANG['te'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'రెయిన్‌డీర్, మంచు కుప్ప',
   'piece.hn_a_throne_and_a_red_rug': 'సింహాసనం, ఎరుపు తివాచీ',
   'piece.hn_a_backdrop_and_lights': 'బ్యాక్‌డ్రాప్, లైట్లు',
+  'piece.hn_cookie_tin_wall': 'కుకీ డబ్బా గోడ',
+  'piece.hn_cake_box_rack': 'కేక్ పెట్టెల ర్యాక్',
 };

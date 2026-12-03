@@ -3495,7 +3495,7 @@ LANG['pa'] = {
   'xplace.lot': 'ਬਰਫ਼ ਪਾਰਕਿੰਗ',
   'xplace.hall.next.1': 'ਦਰਵਾਜ਼ੇ ਤੇ ਟੋਕਰੀਆਂ ਅਤੇ ਖਿੱਚਣ ਵਾਲੀ ਸਲੇਜ',
   'xplace.hall.next.3': 'ਦਰਵਾਜ਼ੇ ਕੋਲ ਕੈਂਡੀ ਕੇਨ ਡੱਬੇ',
-  'xplace.hall.next.6': 'ਇੱਕ ਗਿਫ਼ਟ ਕਾਰਡ ਡੈਸਕ',
+  'xplace.hall.next.6': 'ਤੋਹਫ਼ਾ ਲਪੇਟਣ ਕਾਊਂਟਰ',
   'xplace.hall.next.7': 'ਮਿਠਾਈ ਰੈਕ ਅਤੇ ਡ੍ਰਿੰਕ ਮਸ਼ੀਨ',
   'xplace.hall.next.9': 'ਦਰਵਾਜ਼ੇ ਕੋਲ ਇੱਕ ਬੈਂਚ',
   'xplace.hall.it.2': 'ਟੋਕਰੀਆਂ, ਰੈਕ ਅਤੇ ਬੈਂਚ',
@@ -3727,4 +3727,6 @@ LANG['pa'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'ਰੇਂਡੀਅਰ ਅਤੇ ਬਰਫ਼ ਢੇਰ',
   'piece.hn_a_throne_and_a_red_rug': 'ਸਿੰਘਾਸਨ ਅਤੇ ਲਾਲ ਗਲੀਚਾ',
   'piece.hn_a_backdrop_and_lights': 'ਪਿਛੋਕੜ ਅਤੇ ਲਾਈਟਾਂ',
+  'piece.hn_cookie_tin_wall': 'ਕੁਕੀ ਟਿਨ ਕੰਧ',
+  'piece.hn_cake_box_rack': 'ਕੇਕ ਡੱਬਾ ਰੈਕ',
 };

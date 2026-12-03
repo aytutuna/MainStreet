@@ -3453,7 +3453,7 @@ LANG['kn'] = {
   'xplace.lot': 'ಹಿಮದ ಪಾರ್ಕಿಂಗ್',
   'xplace.hall.next.1': 'ಬಾಗಿಲಲ್ಲಿ ಬುಟ್ಟಿಗಳು ಮತ್ತು ಎಳೆಯುವ ಜಾರುಬಂಡಿ',
   'xplace.hall.next.3': 'ಬಾಗಿಲ ಬಳಿ ಕ್ಯಾಂಡಿ ಕೇನ್ ಡಬ್ಬಗಳು',
-  'xplace.hall.next.6': 'ಗಿಫ್ಟ್ ಕಾರ್ಡ್ ಮೇಜು',
+  'xplace.hall.next.6': 'ಗಿಫ್ಟ್ ರ‍್ಯಾಪ್ ಮೇಜು',
   'xplace.hall.next.7': 'ತಿಂಡಿ ರ‍್ಯಾಕ್‌ಗಳು ಮತ್ತು ಪಾನೀಯ ಯಂತ್ರ',
   'xplace.hall.next.9': 'ಬಾಗಿಲ ಬಳಿ ಒಂದು ಬೆಂಚು',
   'xplace.hall.it.2': 'ಬುಟ್ಟಿ, ರ‍್ಯಾಕ್, ಬೆಂಚು',
@@ -3685,4 +3685,6 @@ LANG['kn'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'ಹಿಮಸಾರಂಗ ಮತ್ತು ಹಿಮ ರಾಶಿ',
   'piece.hn_a_throne_and_a_red_rug': 'ಸಿಂಹಾಸನ ಮತ್ತು ಕೆಂಪು ರಗ್',
   'piece.hn_a_backdrop_and_lights': 'ಹಿನ್ನೆಲೆ ಪರದೆ ಮತ್ತು ದೀಪ',
+  'piece.hn_cookie_tin_wall': 'ಕುಕೀ ಡಬ್ಬ ಗೋಡೆ',
+  'piece.hn_cake_box_rack': 'ಕೇಕ್ ಬಾಕ್ಸ್ ರ‍್ಯಾಕ್',
 };

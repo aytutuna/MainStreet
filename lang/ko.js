@@ -3449,7 +3449,7 @@ LANG['ko'] = {
   'xplace.lot': '눈 덮인 주차장',
   'xplace.hall.next.1': '입구에 바구니와 끄는 썰매',
   'xplace.hall.next.3': '입구 옆 지팡이 사탕 통',
-  'xplace.hall.next.6': '상품권 데스크',
+  'xplace.hall.next.6': '선물 포장 데스크',
   'xplace.hall.next.7': '간식 진열대와 음료 자판기',
   'xplace.hall.next.9': '입구 옆 벤치',
   'xplace.hall.it.2': '바구니, 진열대, 벤치',
@@ -3681,4 +3681,6 @@ LANG['ko'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': '순록과 눈더미',
   'piece.hn_a_throne_and_a_red_rug': '왕좌와 빨간 러그',
   'piece.hn_a_backdrop_and_lights': '배경막과 전구 장식',
+  'piece.hn_cookie_tin_wall': '쿠키 틴 벽',
+  'piece.hn_cake_box_rack': '케이크 상자 선반',
 };

@@ -3493,7 +3493,7 @@ LANG['he'] = {
   'xplace.lot': 'חניון שלג',
   'xplace.hall.next.1': 'סלים ומזחלת משיכה ליד הדלת',
   'xplace.hall.next.3': 'סלי סוכריות מקל ליד הדלת',
-  'xplace.hall.next.6': 'דלפק כרטיסי מתנה',
+  'xplace.hall.next.6': 'דלפק אריזת מתנות',
   'xplace.hall.next.7': 'מעמדי חטיפים ומכונת שתייה',
   'xplace.hall.next.9': 'ספסל ליד הדלת',
   'xplace.hall.it.2': 'סלים, מעמדים וספסל',
@@ -3725,4 +3725,6 @@ LANG['he'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'איל וערימת שלג',
   'piece.hn_a_throne_and_a_red_rug': 'כס ושטיח אדום',
   'piece.hn_a_backdrop_and_lights': 'רקע ואורות',
+  'piece.hn_cookie_tin_wall': 'קיר פחיות עוגיות',
+  'piece.hn_cake_box_rack': 'מתלה קופסאות עוגה',
 };

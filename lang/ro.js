@@ -3492,7 +3492,7 @@ LANG['ro'] = {
   'xplace.lot': 'Parcare cu zăpadă',
   'xplace.hall.next.1': 'Coșuri și o sanie de tras la intrare',
   'xplace.hall.next.3': 'Coșuri cu bastonașe dulci la intrare',
-  'xplace.hall.next.6': 'Un birou pentru carduri-cadou',
+  'xplace.hall.next.6': 'O tejghea de împachetat cadouri',
   'xplace.hall.next.7': 'Rafturi cu dulciuri și un automat de băuturi',
   'xplace.hall.next.9': 'O bancă la intrare',
   'xplace.hall.it.2': 'Coșuri, rafturi, bancă',
@@ -3724,4 +3724,6 @@ LANG['ro'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Un ren și un nămete',
   'piece.hn_a_throne_and_a_red_rug': 'Un tron și un covor roșu',
   'piece.hn_a_backdrop_and_lights': 'Un fundal și lumini',
+  'piece.hn_cookie_tin_wall': 'Perete cu cutii biscuiți',
+  'piece.hn_cake_box_rack': 'Raft cu cutii de tort',
 };

@@ -3493,7 +3493,7 @@ LANG['sk'] = {
   'xplace.lot': 'Zasnežené parkovisko',
   'xplace.hall.next.1': 'Košíky a ťahacie sane pri dverách',
   'xplace.hall.next.3': 'Koše s cukrovými palicami pri dverách',
-  'xplace.hall.next.6': 'Pult s darčekovými kartami',
+  'xplace.hall.next.6': 'Stôl na balenie darčekov',
   'xplace.hall.next.7': 'Stojany s maškrtami a automat na nápoje',
   'xplace.hall.next.9': 'Lavička pri dverách',
   'xplace.hall.it.2': 'Košíky, stojany a lavička',
@@ -3725,4 +3725,6 @@ LANG['sk'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Sob a kopa snehu',
   'piece.hn_a_throne_and_a_red_rug': 'Trón a červený koberec',
   'piece.hn_a_backdrop_and_lights': 'Pozadie a svetlá',
+  'piece.hn_cookie_tin_wall': 'Stena s dózami sušienok',
+  'piece.hn_cake_box_rack': 'Regál s krabicami na torty',
 };

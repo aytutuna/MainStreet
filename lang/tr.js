@@ -3492,8 +3492,8 @@ LANG['tr'] = {
   'xplace.lot': 'Karlı Otopark',
   'xplace.hall.next.1': 'Kapıda sepetler ve çekme kızak',
   'xplace.hall.next.3': 'Kapı yanında baston şeker kutuları',
-  'xplace.hall.next.6': 'Bir hediye kartı masası',
-  'xplace.hall.next.7': 'İkram rafları ve bir içecek makinesi',
+  'xplace.hall.next.6': 'Bir hediye paketi masası',
+  'xplace.hall.next.7': 'Şekerleme rafları',
   'xplace.hall.next.9': 'Kapı yanında bir bank',
   'xplace.hall.it.2': 'Sepetler, raflar & bank',
   'xplace.garden': 'Sundurma',
@@ -3724,4 +3724,6 @@ LANG['tr'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Ren geyiği ve kar yığını',
   'piece.hn_a_throne_and_a_red_rug': 'Taht ve kırmızı halı',
   'piece.hn_a_backdrop_and_lights': 'Fon ve ışıklar',
+  'piece.hn_cookie_tin_wall': 'Kurabiye kutusu duvarı',
+  'piece.hn_cake_box_rack': 'Pasta kutusu rafı',
 };

@@ -3492,7 +3492,7 @@ LANG['es-ES'] = {
   'xplace.lot': 'Aparcamiento nevado',
   'xplace.hall.next.1': 'Cestas y un trineo de arrastre en la puerta',
   'xplace.hall.next.3': 'Cubos de bastones de caramelo junto a la puerta',
-  'xplace.hall.next.6': 'Un mostrador de tarjetas regalo',
+  'xplace.hall.next.6': 'Un mostrador de envoltorio de regalos',
   'xplace.hall.next.7': 'Expositores de dulces y una máquina de bebidas',
   'xplace.hall.next.9': 'Un banco junto a la puerta',
   'xplace.hall.it.2': 'Cestas, soportes y banco',
@@ -3724,4 +3724,6 @@ LANG['es-ES'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Un reno y nieve apilada',
   'piece.hn_a_throne_and_a_red_rug': 'Trono y alfombra roja',
   'piece.hn_a_backdrop_and_lights': 'Telón y luces',
+  'piece.hn_cookie_tin_wall': 'Pared de latas de galletas',
+  'piece.hn_cake_box_rack': 'Estante de cajas de tarta',
 };

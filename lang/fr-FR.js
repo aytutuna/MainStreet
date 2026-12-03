@@ -3453,7 +3453,7 @@ LANG['fr-FR'] = {
   'xplace.lot': 'Parking enneigé',
   'xplace.hall.next.1': 'Des paniers et une luge à tirer à l’entrée',
   'xplace.hall.next.3': 'Des bacs de sucres d’orge près de la porte',
-  'xplace.hall.next.6': 'Un comptoir de cartes cadeaux',
+  'xplace.hall.next.6': 'Un comptoir d’emballage cadeau',
   'xplace.hall.next.7': 'Des présentoirs de gourmandises et un distributeur de boissons',
   'xplace.hall.next.9': 'Un banc près de la porte',
   'xplace.hall.it.2': 'Paniers, présentoirs & banc',
@@ -3685,4 +3685,6 @@ LANG['fr-FR'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Un renne et de la neige',
   'piece.hn_a_throne_and_a_red_rug': 'Trône et tapis rouge',
   'piece.hn_a_backdrop_and_lights': 'Décor de fond et lumières',
+  'piece.hn_cookie_tin_wall': 'Mur de boîtes à biscuits',
+  'piece.hn_cake_box_rack': 'Étagère de boîtes à gâteau',
 };

@@ -3490,7 +3490,7 @@ LANG['vi'] = {
   'xplace.lot': 'Bãi đỗ xe tuyết',
   'xplace.hall.next.1': 'Giỏ và xe trượt kéo ở cửa',
   'xplace.hall.next.3': 'Thùng kẹo gậy cạnh cửa',
-  'xplace.hall.next.6': 'Một quầy thẻ quà tặng',
+  'xplace.hall.next.6': 'Một quầy gói quà',
   'xplace.hall.next.7': 'Giá bánh kẹo và máy nước uống',
   'xplace.hall.next.9': 'Một băng ghế cạnh cửa',
   'xplace.hall.it.2': 'Giỏ, giá & ghế',
@@ -3722,4 +3722,6 @@ LANG['vi'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Tuần lộc và đống tuyết',
   'piece.hn_a_throne_and_a_red_rug': 'Ghế ngai và thảm đỏ',
   'piece.hn_a_backdrop_and_lights': 'Phông nền và đèn',
+  'piece.hn_cookie_tin_wall': 'Tường hộp bánh quy',
+  'piece.hn_cake_box_rack': 'Giá hộp bánh kem',
 };

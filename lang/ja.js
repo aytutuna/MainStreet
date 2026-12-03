@@ -3488,7 +3488,7 @@ LANG['ja'] = {
   'xplace.lot': '雪の駐車場',
   'xplace.hall.next.1': '入口にカゴと引きそり',
   'xplace.hall.next.3': '入口そばにキャンディケインのボックス',
-  'xplace.hall.next.6': 'ギフトカードデスク',
+  'xplace.hall.next.6': 'ギフト包装カウンター',
   'xplace.hall.next.7': 'お菓子ラックとドリンクの自販機',
   'xplace.hall.next.9': '入口そばのベンチ',
   'xplace.hall.it.2': 'カゴ・ラック・ベンチ',
@@ -3720,4 +3720,6 @@ LANG['ja'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'トナカイと雪の山',
   'piece.hn_a_throne_and_a_red_rug': '玉座と赤いラグ',
   'piece.hn_a_backdrop_and_lights': '背景幕とイルミネーション',
+  'piece.hn_cookie_tin_wall': 'クッキー缶ウォール',
+  'piece.hn_cake_box_rack': 'ケーキボックスラック',
 };

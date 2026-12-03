@@ -3493,7 +3493,7 @@ LANG['ru'] = {
   'xplace.lot': 'Заснеженная парковка',
   'xplace.hall.next.1': 'Корзины и санки у входа',
   'xplace.hall.next.3': 'Корзины с леденцами у входа',
-  'xplace.hall.next.6': 'Стойка подарочных карт',
+  'xplace.hall.next.6': 'Стойка упаковки подарков',
   'xplace.hall.next.7': 'Стойки со сладостями и автомат с напитками',
   'xplace.hall.next.9': 'Скамья у входа',
   'xplace.hall.it.2': 'Корзины, стойки, скамья',
@@ -3725,4 +3725,6 @@ LANG['ru'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Олень и сугроб',
   'piece.hn_a_throne_and_a_red_rug': 'Трон и красный ковёр',
   'piece.hn_a_backdrop_and_lights': 'Фон и гирлянды',
+  'piece.hn_cookie_tin_wall': 'Стена с банками печенья',
+  'piece.hn_cake_box_rack': 'Стеллаж с коробками тортов',
 };

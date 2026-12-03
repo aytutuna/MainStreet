@@ -3488,7 +3488,7 @@ LANG['zh-Hant'] = {
   'xplace.lot': '雪地停車場',
   'xplace.hall.next.1': '門口的籃子和拖拉雪橇',
   'xplace.hall.next.3': '門邊的拐杖糖筐',
-  'xplace.hall.next.6': '禮品卡服務台',
+  'xplace.hall.next.6': '禮品包裝台',
   'xplace.hall.next.7': '零食架和飲料機',
   'xplace.hall.next.9': '門邊的長凳',
   'xplace.hall.it.2': '籃子、貨架和長凳',
@@ -3720,4 +3720,6 @@ LANG['zh-Hant'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': '馴鹿和雪堆',
   'piece.hn_a_throne_and_a_red_rug': '寶座和紅地毯',
   'piece.hn_a_backdrop_and_lights': '背景布和燈',
+  'piece.hn_cookie_tin_wall': '餅乾罐牆',
+  'piece.hn_cake_box_rack': '蛋糕盒架',
 };

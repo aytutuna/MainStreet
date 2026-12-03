@@ -3495,7 +3495,7 @@ LANG['ta'] = {
   'xplace.lot': 'பனி நிறுத்துமிடம்',
   'xplace.hall.next.1': 'வாசலில் கூடைகளும் இழுவை சறுக்குவண்டியும்',
   'xplace.hall.next.3': 'வாசல் அருகே மிட்டாய் தடி தொட்டிகள்',
-  'xplace.hall.next.6': 'பரிசு அட்டை கவுண்டர்',
+  'xplace.hall.next.6': 'பரிசு சுற்றும் கவுண்டர்',
   'xplace.hall.next.7': 'தின்பண்ட ரேக்குகளும் பான இயந்திரமும்',
   'xplace.hall.next.9': 'வாசல் அருகே ஒரு பெஞ்ச்',
   'xplace.hall.it.2': 'கூடைகள், ரேக்குகள் & பெஞ்ச்',
@@ -3727,4 +3727,6 @@ LANG['ta'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'கலைமானும் பனிக் குவியலும்',
   'piece.hn_a_throne_and_a_red_rug': 'சிம்மாசனமும் விரிப்பும்',
   'piece.hn_a_backdrop_and_lights': 'பின்னணியும் விளக்கும்',
+  'piece.hn_cookie_tin_wall': 'குக்கீ டின் சுவர்',
+  'piece.hn_cake_box_rack': 'கேக் பெட்டி ரேக்',
 };

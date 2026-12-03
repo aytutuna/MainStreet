@@ -3495,7 +3495,7 @@ LANG['or'] = {
   'xplace.lot': 'ବରଫ ପାର୍କିଂ',
   'xplace.hall.next.1': 'ଦ୍ୱାର ପାଖରେ ଟୋକେଇ ଓ ଟାଣିବା ସ୍ଲେଜ୍',
   'xplace.hall.next.3': 'ଦ୍ୱାର ପାଖରେ କ୍ୟାଣ୍ଡି କେନ୍ ବିନ୍',
-  'xplace.hall.next.6': 'ଏକ ଉପହାର କାର୍ଡ ଡେସ୍କ',
+  'xplace.hall.next.6': 'ଉପହାର ମୋଡ଼ା କାଉଣ୍ଟର',
   'xplace.hall.next.7': 'ମିଠା ରାକ୍ ଓ ପାନୀୟ ମେସିନ୍',
   'xplace.hall.next.9': 'ଦ୍ୱାର ପାଖରେ ଏକ ବେଞ୍ଚ',
   'xplace.hall.it.2': 'ଟୋକେଇ, ରାକ୍ ଓ ବେଞ୍ଚ',
@@ -3727,4 +3727,6 @@ LANG['or'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'ରେଣ୍ଡିଅର୍ ଓ ବରଫ ଗଦା',
   'piece.hn_a_throne_and_a_red_rug': 'ସିଂହାସନ ଓ ନାଲି ଗାଲିଚା',
   'piece.hn_a_backdrop_and_lights': 'ପୃଷ୍ଠପଟ ଓ ଲାଇଟ୍',
+  'piece.hn_cookie_tin_wall': 'କୁକି ଟିନ୍ କାନ୍ଥ',
+  'piece.hn_cake_box_rack': 'କେକ୍ ବାକ୍ସ ରାକ୍',
 };

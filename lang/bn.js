@@ -3492,7 +3492,7 @@ LANG['bn'] = {
   'xplace.lot': 'তুষারাবৃত পার্কিং',
   'xplace.hall.next.1': 'দরজায় ঝুড়ি ও টানা স্লেজ',
   'xplace.hall.next.3': 'দরজার পাশে ক্যান্ডি কেনের বিন',
-  'xplace.hall.next.6': 'গিফট কার্ড ডেস্ক',
+  'xplace.hall.next.6': 'উপহার মোড়কের কাউন্টার',
   'xplace.hall.next.7': 'ট্রিট র‍্যাক ও ড্রিংক মেশিন',
   'xplace.hall.next.9': 'দরজার পাশে বেঞ্চ',
   'xplace.hall.it.2': 'ঝুড়ি, র‍্যাক ও বেঞ্চ',
@@ -3724,4 +3724,6 @@ LANG['bn'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'রেনডিয়ার ও বরফস্তূপ',
   'piece.hn_a_throne_and_a_red_rug': 'সিংহাসন ও লাল গালিচা',
   'piece.hn_a_backdrop_and_lights': 'পর্দা ও আলো',
+  'piece.hn_cookie_tin_wall': 'কুকি টিনের দেয়াল',
+  'piece.hn_cake_box_rack': 'কেক বাক্সের তাক',
 };

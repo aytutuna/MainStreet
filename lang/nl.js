@@ -3491,7 +3491,7 @@ LANG['nl'] = {
   'xplace.lot': 'Sneeuwterrein',
   'xplace.hall.next.1': 'Mandjes en een trekslee bij de deur',
   'xplace.hall.next.3': 'Zuurstokkenbakken bij de deur',
-  'xplace.hall.next.6': 'Een cadeaubonbalie',
+  'xplace.hall.next.6': 'Een cadeauverpakkingsbalie',
   'xplace.hall.next.7': 'Snoeprekken en een drankautomaat',
   'xplace.hall.next.9': 'Een bankje bij de deur',
   'xplace.hall.it.2': 'Mandjes, rekken & bankje',
@@ -3723,4 +3723,6 @@ LANG['nl'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Rendier en sneeuwhoop',
   'piece.hn_a_throne_and_a_red_rug': 'Een troon en rood kleed',
   'piece.hn_a_backdrop_and_lights': 'Een achterwand en lichtjes',
+  'piece.hn_cookie_tin_wall': 'Koekblikkenwand',
+  'piece.hn_cake_box_rack': 'Taartdozenrek',
 };

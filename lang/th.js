@@ -3490,7 +3490,7 @@ LANG['th'] = {
   'xplace.lot': 'ลานจอดรถหิมะ',
   'xplace.hall.next.1': 'ตะกร้าและเลื่อนลากที่ประตู',
   'xplace.hall.next.3': 'ถังลูกอมไม้เท้าข้างประตู',
-  'xplace.hall.next.6': 'เคาน์เตอร์บัตรของขวัญ',
+  'xplace.hall.next.6': 'เคาน์เตอร์ห่อของขวัญ',
   'xplace.hall.next.7': 'ชั้นขนมและตู้เครื่องดื่ม',
   'xplace.hall.next.9': 'ม้านั่งข้างประตู',
   'xplace.hall.it.2': 'ตะกร้า ชั้นและม้านั่ง',
@@ -3722,4 +3722,6 @@ LANG['th'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'กวางเรนเดียร์และกองหิมะ',
   'piece.hn_a_throne_and_a_red_rug': 'บัลลังก์และพรมแดง',
   'piece.hn_a_backdrop_and_lights': 'ฉากหลังและไฟประดับ',
+  'piece.hn_cookie_tin_wall': 'ผนังกระป๋องคุกกี้',
+  'piece.hn_cake_box_rack': 'ชั้นกล่องเค้ก',
 };

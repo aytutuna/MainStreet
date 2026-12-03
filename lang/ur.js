@@ -3492,7 +3492,7 @@ LANG['ur'] = {
   'xplace.lot': 'برفیلی پارکنگ',
   'xplace.hall.next.1': 'دروازے پر ٹوکریاں اور کھینچنے والی سلیج',
   'xplace.hall.next.3': 'دروازے کے پاس کینڈی کین ٹوکریاں',
-  'xplace.hall.next.6': 'گفٹ کارڈ ڈیسک',
+  'xplace.hall.next.6': 'گفٹ ریپ کاؤنٹر',
   'xplace.hall.next.7': 'مٹھائی ریک اور ڈرنک مشین',
   'xplace.hall.next.9': 'دروازے کے پاس بینچ',
   'xplace.hall.it.2': 'ٹوکریاں، ریک اور بینچ',
@@ -3724,4 +3724,6 @@ LANG['ur'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'ہرن اور برف کا ڈھیر',
   'piece.hn_a_throne_and_a_red_rug': 'تخت اور سرخ قالین',
   'piece.hn_a_backdrop_and_lights': 'پس منظر اور لائٹس',
+  'piece.hn_cookie_tin_wall': 'کوکی ٹن دیوار',
+  'piece.hn_cake_box_rack': 'کیک باکس ریک',
 };

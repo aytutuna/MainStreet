@@ -3492,7 +3492,7 @@ LANG['ca'] = {
   'xplace.lot': 'Aparcament nevat',
   'xplace.hall.next.1': 'Cistells i un trineu d\'arrossegar a la porta',
   'xplace.hall.next.3': 'Caixes de bastons de caramel a la porta',
-  'xplace.hall.next.6': 'Un taulell de targetes regal',
+  'xplace.hall.next.6': 'Un taulell d\'embolcall de regals',
   'xplace.hall.next.7': 'Expositors de llaminadures i una màquina de begudes',
   'xplace.hall.next.9': 'Un banc a la porta',
   'xplace.hall.it.2': 'Cistells, expositors i banc',
@@ -3724,4 +3724,6 @@ LANG['ca'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Un ren i un munt de neu',
   'piece.hn_a_throne_and_a_red_rug': 'Un tron i catifa vermella',
   'piece.hn_a_backdrop_and_lights': 'Un teló de fons i llums',
+  'piece.hn_cookie_tin_wall': 'Paret de llaunes galetes',
+  'piece.hn_cake_box_rack': 'Rack de caixes de pastís',
 };

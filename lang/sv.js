@@ -3491,7 +3491,7 @@ LANG['sv'] = {
   'xplace.lot': 'Snöparkering',
   'xplace.hall.next.1': 'Korgar och en dragpulka vid dörren',
   'xplace.hall.next.3': 'Polkagrislådor vid dörren',
-  'xplace.hall.next.6': 'En presentkortsdisk',
+  'xplace.hall.next.6': 'En presentinslagningsdisk',
   'xplace.hall.next.7': 'Godisställ och en dryckesautomat',
   'xplace.hall.next.9': 'En bänk vid dörren',
   'xplace.hall.it.2': 'Korgar, ställ & bänk',
@@ -3723,4 +3723,6 @@ LANG['sv'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'En ren och en snöhög',
   'piece.hn_a_throne_and_a_red_rug': 'En tron och en röd matta',
   'piece.hn_a_backdrop_and_lights': 'En fond och ljus',
+  'piece.hn_cookie_tin_wall': 'Kakburksvägg',
+  'piece.hn_cake_box_rack': 'Tårtkartongställ',
 };

@@ -3491,7 +3491,7 @@ LANG['el'] = {
   'xplace.lot': 'Χιονισμένο πάρκινγκ',
   'xplace.hall.next.1': 'Καλάθια και ένα έλκηθρο στην είσοδο',
   'xplace.hall.next.3': 'Κάδοι με γλυκά μπαστουνάκια δίπλα στην πόρτα',
-  'xplace.hall.next.6': 'Ένας πάγκος δωροκαρτών',
+  'xplace.hall.next.6': 'Ένας πάγκος περιτυλίγματος δώρων',
   'xplace.hall.next.7': 'Ράφια με λιχουδιές και μια μηχανή αναψυκτικών',
   'xplace.hall.next.9': 'Ένα παγκάκι στην είσοδο',
   'xplace.hall.it.2': 'Καλάθια, ράφια & παγκάκι',
@@ -3723,4 +3723,6 @@ LANG['el'] = {
   'piece.hn_a_reindeer_and_a_snow_pile': 'Τάρανδος και σωρός χιονιού',
   'piece.hn_a_throne_and_a_red_rug': 'Θρόνος και κόκκινο χαλί',
   'piece.hn_a_backdrop_and_lights': 'Φόντο και φωτάκια',
+  'piece.hn_cookie_tin_wall': 'Τοίχος κουτιών μπισκότων',
+  'piece.hn_cake_box_rack': 'Ράφι κουτιών τούρτας',
 };
