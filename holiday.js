@@ -1,6 +1,6 @@
 // The Main Street Alpine Lodge as data: a log cabin that sells Christmas, with the decoration departments in two bands across the hall,
 // the trees, the ornaments and the sweets along the back wall, lights, candles, gifts and toys in the front band, winter wear in the wing
-// on the east side with Santa's corner behind it, a stockroom with a gift wrap counter and two docks, and a snowy porch yard beside the
+// on the west side with Santa's corner behind it, a stockroom with a gift wrap counter and two docks, and a snowy porch yard beside the
 // lot. Pieces are laid out in runs with the helpers of hardware.js; what the shop kits do not have (a train table, a fireplace, a
 // tree pallet) is built from boxes and the holiday kit's models.
 import { PLAN, PW, KIT } from './plan.js';
@@ -97,7 +97,7 @@ function ft(ref, len, tint) {
   return ref + (tint ? '%=' + tint : '') + '*' + (+s.toFixed(3));
 }
 
-// The hall is 24 wide and 14.5 deep, as the lodge's. The back band holds the trees, the ornaments and the sweets side by side with the
+// The hall is 21 wide and 22.5 deep. The back band holds the trees, the ornaments and the sweets side by side with the
 // stock doors between them, each with a run along the back wall and two rows in front of it; the front band holds lights, candles, gifts
 // and toys in two back to back runs. The winter wear is in the wing. Every run faces the front, so shoppers walk the aisles between the rows
 var L0 = -13.44;
@@ -311,7 +311,7 @@ var toyt = tail(RTO, 'front', { a: ['Toy crates', 'SM_Crate_Plastic_01', 3], gol
   mat: [RTO[0] + 3.4, RTO[0] + 4.4, -4.95, -4.6] });
 AREAS.xtoy = area(RTO, compose([toy0, toy1, toy2, toyt[0], toyt[1], toyt[2]]));
 
-// ---- Winter wear and sledding, in the wing on the east side: sleds, socks and snowmen along the east wall, a sled stand and a snow pile
+// ---- Winter wear and sledding, in the wing (laid out on the east side, then mirrored): sleds, socks and snowmen along the outer wall, a sled stand and a snow pile
 // in the middle, the racks of coats, hats and gloves along the wall to Santa's corner
 var RWI = [12.4, 18.0, -6.0, 0.6];
 var WGX = 18.34;
@@ -458,7 +458,8 @@ var WING = {
       pack(nm('A throne and a red rug'), rug(13.4, 17.0, -10.9, -8.5, 0xc8372d), det(13.5, 16.9, -10.8, -8.6, 0.065, 0.075, 0xf0e6d0), { m: 'furn/loungeChair%=c8372d*1', x: SANTA_X, z: -9.9, r: -Math.PI / 2, k: 1.5, y: 0.075, flat: 1 },
         santa(SANTA_X, -9.95)),
       pack(nm('A decorated tree'), on(ft('holiday/tree-decorated', 1.7), 17.0, -12.0, 0, 1, 0), on(ft('holiday/present-a-cube', 0.28), 16.5, -11.5, 0, 1, 0.3)),
-      pack(nm('A stone fireplace'), hi(12.8, 14.5, PZ + 0.05, PZ + 0.6, 0, 1.0, 0x8f8a80), hi(13.0, 14.3, PZ + 0.1, PZ + 0.55, 0.25, 0.7, 0x2a2420), on(ft('candle/fire-basket', 0.5), 13.65, PZ + 0.45, 0.02, 1, 0),
+      pack(nm('A stone fireplace'), hi(12.8, 13.0, PZ + 0.05, PZ + 0.6, 0, 1.0, 0x8f8a80), hi(14.3, 14.5, PZ + 0.05, PZ + 0.6, 0, 1.0, 0x8f8a80), hi(13.0, 14.3, PZ + 0.05, PZ + 0.6, 0.7, 1.0, 0x8f8a80),
+        hi(13.0, 14.3, PZ + 0.05, PZ + 0.12, 0, 0.7, 0x2a2420), on(ft('candle/fire-basket', 0.45), 13.65, PZ + 0.36, 0.02, 1, 0),
         hi(12.7, 14.6, PZ + 0.02, PZ + 0.65, 1.0, 1.12, 0x6b4a2a)),
       pack(nm('A backdrop and lights'), KIT.bd('board.h_santa', 16.2, PZ + 0.04, 2.5, 0.7, 1.15, 0), lights([[14.0, -11.6], [16.4, -11.6]])),
       pack(nm('A helper elf'), { staff: [SANTA_X + 1.1, -8.7, 'n'] }),
@@ -479,7 +480,7 @@ WING.lounge.ups[0].piece.forEach(function (e, i) { if (e.pw) e.z = [-14.6, -15.5
 tf(WING.rest, 1, 1.5, 0);
 tf(WING.lounge, 1, 1.5, -1);
 
-// winter wear: wall runs on the east side of the hall wall and the back, racks of coats and hats, mannequins, sleds on a pallet, a
+// winter wear: wall runs on the outer side of the wing and the back, racks of coats and hats, mannequins, sleds on a pallet, a
 // long table of folded knits, so the floor inside the wing is full
 var wearGoods = cat(
   flatp(N(0.55, 14.2, [['Shop mat', GWT, { s: 0, on: [g1('holiday/sled', 0.4), g1('holiday/sled', 0.4, BLU)] }], ['Shop mat', GI, { s: 0 }], ['Shop mat', SPIN, { s: 0 }], ['Shop mat', SPIN, { s: 0 }], ['Shop mat', GIP, { s: 0 }],
@@ -499,7 +500,7 @@ var wingFloor = [
 ];
 var santaGoods = [
   // what stands in Santa's corner from the first day: a shelf of supplies, crates, plants, a bench
-  pw('SM_Shelving_Wire_Loaded_12', 14.4, -12.75, 's', { spots: 0 }), pw('SM_Crate_Plastic_01', 17.5, -10.8, 's', { spots: 0, n: 2 }), pw('WasteBin_01', 12.8, -9.2, 's', { spots: 0 }),
+  pw('SM_Shelving_Wire_Loaded_12', 15.2, -12.4, 's', { spots: 0 }), pw('SM_Crate_Plastic_01', 17.5, -10.8, 's', { spots: 0, n: 2 }), pw('WasteBin_01', 12.8, -9.2, 's', { spots: 0 }),
   pw('Planter_Tall_01', 17.5, -12.7, 's', { spots: 0 }), pw('DiningBench_01', 14.4, -7.2, 's', { spots: 0 }), pw('Planter_Tall_01', 12.9, -12.2, 's', { spots: 0 }), on(ft('holiday/snow-pile', 0.5), 17.6, -8.0, 0, 1, 0.5)
 ];
 var breakFloor = [room(12.2, 18.2, -19.6, -12.9, 'cream')];
@@ -532,10 +533,24 @@ var FRG = [[g1('holiday/present-a-cube', 0.22), g1('holiday/present-b-round', 0.
   var list = FR.map(function (m, i) { return ['Shop mat', m, { on: m === PROMO || m === DUMP ? FRG[i] : [] }]; });
   (r[1] === 'n' ? N : S)(r[0], r[3], list.slice(0, r[2]), { gap: 0.02, s: 0 }).forEach(function (u) { frontRuns = frontRuns.concat(u.piece); });
 });
+// two back to back rows of tables and stands across the middle of the hall, with a gap for the cross aisle's side lanes, and the front
+// run carried on past the checkout bank's ends
+var midRows = cat(
+  fx('n', -5.6, -9.0, [[TIER, { on: [g1('holiday/present-a-cube', 0.2)] }], [GWP, {}], [PROMO, { on: [g1('holiday/wreath', 0.3), g1('holiday/snowflake-b', 0.24)] }], [GIL, { on: [g1('holiday/sock-red', 0.26)] }], [DUMP, { on: [g1('holiday/candy-cane-red', 0.26)] }]]),
+  fx('s', -5.1, -9.0, [[GIP, {}], [TIER, { on: [g1('candle/candle-multiple', 0.18)] }], [GI, {}], [PROMO, { on: [g1('holiday/lights-colored', 0.3)] }], [GIL, {}]]),
+  fx('n', -5.6, -5.4, [[GI, {}], [TIER, { on: [g1('holiday/snowman', 0.24)] }], [DUMP, { on: [g1('holiday/gingerbread-man', 0.22)] }], [GWP, {}], [PROMO, { on: [g1('holiday/nutcracker', 0.26), g1('holiday/reindeer', 0.26)] }], [GIL, {}]]),
+  fx('s', -5.1, -5.4, [[PROMO, { on: [g1('holiday/present-b-round', 0.22), g1('holiday/present-a-rectangle', 0.22)] }], [GIL, { on: [g1('holiday/sock-green', 0.26)] }], [GIP, {}], [TIER, { on: [g1('holiday/snow-pile', 0.3)] }], [DUMP, { on: [g1('holiday/candy-cane-green', 0.26)] }], [GI, {}]]),
+  fx('n', -5.6, 2.1, [[TIER, { on: [g1('pets/animal-bunny', 0.2)] }], [GWP, {}], [DUMP, { on: [g1('holiday/sock-red', 0.26)] }], [PROMO, { on: [g1('toy/vehicle-speedster', 0.2), g1('toy/vehicle-vintage-racer', 0.2)] }], [GIL, {}], [GI, {}]]),
+  fx('s', -5.1, 2.1, [[GI, {}], [PROMO, { on: [g1('holiday/lights-red', 0.3), g1('holiday/lights-green', 0.3)] }], [TIER, { on: [g1('candle/candle', 0.16)] }], [GIP, {}], [GIL, {}], [DUMP, { on: [g1('holiday/gingerbread-woman', 0.22)] }]]),
+  fx('n', -5.6, 6.3, [[GIL, {}], [TIER, { on: [g1('holiday/snowflake-a', 0.22, GLD)] }], [GWP, {}], [DUMP, { on: [g1('food/lollypop', 0.2)] }], [GI, {}]]),
+  fx('s', -5.1, 6.3, [[TIER, { on: [g1('food/cupcake', 0.14), g1('food/muffin', 0.16)] }], [GI, {}], [PROMO, { on: [g1('holiday/wreath', 0.3)] }], [GIP, {}], [GIL, {}]]),
+  fx('s', -3.05, -6.0, [[PROMO, { on: [g1('holiday/present-a-cube', 0.22)] }], [GIL, {}], [DUMP, { on: [g1('holiday/candy-cane-red', 0.26)] }], [GIP, {}], [TIER, { on: [g1('holiday/sock-red', 0.24)] }], [GI, {}], [PROMO, { on: [g1('holiday/snowman', 0.26)] }], [GIL, {}]]),
+  fx('s', -3.05, 2.2, [[GI, {}], [TIER, { on: [g1('candle/lantern-candle', 0.22)] }], [GIP, {}], [DUMP, { on: [g1('holiday/lights-colored', 0.28)] }], [GIL, {}], [PROMO, { on: [g1('holiday/gingerbread-man', 0.22)] }], [GI, {}], [TIER, { on: [g1('holiday/nutcracker', 0.26)] }]])
+);
 // the display tree on a rug in the aisle between the second band and the first, with a ring of presents
 var centrePiece = [rug(-1.4, 1.4, -8.4, -5.6, 0xc8372d), det(-1.3, 1.3, -8.3, -5.7, 0.065, 0.075, 0xf0e6d0), pw(PAL, 0, -7.0, 's', { spots: 0 }), on(ft('holiday/tree-decorated', 2.1), 0, -7.0, 0.061, 1, 0.5),
   on(ft('holiday/present-a-cube', 0.3), -0.7, -6.5, 0.07, 1, 0.3), on(ft('holiday/present-b-round', 0.3), 0.7, -7.5, 0.07, 1, 1.1), on(ft('holiday/present-a-rectangle', 0.34), 0.6, -6.4, 0.07, 1, -0.4), on(ft('holiday/present-b-cube', 0.28), -0.6, -7.6, 0.07, 1, 0.9)];
-DECOR.front = cat(frontRuns, islands, cat.apply(null, Object.keys(FILL).map(function (id) { return FILL[id]; })), centrePiece, [
+DECOR.front = cat(frontRuns, islands, midRows, cat.apply(null, Object.keys(FILL).map(function (id) { return FILL[id]; })), centrePiece, [
   pw('Planter_Tall_01', -2.9, FRONT_Z - 0.45, 's', { spots: 0 }), pw('Planter_Tall_01', 2.9, FRONT_Z - 0.45, 's', { spots: 0 }),
   on(ft('holiday/tree-decorated', 1.3), -2.9, FRONT_Z - 0.45, 0.5, 1, 0), on(ft('holiday/tree-decorated', 1.3), 2.9, FRONT_Z - 0.45, 0.5, 1, 0),
   // window scenes behind the glass, in the gaps between the pieces of the front: a snowman, a tree, a reindeer and a nutcracker
