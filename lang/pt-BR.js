@@ -2863,7 +2863,7 @@ LANG['pt-BR'] = {
   'sign.t_toy': 'TOY BARN',
   'sign.t_toy_big': 'TOY BARN SUPERSTORE',
   'sign.t_gable': 'BRINQUEDOS E JOGOS',
-  'board.t_playyard': 'QUINTAL DE\nBRINCAR',
+  'board.t_playyard': 'ÁREA INFANTIL',
   'board.t_gift': 'PRESENTES\nE FESTAS',
   'board.t_party': 'FELIZ\nANIVERSÁRIO',
   'board.t_staff': 'SÓ FUNCIONÁRIOS',

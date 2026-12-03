@@ -2863,7 +2863,7 @@ LANG['ro'] = {
   'sign.t_toy': 'TOY BARN',
   'sign.t_toy_big': 'TOY BARN SUPERSTORE',
   'sign.t_gable': 'JUCĂRII ȘI JOCURI',
-  'board.t_playyard': 'CURTE DE\nJOACĂ',
+  'board.t_playyard': 'LOC DE JOACĂ',
   'board.t_gift': 'CADOURI ȘI\nPETRECERI',
   'board.t_party': 'LA MULȚI\nANI',
   'board.t_staff': 'DOAR PERSONAL',

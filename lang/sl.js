@@ -2954,7 +2954,7 @@ LANG['sl'] = {
   'sign.t_toy': 'TOY BARN',
   'sign.t_toy_big': 'TOY BARN SUPERSTORE',
   'sign.t_gable': 'IGRAČE IN IGRE',
-  'board.t_playyard': 'IGRALNO\nDVORIŠČE',
+  'board.t_playyard': 'IGRALNICA',
   'board.t_gift': 'DARILA IN\nZABAVE',
   'board.t_party': 'SREČNO\nROJSTNI DAN',
   'board.t_staff': 'SAMO ZA OSEBJE',

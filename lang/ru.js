@@ -2864,7 +2864,7 @@ LANG['ru'] = {
   'sign.t_toy': 'TOY BARN',
   'sign.t_toy_big': 'TOY BARN СУПЕРМАРКЕТ',
   'sign.t_gable': 'ИГРУШКИ И ИГРЫ',
-  'board.t_playyard': 'ДЕТСКИЙ\nДВОР',
+  'board.t_playyard': 'ДЕТСКАЯ ЗОНА',
   'board.t_gift': 'ПОДАРКИ И\nПРАЗДНИКИ',
   'board.t_party': 'С ДНЁМ\nРОЖДЕНИЯ',
   'board.t_staff': 'ТОЛЬКО ПЕРСОНАЛ',
