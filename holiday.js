@@ -518,7 +518,7 @@ var GZ = -2.2;
 var FRONT = [
   [2, 'pw/Basket_Stack_01', -9.4, FZ, 0], [2, 'pw/Basket_Stack_01', -8.7, FZ, 0], [2, ft('holiday/sled-long', 0.7, RED), -7.9, FZ, Math.PI / 2],
   [4, 'pw/ProduceBin_Round_01', 4.6, FZ, Math.PI], [4, 'pw/ProduceBin_Round_01', 5.4, FZ, Math.PI], [4, 'pw/ProduceBin_Round_01', -4.8, FZ, Math.PI],
-  [7, 'pw/SM_WorkTable_15', 7.8, GZ, Math.PI], [7, ft('holiday/present-a-rectangle', 0.3), 7.6, GZ, 0.2, 0.46], [7, ft('holiday/present-b-round', 0.22, RED), 8.1, GZ, 0, 0.46], [7, 'pw/SM_Gondola_Wall_Peg_10_Stocked', 7.8, GZ - 0.45, Math.PI],
+  [7, 'pw/SM_WorkTable_15', 7.8, GZ, Math.PI], [7, ft('holiday/present-a-rectangle', 0.3), 7.6, GZ, 0.2, 0.46], [7, ft('holiday/present-b-round', 0.22, RED), 8.1, GZ, 0, 0.46], [7, 'pw/SM_Gondola_Wall_Peg_10_Stocked', 7.8, GZ - 0.45, 0],
   [8, 'pw/SpinnerRack_01_Stocked', 9.0, GZ, Math.PI], [8, 'pw/SpinnerRack_01_Stocked', 9.4, GZ, Math.PI], [8, 'pw/SpinnerRack_01_Stocked', 9.8, GZ, Math.PI],
   [8, 'pw/SpinnerRack_01_Stocked', 10.2, GZ, Math.PI], [8, 'pw/VendingMachine_Drink_01', 6.0, FZ + 0.05, Math.PI], [10, 'pw/DiningBench_01', -6.9, FZ, Math.PI]
 ];
