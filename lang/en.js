@@ -4044,10 +4044,8 @@ LANG['en'] = {
   'piece.hn_toy_bin': 'Toy bin',
   'piece.hn_long_sled_wall': 'Long sled wall',
   'piece.hn_snow_pile_wall': 'Snow pile wall',
-  'piece.hn_a_throne_chair_and_a_red_rug': 'A throne chair and a red rug',
   'piece.hn_a_decorated_tree': 'A decorated tree',
   'piece.hn_a_stone_fireplace': 'A stone fireplace',
-  'piece.hn_a_backdrop_and_string_lights': 'A backdrop and string lights',
   'piece.hn_a_helper_elf': 'A helper elf',
   'piece.hn_a_pile_of_presents': 'A pile of presents',
   'piece.hn_a_sleigh': 'A sleigh',
@@ -4062,6 +4060,8 @@ LANG['en'] = {
   'piece.hn_a_tape_and_tag_rack': 'A tape and tag rack',
   'piece.hn_a_second_gift_wrapper': 'A second gift wrapper',
   'piece.hn_a_wrap_stool_and_a_mat': 'A wrap stool and a mat',
+  'piece.hn_a_throne_and_a_red_rug': 'A throne and a red rug',
+  'piece.hn_a_backdrop_and_lights': 'A backdrop and lights',
   // Name under the app icon on the iPhone home screen. A brand: usually unchanged. Max about 14 characters.
   'native.ios.display_name': 'Main Street',
   // Shown by iOS in the "allow tracking" permission box. It explains why the app asks. Keep it friendly and accurate: ads are shown either way.
