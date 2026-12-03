@@ -3712,5 +3712,4 @@ LANG['kn'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'ಪ್ಯಾಕಿಂಗ್ ಸ್ಟೂಲ್, ಮ್ಯಾಟ್',
   'piece.hn_a_throne_and_a_red_rug': 'ಸಿಂಹಾಸನ ಮತ್ತು ಕೆಂಪು ರಗ್',
   'piece.hn_a_backdrop_and_lights': 'ಹಿನ್ನೆಲೆ ಪರದೆ ಮತ್ತು ದೀಪ',
-  'ach.st3.text': 'ಎಲ್ಲ ಎಂಟು ಅಂಗಡಿಗಳನ್ನು ತೆರೆಯಿರಿ',
 };

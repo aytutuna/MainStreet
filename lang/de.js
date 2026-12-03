@@ -3750,5 +3750,4 @@ LANG['de'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Einpackhocker und Matte',
   'piece.hn_a_throne_and_a_red_rug': 'Thron und roter Teppich',
   'piece.hn_a_backdrop_and_lights': 'Kulisse und Lichter',
-  'ach.st3.text': 'Öffne alle acht Läden',
 };

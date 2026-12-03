@@ -3754,5 +3754,4 @@ LANG['ta'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'முக்காலியும் விரிப்பும்',
   'piece.hn_a_throne_and_a_red_rug': 'சிம்மாசனமும் விரிப்பும்',
   'piece.hn_a_backdrop_and_lights': 'பின்னணியும் விளக்கும்',
-  'ach.st3.text': 'எட்டு கடைகளையும் திறக்கவும்',
 };

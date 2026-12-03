@@ -3751,5 +3751,4 @@ LANG['tr'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Paket taburesi ve paspas',
   'piece.hn_a_throne_and_a_red_rug': 'Taht ve kırmızı halı',
   'piece.hn_a_backdrop_and_lights': 'Fon ve ışıklar',
-  'ach.st3.text': 'Sekiz mağazanın hepsini aç',
 };

@@ -3752,5 +3752,4 @@ LANG['sk'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Stolička a rohož',
   'piece.hn_a_throne_and_a_red_rug': 'Trón a červený koberec',
   'piece.hn_a_backdrop_and_lights': 'Pozadie a svetlá',
-  'ach.st3.text': 'Otvor všetkých osem obchodov',
 };

@@ -3842,5 +3842,4 @@ LANG['pl'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Stołek i mata do pakowania',
   'piece.hn_a_throne_and_a_red_rug': 'Tronowy fotel i dywan',
   'piece.hn_a_backdrop_and_lights': 'Tło i lampki',
-  'ach.st3.text': 'Otwórz wszystkie osiem sklepów',
 };

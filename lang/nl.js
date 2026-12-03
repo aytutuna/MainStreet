@@ -3750,5 +3750,4 @@ LANG['nl'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Een inpakkruk en mat',
   'piece.hn_a_throne_and_a_red_rug': 'Een troon en rood kleed',
   'piece.hn_a_backdrop_and_lights': 'Een achterwand en lichtjes',
-  'ach.st3.text': 'Open alle acht winkels',
 };

@@ -3752,5 +3752,4 @@ LANG['he'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'שרפרף עטיפה ושטיחון',
   'piece.hn_a_throne_and_a_red_rug': 'כס ושטיח אדום',
   'piece.hn_a_backdrop_and_lights': 'רקע ואורות',
-  'ach.st3.text': 'פתחו את כל שמונה החנויות',
 };

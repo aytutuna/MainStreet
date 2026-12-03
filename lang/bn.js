@@ -3751,5 +3751,4 @@ LANG['bn'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'র‍্যাপ স্টুল ও ম্যাট',
   'piece.hn_a_throne_and_a_red_rug': 'সিংহাসন ও লাল গালিচা',
   'piece.hn_a_backdrop_and_lights': 'পর্দা ও আলো',
-  'ach.st3.text': 'আটটি স্টোরই খুলুন',
 };

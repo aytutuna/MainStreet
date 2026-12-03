@@ -3747,5 +3747,4 @@ LANG['ja'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'ラッピング用スツールとマット',
   'piece.hn_a_throne_and_a_red_rug': '玉座と赤いラグ',
   'piece.hn_a_backdrop_and_lights': '背景幕とイルミネーション',
-  'ach.st3.text': '8店舗すべてをオープン',
 };

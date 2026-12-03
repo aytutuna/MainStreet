@@ -3749,5 +3749,4 @@ LANG['th'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'สตูลห่อของและพรม',
   'piece.hn_a_throne_and_a_red_rug': 'บัลลังก์และพรมแดง',
   'piece.hn_a_backdrop_and_lights': 'ฉากหลังและไฟประดับ',
-  'ach.st3.text': 'เปิดครบทั้งแปดร้าน',
 };

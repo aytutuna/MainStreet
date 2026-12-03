@@ -3712,5 +3712,4 @@ LANG['it'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Sgabello e tappetino',
   'piece.hn_a_throne_and_a_red_rug': 'Trono e tappeto rosso',
   'piece.hn_a_backdrop_and_lights': 'Uno sfondo e delle luci',
-  'ach.st3.text': 'Apri tutti e otto i negozi',
 };

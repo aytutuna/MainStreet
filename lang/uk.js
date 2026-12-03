@@ -3752,5 +3752,4 @@ LANG['uk'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Табурет і килимок',
   'piece.hn_a_throne_and_a_red_rug': 'Трон і червоний килим',
   'piece.hn_a_backdrop_and_lights': 'Фон і гірлянди',
-  'ach.st3.text': 'Відкрий усі вісім магазинів',
 };

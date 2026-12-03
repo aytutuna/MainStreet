@@ -3754,5 +3754,4 @@ LANG['or'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'ମୋଡ଼ଣ ଷ୍ଟୁଲ୍ ଓ ମ୍ୟାଟ୍',
   'piece.hn_a_throne_and_a_red_rug': 'ସିଂହାସନ ଓ ନାଲି ଗାଲିଚା',
   'piece.hn_a_backdrop_and_lights': 'ପୃଷ୍ଠପଟ ଓ ଲାଇଟ୍',
-  'ach.st3.text': 'ସବୁ ଆଠଟି ଦୋକାନ ଖୋଲନ୍ତୁ',
 };

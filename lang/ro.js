@@ -3751,5 +3751,4 @@ LANG['ro'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Un taburet și un covoraș',
   'piece.hn_a_throne_and_a_red_rug': 'Un tron și un covor roșu',
   'piece.hn_a_backdrop_and_lights': 'Un fundal și lumini',
-  'ach.st3.text': 'Deschide toate cele opt magazine',
 };

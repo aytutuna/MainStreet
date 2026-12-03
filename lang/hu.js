@@ -3749,5 +3749,4 @@ LANG['hu'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Csomagolószék és szőnyeg',
   'piece.hn_a_throne_and_a_red_rug': 'Trónszék és piros szőnyeg',
   'piece.hn_a_backdrop_and_lights': 'Háttér és fényfüzér',
-  'ach.st3.text': 'Nyisd meg mind a nyolc boltot',
 };

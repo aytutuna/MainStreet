@@ -3751,5 +3751,4 @@ LANG['fr-CA'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Tabouret et tapis',
   'piece.hn_a_throne_and_a_red_rug': 'Trône et tapis rouge',
   'piece.hn_a_backdrop_and_lights': 'Décor de fond et lumières',
-  'ach.st3.text': 'Ouvre tes huit magasins',
 };

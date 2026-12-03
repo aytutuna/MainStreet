@@ -3842,5 +3842,4 @@ LANG['sl'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Stolček in preproga',
   'piece.hn_a_throne_and_a_red_rug': 'Prestol in rdeča preproga',
   'piece.hn_a_backdrop_and_lights': 'Ozadje in lučke',
-  'ach.st3.text': 'Odpri vseh osem trgovin',
 };

@@ -40,6 +40,14 @@ function check(code) {
   if (!t) return [`lang/${code}.js does not set LANG['${code}']`];
   const errors = [];
   const warns = [];
+  // a key written twice in one file keeps only the later text, which hides the earlier one
+  const first = {};
+  fs.readFileSync(path.join(root, 'lang', code + '.js'), 'utf8').split(/\r?\n/).forEach((line, i) => {
+    const m = line.match(/^  '([^']+)':/);
+    if (!m) return;
+    if (first[m[1]] !== undefined) errors.push(`duplicate key ${m[1]} on lines ${first[m[1]]} and ${i + 1}`);
+    else first[m[1]] = i + 1;
+  });
   const cats = new Intl.PluralRules(l.locale).resolvedOptions().pluralCategories;
   for (const k of Object.keys(t)) if (!(k in en)) errors.push(`extra key ${k}`);
   for (const k of Object.keys(en)) {

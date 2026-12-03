@@ -3751,5 +3751,4 @@ LANG['pt-BR'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Um banquinho e um tapete',
   'piece.hn_a_throne_and_a_red_rug': 'Trono e tapete vermelho',
   'piece.hn_a_backdrop_and_lights': 'Um painel de fundo e luzes',
-  'ach.st3.text': 'Abra as oito lojas',
 };

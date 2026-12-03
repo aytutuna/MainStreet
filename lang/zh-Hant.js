@@ -3747,5 +3747,4 @@ LANG['zh-Hant'] = {
   'piece.hn_a_wrap_stool_and_a_mat': '包裝凳和地墊',
   'piece.hn_a_throne_and_a_red_rug': '寶座和紅地毯',
   'piece.hn_a_backdrop_and_lights': '背景布和燈',
-  'ach.st3.text': '開齊八家店',
 };

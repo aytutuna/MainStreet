@@ -3751,5 +3751,4 @@ LANG['hr'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Stolac i otirač',
   'piece.hn_a_throne_and_a_red_rug': 'Prijestolje i crveni tepih',
   'piece.hn_a_backdrop_and_lights': 'Kulisa i lampice',
-  'ach.st3.text': 'Otvori svih osam trgovina',
 };

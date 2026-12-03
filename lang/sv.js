@@ -3750,5 +3750,4 @@ LANG['sv'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'En pall och en matta',
   'piece.hn_a_throne_and_a_red_rug': 'En tron och en röd matta',
   'piece.hn_a_backdrop_and_lights': 'En fond och ljus',
-  'ach.st3.text': 'Öppna alla åtta butiker',
 };

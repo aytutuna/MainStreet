@@ -3750,5 +3750,4 @@ LANG['fi'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Jakkara ja matto',
   'piece.hn_a_throne_and_a_red_rug': 'Valtaistuin ja punamatto',
   'piece.hn_a_backdrop_and_lights': 'Tausta ja valot',
-  'ach.st3.text': 'Avaa kaikki kahdeksan kauppaa',
 };

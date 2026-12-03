@@ -3708,5 +3708,4 @@ LANG['ko'] = {
   'piece.hn_a_wrap_stool_and_a_mat': '포장용 스툴과 매트',
   'piece.hn_a_throne_and_a_red_rug': '왕좌와 빨간 러그',
   'piece.hn_a_backdrop_and_lights': '배경막과 전구 장식',
-  'ach.st3.text': '매장 8개 모두 열기',
 };

@@ -3749,5 +3749,4 @@ LANG['vi'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Ghế đẩu gói quà và thảm',
   'piece.hn_a_throne_and_a_red_rug': 'Ghế ngai và thảm đỏ',
   'piece.hn_a_backdrop_and_lights': 'Phông nền và đèn',
-  'ach.st3.text': 'Mở cả tám cửa hàng',
 };

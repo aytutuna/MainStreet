@@ -3750,5 +3750,4 @@ LANG['id'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Bangku bungkus dan keset',
   'piece.hn_a_throne_and_a_red_rug': 'Singgasana, karpet merah',
   'piece.hn_a_backdrop_and_lights': 'Latar dan lampu hias',
-  'ach.st3.text': 'Buka kedelapan tokomu',
 };

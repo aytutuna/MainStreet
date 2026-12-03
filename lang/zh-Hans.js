@@ -3749,5 +3749,4 @@ LANG['zh-Hans'] = {
   'piece.hn_a_wrap_stool_and_a_mat': '包装凳和地垫',
   'piece.hn_a_throne_and_a_red_rug': '宝座和红地毯',
   'piece.hn_a_backdrop_and_lights': '背景布和灯',
-  'ach.st3.text': '开齐八家店',
 };

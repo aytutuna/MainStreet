@@ -3751,5 +3751,4 @@ LANG['gu'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'રૅપ સ્ટૂલ અને મૅટ',
   'piece.hn_a_throne_and_a_red_rug': 'સિંહાસન અને લાલ ગાલીચો',
   'piece.hn_a_backdrop_and_lights': 'બૅકડ્રૉપ અને લાઇટ',
-  'ach.st3.text': 'આઠેઆઠ સ્ટોર ખોલો',
 };

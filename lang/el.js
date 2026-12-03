@@ -3750,5 +3750,4 @@ LANG['el'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Σκαμπό και χαλάκι',
   'piece.hn_a_throne_and_a_red_rug': 'Θρόνος και κόκκινο χαλί',
   'piece.hn_a_backdrop_and_lights': 'Φόντο και φωτάκια',
-  'ach.st3.text': 'Άνοιξε και τα οκτώ μαγαζιά',
 };

@@ -3751,5 +3751,4 @@ LANG['ca'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Un tamboret i una estora',
   'piece.hn_a_throne_and_a_red_rug': 'Un tron i catifa vermella',
   'piece.hn_a_backdrop_and_lights': 'Un teló de fons i llums',
-  'ach.st3.text': 'Obre les vuit botigues',
 };

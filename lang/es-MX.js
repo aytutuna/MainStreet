@@ -3712,5 +3712,4 @@ LANG['es-MX'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Banquito y alfombra',
   'piece.hn_a_throne_and_a_red_rug': 'Trono y alfombra roja',
   'piece.hn_a_backdrop_and_lights': 'Telón y luces',
-  'ach.st3.text': 'Abre las ocho tiendas',
 };

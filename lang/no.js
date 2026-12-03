@@ -3709,5 +3709,4 @@ LANG['no'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Innpakningskrakk og matte',
   'piece.hn_a_throne_and_a_red_rug': 'Trone og rødt teppe',
   'piece.hn_a_backdrop_and_lights': 'Bakgrunn og lys',
-  'ach.st3.text': 'Åpne alle åtte butikkene',
 };

@@ -3751,7 +3751,6 @@ LANG['mr'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'पॅकिंग स्टूल आणि मॅट',
   'piece.hn_a_throne_and_a_red_rug': 'राजासन आणि लाल गालिचा',
   'piece.hn_a_backdrop_and_lights': 'पार्श्वभूमी आणि दिवे',
-  'ach.st3.text': 'आठही स्टोअर उघडा',
 };
 
 

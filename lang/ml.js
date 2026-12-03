@@ -3751,5 +3751,4 @@ LANG['ml'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'പൊതിയൽ സ്റ്റൂളും മാറ്റും',
   'piece.hn_a_throne_and_a_red_rug': 'സിംഹാസനവും ചുവന്ന പരവതാനിയും',
   'piece.hn_a_backdrop_and_lights': 'പശ്ചാത്തലവും വിളക്കുകളും',
-  'ach.st3.text': 'എട്ട് സ്റ്റോറുകളും തുറക്കുക',
 };

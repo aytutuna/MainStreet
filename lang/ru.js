@@ -3752,5 +3752,4 @@ LANG['ru'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Табурет и коврик',
   'piece.hn_a_throne_and_a_red_rug': 'Трон и красный ковёр',
   'piece.hn_a_backdrop_and_lights': 'Фон и гирлянды',
-  'ach.st3.text': 'Открой все восемь магазинов',
 };

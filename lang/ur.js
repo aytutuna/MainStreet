@@ -3751,5 +3751,4 @@ LANG['ur'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'ریپنگ اسٹول اور میٹ',
   'piece.hn_a_throne_and_a_red_rug': 'تخت اور سرخ قالین',
   'piece.hn_a_backdrop_and_lights': 'پس منظر اور لائٹس',
-  'ach.st3.text': 'آٹھ کے آٹھ اسٹور کھولیں',
 };

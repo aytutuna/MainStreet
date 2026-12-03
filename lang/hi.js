@@ -3751,6 +3751,5 @@ LANG['hi'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'रैप स्टूल और मैट',
   'piece.hn_a_throne_and_a_red_rug': 'राजसी कुर्सी और कालीन',
   'piece.hn_a_backdrop_and_lights': 'बैकड्रॉप और लाइट',
-  'ach.st3.text': 'आठों स्टोर खोलें',
 };
 

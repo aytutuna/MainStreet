@@ -3754,5 +3754,4 @@ LANG['te'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'ప్యాకింగ్ స్టూల్, మ్యాట్',
   'piece.hn_a_throne_and_a_red_rug': 'సింహాసనం, ఎరుపు తివాచీ',
   'piece.hn_a_backdrop_and_lights': 'బ్యాక్‌డ్రాప్, లైట్లు',
-  'ach.st3.text': 'ఎనిమిది స్టోర్లనూ తెరవండి',
 };

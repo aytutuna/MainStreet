@@ -3754,5 +3754,4 @@ LANG['pa'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'ਲਪੇਟ ਸਟੂਲ ਅਤੇ ਮੈਟ',
   'piece.hn_a_throne_and_a_red_rug': 'ਸਿੰਘਾਸਨ ਅਤੇ ਲਾਲ ਗਲੀਚਾ',
   'piece.hn_a_backdrop_and_lights': 'ਪਿਛੋਕੜ ਅਤੇ ਲਾਈਟਾਂ',
-  'ach.st3.text': 'ਸਾਰੇ ਅੱਠ ਸਟੋਰ ਖੋਲ੍ਹੋ',
 };

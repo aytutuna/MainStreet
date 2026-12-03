@@ -3750,5 +3750,4 @@ LANG['ms'] = {
   'piece.hn_a_wrap_stool_and_a_mat': 'Bangku balut dan pelapik',
   'piece.hn_a_throne_and_a_red_rug': 'Takhta & permaidani merah',
   'piece.hn_a_backdrop_and_lights': 'Latar dan lampu',
-  'ach.st3.text': 'Buka kelapan-lapan kedai anda',
 };
