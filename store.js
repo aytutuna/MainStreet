@@ -11881,6 +11881,59 @@ function buildType(key) {
   return c;
 }
 
+// The store types shown last stay built; a type that falls out of this list is taken down and built again, from the sim's
+// state, the next time its store is on screen. Every type kept costs the memory of a built store.
+var KEEP = 2;
+var shown = [];
+
+// takes a built store type down: its group leaves the scene and what only it used is freed on the card, its tags leave the
+// page, and nothing the building put in the shared lists is left behind. What the rest of the scene still draws is kept
+function dropType(key) {
+  var c = ctxs[key];
+  if (!c || c === ctx) return;
+  delete ctxs[key];
+  c.group.parent.remove(c.group);
+  var mine = new Set();
+  var geos = new Set();
+  var mats = new Set();
+  function take(o, geoSet, matSet) {
+    if (o.geometry) geoSet.add(o.geometry);
+    [].concat(o.material || []).forEach(function (m) { matSet.add(m); });
+  }
+  c.group.traverse(function (o) {
+    mine.add(o);
+    take(o, geos, mats);
+    if (o.isInstancedMesh) o.dispose();
+    if (o.skeleton) o.skeleton.dispose();
+  });
+  var usedG = new Set();
+  var usedM = new Set();
+  scene.traverse(function (o) { take(o, usedG, usedM); });
+  var texs = new Set();
+  var usedT = new Set();
+  function textures(m, set) {
+    Object.keys(m).forEach(function (k) { if (m[k] && m[k].isTexture) set.add(m[k]); });
+  }
+  mats.forEach(function (m) { textures(m, texs); });
+  usedM.forEach(function (m) { textures(m, usedT); });
+  geos.forEach(function (g) { if (!usedG.has(g)) g.dispose(); });
+  texs.forEach(function (t) { if (!usedT.has(t)) t.dispose(); });
+  doorMats = doorMats.filter(function (m) { return !mats.has(m); });
+  glowMats = glowMats.filter(function (m) { return !mats.has(m); });
+  figs = figs.filter(function (o) { return !mine.has(o); });
+  Object.keys(lookG).forEach(function (k) { lookG[k] = lookG[k].filter(function (g) { return !mine.has(g); }); });
+  c.order.concat(Object.keys(c.places)).forEach(function (id) {
+    var t = (c.shops[id] || c.places[id]).tag;
+    if (t) t.el.remove();
+  });
+  people.forEach(function (p) {
+    var set = p.sets[key];
+    if (!set || key === 'super') return;
+    delete p.sets[key];
+    [set.bag, set.basket, set.plant].forEach(function (m) { m.parent.remove(m); });
+  });
+}
+
 // puts the content of the store type on screen in place, building it the first time
 function useType() {
   var key = typeKey();
@@ -11925,6 +11978,8 @@ function useType() {
   places = ctx.places;
   picks = ctx.picks;
   curLook = null;
+  shown = shown.filter(function (k) { return k !== key; }).concat(key);
+  while (shown.length > KEEP) dropType(shown.shift());
   navSize(SH.nav.grid);
   nav.dirty = true;
   shadowDirty = true;
