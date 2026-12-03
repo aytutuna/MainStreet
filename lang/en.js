@@ -3297,8 +3297,6 @@ LANG['en'] = {
   'piece.hn_dice_game_wall': 'Dice game wall',
   'piece.hn_pinball_machine': 'Pinball machine',
   'piece.hn_basketball_arcade_game': 'Basketball arcade game',
-  'piece.hn_air_hockey_table': 'Air hockey table',
-  'piece.hn_dance_machine': 'Dance machine',
   'piece.hn_claw_machine': 'Claw machine',
   'piece.hn_prize_ticket_spinner': 'Prize ticket spinner',
   'piece.hn_dice_spinner': 'Dice spinner',
@@ -3416,6 +3414,9 @@ LANG['en'] = {
   'piece.hn_a_candy_stand': 'A candy stand',
   'piece.hn_a_play_mat': 'A play mat',
   'piece.hn_a_cubby_shelf': 'A cubby shelf',
+  // Main Street Toy Barn, the sixth store type of the chain. Same rules as the Diner's words above.
+  'piece.hn_arcade_cabinet': 'Arcade cabinet',
+  'piece.hn_ticket_machine': 'Ticket machine',
   // Name under the app icon on the iPhone home screen. A brand: usually unchanged. Max about 14 characters.
   'native.ios.display_name': 'Main Street',
   // Shown by iOS in the "allow tracking" permission box. It explains why the app asks. Keep it friendly and accurate: ads are shown either way.
