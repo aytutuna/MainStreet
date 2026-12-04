@@ -125,7 +125,15 @@ jobs:
 
   walkouts:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - { rows: halls, only: "" }
+          - { rows: all, only: "super,diner" }
+          - { rows: all, only: "hardware,auto,pet" }
+          - { rows: all, only: "toy,sports,holiday,home" }
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.1.0
@@ -133,3 +141,6 @@ jobs:
           node-version: 24
       - name: Walk-outs match the shoppers
         run: node scripts/check_walkouts.mjs
+        env:
+          WO_ROWS: ${{ matrix.part.rows }}
+          WO_ONLY: ${{ matrix.part.only }}

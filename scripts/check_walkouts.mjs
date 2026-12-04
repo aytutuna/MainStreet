@@ -100,7 +100,7 @@ for (const lvl of ONLY || ROWS === 'stock' ? [] : [0, 1, 2, 4, 6]) {
 }
 
 // each store type after n purchases of the game's own best pick
-for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports', 'holiday', 'home'].filter(t => (!ONLY || ONLY.includes(t)) && ROWS !== 'stock')) {
+for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports', 'holiday', 'home'].filter(t => (!ONLY || ONLY.includes(t)) && ROWS !== 'stock' && ROWS !== 'halls')) {
   for (const n of (process.env.WO_NS || '10,25,50,80,120,170,230').split(',').map(Number)) {
     row(type + ' after ' + n + ' buys', live(() => {
       run('reset(); typeTexts()');
@@ -112,7 +112,7 @@ for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports'
 }
 // the stockroom as a limit: trucks that bring much less than the shoppers take out leave the shelves bare part of the time, and
 // the model's supply (the trucks and what the stockroom holds) must say the same
-for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports', 'holiday', 'home'].filter(t => !ONLY || ONLY.includes(t))) {
+for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports', 'holiday', 'home'].filter(t => (!ONLY || ONLY.includes(t)) && ROWS !== 'buys' && ROWS !== 'halls')) {
   for (const [eta, n] of [[200, 120], [350, 230]]) {
     let label = '';
     const r = live(() => {
@@ -132,7 +132,7 @@ for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports'
 // seats as a limit: a diner that has built none of the Dining Room, and one with the bar only
 for (const [name, code] of [['diner, bar only', "fillStore(); delete S.b.dining; S.b.dining = undefined; delete S.b.dining; S.pi.patio = [0, 0, 0]; S.pl.patio = 0"],
   ['diner, bar and a few tables', "fillStore(); S.b.dining = atLevel('dining', 5); S.pi.patio = [0, 0, 0]; S.pl.patio = 0"]]) {
-  if (ONLY && !ONLY.includes('diner')) break;
+  if (ROWS === 'halls' || (ONLY && !ONLY.includes('diner'))) break;
   let seats = 0;
   const r = live(() => {
     run('reset()');
