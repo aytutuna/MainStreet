@@ -289,7 +289,7 @@ function loadModels(list, progress, done, prev) {
   function sameTexture(g, src) {
     var a = g.parser.associations.get(src);
     var j = g.parser.json;
-    var d = a && o.materialerials[a.materials];
+    var d = a && j.materials[a.materials];
     var t = d && d.pbrMetallicRoughness.baseColorTexture;
     return t ? d.name + ':' + j.bufferViews[j.images[j.textures[t.index].source].bufferView].byteLength + ':' + src.color.getHex() : '';
   }
