@@ -556,11 +556,11 @@ var LOBBY = [
 ];
 
 var DECOR = { front: [], stock: [], out: [], side: [], wing: [] };
-// the customer restrooms: a block outside the east wall at the back, its door in the wall at z -17.9
-var WC = KIT.wc(19.0, 1, -19.6, -16.2, -17.9);
 function flatp(us) {
   return cat.apply(null, us.map(function (u) { return u.piece; }));
 }
+// the customer restrooms: a block outside the east wall at the back, its door in the wall at z -17.9
+var WC = KIT.wc(19.0, 1, -19.6, -16.2, -17.9);
 // what stands in the warehouse from the first day: carts, roll cages and loaded pallets in the south strip and at the aisle ends
 var WHFILL = [
   pw('FlatCart_15', 5.0, -8.0, 's', { spots: 0 }), pw('RollCage_Loaded_01', 5.75, -8.0, 's', { spots: 0 }), pw('Pallet_01', 8.0, -8.0, 's', { spots: 0 }), pw('PalletLoad_Cases_01', 8.0, -8.0, 's', { spots: 0 }),
@@ -589,7 +589,7 @@ var REST = {
     pack(nm('Menu boards and lights'), pw('Menu_Board_Wall_01', 10.6, -5.4, 's', { spots: 0, y: 1.25 }), pw('SM_PendantLight_Trio_01', 12.3, -2.4, 's', { spots: 0, y: 1.1 }), pw('SM_PendantLight_Trio_01', 9.2, -2.4, 's', { spots: 0, y: 1.1 }))
   ]
 };
-// ---- the staff break room is the one of stores 5 to 8, moved to the west end of the receiving strip: its door is in the wall toward the
+// ---- the staff break room is the one of stores 5 to 8, at the west end of the receiving strip: its door is in the wall toward the
 // stockroom, so nothing of it opens onto the sales floor
 var LOUNGE = KIT.copy(WING_HW.lounge);
 var SEEN = [];
@@ -615,7 +615,8 @@ function tf(e, mx, dx, dz) {
   if (e.ups) tf(e.ups, mx, dx, dz);
   return e;
 }
-tf(LOUNGE, 1, 2.9, -13.2);
+// the hardware store's copy is already at the west end of its receiving strip, 6.2 by 6; it moves 0.8 west and 4.1 south
+tf(LOUNGE, false, -0.8, 4.1);
 var WING = { rest: REST, lounge: LOUNGE };
 var breakFloor = [room(-18.6, -12.4, -27.2, -21.2, 'cream')];
 DECOR.wing = cat(WC.decor, breakFloor);
