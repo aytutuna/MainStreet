@@ -666,9 +666,9 @@ DECOR.stock = cat(wallRacks, stockGoods, [
 DECOR.out = cat([
   { m: 'furn/bench', x: -8.4, z: 1.75, r: Math.PI, k: 1.5 }, { m: 'furn/bench', x: 2.4, z: 1.75, r: Math.PI, k: 1.5 },
   pw('Planter_Tall_01', -5.4, 2.5, 's', { spots: 0 }), pw('Planter_Tall_01', -0.6, 2.5, 's', { spots: 0 }), pw('Planter_Tall_01', -17.0, 2.3, 's', { spots: 0 }), pw('Planter_Tall_01', 14.0, 2.3, 's', { spots: 0 }),
-  pw('SM_Dumpster_01', 14.4, -31.4, 'b', { spots: 0 }), pw('SM_Dumpster_01', 15.7, -31.4, 'b', { spots: 0 }), pw('CardboardBale_01', 17.4, -31.0, 's', { spots: 0 }), pw('CardboardBale_01', 17.4, -29.9, 's', { spots: 0 }),
+  pw('SM_Dumpster_01', 11.4, -36.2, 'b', { spots: 0 }), pw('SM_Dumpster_01', 12.8, -36.2, 'b', { spots: 0 }), pw('CardboardBale_01', 18.4, -36.4, 's', { spots: 0 }), pw('CardboardBale_01', 18.4, -35.2, 's', { spots: 0 }),
   pw('Pallet_01', 14.0, -29.2, 's', { spots: 0 }), pw('PalletLoad_Cases_01', 14.0, -29.2, 's', { spots: 0 }), pw('Pallet_01', 15.6, -29.2, 's', { spots: 0 }), pw('PalletLoad_Water_01', 15.6, -29.2, 's', { spots: 0 }),
-  pw('SM_Crate_Plastic_01', -15.0, -31.0, 's', { spots: 0, n: 3 }), pw('SM_Crate_Plastic_01', -14.1, -31.0, 's', { spots: 0, n: 3 })
+  pw('SM_Crate_Plastic_01', -12.6, -31.0, 's', { spots: 0, n: 3 }), pw('SM_Crate_Plastic_01', -11.7, -31.0, 's', { spots: 0, n: 3 })
 ]);
 
 function cards() {
@@ -748,6 +748,6 @@ export var HOME = Object.assign({}, HARDWARE, {
   carry: { bag: ['pw/SM_Tote_Lidded_01*0.9', 0.03], basket: ['pw/Basket_Hand_Full_01*1.2', 0.07], plant: ['furn/cardboardBoxClosed*1.2', 0] },
   models: ['pw/KitCab_Base_Door_10', 'pw/KitTop_10', 'pw/Register_Classic_01', 'pw/Basket_Hand_Full_01', 'pw/SM_Tote_Lidded_01', 'pw/Planter_Tall_01',
     'car/sedan', 'car/suv', 'car/van', 'car/delivery', 'roads/construction-cone', 'furn/pottedPlant', 'pw/CartCorral_Outdoor_30*1.5', 'pw/ShoppingCart_Nested_3_01*1.5', 'furn/bench',
-    'pw/SM_Sack_Stack_01', 'furn/cardboardBoxClosed*1.2', 'roads/light-square', 'car/truck-flat']
+    'pw/SM_Sack_Stack_01', 'furn/cardboardBoxClosed*1.2', 'roads/light-square', 'car/truck-flat', 'furn/cardboardBoxOpen*1.2', 'flora/sn-stylised-tree-8*0.25']
 });
 export { AREAS };
