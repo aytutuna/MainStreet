@@ -101,7 +101,7 @@ for (const lvl of ONLY || ROWS === 'stock' ? [] : [0, 1, 2, 4, 6]) {
 
 // each store type after n purchases of the game's own best pick
 for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports', 'holiday', 'home'].filter(t => (!ONLY || ONLY.includes(t)) && ROWS !== 'stock')) {
-  for (const n of [10, 25, 50, 80, 120, 170, 230]) {
+  for (const n of (process.env.WO_NS || '10,25,50,80,120,170,230').split(',').map(Number)) {
     row(type + ' after ' + n + ' buys', live(() => {
       run('reset(); typeTexts()');
       if (type !== 'super') run(`S.cash = 1e30; openStore(TY.${type})`);
