@@ -568,7 +568,14 @@ var WHFILL = [
   pw('FlatCart_15', 15.6, -8.0, 's', { spots: 0 }), pw('RollCage_Loaded_01', 16.6, -8.0, 's', { spots: 0 }),
   pw('ShoppingCart_Nested_3_01', 4.2, -11.0, 'b', { spots: 0 }), pw('ShoppingCart_Nested_3_01', 8.4, -11.3, 'b', { spots: 0 }), pw('ShoppingCart_Nested_3_01', 12.4, -11.0, 'b', { spots: 0 })
 ];
-DECOR.front = cat(WALLS, FILL, PATHS, PLAY, COLLECT, LOBBY, WHFILL);
+// the lobby's feature tables and bins: a short run each side of the way in, behind the cross aisle
+function lobbyRun(from, list) {
+  return flatp(strip('s', -5.5, from, list.map(function (q) { return ['Shop mat', q[0], Object.assign({ s: 0 }, q[1])]; }), { gap: 0.1 }));
+}
+var LOBBYRUNS = cat(
+  lobbyRun(-11.6, [[PROMO, { on: [g1('furn/pillow', 0.22), g1('furn/pillowBlue', 0.22)] }], [DUMP, { on: [g1('furn/plantSmall1', 0.14)] }], [GIL, {}], [PROMO, { on: [g1('furn/lampRoundTable', 0.24)] }], [DUMP, { on: [g1('furn/bear', 0.2)] }], [GIL, {}]]),
+  lobbyRun(-0.4, [[PROMO, { on: [g1('pw/SM_Teacup_01', 0.18), g1('pw/Plate_Stack_01', 0.24)] }], [DUMP, { on: [g1('pw/Bowl_01', 0.2)] }], [GIL, {}], [PROMO, { on: [g1('furn/books', 0.14)] }], [DUMP, { on: [g1('pw/SM_Jar_Glass_01', 0.2)] }], [GIL, {}]]));
+DECOR.front = cat(WALLS, FILL, PATHS, PLAY, COLLECT, LOBBY, WHFILL, LOBBYRUNS);
 
 // ---- the restaurant, along the front east of the checkouts: the kitchen line on the back wall, a servery, booths on the glass and
 // four-tops, built a piece at a time. Its rect is inside the hall; shoppers do not visit it, families come for it
