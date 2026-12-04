@@ -445,7 +445,7 @@ var TYPES = [
     }
   },
   {
-    id: 'toy', mul: 810, cost: 656100, voc: 'toys', sign: ['sign.t_toy', 'sign.t_toy_big'],
+    id: 'toy', mul: 810, cost: 874800, voc: 'toys', sign: ['sign.t_toy', 'sign.t_toy_big'],
     depts: ['plush', 'bricks', 'figures', 'games', 'cars', 'trains', 'marble', 'party'],
     // a parent takes a gift off the front shelves, one family in two goes on to the cars, trains or marble runs, and one in three
     // stops at the party aisle on the way out
@@ -470,7 +470,7 @@ var TYPES = [
     }
   },
   {
-    id: 'sports', mul: 2430, cost: 5904900, voc: 'sports', sign: ['sign.s_lodge', 'sign.s_lodge_big'],
+    id: 'sports', mul: 2430, cost: 5248800, voc: 'sports', sign: ['sign.s_lodge', 'sign.s_lodge_big'],
     depts: ['camp', 'angler', 'golf', 'skate', 'trail', 'paddle', 'cooler', 'winter'],
     // a shopper takes the gear for the trip off the front shelves, one in two goes on to the trail, paddle or kitchen departments, and one in
     // three stops at the winter shop on the way out
@@ -495,7 +495,7 @@ var TYPES = [
     }
   },
   {
-    id: 'holiday', mul: 7290, cost: 53144100, voc: 'holiday', sign: ['sign.h_lodge', 'sign.h_lodge_big'],
+    id: 'holiday', mul: 7290, cost: 31492800, voc: 'holiday', sign: ['sign.h_lodge', 'sign.h_lodge_big'],
     depts: ['orn', 'lamp', 'candle', 'candy', 'tree', 'gift', 'xtoy', 'xwear'],
     // a shopper takes the decorations and the sweets off the front shelves, one in two goes on to the trees, the gifts or the toys, and one in
     // three tries on something from the winter wear
@@ -521,7 +521,7 @@ var TYPES = [
     }
   },
   {
-    id: 'home', mul: 21870, cost: 145000000, voc: 'home', sign: ['sign.w_home', 'sign.w_home_big'],
+    id: 'home', mul: 21870, cost: 188956800, voc: 'home', sign: ['sign.w_home', 'sign.w_home_big'],
     depts: ['sofa', 'bed', 'dine', 'desk', 'nurs', 'mtex', 'mware', 'wh'],
     // a shopper walks the showroom first and sits in one of the room sets, three in five go on through the market hall, and half of
     // those end in the warehouse for the flat packs of what they chose
