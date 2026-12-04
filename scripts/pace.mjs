@@ -24,8 +24,8 @@ const CHECK = flag('check');
 const NOEND = flag('noend');
 const SEED = +val('seed', 7);
 const DT = +val('dt', 1);
-// seconds of real time a profile may run before it is cut off
-// a run ends once this many stores are open: later stores slow the sim down, and the stand-in types open them in minutes
+// the run of a short profile is cut off after BUDGET seconds of real time; the long ones after BUDGET_F
+// --long runs the short profiles for days instead of hours
 const LONG = flag('long');
 const STORES = +val('stores', 9);
 const REAL = flag('real');
@@ -42,7 +42,7 @@ const PROFILES = {
   claimer: { claims: true, taps: true, rush: true, hours: LONG ? 60 : 4 },
   pick: { hours: LONG ? 60 : 4 },  // buys only what the game highlights, claims nothing
   ads: { claims: true, taps: true, rush: true, ads: true, warp: 'ad', hours: LONG ? 60 : 4 },
-  paid: { claims: true, taps: true, rush: true, ads: true, warp: 'pack', iap: true, hours: LONG ? 60 : 4 },
+  paid: { claims: true, taps: true, rush: true, ads: true, warp: 'pack', iap: true, noads: true, hours: LONG ? 60 : 4 },
   checkin: { claims: true, taps: true, rush: true, days: LONG ? 45 : 7, sessions: [8, 11, 14, 17, 20, 23].map(h => [h, 5]) },
   // the active player's three hours a day, with every ad watched and with the packs bought
   active: { claims: true, taps: true, rush: true, days: LONG ? 14 : 2, sessions: [[8, 60], [14, 60], [20, 60]] }
@@ -53,7 +53,7 @@ const G14 = {
   active: { claims: true, boost: true, fluid: true, days: 200, sessions: DAY3, band: [25, 35] },
   checkin: { claims: true, boost: true, fluid: true, days: 400, sessions: [8, 11, 14, 17, 20, 23].map(h => [h, 5]), band: [75, 105] },
   adsday: { claims: true, boost: true, fluid: true, ads: true, warp: 'ad', days: 200, sessions: DAY3, band: [17, 25] },
-  payer: { claims: true, boost: true, fluid: true, iap: true, warp: 'pack', packs: 2, days: 200, sessions: DAY3, band: [7, 14] }
+  payer: { claims: true, boost: true, fluid: true, iap: true, warp: 'pack', packs: 1, days: 200, sessions: DAY3, band: [7, 14] }
 };
 Object.assign(PROFILES, G14);
 delete PROFILES.paidday;
@@ -80,32 +80,6 @@ function load() {
   return ctx;
 }
 
-// Stand-ins for the types that are not built yet, so the run can reach the end of a month. They exist only here: the same
-// departments and places as the supercenter, and the income and price factors the curve in data.js gives each type.
-// Types 1 and 2 are the game's own; a built type 3 or later replaces its stand-in when it is merged (--types counts all)
-const TYPES_N = +val('types', 9);
-const MR = +val('mr', 3);
-const CR = +val('cr', 9);
-// the prices from the fifth type on (the fourth keeps CR, which the check pins); 4.0 puts the active player's tenth store at about 7 days with away pay at a tenth
-const CR2 = +val('cr2', 4.0);
-// the third type costs this much more than the diner (as the built hardware type does); the later ones CR times the one before
-const C3 = +val('c3', 9);
-function standIns(X) {
-  const have = X.TYPES.filter(t => !t.test);
-  for (let n = have.length + 1; n <= TYPES_N; n++) {
-    const prev = have[have.length - 1];
-    const t = {
-      id: 'pace' + n, plan: 'super', depts: X.TYPES[0].depts.slice(), places: X.TYPES[0].places.slice(),
-      mul: prev.mul * MR, cost: prev.cost * (n === 3 ? C3 : n === 4 ? CR : CR2)
-    };
-    t.di = {}; t.depts.forEach((id, i) => { t.di[id] = i; });
-    t.pd = {}; t.places.forEach(id => { t.pd[id] = 1; });
-    X.TYPES.push(t);
-    X.TY[t.id] = t;
-    have.push(t);
-  }
-}
-
 function simulate(name, cfg) {
   const began = Date.now();
   const X = load();
@@ -125,18 +99,19 @@ function simulate(name, cfg) {
     X[f] = () => { const k = f + X.S.cur; return k in memo ? memo[k] : (memo[k] = orig()); };
   }
   X.__fresh = () => { memo = {}; };
-  standIns(X);
   // the other stores' income is worked out again every 10 s instead of every second: it moves only when something is bought
   run('OFF_EVERY = 10');
   X.onTruck = () => { P.trucks++; };
   run('reset()');
-  if (cfg.iap) { X.S.iap.noads = 1; X.S.iap.x2 = 1; }
+  if (cfg.iap) X.S.iap.x2 = 1;
+  if (cfg.noads) X.S.iap.noads = 1;
+  const PACKS = args.includes('--packs') ? +val('packs', 0) : cfg.packs === undefined ? 1e9 : cfg.packs;
   const LIMIT = 1000 ** X.tl('num.suffixes').split(',').length;
 
   const P = {
     t: 0, play: 0, lastBuy: 0, buys: 0, taps: {}, gaps: {}, gemIn: 0, gemOut: 0, packs: 0, adN: 0, adDay: -1, adUsed: {},
     second: null, moves: [], seen: {}, lastNew: { t: 0, what: 'start' }, tapAcc: 0, giftAt: null, gift: null,
-    stage: {}, wallGap: {}, packsUsed: 0, finish: null, trucks: 0, minRoom: 1, early: {}, maxCash: 0, maxRate: 0, maxAll: 0, over: null, list: null, pick: null, boughtAt: 0, long: [], miss: {}, optsAt: 0, secAcc: 0
+    stage: {}, wallGap: {}, lastGain: 0, adCash: 0, adCashN: 0, ninth: null, packsUsed: 0, finish: null, trucks: 0, minRoom: 1, early: {}, maxCash: 0, maxRate: 0, maxAll: 0, over: null, list: null, pick: null, boughtAt: 0, long: [], miss: {}, optsAt: 0, secAcc: 0
   };
   const band = t => (t < 6 * 3600 ? 'h' + Math.floor(t / 3600) : 'd' + (Math.floor(t / 86400) + 1));
 
@@ -256,6 +231,7 @@ function simulate(name, cfg) {
 
   function record(o) {
     P.buys++;
+    if (o.gain > 1e-9 * Math.max(X.rate(), 1e-9)) P.lastGain = P.t;
     if (o.k === 'train') P.trained = (P.trained || 0) + 1;
     if (P.list && P.list[0] === o) P.list.shift(); else P.list = null;
     P.boughtAt = P.t;
@@ -291,10 +267,10 @@ function simulate(name, cfg) {
     if (!o || o.cost <= S.cash) return;
     const wait = (o.cost - S.cash) / Math.max(X.chainRate(), 1e-9);
     if (wait < 300 || X.chainRate() * X.WARP_SECS < o.cost - S.cash) return;
-    if (adsOn() && adLeft('warp') > 0) { useAd('warp'); X.warp(true); }
+    if (adsOn() && adLeft('warp') > 0) { useAd('warp'); P.adCash += X.adCash(); P.adCashN++; }
     else {
       if (X.warpsLeft() <= 0) return;
-      if (S.gems < X.WARP_COST && cfg.warp === 'pack' && P.packs < (cfg.packs || 1e9)) { P.packs++; S.gems += 1200; }
+      if (S.gems < X.WARP_COST && cfg.warp === 'pack' && P.packs < PACKS) { P.packs++; S.gems += 1200; }
       if (S.gems >= X.WARP_COST) gems(() => X.warp(false));
       else return;
     }
@@ -338,6 +314,7 @@ function simulate(name, cfg) {
         P.moves.push(P.t);
         if (P.second === null) { P.second = P.t; P.secondPlay = P.play; }
         newThing('store.' + X.here().t + '.' + X.nStores());
+        if (X.nStores() === STORES) P.ninth = P.t;
       }
       perks();
       P.list = null;
@@ -394,7 +371,7 @@ function simulate(name, cfg) {
     actions();
   }
 
-  const stop = CHECK && cfg === PROFILES.claimer ? () => P.second !== null : null;
+  const stop = CHECK && cfg === PROFILES.claimer ? () => P.moves.length >= 3 : null;
   if (!cfg.sessions) {
     session(Math.round(+val('hours', cfg.hours) * 3600), stop);
   } else {
@@ -441,7 +418,7 @@ for (const name of names) {
   const fl = cfg.fluid && !REAL;
   console.log(name + ' (seed ' + SEED + ', ' + (P.t / 3600).toFixed(1) + ' h wall, ' + (P.play / 3600).toFixed(1) + ' h played, ' + ((Date.now() - s) / 1000).toFixed(1) + ' s run' + (fl ? ', fluid' : '') + ')');
   console.log('  second store at   ' + (P.second === null ? 'not reached' : mmss(P.second) + ' min from start' + (cfg.sessions ? ' (' + mmss(P.secondPlay) + ' min played)' : '')));
-  console.log('  stores opened at  ' + P.moves.map(hm).join('  ') + (P.finish !== null ? '; the ninth finished at ' + hm(P.finish) + ' (' + (P.finish / 86400).toFixed(1) + ' days)' : '; ' + (P.moves.length + 1) + ' stores open, the last not finished'));
+  console.log('  stores opened at  ' + P.moves.map(hm).join('  ') + (P.finish !== null ? '; the last purchase that raised income at ' + hm(P.lastGain) + ', the ninth finished at ' + hm(P.finish) + ' (' + (P.finish / 86400).toFixed(1) + ' days)' : '; ' + (P.moves.length + 1) + ' stores open, the last not finished'));
   if (fl || flag('stages')) console.log('  longest wait      per store, wall time ' + Object.keys(P.wallGap).map(n => n + ': ' + hm(P.wallGap[n])).join('  ') + (cfg.sessions ? '\n                    played time ' + Object.keys(P.stage).map(n => n + ': ' + hm(P.stage[n])).join('  ') : ''));
   else console.log('  longest wait      ' + (cfg.sessions ? '(played time) ' : '') + Object.keys(P.gaps).map(b => b + ' ' + mmss(P.gaps[b])).join('  '));
   if (flag('gaps')) console.log('  waits over 1 min  ' + P.long.slice(0, 24).map(g => mmss(g[0]) + ' at ' + mmss(g[1])).join(', '));
@@ -449,6 +426,7 @@ for (const name of names) {
     console.log('  walk-outs         ' + P.walk.lost + ' of ' + (P.walk.lost + P.walk.srv) + ' shoppers (' + (100 * P.walk.lost / Math.max(1, P.walk.lost + P.walk.srv)).toFixed(1) + '%); the model gives ' + (100 * P.walk.model).toFixed(1) + '% for the last store as it ended');
     console.log('  stockroom         ' + P.trucks + ' trucks on the store on screen, lowest level ' + (100 * P.minRoom).toFixed(0) + '% of what it holds');
   }
+  if (P.adCashN) console.log('  cash ads          ' + P.adCashN + ' watched' + (days >= 1 ? ', ' + (P.adCashN / days).toFixed(1) + ' per day' : '') + ', ' + num(P.adCash / P.adCashN) + ' each on average, ' + num(P.adCash) + ' in all');
   console.log('  taps per store    ' + Object.keys(P.taps).slice(0, 9).map(i => 'store ' + (+i + 1) + ': ' + P.taps[i]).join('  ') + '  (' + P.buys + ' buys, ' + (P.trained || 0) + ' cashier trainings)');
   console.log('  earned (buys)     ' + Object.keys(P.early).map(m => 'at ' + m + ' min ' + num(P.early[m][0]) + ' (' + P.early[m][1] + ')').join('  '));
   console.log('  gems              ' + P.gemIn.toFixed(0) + ' earned, ' + P.gemOut.toFixed(0) + ' spent; ' + (days >= 1 ? (P.gemIn / days).toFixed(0) + ' earned per day' : (P.gemIn / (P.play / 3600)).toFixed(0) + ' per hour played') + (P.packs ? '; ' + P.packs + ' packs bought' : '') + (P.adN ? '; ' + P.adN + ' ads' + (days >= 1 ? ', ' + (P.adN / days).toFixed(1) + ' per day' : '') : ''));
@@ -460,6 +438,11 @@ for (const name of names) {
   if (CHECK) {
     if (name === 'claimer') {
       const min = P.second === null ? Infinity : P.second / 60;
+      const gap = i => P.moves[i] - (i ? P.moves[i - 1] : P.second) ;
+      for (const i of [1, 2]) {
+        const g = P.moves[i] === undefined ? Infinity : gap(i) / 60;
+        if (g < 30 || g > 60) { console.error('FAIL: the claimer takes ' + (g === Infinity ? 'more than the run' : g.toFixed(1) + ' minutes') + ' from store ' + (i + 1) + ' to store ' + (i + 2) + ', not 30-60'); failed = true; }
+      }
       if (min < 30 || min > 45) { console.error('FAIL: the claimer opens the second store after ' + (min === Infinity ? 'more than 3 hours' : min.toFixed(1)) + ' minutes, not 30-45'); failed = true; }
     } else {
       const d = P.finish === null ? Infinity : P.finish / 86400;

@@ -2307,13 +2307,18 @@ function buyX2() {
   return true;
 }
 
-function warp(free) {
-  if (!free && (S.gems < WARP_COST || warpsLeft() <= 0)) return 0;
-  if (!free) {
-    S.gems -= WARP_COST;
-    S.ads.gw++;
-  }
+function warp() {
+  if (S.gems < WARP_COST || warpsLeft() <= 0) return 0;
+  S.gems -= WARP_COST;
+  S.ads.gw++;
   var v = chainRate() * WARP_SECS;
+  earnChain(v);
+  return v;
+}
+
+// the cash a rewarded ad pays
+function adCash() {
+  var v = chainRate() * AD_CASH_SECS;
   earnChain(v);
   return v;
 }

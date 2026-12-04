@@ -801,8 +801,8 @@ LANG['en'] = {
   'ads.x2_active': 'Active for {time}',
   'ads.x2_note': '{m} min of x2',
   // Time warp: instantly collects income as if time passed.
-  'ads.warp': 'Time warp',
-  'ads.warp_note': 'Up to an hour of income',
+  'ads.cash': 'Cash bonus',
+  'ads.cash_note': '{m} min of income',
   'ads.gems': 'Free gems',
   // A rush is a burst of shoppers.
   'ads.rush': 'Run a promotion',

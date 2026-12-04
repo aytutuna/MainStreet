@@ -978,7 +978,7 @@ function adGive(k, from) {
     }
     tonightOpen();
   } else if (k === 'warp') {
-    var v = warp(true);
+    var v = adCash();
     popAt(plus(money(v)), c.x, c.y, 'big');
     flyCoins(c.x, c.y, 8);
   } else {
@@ -991,7 +991,7 @@ function adGive(k, from) {
 }
 
 function paintAds() {
-  var rows = [['x2', 'ui_bolt', tl('ads.x2'), tl('ads.x2_note', { m: X2_SECS / 60 })], ['warp', 'ui_warp', tl('ads.warp'), tl('ads.warp_note')],
+  var rows = [['x2', 'ui_bolt', tl('ads.x2'), tl('ads.x2_note', { m: X2_SECS / 60 })], ['warp', 'ui_warp', tl('ads.cash'), tl('ads.cash_note', { m: AD_CASH_SECS / 60 })],
     ['gems', 'ui_gem', tl('ads.gems'), tl('shop.gems', { n: AD_GEMS })], ['rush', 'ui_bolt', tl('ads.rush'), tl('ads.rush_note')],
     ['night', 'ui_warp', tl('ads.night'), tl('ads.night_note')]];
   var html = '<p class="small">' + tl('ads.intro') + '</p>';

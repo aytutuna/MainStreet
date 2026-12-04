@@ -254,8 +254,8 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   if (!(all > one * 1000)) fail('the chain rate ' + all + ' is not the filled store plus the new one ' + one);
   if (!near(all, run('rate() + storeRate(0)'), 1e-9)) fail('the chain rate is not the sum of both stores');
   run('S.run = 1e30');
-  const w = run('warp(true)');
-  if (!near(w, all * run('WARP_SECS'), 1e-9)) fail('the warp paid ' + w + ', not an hour of the chain');
+  const w = run('adCash()');
+  if (!near(w, all * run('AD_CASH_SECS'), 1e-9)) fail('the cash ad paid ' + w + ', not ' + run('AD_CASH_SECS') + ' seconds of the chain');
   run('S.x2 = 100');
   if (!near(run('chainRate()'), run('rate() + storeRate(0) * 2'), 1e-9)) fail('the x2 boost is not on the stores off screen');
   run('S.x2 = 0');
@@ -373,7 +373,7 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   if (!(run('S.run') < got / 100)) fail('the warp put the whole chain into the run of one store');
 }
 
-// gems buy two warps a day; a warp from an ad is not counted, and the next server day opens the cap again
+// gems buy two warps a day; the cash from an ad is not counted, and the next server day opens the cap again
 {
   twoStores();
   run('S.gems = WARP_COST * 5');
@@ -382,7 +382,7 @@ if (run('saved().length') > 300000) fail('thirty full stores make a save of ' + 
   const second = run('warp()');
   if (!first || !second) fail('the first two warps of a day were refused');
   if (run('warp()') !== 0 || run('S.gems') !== run('WARP_COST') * 3) fail('a third warp bought with gems was paid in one day');
-  if (!run('warp(true)')) fail('the warp from an ad was refused after the gem warps were used up');
+  if (!run('adCash()')) fail('the cash from an ad was refused after the gem warps were used up');
   if (run('warpsLeft()') !== 0) fail('the gem warps left today are ' + run('warpsLeft()'));
   now += 86400000;
   if (!run('warp()')) fail('the gem warps did not come back the next day');
