@@ -1,11 +1,17 @@
 // Pacing of the chain sim, headless: player profiles run on data.js and sim.js in a node vm with fixed seeds, and the
 // run prints when the second store opens, the longest wait between purchases, taps per store, gems, the largest amounts
 // reached and when the last new thing turns up.
-//   node scripts/pace.mjs [--profile claimer,pick,ads,paid,checkin,active] [--seed 7] [--hours 4] [--days N] [--dt 1]
-//   node scripts/pace.mjs --check      the claimer's first store must take 30-45 minutes and no amount may pass short()
+//   node scripts/pace.mjs [--profile claimer,pick,ads,paid,checkin,active,adsday,payer] [--seed 7] [--hours 4] [--days N] [--dt 1]
+//   node scripts/pace.mjs --check      the claimer's first store must take 30-45 minutes, the four players of the whole chain
+//                                      must finish the ninth store inside their bands and no amount may pass short()
+// The four players of the whole chain (active, checkin, adsday, payer) run on a fluid sim: the shoppers are not played out,
+// the time a store is open is paid at its steady rate with the game's own time-away code (FLUID is the share of that rate
+// that rushes, gifts and regulars add on top), and every purchase, claim, warp and ad goes through the game's own functions.
+// --real plays the shoppers out instead, which is about a hundred times slower
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -15,14 +21,20 @@ const args = process.argv.slice(2);
 const flag = n => args.includes('--' + n);
 const val = (n, d) => (args.includes('--' + n) ? args[args.indexOf('--' + n) + 1] : d);
 const CHECK = flag('check');
+const NOEND = flag('noend');
 const SEED = +val('seed', 7);
 const DT = +val('dt', 1);
 // seconds of real time a profile may run before it is cut off
 // a run ends once this many stores are open: later stores slow the sim down, and the stand-in types open them in minutes
 const LONG = flag('long');
-const STORES = +val('stores', CHECK ? 4 : LONG ? 10 : 6);
+const STORES = +val('stores', 9);
+const REAL = flag('real');
+// what rushes, gifts and regulars add to the steady rate the fluid sim pays; found by running the claimer both ways
+const FLUID = +val('fluid', 1.4);
+const FDT = +val('fdt', 120);
 // --check has no budget: a slow machine must not turn into a pacing result
 const BUDGET = CHECK ? Infinity : +val('budget', LONG ? 900 : 16) * 1000;
+const BUDGET_F = +val('fbudget', 900) * 1000;
 
 // what each profile does. claims: goals, daily, missions, achievements; taps: gifts, regulars and the tills in a rush;
 // ads: every rewarded offer within the day's caps; warp: use the hour of income when the next buy is far off
@@ -33,10 +45,18 @@ const PROFILES = {
   paid: { claims: true, taps: true, rush: true, ads: true, warp: 'pack', iap: true, hours: LONG ? 60 : 4 },
   checkin: { claims: true, taps: true, rush: true, days: LONG ? 45 : 7, sessions: [8, 11, 14, 17, 20, 23].map(h => [h, 5]) },
   // the active player's three hours a day, with every ad watched and with the packs bought
-  adsday: { claims: true, taps: true, rush: true, ads: true, warp: 'ad', days: LONG ? 14 : 2, sessions: [[8, 60], [14, 60], [20, 60]] },
-  paidday: { claims: true, taps: true, rush: true, ads: true, warp: 'pack', iap: true, days: LONG ? 14 : 2, sessions: [[8, 60], [14, 60], [20, 60]] },
   active: { claims: true, taps: true, rush: true, days: LONG ? 14 : 2, sessions: [[8, 60], [14, 60], [20, 60]] }
 };
+// the four players of decision G14, to the end of the ninth store. Gems go on the x2 boost first, then on warps
+const DAY3 = [[8, 60], [14, 60], [20, 60]];
+const G14 = {
+  active: { claims: true, boost: true, fluid: true, days: 200, sessions: DAY3, band: [25, 35] },
+  checkin: { claims: true, boost: true, fluid: true, days: 400, sessions: [8, 11, 14, 17, 20, 23].map(h => [h, 5]), band: [75, 105] },
+  adsday: { claims: true, boost: true, fluid: true, ads: true, warp: 'ad', days: 200, sessions: DAY3, band: [17, 25] },
+  payer: { claims: true, boost: true, fluid: true, iap: true, warp: 'pack', packs: 2, days: 200, sessions: DAY3, band: [7, 14] }
+};
+Object.assign(PROFILES, G14);
+delete PROFILES.paidday;
 
 function load() {
   const store = {};
@@ -63,7 +83,7 @@ function load() {
 // Stand-ins for the types that are not built yet, so the run can reach the end of a month. They exist only here: the same
 // departments and places as the supercenter, and the income and price factors the curve in data.js gives each type.
 // Types 1 and 2 are the game's own; a built type 3 or later replaces its stand-in when it is merged (--types counts all)
-const TYPES_N = +val('types', 10);
+const TYPES_N = +val('types', 9);
 const MR = +val('mr', 3);
 const CR = +val('cr', 9);
 // the prices from the fifth type on (the fourth keeps CR, which the check pins); 4.0 puts the active player's tenth store at about 7 days with away pay at a tenth
@@ -97,6 +117,14 @@ function simulate(name, cfg) {
   X.__rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
   run('Math.random = __rand;');
   if (val('set', '')) run(val('set', ''));
+  // the sales the achievements and the regulars add change only when something is claimed or bought, but the options trial
+  // asks for them hundreds of times a step: each is worked out once per step and store
+  let memo = {};
+  for (const f of ['achMul', 'regMul']) {
+    const orig = X[f];
+    X[f] = () => { const k = f + X.S.cur; return k in memo ? memo[k] : (memo[k] = orig()); };
+  }
+  X.__fresh = () => { memo = {}; };
   standIns(X);
   // the other stores' income is worked out again every 10 s instead of every second: it moves only when something is bought
   run('OFF_EVERY = 10');
@@ -108,7 +136,7 @@ function simulate(name, cfg) {
   const P = {
     t: 0, play: 0, lastBuy: 0, buys: 0, taps: {}, gaps: {}, gemIn: 0, gemOut: 0, packs: 0, adN: 0, adDay: -1, adUsed: {},
     second: null, moves: [], seen: {}, lastNew: { t: 0, what: 'start' }, tapAcc: 0, giftAt: null, gift: null,
-    trucks: 0, minRoom: 1, early: {}, maxCash: 0, maxRate: 0, maxAll: 0, over: null, list: null, pick: null, boughtAt: 0, long: [], miss: {}, optsAt: 0, secAcc: 0
+    stage: {}, wallGap: {}, packsUsed: 0, finish: null, trucks: 0, minRoom: 1, early: {}, maxCash: 0, maxRate: 0, maxAll: 0, over: null, list: null, pick: null, boughtAt: 0, long: [], miss: {}, optsAt: 0, secAcc: 0
   };
   const band = t => (t < 6 * 3600 ? 'h' + Math.floor(t / 3600) : 'd' + (Math.floor(t / 86400) + 1));
 
@@ -128,6 +156,10 @@ function simulate(name, cfg) {
   }
   const useAd = k => { P.adUsed[k] = (P.adUsed[k] || 0) + 1; P.adN++; };
   const adsOn = () => cfg.ads && X.adsOpen();
+  const fluid = (cfg.fluid || flag('flow')) && !REAL;
+  // the share of the steady rate the time-away code pays; the real away trips stay at the game's own tenth
+  const AWAY0 = X.AWAY_SHARE;
+  let lastBuyT = 0;
 
   function front(dt) {
     now += dt * 1000;
@@ -136,7 +168,7 @@ function simulate(name, cfg) {
     X.S.ads.pt += dt;
     X.tick(dt);
     if (X.started() && !X.shut()) P.minRoom = Math.min(P.minRoom, X.stockLoads / X.roomCap());
-    if (!cfg.taps) return;
+    if (!cfg.taps && !cfg.gifts) return;
     if (X.gift && X.gift !== P.gift) { P.gift = X.gift; P.giftAt = P.t; }
     if (X.gift && P.t - P.giftAt >= 2) X.takeGift();
     X.shoppers.forEach(c => {
@@ -144,7 +176,7 @@ function simulate(name, cfg) {
       if (c.seen === undefined) c.seen = P.t;
       if (P.t - c.seen >= 2) gems(() => X.tipReg(c));
     });
-    if (X.rush) {
+    if (X.rush && cfg.taps) {
       P.tapAcc += 3 * dt;
       while (P.tapAcc >= 1) {
         P.tapAcc--;
@@ -153,10 +185,24 @@ function simulate(name, cfg) {
         X.rushTap(busy[Math.floor(X.__rand() * busy.length)].i, 3);
       }
     } else P.tapAcc = 0;
-    if (cfg.rush && !X.rush && !X.shut() && X.S.call <= 0 && X.started()) X.callRush();
+    if (cfg.rush && cfg.taps && !X.rush && !X.shut() && X.S.call <= 0 && X.started()) X.callRush();
+  }
+
+  // a stretch of play paid at the steady rate: the game's own time-away code with the whole rate, and the pay taken at once
+  function flow(dt) {
+    now += dt * 1000;
+    P.t += dt;
+    P.play += dt;
+    X.S.ads.pt += dt;
+    X.AWAY_SHARE = FLUID;
+    X.away(dt);
+    X.AWAY_SHARE = AWAY0;
+    X.claimAway(false, true);
+    X.S.call = 0;
   }
 
   function claims() {
+    X.__fresh();
     if (!cfg.claims) return;
     missionTimes();
     X.feats();
@@ -183,8 +229,14 @@ function simulate(name, cfg) {
     const S = X.S;
     if (S.x2 <= 0 && adLeft('x2') > 0) { useAd('x2'); S.x2 += X.X2_SECS; }
     if (adLeft('gems') > 0) { useAd('gems'); gems(() => { S.gems += X.AD_GEMS; }); }
-    if (adLeft('rush') > 0 && !X.rush && !X.shut() && S.call > 0 && X.started()) { useAd('rush'); X.callRush(true); }
+    if (!fluid && adLeft('rush') > 0 && !X.rush && !X.shut() && S.call > 0 && X.started()) { useAd('rush'); X.callRush(true); }
     if (X.shut() && adLeft('night') > 0) { useAd('night'); X.openTonight(true); }
+  }
+
+  // gems go on the x2 boost whenever it is down and the store is open: 20 gems buy half an hour of double income
+  function boost() {
+    if (!cfg.boost || X.S.x2 > 0 || X.shut() || !X.started()) return;
+    if (X.S.gems >= X.X2_COST) gems(() => X.buyX2());
   }
 
   const PERK_IDS = ['open', 'sales', 'cheap', 'pace', 'cash', 'gems', 'away', 'night', 'rush'];
@@ -211,6 +263,10 @@ function simulate(name, cfg) {
     const at = cfg.sessions ? P.play : P.t;
     const b = band(P.t);
     P.gaps[b] = Math.max(P.gaps[b] || 0, at - P.lastBuy);
+    const n = X.nStores();
+    P.stage[n] = Math.max(P.stage[n] || 0, at - P.lastBuy);
+    P.wallGap[n] = Math.max(P.wallGap[n] || 0, P.t - lastBuyT);
+    lastBuyT = P.t;
     if (at - P.lastBuy >= 60) P.long.push([at - P.lastBuy, at]);
     P.lastBuy = at;
     P.taps[X.S.cur] = (P.taps[X.S.cur] || 0) + 1;
@@ -238,7 +294,7 @@ function simulate(name, cfg) {
     if (adsOn() && adLeft('warp') > 0) { useAd('warp'); X.warp(true); }
     else {
       if (X.warpsLeft() <= 0) return;
-      if (S.gems < X.WARP_COST && cfg.warp === 'pack') { P.packs++; S.gems += 500; }
+      if (S.gems < X.WARP_COST && cfg.warp === 'pack' && P.packs < (cfg.packs || 1e9)) { P.packs++; S.gems += 1200; }
       if (S.gems >= X.WARP_COST) gems(() => X.warp(false));
       else return;
     }
@@ -262,9 +318,11 @@ function simulate(name, cfg) {
   }
 
   function actions() {
+    X.__fresh();
     claims();
     ads();
-    for (let n = 0; n < 4; n++) {
+    boost();
+    for (let n = 0; n < (fluid ? 40 : 4); n++) {
       const o = (cfg.claims && starPick()) || best();
       if (!o || o.cost > X.S.cash) break;
       const r = gems(() => X.doOption(o));
@@ -297,13 +355,27 @@ function simulate(name, cfg) {
   // the run ends a while after the last store opens, so the things that store brings are counted
   function done() {
     if (X.nStores() < STORES) return false;
+    // the ninth store is finished when nothing is left to buy in it
+    if (flag('debug') && P.list && !P.list.length && !P.dbg) { P.dbg = 1; console.log('empty list at', (P.t / 86400).toFixed(2), 'days', JSON.stringify(X.options().slice(0, 3)), X.here() === X.S.cs[X.nStores() - 1]); }
+    if (P.finish === null && P.list && !P.list.length && X.here() === X.S.cs[X.nStores() - 1] && !X.options().length) P.finish = P.t;
+    if (cfg.fluid && !REAL && !NOEND) return P.finish !== null;
     if (P.fullPlay === undefined) P.fullPlay = P.play;
     return P.play - P.fullPlay >= (LONG ? 1800 : 0);
   }
 
   function session(secs, stop) {
     for (let i = 0; i < secs && !(stop && stop()) && !P.cut && !done(); i += DT) {
-      if (Date.now() - began > BUDGET) P.cut = true;
+      if (Date.now() - began > (fluid ? BUDGET_F : BUDGET)) P.cut = true;
+      if (fluid) {
+        // a short step while buys come every few seconds; later half the wait for the next pick, never past the session
+        let d = 2;
+        if (P.play >= 900 && P.pick) d = Math.min(FDT, Math.max(2, Math.max(0, P.pick.cost - X.S.cash) / Math.max(X.chainRate(), 1e-9) / 2));
+        d = Math.max(1, Math.min(d, secs - i));
+        flow(d);
+        i += d - DT;
+        actions();
+        continue;
+      }
       front(DT);
       P.secAcc += DT;
       if (P.secAcc >= 2) { P.secAcc = 0; actions(); }
@@ -322,7 +394,7 @@ function simulate(name, cfg) {
     actions();
   }
 
-  const stop = CHECK && cfg === PROFILES.claimer ? () => P.play >= 10800 : null;
+  const stop = CHECK && cfg === PROFILES.claimer ? () => P.second !== null : null;
   if (!cfg.sessions) {
     session(Math.round(+val('hours', cfg.hours) * 3600), stop);
   } else {
@@ -342,43 +414,64 @@ function simulate(name, cfg) {
   return P;
 }
 
-const X_STORES = P => P.moves.length + 1 >= STORES;
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
 const num = v => (v >= 1000 ? v.toExponential(2) : v.toFixed(0));
 
-const names = CHECK ? ['claimer'] : val('profile', Object.keys(PROFILES)).toString().split(',');
+// --check plays the claimer's first store here and the four long profiles in processes of their own, side by side
+const ONE = args.includes('--profile');
+const names = CHECK && !ONE ? ['claimer'] : val('profile', Object.keys(PROFILES)).toString().split(',');
+const kids = CHECK && !ONE ? Object.keys(G14).map(p => new Promise(done => {
+  const c = spawn(process.execPath, [fileURLToPath(import.meta.url), '--check', '--profile', p, '--seed', String(SEED)]);
+  let out = '';
+  c.stdout.on('data', d => { out += d; });
+  c.stderr.on('data', d => { out += d; });
+  c.on('close', code => done({ out, code }));
+})) : [];
 let failed = false;
 const t0 = Date.now();
+const hm = s => (s >= 86400 ? (s / 86400).toFixed(1) + ' d' : s >= 3600 ? (s / 3600).toFixed(1) + ' h' : mmss(s));
 for (const name of names) {
-  const cfg = PROFILES[name];
+  const cfg = PROFILES[name] && Object.assign({}, PROFILES[name]);
+  if (flag('notap')) { cfg.taps = false; cfg.rush = false; }
+  if (flag('gifts')) { cfg.taps = false; cfg.rush = false; cfg.gifts = true; }
   if (!cfg) { console.error('unknown profile ' + name); process.exit(2); }
   const s = Date.now();
   const P = simulate(name, cfg);
   const days = P.t / 86400;
-  console.log(name + ' (seed ' + SEED + ', ' + (P.t / 3600).toFixed(1) + ' h wall, ' + (P.play / 3600).toFixed(1) + ' h played, ' + ((Date.now() - s) / 1000).toFixed(1) + ' s run)');
-  console.log('  second store at   ' + (P.second === null ? 'not reached' : mmss(P.second) + ' min from start' + (cfg.sessions ? ' (' + mmss(P.secondPlay) + ' min played)' : '')) + (P.moves.length > 1 ? '; stores opened at ' + P.moves.map(mmss).join(' ') : ''));
-  console.log('  longest wait      ' + (cfg.sessions ? '(played time) ' : '') + Object.keys(P.gaps).map(b => b + ' ' + mmss(P.gaps[b])).join('  '));
+  const fl = cfg.fluid && !REAL;
+  console.log(name + ' (seed ' + SEED + ', ' + (P.t / 3600).toFixed(1) + ' h wall, ' + (P.play / 3600).toFixed(1) + ' h played, ' + ((Date.now() - s) / 1000).toFixed(1) + ' s run' + (fl ? ', fluid' : '') + ')');
+  console.log('  second store at   ' + (P.second === null ? 'not reached' : mmss(P.second) + ' min from start' + (cfg.sessions ? ' (' + mmss(P.secondPlay) + ' min played)' : '')));
+  console.log('  stores opened at  ' + P.moves.map(hm).join('  ') + (P.finish !== null ? '; the ninth finished at ' + hm(P.finish) + ' (' + (P.finish / 86400).toFixed(1) + ' days)' : '; ' + (P.moves.length + 1) + ' stores open, the last not finished'));
+  if (fl || flag('stages')) console.log('  longest wait      per store, wall time ' + Object.keys(P.wallGap).map(n => n + ': ' + hm(P.wallGap[n])).join('  ') + (cfg.sessions ? '\n                    played time ' + Object.keys(P.stage).map(n => n + ': ' + hm(P.stage[n])).join('  ') : ''));
+  else console.log('  longest wait      ' + (cfg.sessions ? '(played time) ' : '') + Object.keys(P.gaps).map(b => b + ' ' + mmss(P.gaps[b])).join('  '));
   if (flag('gaps')) console.log('  waits over 1 min  ' + P.long.slice(0, 24).map(g => mmss(g[0]) + ' at ' + mmss(g[1])).join(', '));
-  console.log('  walk-outs         ' + P.walk.lost + ' of ' + (P.walk.lost + P.walk.srv) + ' shoppers (' + (100 * P.walk.lost / Math.max(1, P.walk.lost + P.walk.srv)).toFixed(1) + '%); the model gives ' + (100 * P.walk.model).toFixed(1) + '% for the last store as it ended')
-  console.log('  stockroom         ' + P.trucks + ' trucks on the store on screen, lowest level ' + (100 * P.minRoom).toFixed(0) + '% of what it holds');
-  console.log('  taps per store    ' + Object.keys(P.taps).slice(0, 6).map(i => 'store ' + (+i + 1) + ': ' + P.taps[i]).join('  ') + '  (' + P.buys + ' buys, ' + (P.trained || 0) + ' cashier trainings)');
+  if (!fl) {
+    console.log('  walk-outs         ' + P.walk.lost + ' of ' + (P.walk.lost + P.walk.srv) + ' shoppers (' + (100 * P.walk.lost / Math.max(1, P.walk.lost + P.walk.srv)).toFixed(1) + '%); the model gives ' + (100 * P.walk.model).toFixed(1) + '% for the last store as it ended');
+    console.log('  stockroom         ' + P.trucks + ' trucks on the store on screen, lowest level ' + (100 * P.minRoom).toFixed(0) + '% of what it holds');
+  }
+  console.log('  taps per store    ' + Object.keys(P.taps).slice(0, 9).map(i => 'store ' + (+i + 1) + ': ' + P.taps[i]).join('  ') + '  (' + P.buys + ' buys, ' + (P.trained || 0) + ' cashier trainings)');
   console.log('  earned (buys)     ' + Object.keys(P.early).map(m => 'at ' + m + ' min ' + num(P.early[m][0]) + ' (' + P.early[m][1] + ')').join('  '));
-  console.log('  gems              ' + P.gemIn.toFixed(0) + ' earned, ' + P.gemOut.toFixed(0) + ' spent; ' + (P.gemIn / (P.play / 3600)).toFixed(0) + ' per hour played' + (days >= 1 ? ', ' + (P.gemIn / days).toFixed(0) + ' per day' : '') + (P.packs ? '; ' + P.packs + ' packs bought' : '') + (P.adN ? '; ' + P.adN + ' ads' : ''));
+  console.log('  gems              ' + P.gemIn.toFixed(0) + ' earned, ' + P.gemOut.toFixed(0) + ' spent; ' + (days >= 1 ? (P.gemIn / days).toFixed(0) + ' earned per day' : (P.gemIn / (P.play / 3600)).toFixed(0) + ' per hour played') + (P.packs ? '; ' + P.packs + ' packs bought' : '') + (P.adN ? '; ' + P.adN + ' ads' + (days >= 1 ? ', ' + (P.adN / days).toFixed(1) + ' per day' : '') : ''));
   console.log('  largest           cash ' + num(P.maxCash) + ', income ' + num(P.maxIncome) + '/s (screen ' + num(P.maxRate) + '/s), total ' + num(P.maxTotal));
   console.log('  last new thing    ' + (P.lastNew.t / 86400).toFixed(2) + ' days (' + mmss(P.lastNew.t) + ' min, ' + P.lastNew.what + ')' + (P.lastNew.t > P.t - 600 ? ' - still appearing at the end of the run' : ''));
-  if (X_STORES(P)) console.log('  stopped with ' + STORES + ' stores open (--stores)');
-  if (P.cut) console.log('  cut off by the time budget (--budget ' + BUDGET / 1000 + ' s) after ' + (P.t / 3600).toFixed(2) + ' h');
+  if (P.cut) console.log('  cut off by the time budget after ' + (P.t / 3600).toFixed(2) + ' h');
   if (LONG) console.log('  missions (min)    ' + Object.keys(P.miss).map(k => k + ' ' + P.miss[k].sort((a, b) => a - b)[Math.floor(P.miss[k].length / 2)].toFixed(1) + ' (' + P.miss[k].length + ')').join('  '));
   console.log('  past last suffix  ' + (P.over || 'no'));
   if (CHECK) {
-    const min = P.second === null ? Infinity : P.second / 60;
-    if (min < 30 || min > 45) { console.error('FAIL: the claimer opens the second store after ' + (min === Infinity ? 'more than 60' : min.toFixed(1)) + ' minutes, not 30-45'); failed = true; }
-    for (const [i, what] of [[1, 'second to the third'], [2, 'third to the fourth']]) {
-      const w = P.moves.length > i ? (P.moves[i] - P.moves[i - 1]) / 60 : Infinity;
-      if (w < 30 || w > 60) { console.error('FAIL: the claimer needs ' + (w === Infinity ? 'more than 3 hours' : w.toFixed(1) + ' minutes') + ' from the ' + what + ' store, not 30-60'); failed = true; }
+    if (name === 'claimer') {
+      const min = P.second === null ? Infinity : P.second / 60;
+      if (min < 30 || min > 45) { console.error('FAIL: the claimer opens the second store after ' + (min === Infinity ? 'more than 3 hours' : min.toFixed(1)) + ' minutes, not 30-45'); failed = true; }
+    } else {
+      const d = P.finish === null ? Infinity : P.finish / 86400;
+      console.log('  ' + name + ' finishes the ninth store after ' + d.toFixed(2) + ' days, band ' + cfg.band.join('-'));
+      if (d < cfg.band[0] || d > cfg.band[1]) { console.error('FAIL: ' + name + ' finishes the ninth store after ' + (d === Infinity ? 'more than ' + (P.t / 86400).toFixed(0) : d.toFixed(1)) + ' days, not ' + cfg.band.join('-')); failed = true; }
     }
     if (P.over) { console.error('FAIL: an amount passes the last suffix (' + P.over + ')'); failed = true; }
   }
+}
+for (const k of await Promise.all(kids)) {
+  process.stdout.write(k.out);
+  if (k.code) failed = true;
 }
 console.log('total ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
 process.exit(failed ? 1 : 0);
