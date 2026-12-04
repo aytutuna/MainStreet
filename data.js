@@ -530,7 +530,7 @@ var TYPES = [
     id: 'home', mul: 21870, cost: 478296900, voc: 'home', sign: ['sign.w_home', 'sign.w_home_big'],
     depts: ['sofa', 'bed', 'dine', 'desk', 'nurs', 'mtex', 'mware', 'wh'],
     // a shopper walks the showroom first and sits in one of the room sets, three in five go on through the market hall, and half of
-    // them end in the warehouse for the flat packs of what they chose
+    // those end in the warehouse for the flat packs of what they chose
     trip: [{ of: ['sofa', 'bed', 'dine', 'desk', 'nurs'], p: 1 }, { of: ['mtex', 'mware'], p: 0.6 }, { of: ['wh'], p: 0.5 }],
     places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
     fx: {

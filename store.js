@@ -4633,7 +4633,7 @@ function homeEntrance(x, hw) {
   glowMats.push(glow);
   var edge = flat(HM.band);
   var board = new THREE.Mesh(new THREE.BoxGeometry(w, bh, 0.06), [edge, edge, edge, edge, glow, edge]);
-  board.position.set(x, 1.63, F + 0.37);
+  board.position.set(x, 2.32, F + 0.37);
   board.castShadow = true;
   root.add(board);
 }
@@ -4690,7 +4690,7 @@ function buildHome() {
   var BR = SH.breakRoom;
   homeWall(wb, 'z', -e, bk, F, 1.0, [], { win: true });
   homeWall(wb, 'z', e, bk, F, 1.0, [[-2.5, 1.8], [-17.9, 1.6]], { win: true });
-  homeWall(wb, 'x', bk, -e, e, 1.3, gaps, { win: true });
+  homeWall(wb, 'x', bk, -e, e, 1.3, gaps);
   homeWall(wb, 'z', -ae - 0.15, sb, bk, 1.45, [[-24.2, 1.0]], { sheet: true });
   homeWall(wb, 'z', ae, sb, bk, 1.45, [], { sheet: true });
   homeWall(wb, 'x', sb, -ae - 0.15, ae, 1.7, PLAN.docks.map(function (d) { return [d, 2.4]; }), { sheet: true });
@@ -4777,7 +4777,7 @@ function homeCourt(b) {
       b.add('pw/Pallet_01', px, pz, 0);
       var kind = (pn * 7 + i) % 3;
       if (kind === 2) for (var cr = 0; cr < 3; cr++) b.add('pw/SM_Crate_Plastic_01', px + (cr - 1) * 0.1, pz, cr, 0.06 + cr * 0.17);
-      else b.add(kind ? 'pw/PalletLoad_Water_01' : 'pw/PalletLoad_Cases_01', px, pz, 0);
+      else b.add('pw/PalletLoad_Cases_01', px, pz, 0);
     });
   }
   [5.6, 6.2, 6.8].forEach(function (rx) { b.add('pw/RollCage_Loaded_01', rx, cz0 + 0.9, 0); });
@@ -4975,9 +4975,13 @@ function buildLoadingYard() {
     lv[l].slab(paint, xa, xa + bw, zf - 0.43, zf - 0.37, 0.02, 0.008);
     homeDigit(lv[l], i + 1, xc, zf - 1.1, 0.5, 0.9, 0xf2c230);
     // the canopy: a back beam on posts, slats cantilevered forward under a deep green fascia
-    lv[l].block(wood2, xa - 0.07, xa + 0.07, zb - 0.07, zb + 0.07, 0, 2.25);
+    // a post under each end of the beam, at the back and on the front edge, so every built bay stands on four
+    [xa, xa + bw].forEach(function (px, pi) {
+      if (!pi && i) return;
+      lv[l].block(wood2, px - 0.07, px + 0.07, zb - 0.07, zb + 0.07, 0, 2.25);
+      lv[l].block(wood2, px - 0.07, px + 0.07, zf - 0.07, zf + 0.07, 0, 2.0);
+    });
     lv[l].block(wood2, xa - 0.1, xa + bw + 0.1, zb - 0.1, zb + 0.1, 2.15, 2.3);
-    if (i === 2) lv[l].block(wood2, xa + bw - 0.07, xa + bw + 0.07, zb - 0.07, zb + 0.07, 0, 2.25);
     lv[l].block(flat(HM.band), xa, xa + bw, zf - 0.06, zf + 0.06, 2.0, 2.36);
     lv[l].block(flat(HM.cap), xa - 0.02, xa + bw + 0.02, zf - 0.08, zf + 0.08, 2.36, 2.42);
     for (var sx = xa + 0.2; sx < xa + bw - 0.1; sx += 0.8) lv[l].block(wood, sx, sx + 0.08, zb, zf, 2.3, 2.35);
@@ -7500,7 +7504,7 @@ function storeRoute(pts, ei, cu) {
     }
     roomVisit(pts);
   }
-  var ax = Math.max(-PLAN.bank.span, Math.min(PLAN.bank.span, pts[pts.length - 1].x)) + (Math.random() - 0.5) * 1.2;
+  var ax = Math.max(-PLAN.bank.span, Math.min(PLAN.bank.hi === undefined ? PLAN.bank.span : PLAN.bank.hi, pts[pts.length - 1].x)) + (Math.random() - 0.5) * 1.2;
   ax = Math.max(westX() + 0.8, ax);
   if (!walkTo(pts, ax, PLAN.bank.cross)) pts.push({ x: ax, z: PLAN.bank.cross });
   pts[pts.length - 1].pick = true;
@@ -8109,9 +8113,13 @@ function gardenRoute(c) {
   // the tent yard's visitors walk on to a tent, a campfire or the pond's edge instead of stopping on the grass by the gate
   var stops = (PLAN.camp || PLAN.porch || PLAN.loading) && SH.garden.stops;
   var stop = stops && stops[Math.floor(Math.random() * Math.min(stops.length, Math.max(1, S.pl.garden)))];
-  var pts = [{ x: ex, z: WALK_N }, { x: lane, z: WALK_N }, { x: lane, z: SH.lot[0] + 0.3 }, { x: gx, z: SH.lot[0] - 0.1 }, { x: gx, z: z + 0.7 },
-    stop ? { x: stop[0], z: stop[1], wait: 1.8, act: 'pick-up', face: stop[2], plant: false }
-      : { x: gx, z: z, wait: 1.8, act: 'pick-up', face: west ? -Math.PI / 2 : Math.PI / 2, plant: !(PLAN.run || PLAN.play) }, { x: gx, z: SH.garden.rect[3] + 0.45, pick: true }];
+  var pts = [{ x: ex, z: WALK_N }, { x: lane, z: WALK_N }, { x: lane, z: SH.lot[0] + 0.3 }, { x: gx, z: SH.lot[0] - 0.1 }, { x: gx, z: z + 0.7 }];
+  // under a canopy the visitor walks along the yard's south edge to the bay's middle and in between its posts
+  if (stop && PLAN.loading) pts.push({ x: stop[0], z: z + 0.7 });
+  pts.push(stop ? { x: stop[0], z: stop[1], wait: 1.8, act: 'pick-up', face: stop[2], plant: false }
+      : { x: gx, z: z, wait: 1.8, act: 'pick-up', face: west ? -Math.PI / 2 : Math.PI / 2, plant: !(PLAN.run || PLAN.play) });
+  if (stop && PLAN.loading) pts.push({ x: stop[0], z: z + 0.7 });
+  pts.push({ x: gx, z: SH.garden.rect[3] + 0.45, pick: true });
   start(p, pts, { cust: c });
   // a visitor to the dog run walks in with the dog beside them and leaves with it
   if (PLAN.run) p.plant.visible = true;

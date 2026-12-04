@@ -1092,10 +1092,10 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   if (!run('move()') || run('here().t') !== 'home' || run('S.cur') !== 8 || run('nStores()') !== 9 || !aliased()) fail('a full alpine lodge did not open the home warehouse as store nine');
   if (run('moreTypes()')) fail('there is a store type after the home warehouse');
   const depts = run('kind().depts');
-  if (depts.join() !== 'sofa,bed,dine,desk,nurs,mtex,mware,wh') fail('the alpine lodge has the departments ' + depts.join());
+  if (depts.join() !== 'sofa,bed,dine,desk,nurs,mtex,mware,wh') fail('the home warehouse has the departments ' + depts.join());
   if (depts.some(id => run('ITEMS.' + id + '.of.length') !== 30 || run('BZ.' + id + '.items.reduce(function (n, x) { return n + x.at.length; }, 0)') !== 30)) fail('a home warehouse department does not have 30 upgrades');
   if (run('opened()') !== 1 || !run("has('sofa')") || run("avail('dine')") || !run("avail('bed')")) fail('the home warehouse does not start with the living rooms alone');
-  for (const other of ['produce', 'grill', 'hand', 'oil', 'petfood', 'plush', 'camp', 'orn']) if (run("avail('" + other + "')") || run("buy('" + other + "', 0)") !== null) fail(other + ' could be bought in the alpine lodge');
+  for (const other of ['produce', 'grill', 'hand', 'oil', 'petfood', 'plush', 'camp', 'orn']) if (run("avail('" + other + "')") || run("buy('" + other + "', 0)") !== null) fail(other + ' could be bought in the home warehouse');
   for (let i = 1; i < depts.length; i++) {
     run('S.cash = 1e80');
     run("S.b['" + depts[i - 1] + "'] = atLevel('" + depts[i - 1] + "', 30)");
@@ -1103,19 +1103,19 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
     if (!run("buy('" + depts[i] + "', 0)")) fail(depts[i] + ' could not be bought');
   }
   const pd = run('Object.keys(kind().pd).sort()');
-  if (pd.join() !== 'dock,garden,hall,lot,lounge,rest') fail('the alpine lodge has the places ' + pd.join());
-  if (run('PL.hall.name') !== 'Checkouts' || run('PL.garden.name') !== 'Customer Loading' || run('PL.rest.name') !== 'Restaurant' || run('PL.lounge.name') !== 'Break Room' || run('PL.hall.items.length') !== 3) fail('a place is not worded as the alpine lodge words it');
+  if (pd.join() !== 'dock,garden,hall,lot,lounge,rest') fail('the home warehouse has the places ' + pd.join());
+  if (run('PL.hall.name') !== 'Checkouts' || run('PL.garden.name') !== 'Customer Loading' || run('PL.rest.name') !== 'Restaurant' || run('PL.lounge.name') !== 'Break Room' || run('PL.hall.items.length') !== 3) fail('a place is not worded as the home warehouse words it');
   if (run('PL.lot.after') !== 'bed' || run('PL.dock.after') !== 'sofa' || run('PL.garden.after') !== 'nurs' || run('PL.rest.after') !== 'mware' || run('PL.lounge.after') !== 'wh') fail('a home warehouse place comes after the wrong department');
   if (run("tk('stats.shoppers')") !== 'stats.shoppers.home' || run("tl(tk('hud.rush.bus'))") !== 'Weekend rush') fail('the home warehouse does not word its shoppers and weekend rushes');
   run('S.cash = 1e80');
-  if (run("placeCost('taxi')") !== 0 || run("buyPlace('taxi', 0)") !== null) fail('a taxi stand could be bought in the alpine lodge');
+  if (run("placeCost('taxi')") !== 0 || run("buyPlace('taxi', 0)") !== null) fail('a taxi stand could be bought in the home warehouse');
   run('view(7)');
   if (run('PL.garden.name') !== 'Porch') fail('the alpine lodge lost its wording after the home warehouse was on screen');
   run('view(8)');
   run('S.cs[8].b = {}');
   run('fillStore()');
-  if (run('S.pl.taxi') !== 0 || run('S.pl.serv') !== 0 || run('S.pl.head') !== 0) fail('an alpine lodge that was filled has a place it does not have');
-  if (run('S.pl.hall') !== 10 || run('S.pl.rest') !== 8 || run('S.pl.lounge') !== 10 || run('S.pl.garden') !== 4) fail('a filled alpine lodge is missing a place level');
+  if (run('S.pl.taxi') !== 0 || run('S.pl.serv') !== 0 || run('S.pl.head') !== 0) fail('an home warehouse that was filled has a place it does not have');
+  if (run('S.pl.hall') !== 10 || run('S.pl.rest') !== 8 || run('S.pl.lounge') !== 10 || run('S.pl.garden') !== 4) fail('a filled home warehouse is missing a place level');
   if (run('opened()') !== 8 || !(run('rate()') > 0)) fail('a filled home warehouse does not earn');
   const a1 = run('S.all');
   const model = run('rate()');
