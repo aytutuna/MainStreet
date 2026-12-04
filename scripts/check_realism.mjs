@@ -47,7 +47,7 @@ function play(secs) {
 
 // trips: what a shopper takes in is the whole basket on average, a trip is 2 to 4 departments, and a diner's guest takes one of
 // each kind
-for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports', 'holiday']) {
+for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports', 'holiday', 'home']) {
   for (const buys of [40, 120, 230]) {
     build(type, buys);
     const r = JSON.parse(run(`(function () {
@@ -89,7 +89,7 @@ run('clearShoppers(); S.cash = 0');
 }
 
 // the stockroom: full to start, a truck before the store opens and when it runs low, and bare shelves when nothing comes
-for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports', 'holiday']) {
+for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports', 'holiday', 'home']) {
   build(type, 100);
   run('clearShoppers()');
   const cap = run('roomCap()');
@@ -154,7 +154,7 @@ for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports'
 // the pieces of a place: every one does something, and a whole place does what the places did before
 {
   const tot = { hall: { s: 1, tl: 0.349, ts: 0.484 }, serv: { d: 0.36 }, rest: { s: 0.24 }, lounge: { p: 0.665 }, head: { h: 0.2, hr: 10 } };
-  for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports', 'holiday']) {
+  for (const type of ['super', 'diner', 'hardware', 'auto', 'pet', 'toy', 'sports', 'holiday', 'home']) {
     build(type, 1);
     run('fillStore()');
     for (const id of run('kind().places')) {

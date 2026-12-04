@@ -777,7 +777,7 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   const got = run('S.all') - a1;
   if (!near(got, model * 600 + run('offRate()') * 600, 0.12)) fail('a filled parts depot on screen earned ' + got + ' in 600 s, the model says ' + (model + run('offRate()')) * 600);
   if (!(run('TY.auto.mul') > run('TY.hardware.mul') && run('TY.auto.cost') > run('TY.hardware.cost'))) fail('the parts depot is not worth more than the hardware store');
-  if (run("ACHS.filter(function (a) { return a.k === 'store'; }).map(function (a) { return a.n; }).join()") !== '2,3,8') fail('the store achievements do not reach the eighth store');
+  if (run("ACHS.filter(function (a) { return a.k === 'store'; }).map(function (a) { return a.n; }).join()") !== '2,3,9') fail('the store achievements do not reach the ninth store');
   run('save()');
   const parsed = JSON.parse(store[key]);
   if (!parsed.cs[3] || parsed.cs[3].t !== 'auto') fail('the parts depot was saved as another type');
@@ -1024,7 +1024,7 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   run('S.cash = 1e70');
   if (run('nextType().id') !== 'holiday') fail('the type after the trailhead lodge is not the alpine lodge');
   if (!run('move()') || run('here().t') !== 'holiday' || run('S.cur') !== 7 || run('nStores()') !== 8 || !aliased()) fail('a full trailhead lodge did not open the alpine lodge as store eight');
-  if (run('moreTypes()')) fail('there is a store type after the alpine lodge');
+  if (!run('moreTypes()') || run('nextType().id') !== 'home') fail('the type after the alpine lodge is not the home warehouse');
   const depts = run('kind().depts');
   if (depts.join() !== 'orn,lamp,candle,candy,tree,gift,xtoy,xwear') fail('the alpine lodge has the departments ' + depts.join());
   if (depts.some(id => run('ITEMS.' + id + '.of.length') !== 30 || run('BZ.' + id + '.items.reduce(function (n, x) { return n + x.at.length; }, 0)') !== 30)) fail('an alpine lodge department does not have 30 upgrades');
@@ -1076,6 +1076,72 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   run('S = fresh()');
   run('load()');
   if (run('nStores()') !== 7 || run('nextType().id') !== 'holiday' || !run('moreTypes()')) fail('a save with seven stores does not offer the alpine lodge next');
+}
+
+// the home warehouse, the ninth store
+{
+  run('reset()');
+  run('fillStore()');
+  [['1e9'], ['1e12'], ['1e30'], ['1e40'], ['1e50'], ['1e55'], ['1e70']].forEach(c => {
+    run('S.cash = ' + c[0]);
+    run('move()');
+    run('fillStore()');
+  });
+  run('S.cash = 1e80');
+  if (run('nextType().id') !== 'home') fail('the type after the alpine lodge is not the home warehouse');
+  if (!run('move()') || run('here().t') !== 'home' || run('S.cur') !== 8 || run('nStores()') !== 9 || !aliased()) fail('a full alpine lodge did not open the home warehouse as store nine');
+  if (run('moreTypes()')) fail('there is a store type after the home warehouse');
+  const depts = run('kind().depts');
+  if (depts.join() !== 'sofa,bed,dine,desk,nurs,mtex,mware,wh') fail('the alpine lodge has the departments ' + depts.join());
+  if (depts.some(id => run('ITEMS.' + id + '.of.length') !== 30 || run('BZ.' + id + '.items.reduce(function (n, x) { return n + x.at.length; }, 0)') !== 30)) fail('a home warehouse department does not have 30 upgrades');
+  if (run('opened()') !== 1 || !run("has('sofa')") || run("avail('dine')") || !run("avail('bed')")) fail('the home warehouse does not start with the living rooms alone');
+  for (const other of ['produce', 'grill', 'hand', 'oil', 'petfood', 'plush', 'camp', 'orn']) if (run("avail('" + other + "')") || run("buy('" + other + "', 0)") !== null) fail(other + ' could be bought in the alpine lodge');
+  for (let i = 1; i < depts.length; i++) {
+    run('S.cash = 1e80');
+    run("S.b['" + depts[i - 1] + "'] = atLevel('" + depts[i - 1] + "', 30)");
+    if (!run("avail('" + depts[i] + "')")) fail(depts[i] + ' did not open after ' + depts[i - 1]);
+    if (!run("buy('" + depts[i] + "', 0)")) fail(depts[i] + ' could not be bought');
+  }
+  const pd = run('Object.keys(kind().pd).sort()');
+  if (pd.join() !== 'dock,garden,hall,lot,lounge,rest') fail('the alpine lodge has the places ' + pd.join());
+  if (run('PL.hall.name') !== 'Checkouts' || run('PL.garden.name') !== 'Customer Loading' || run('PL.rest.name') !== 'Restaurant' || run('PL.lounge.name') !== 'Break Room' || run('PL.hall.items.length') !== 3) fail('a place is not worded as the alpine lodge words it');
+  if (run('PL.lot.after') !== 'bed' || run('PL.dock.after') !== 'sofa' || run('PL.garden.after') !== 'nurs' || run('PL.rest.after') !== 'mware' || run('PL.lounge.after') !== 'wh') fail('a home warehouse place comes after the wrong department');
+  if (run("tk('stats.shoppers')") !== 'stats.shoppers.home' || run("tl(tk('hud.rush.bus'))") !== 'Weekend rush') fail('the home warehouse does not word its shoppers and weekend rushes');
+  run('S.cash = 1e80');
+  if (run("placeCost('taxi')") !== 0 || run("buyPlace('taxi', 0)") !== null) fail('a taxi stand could be bought in the alpine lodge');
+  run('view(7)');
+  if (run('PL.garden.name') !== 'Porch') fail('the alpine lodge lost its wording after the home warehouse was on screen');
+  run('view(8)');
+  run('S.cs[8].b = {}');
+  run('fillStore()');
+  if (run('S.pl.taxi') !== 0 || run('S.pl.serv') !== 0 || run('S.pl.head') !== 0) fail('an alpine lodge that was filled has a place it does not have');
+  if (run('S.pl.hall') !== 10 || run('S.pl.rest') !== 8 || run('S.pl.lounge') !== 10 || run('S.pl.garden') !== 4) fail('a filled alpine lodge is missing a place level');
+  if (run('opened()') !== 8 || !(run('rate()') > 0)) fail('a filled home warehouse does not earn');
+  const a1 = run('S.all');
+  const model = run('rate()');
+  play(600);
+  const got = run('S.all') - a1;
+  if (!near(got, model * 600 + run('offRate()') * 600, 0.12)) fail('a filled home warehouse on screen earned ' + got + ' in 600 s, the model says ' + (model + run('offRate()')) * 600);
+  if (!(run('TY.home.mul') > run('TY.holiday.mul') && run('TY.home.cost') > run('TY.holiday.cost'))) fail('the home warehouse is not worth more than the alpine lodge');
+  run('save()');
+  const parsed = JSON.parse(store[key]);
+  if (!parsed.cs[8] || parsed.cs[8].t !== 'home') fail('the home warehouse was saved as another type');
+  run('S = fresh()');
+  run('load()');
+  if (run('nStores()') !== 9 || run('here().t') !== 'home' || run('PL.garden.name') !== 'Customer Loading' || run('opened()') !== 8 || !aliased()) fail('the home warehouse did not come back as saved');
+  // a save with eight stores keeps working and offers the home warehouse next
+  run('reset()');
+  run('fillStore()');
+  [['1e9'], ['1e12'], ['1e30'], ['1e40'], ['1e50'], ['1e55'], ['1e70']].forEach(c => {
+    run('S.cash = ' + c[0]);
+    run('move()');
+    run('fillStore()');
+  });
+  run('S.cash = 1e80');
+  run('save()');
+  run('S = fresh()');
+  run('load()');
+  if (run('nStores()') !== 8 || run('nextType().id') !== 'home' || !run('moreTypes()')) fail('a save with eight stores does not offer the home warehouse next');
 }
 
 // goals read the same in every store: a goal about a department reads the first store whose type has it, and a done goal
