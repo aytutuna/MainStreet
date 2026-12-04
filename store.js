@@ -8723,6 +8723,8 @@ function resetCrowd() {
   people.forEach(function (p) {
     p.seat = null;
     p.seatWait = false;
+    p.car = null;
+    p.after = null;
     p.path = null;
     p.lane = null;
     p.hold = false;
