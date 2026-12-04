@@ -3763,7 +3763,7 @@ LANG['es-ES'] = {
   'item.nurs.2': 'Juego y peluches',
   'item.nurs.3': 'Letrero, pizarra y luces',
   'item.nurs.4': 'Alfombras y cubos',
-  'item.nurs.5': 'Personal infantil',
+  'item.nurs.5': 'Personal de niños',
   'item.mtex.0': 'Paredes de textil',
   'item.mtex.1': 'Mesas de alfombras',
   'item.mtex.2': 'Cubos plantas y libros',

@@ -3724,7 +3724,7 @@ LANG['fr-FR'] = {
   'item.nurs.2': 'Jeux & peluches',
   'item.nurs.3': 'Enseigne et éclairage',
   'item.nurs.4': 'Tapis & bacs',
-  'item.nurs.5': 'Vendeurs enfants',
+  'item.nurs.5': 'Équipe espace enfants',
   'item.mtex.0': 'Murs de textiles',
   'item.mtex.1': 'Tables de tapis',
   'item.mtex.2': 'Bacs plantes et livres',
