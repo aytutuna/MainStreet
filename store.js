@@ -289,7 +289,7 @@ function loadModels(list, progress, done, prev) {
   function sameTexture(g, src) {
     var a = g.parser.associations.get(src);
     var j = g.parser.json;
-    var d = a && j.materials[a.materials];
+    var d = a && o.materialerials[a.materials];
     var t = d && d.pbrMetallicRoughness.baseColorTexture;
     return t ? d.name + ':' + j.bufferViews[j.images[j.textures[t.index].source].bufferView].byteLength + ':' + src.color.getHex() : '';
   }
@@ -990,14 +990,14 @@ function lodBuild(j) {
   var mk = function (d) { return d.g.clone().applyMatrix4(d.m); };
   var lo;
   if (j.ord) {
-    lo = new THREE.Mesh(mergeGeometries(j.ord.map(function (i) { return mk(low[i]); }), false), j.mat);
+    lo = new THREE.Mesh(mergeGeometries(j.ord.map(function (i) { return mk(low[i]); }), false), o.material);
     var lc = [0];
     j.ord.forEach(function (i) { lc.push(lc[lc.length - 1] + low[i].g.attributes.position.count); });
     lo.userData.shelf = { rank: o.userData.shelf.rank, cum: lc };
     var at = o.userData.shelf.cum.indexOf(o.geometry.drawRange.count);
     if (at >= 0) lo.geometry.setDrawRange(0, lc[at]);
   } else {
-    lo = new THREE.Mesh(mergeGeometries(low.map(mk), false), j.mat);
+    lo = new THREE.Mesh(mergeGeometries(low.map(mk), false), o.material);
     // a model that barely shrinks stays as it is
     var tris = function (m) { return (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; };
     var bytes = function (m) { var a = m.geometry.attributes; return Object.keys(a).reduce(function (t, n) { return t + a[n].array.byteLength; }, 0); };
@@ -1006,6 +1006,7 @@ function lodBuild(j) {
       return;
     }
   }
+  if (o.userData.m0) lo.userData.m0 = o.userData.m0;
   o.userData.lod = 'hi';
   lo.userData.lod = 'lo';
   o.visible = !lodFar;
@@ -1013,8 +1014,12 @@ function lodBuild(j) {
   lo.castShadow = o.castShadow;
   lo.receiveShadow = true;
   j.g.add(lo);
-  if (lodFar) shadowDirty = true;
+  swapped = true;
+  // the detailed mesh is not drawn while the view is far; its buffers go back up if the camera comes in
+  if (lodFar) o.geometry.dispose();
 }
+
+var swapped = false;
 
 function lodStep() {
   var t = performance.now();
@@ -1023,6 +1028,11 @@ function lodStep() {
     var top = j.o;
     while (top.parent) top = top.parent;
     if (top === scene) lodBuild(j);
+  }
+  // one shadow redraw when the last far copy is in, not one per swap
+  if (swapped && !lodQ.length) {
+    swapped = false;
+    if (lodFar) shadowDirty = true;
   }
 }
 
@@ -1127,7 +1137,7 @@ function Batch() {
     Object.keys(sets).forEach(function (k) {
       var list = sets[k].list;
       var o;
-      var job = { mat: sets[k].mat, low: sets[k].low && sets[k].low.slice(), g: g };
+      var job = { low: sets[k].low && sets[k].low.slice(), g: g };
       if (sets[k].goods) {
         // lowest rank first, so the mesh can draw just the first part of its index
         var ord = list.map(function (x, i) { return i; }).sort(function (a, c) { return sets[k].rank[a] - sets[k].rank[c]; });
