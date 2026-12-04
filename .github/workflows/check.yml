@@ -34,8 +34,6 @@ jobs:
         run: node scripts/check_sim.mjs
       - name: Shells of the store types
         run: node scripts/check_shell.mjs
-      - name: Pacing of the first store
-        run: node scripts/pace.mjs --check
       - name: Cloud save rules
         run: node scripts/check_cloud.mjs
       - name: Back under the net and find cards
@@ -102,6 +100,17 @@ jobs:
           node-version: 24
       - name: Chain of stores
         run: node scripts/check_chain.mjs
+
+  pace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+      - name: Pacing of the first store and of the whole chain
+        run: node scripts/pace.mjs --check
 
   realism:
     runs-on: ubuntu-latest
