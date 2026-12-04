@@ -11961,7 +11961,10 @@ function dropType(key) {
   usedM.forEach(function (m) { textures(m, usedT); });
   geos.forEach(function (g) { if (!usedG.has(g)) g.dispose(); });
   texs.forEach(function (t) { if (!usedT.has(t)) t.dispose(); });
-  Object.keys(lookM).forEach(function (k) { if (mats.has(lookM[k]) && !usedM.has(lookM[k])) delete lookM[k]; });
+  var gone = {};
+  c.group.traverse(function (o) { if (o.userData.m0) gone[o.userData.m0.uuid] = 1; });
+  scene.traverse(function (o) { if (o.userData.m0) delete gone[o.userData.m0.uuid]; });
+  Object.keys(lookM).forEach(function (k) { if ((mats.has(lookM[k]) && !usedM.has(lookM[k])) || gone[k.slice(0, 36)]) delete lookM[k]; });
   lodQ = lodQ.filter(function (j) { return !mine.has(j.o); });
   doorMats = doorMats.filter(function (m) { return !mats.has(m); });
   glowMats = glowMats.filter(function (m) { return !mats.has(m); });
