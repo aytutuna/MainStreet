@@ -155,7 +155,8 @@ run('S = fresh()');
 run('load()');
 const second = run('saved()');
 if (!aliased() || run('nStores()') !== 3 || run('S.cur') !== 2) fail('the stores did not come back as saved');
-if (run('S.cs[2].t') !== 'test' || run('S.cs[2].m') !== 2 || run('S.cs[1].c') !== 1.5) fail('a store type, income or price factor was lost');
+// the income and price factors come from the type on load, so a change to a type reaches saves that have it open
+if (run('S.cs[2].t') !== 'test' || run('S.cs[2].m') !== run('TY.test.mul') || run('S.cs[1].c') !== run('TY[S.cs[1].t].cost')) fail('a store type was lost, or its income or price factor is not the type own');
 // loading fills in what a save lacks (the stars of a department), so it is the second round trip that changes nothing
 const sigLoaded = run('cloudSig(S)');
 run('save()');

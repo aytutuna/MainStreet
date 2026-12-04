@@ -2475,8 +2475,9 @@ function validate(o) {
   s.cs = list.map(function (e, i) {
     var t = e && typeof e.t === 'string' && TY.hasOwnProperty(e.t) ? TY[e.t] : TYPES[0];
     var r = readStore(i === cur ? o : e || {}, t);
-    r.m = num(e && e.m, t.mul);
-    r.c = num(e && e.c, t.cost);
+    // the type's own factors, so a change to them reaches saves of stores that are already open
+    r.m = t.mul;
+    r.c = t.cost;
     // loads in the stockroom when it was saved; a save from before it was kept starts with a full one
     r.sk = e && num(e.sk, -1) >= 0 ? +e.sk : -1;
     // trained cashiers, by the number of their till in TILLS; a save from before training has none
