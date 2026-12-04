@@ -4558,14 +4558,14 @@ function homeFront(b, x0, x1, z, gaps) {
     b.block(flat(HM.base), s[0] - 0.02, s[1] + 0.02, z - 0.16, z + 0.16, 0, 0.1);
     b.block(flat(HM.cream), s[0], s[1], z - 0.13, z + 0.13, 0.1, 0.4);
     b.block(flat(HM.cap), s[0] - 0.02, s[1] + 0.02, z - 0.15, z + 0.15, 0.4, 0.46);
-    b.block(flat(HM.band), s[0], s[1], z - 0.14, z + 0.14, 1.0, 1.26);
-    b.block(flat(HM.cap), s[0] - 0.03, s[1] + 0.03, z - 0.16, z + 0.16, 1.26, 1.36);
+    b.block(flat(HM.band), s[0], s[1], z - 0.14, z + 0.14, 0.98, 1.14);
+    b.block(flat(HM.cap), s[0] - 0.03, s[1] + 0.03, z - 0.16, z + 0.16, 1.14, 1.2);
     var n = Math.max(1, Math.round((s[1] - s[0]) / 3));
     var st = (s[1] - s[0]) / n;
     for (var i = 0; i <= n; i++) {
       var px = s[0] + i * st;
-      b.block(flat(HM.cream), px - (i ? 0.15 : 0), px + (i < n ? 0.15 : 0), z - 0.13, z + 0.13, 0.46, 1.0);
-      if (i < n) glassBox(px + (i ? 0.15 : 0.02), px + st - (i + 1 < n ? 0.15 : 0.02), 0.46, 1.0, z - 0.02, z + 0.02);
+      b.block(flat(HM.cream), px - (i ? 0.15 : 0), px + (i < n ? 0.15 : 0), z - 0.13, z + 0.13, 0.46, 0.98);
+      if (i < n) glassBox(px + (i ? 0.15 : 0.02), px + st - (i + 1 < n ? 0.15 : 0.02), 0.46, 0.98, z - 0.02, z + 0.02);
     }
   });
 }
@@ -4712,7 +4712,7 @@ function buildHome() {
   PLAN.entrances.forEach(function (en) {
     [-1, 1].forEach(function (sd) {
       var px = en.x + sd * (en.w / 2 + 0.05);
-      fb.block(flat(HM.band), px - 0.08, px + 0.08, F - 0.12, F + 0.12, 0, 1.36);
+      fb.block(flat(HM.band), px - 0.08, px + 0.08, F - 0.12, F + 0.12, 0, 1.2);
     });
   });
   root.add(fb.group());
