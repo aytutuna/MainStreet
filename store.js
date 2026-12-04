@@ -981,6 +981,51 @@ function lowOf(geom, LOW_CELL) {
   return g;
 }
 
+var lodQ = [];
+
+// builds the far copy of one merged mesh and swaps it in
+function lodBuild(j) {
+  var o = j.o;
+  var low = j.low;
+  var mk = function (d) { return d.g.clone().applyMatrix4(d.m); };
+  var lo;
+  if (j.ord) {
+    lo = new THREE.Mesh(mergeGeometries(j.ord.map(function (i) { return mk(low[i]); }), false), j.mat);
+    var lc = [0];
+    j.ord.forEach(function (i) { lc.push(lc[lc.length - 1] + low[i].g.attributes.position.count); });
+    lo.userData.shelf = { rank: o.userData.shelf.rank, cum: lc };
+    var at = o.userData.shelf.cum.indexOf(o.geometry.drawRange.count);
+    if (at >= 0) lo.geometry.setDrawRange(0, lc[at]);
+  } else {
+    lo = new THREE.Mesh(mergeGeometries(low.map(mk), false), j.mat);
+    // a model that barely shrinks stays as it is
+    var tris = function (m) { return (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; };
+    var bytes = function (m) { var a = m.geometry.attributes; return Object.keys(a).reduce(function (t, n) { return t + a[n].array.byteLength; }, 0); };
+    if (tris(lo) > tris(o) * 0.8 || bytes(lo) >= bytes(o)) {
+      lo.geometry.dispose();
+      return;
+    }
+  }
+  o.userData.lod = 'hi';
+  lo.userData.lod = 'lo';
+  o.visible = !lodFar;
+  lo.visible = lodFar;
+  lo.castShadow = o.castShadow;
+  lo.receiveShadow = true;
+  j.g.add(lo);
+  if (lodFar) shadowDirty = true;
+}
+
+function lodStep() {
+  var t = performance.now();
+  while (lodQ.length && performance.now() - t < 4) {
+    var j = lodQ.shift();
+    var top = j.o;
+    while (top.parent) top = top.parent;
+    if (top === scene) lodBuild(j);
+  }
+}
+
 // fixed pieces are merged into one mesh per material, so a row of the mall is a few draw calls
 function Batch() {
   var sets = {};
@@ -998,7 +1043,7 @@ function Batch() {
     mtx.compose(new THREE.Vector3(x, y, z), q, k ? new THREE.Vector3(k, k, k) : one);
     sets[key].list.push(geom.clone().applyMatrix4(mtx));
     if (goods) sets[key].rank.push(rank);
-    if (sets[key].low) sets[key].low.push(lowOf(geom, goods ? GOODS_CELL : mat.userData.flora ? floraCell(geom) : FIX_CELL).clone().applyMatrix4(mtx));
+    if (sets[key].low) sets[key].low.push({ g: lowOf(geom, goods ? GOODS_CELL : mat.userData.flora ? floraCell(geom) : FIX_CELL), m: mtx.clone() });
   }
   this.sets = sets;
   // where each model stands and the way it faces, kept so an icon can be framed on and turned to the piece itself
@@ -1082,8 +1127,7 @@ function Batch() {
     Object.keys(sets).forEach(function (k) {
       var list = sets[k].list;
       var o;
-      var lo = null;
-      var lc = null;
+      var job = { mat: sets[k].mat, low: sets[k].low && sets[k].low.slice(), g: g };
       if (sets[k].goods) {
         // lowest rank first, so the mesh can draw just the first part of its index
         var ord = list.map(function (x, i) { return i; }).sort(function (a, c) { return sets[k].rank[a] - sets[k].rank[c]; });
@@ -1095,33 +1139,17 @@ function Batch() {
         o = new THREE.Mesh(mergeGeometries(list, false), sets[k].mat);
         var rk = ord.map(function (i) { return sets[k].rank[i]; });
         o.userData.shelf = { rank: rk, cum: cum };
-        if (sets[k].low) {
-          lo = new THREE.Mesh(mergeGeometries(ord.map(function (i) { return sets[k].low[i]; }), false), sets[k].mat);
-          lc = [0];
-          ord.forEach(function (i) { lc.push(lc[lc.length - 1] + sets[k].low[i].attributes.position.count); });
-          lo.userData.shelf = { rank: rk, cum: lc };
-        }
+        job.ord = ord;
       } else {
         o = new THREE.Mesh(mergeGeometries(list, false), sets[k].mat);
-        if (sets[k].low) {
-          lo = new THREE.Mesh(mergeGeometries(sets[k].low, false), sets[k].mat);
-          // a model that barely shrinks stays as it is
-          var tris = function (m) { return (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; };
-          var bytes = function (m) { var a = m.geometry.attributes; return Object.keys(a).reduce(function (t, n) { return t + a[n].array.byteLength; }, 0); };
-          if (tris(lo) > tris(o) * 0.8 || bytes(lo) >= bytes(o)) lo = null;
-        }
       }
       o.castShadow = shadow !== false && !sets[k].goods && !sets[k].mat.transparent && !sets[k].mat.userData.noShadow && sets[k].mat !== poolMat && sets[k].mat !== bulbMat && sets[k].mat !== innerMat;
       o.receiveShadow = true;
       g.add(o);
-      if (lo) {
-        o.userData.lod = 'hi';
-        lo.userData.lod = 'lo';
-        o.visible = !lodFar;
-        lo.visible = lodFar;
-        lo.castShadow = o.castShadow;
-        lo.receiveShadow = true;
-        g.add(lo);
+      // the far copy is built later, a little each frame, so the detailed one is all a switch has to wait for
+      if (sets[k].low) {
+        job.o = o;
+        lodQ.push(job);
       }
     });
     return g;
@@ -11922,6 +11950,7 @@ function dropType(key) {
   geos.forEach(function (g) { if (!usedG.has(g)) g.dispose(); });
   texs.forEach(function (t) { if (!usedT.has(t)) t.dispose(); });
   Object.keys(lookM).forEach(function (k) { if (mats.has(lookM[k]) && !usedM.has(lookM[k])) delete lookM[k]; });
+  lodQ = lodQ.filter(function (j) { return !mine.has(j.o); });
   doorMats = doorMats.filter(function (m) { return !mats.has(m); });
   glowMats = glowMats.filter(function (m) { return !mats.has(m); });
   figs = figs.filter(function (o) { return !mine.has(o); });
@@ -12043,6 +12072,7 @@ function draw(now) {
     root.traverse(function (o) { if (o.userData.lod) o.visible = (o.userData.lod === 'lo') === far; });
     shadowDirty = true;
   }
+  lodStep();
   // the sim's rush only brings in as many extra shoppers as there are figures beyond the reserve
   extraRoom = spare() - 8;
   dayStep(dt);
