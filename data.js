@@ -271,13 +271,7 @@ var ITEMS = {
     of: '020030120532110221132023544443' }
 };
 
-// n prices from c, each g times the one before, to two significant digits
-function geo(c, g, n) {
-  var out = [];
-  for (var i = 0; i < n; i++) out.push(Number((c * Math.pow(g, i)).toPrecision(2)));
-  return out;
-}
-
+// Prices past a billion grow slowly: the last pieces of a place cost hours of the chain's income in the ninth store, not years
 // places round the departments. Parking, the bus stop (still 'taxi' in saves) and the garden bring shoppers, the stockroom keeps the
 // shelves full and the checkouts take the money. `after` must be open first, `open` places stand from the start, and
 // `next` names what each level adds. A place has items like a department: `it` names them and `of` gives the item
@@ -287,36 +281,36 @@ var PLACES = [
     next: [tl('place.lot.next.0'), tl('place.lot.next.1'), tl('place.lot.next.2'), tl('place.lot.next.3')],
     it: [tl('place.lot.it.0')], of: '0000' },
   { id: 'hall', name: tl('place.hall'), ic: 'shop/cash-register', after: 'produce', open: true,
-    cost: [300, 3e4, 3e6, 3e8, 3e10, 3e12, 3e14, 3e16, 3e18, 3e20],
+    cost: [300, 3e4, 3e6, 3e8, 1.4e9, 2.2e9, 3.5e9, 5.6e9, 8.9e9, 1.4e10],
     next: [tl('place.hall.next.0'), tl('place.hall.next.1'), tl('place.hall.next.2'), tl('place.hall.next.3'), tl('place.hall.next.4'),
       tl('place.hall.next.5'), tl('place.hall.next.6'), tl('place.hall.next.7'), tl('place.hall.next.8'), tl('place.hall.next.9')],
     it: [tl('place.hall.it.0'), tl('place.hall.it.1'), tl('place.hall.it.2')], of: '0212012212', got: [1, 0, 0] },
   { id: 'dock', name: tl('place.dock'), ic: 'shop/hand-truck', after: 'produce', open: true,
-    cost: geo(150, 12, 10),
+    cost: [150, 1800, 22000, 2.6e5, 3.1e6, 3.7e7, 4.5e8, 1.2e9, 1.5e9, 1.9e9],
     next: [tl('place.dock.next.0'), tl('place.dock.next.1'), tl('place.dock.next.2'), tl('place.dock.next.3'), tl('place.dock.next.4'),
       tl('place.dock.next.5'), tl('place.dock.next.6'), tl('place.dock.next.7'), tl('place.dock.next.8'), tl('place.dock.next.9')],
     it: [tl('place.dock.it.0'), tl('place.dock.it.1')], of: '0010010010', got: [1, 2] },
-  { id: 'taxi', name: tl('place.bus'), ic: 'car/bus', after: 'frozen', cost: [2e6, 2e8, 2e10, 2e12],
+  { id: 'taxi', name: tl('place.bus'), ic: 'car/bus', after: 'frozen', cost: [2e6, 2e8, 1.3e9, 2.1e9],
     next: [tl('place.bus.next.0'), tl('place.bus.next.1'), tl('place.bus.next.2'), tl('place.bus.next.3')],
     it: [tl('place.bus.it.0')], of: '0000' },
-  { id: 'garden', name: tl('place.garden'), ic: 'shop/display-flowers', after: 'kitchen', cost: [2e10, 2e12, 2e14, 2e16],
+  { id: 'garden', name: tl('place.garden'), ic: 'shop/display-flowers', after: 'kitchen', cost: [1.3e9, 2.1e9, 3.4e9, 5.4e9],
     next: [tl('place.garden.next.0'), tl('place.garden.next.1'), tl('place.garden.next.2'), tl('place.garden.next.3')],
     it: [tl('place.garden.it.0')], of: '0000' },
-  { id: 'patio', name: tl('dplace.patio'), ic: 'surv/tent-canvas', after: 'coffee', cost: geo(1e7, 7, 6),
+  { id: 'patio', name: tl('dplace.patio'), ic: 'surv/tent-canvas', after: 'coffee', cost: [1e7, 7e7, 4.9e8, 1.1e9, 1.4e9, 1.7e9],
     next: [0, 1, 2, 3, 4, 5].map(function (n) { return tl('dplace.patio.next.' + n); }), it: [0, 1, 2].map(function (n) { return tl('dplace.patio.it.' + n); }), of: '012120' },
-  { id: 'serv', name: tl('place.serv'), ic: 'shop/service-desk', after: 'pantry', cost: geo(2e6, 6.2, 9),
+  { id: 'serv', name: tl('place.serv'), ic: 'shop/service-desk', after: 'pantry', cost: [2e6, 1.2e7, 7.7e7, 4.8e8, 1.1e9, 1.3e9, 1.6e9, 1.9e9, 2.3e9],
     next: [tl('place.serv.next.0'), tl('place.serv.next.1'), tl('place.serv.next.2'), tl('place.serv.next.3'), tl('place.serv.next.4'), tl('place.serv.next.5'), tl('place.serv.next.6'),
       tl('place.serv.next.7'), tl('place.serv.next.8')],
     it: [tl('place.serv.it.0'), tl('place.serv.it.1'), tl('place.serv.it.2'), tl('place.serv.it.3')], of: '012201332' },
-  { id: 'rest', name: tl('place.rest'), ic: 'shop/toilet', after: 'snacks', cost: geo(2e7, 7, 8),
+  { id: 'rest', name: tl('place.rest'), ic: 'shop/toilet', after: 'snacks', cost: [2e7, 1.4e8, 9.8e8, 1.2e9, 1.5e9, 1.8e9, 2.2e9, 2.6e9],
     next: [tl('place.rest.next.0'), tl('place.rest.next.1'), tl('place.rest.next.2'), tl('place.rest.next.3'), tl('place.rest.next.4'), tl('place.rest.next.5'), tl('place.rest.next.6'),
       tl('place.rest.next.7')],
     it: [tl('place.rest.it.0'), tl('place.rest.it.1'), tl('place.rest.it.2')], of: '00100122' },
-  { id: 'lounge', name: tl('place.lounge'), ic: 'shop/coffee-maker', after: 'toys', cost: geo(5e8, 5.5, 10),
+  { id: 'lounge', name: tl('place.lounge'), ic: 'shop/coffee-maker', after: 'toys', cost: [5e8, 1.1e9, 1.3e9, 1.6e9, 1.8e9, 2.2e9, 2.6e9, 3.1e9, 3.7e9, 4.3e9],
     next: [tl('place.lounge.next.0'), tl('place.lounge.next.1'), tl('place.lounge.next.2'), tl('place.lounge.next.3'), tl('place.lounge.next.4'), tl('place.lounge.next.5'),
       tl('place.lounge.next.6'), tl('place.lounge.next.7'), tl('place.lounge.next.8'), tl('place.lounge.next.9')],
     it: [tl('place.lounge.it.0'), tl('place.lounge.it.1'), tl('place.lounge.it.2'), tl('place.lounge.it.3')], of: '0001131232' },
-  { id: 'head', name: tl('place.head'), ic: 'shop/office-desk', after: 'tech', cost: geo(1e9, 6, 10),
+  { id: 'head', name: tl('place.head'), ic: 'shop/office-desk', after: 'tech', cost: [1e9, 1.2e9, 1.4e9, 1.7e9, 2e9, 2.5e9, 2.9e9, 3.5e9, 4.2e9, 5e9],
     next: [tl('place.head.next.0'), tl('place.head.next.1'), tl('place.head.next.2'), tl('place.head.next.3'), tl('place.head.next.4'), tl('place.head.next.5'), tl('place.head.next.6'),
       tl('place.head.next.7'), tl('place.head.next.8'), tl('place.head.next.9')],
     it: [tl('place.head.it.0'), tl('place.head.it.1'), tl('place.head.it.2')], of: '0001122010' }
@@ -351,7 +345,7 @@ var FX = {
 
 // Store types. A store is built from a type's departments, in the order they open, and its places; mul scales the
 // income of the whole store and cost its prices. The curve for the types to come, from the pacing check (scripts/pace.mjs):
-// the third type (hardware) has 3 times the income and 9 times the prices of the diner, so the claimer needs 30-60 min for each of the first stores, then each has 3 and 9 times the one before it. The supercenter is the first type and keeps the first ten departments
+// each type from the diner on has 3 times the income of the one before and 9 times its prices (the last, 2.7 times the holiday's), so the stages grow store by store and a free player who plays three hours a day finishes the ninth in about a month. The supercenter is the first type and keeps the first ten departments
 // of the old 18, so every place still has the department it comes after. A type words its places itself (pl, see
 // typeTexts in sim.js): the levels and prices of a place are the same in every type. The last entry is a stand-in that
 // builds like the supercenter, for the checks that need two stores with the same departments
@@ -527,7 +521,7 @@ var TYPES = [
     }
   },
   {
-    id: 'home', mul: 21870, cost: 478296900, voc: 'home', sign: ['sign.w_home', 'sign.w_home_big'],
+    id: 'home', mul: 21870, cost: 145000000, voc: 'home', sign: ['sign.w_home', 'sign.w_home_big'],
     depts: ['sofa', 'bed', 'dine', 'desk', 'nurs', 'mtex', 'mware', 'wh'],
     // a shopper walks the showroom first and sits in one of the room sets, three in five go on through the market hall, and half of
     // those end in the warehouse for the flat packs of what they chose
