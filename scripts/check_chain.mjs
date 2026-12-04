@@ -1114,7 +1114,7 @@ if (run('nStores()') !== run('MAX_STORES')) fail('the chain grew past ' + run('M
   run('view(8)');
   run('S.cs[8].b = {}');
   run('fillStore()');
-  if (run('S.pl.taxi') !== 0 || run('S.pl.serv') !== 0 || run('S.pl.head') !== 0) fail('an home warehouse that was filled has a place it does not have');
+  if (run('S.pl.taxi') !== 0 || run('S.pl.serv') !== 0 || run('S.pl.head') !== 0) fail('a home warehouse that was filled has a place it does not have');
   if (run('S.pl.hall') !== 10 || run('S.pl.rest') !== 8 || run('S.pl.lounge') !== 10 || run('S.pl.garden') !== 4) fail('a filled home warehouse is missing a place level');
   if (run('opened()') !== 8 || !(run('rate()') > 0)) fail('a filled home warehouse does not earn');
   const a1 = run('S.all');

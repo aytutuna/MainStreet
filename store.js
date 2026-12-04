@@ -2250,10 +2250,11 @@ function entry(pc, s, e) {
     f.obj.rotation.y = faceRot(e.staff[2]);
     pc.x.add(f.obj);
     pc.staff = f;
+    if (pc.figs) pc.figs.push(f);
     pc.foot.push({ x: e.staff[0], z: e.staff[1], hw: 0.2, hd: 0.2, a: 0 });
   } else if (e.helper) {
     var h = { f: crew('shop/character-employee', 'walk'), i: 0, wait: 0, path: null, placed: false };
-    h.f.obj.position.set(s.a.cx, 0, s.a.cz);
+    h.f.obj.position.set(s.a.hx === undefined ? s.a.cx : s.a.hx, 0, s.a.hx === undefined ? s.a.cz : s.a.hz);
     pc.x.add(h.f.obj);
     pc.helper = h;
   } else if (e.lights) {
@@ -2266,7 +2267,7 @@ function entry(pc, s, e) {
 // what stands in the front, the stockroom and outside from the first day: the same entries as an upgrade, all kept in one
 // merged batch; the footprints of the front's keep people off them
 var fixed = [];
-var still = { b: new Batch(), x: new THREE.Group(), spots: [], foot: [], still: true };
+var still = { b: new Batch(), x: new THREE.Group(), spots: [], foot: [], figs: [], still: true };
 function decor(list, solid) {
   var n = still.foot.length;
   list.forEach(function (e) { entry(still, { a: {}, i: 0 }, e); });
@@ -2284,7 +2285,7 @@ function makePiece(s, k) {
 // a helper starts on the free floor nearest the middle of its area, found when its piece turns on
 function startHelper(s, h) {
   if (nav.dirty) navBuild();
-  var c = nearFree(s.a.cx, s.a.cz);
+  var c = nearFree(s.a.hx === undefined ? s.a.cx : s.a.hx, s.a.hx === undefined ? s.a.cz : s.a.hz);
   if (c >= 0) h.f.obj.position.set(NX0 + (c % NX + 0.5) * NC, 0, NZ0 + (((c / NX) | 0) + 0.5) * NC);
   h.placed = true;
 }
@@ -3232,7 +3233,7 @@ function finishYard(lv) {
   var gt = SH.garden.till;
   var desk = mesh(SH.garden.desk || 'arcade/cash-register', gt[0], gt[1], -Math.PI / 2);
   var cashier = crew('shop/character-employee', 'idle');
-  cashier.obj.position.set(0, 0, -0.5);
+  cashier.obj.position.set(0, 0, SH.garden.cash || -0.5);
   desk.add(cashier.obj);
   desk.visible = false;
   root.add(desk);
@@ -12390,7 +12391,7 @@ function buildAlpine() {
 function buildType(key) {
   typeTexts();
   var c = { key: key, plan: PLANS[key], group: new THREE.Group(), shops: {}, order: [], places: {}, picks: [], fixed: [],
-    still: { b: new Batch(), x: new THREE.Group(), spots: [], foot: [], still: true } };
+    still: { b: new Batch(), x: new THREE.Group(), spots: [], foot: [], figs: [], still: true } };
   var keep = [root, PLAN, shops, order, places, picks, still, fixed, SH];
   var away = siteState();
   root = c.group;
@@ -12638,6 +12639,7 @@ function draw(now) {
       if (pc.helper && !pc.rising) staffStep(s, pc.helper, dt);
     });
   });
+  still.figs.forEach(function (f) { if (f.mixer) f.mixer.update(dt); });
   barStep(dt);
   places.hall.staff.forEach(function (f) { if (f.mixer && f.obj.parent.visible && f.obj.visible) f.mixer.update(dt); });
   wingIds().forEach(function (id) { places[id].staff.forEach(function (w) { if (w.f.mixer && w.g.visible) w.f.mixer.update(dt); }); });

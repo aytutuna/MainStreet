@@ -29,7 +29,6 @@ var nm = HK.nm;
 // sizes in metres of the models this store uses that the hardware store does not
 /*SZ*/
 Object.assign(SZ, {
-  'Basket_Hand_Full_01': [0.478,0.3,0.23],
   'Basket_Stack_01': [0.56,0.41,0.8],
   'Blender_01': [0.17,0.199,0.402],
   'Bowl_01': [0.164,0.164,0.07],
@@ -108,7 +107,6 @@ Object.assign(SZ, {
   'ServiceDesk_20': [2,0.8,1.359],
   'Sideboard_01': [1.5,0.45,0.85],
   'SpinnerRack_01': [0.5,0.5,1.7],
-  'SpinnerRack_01_Stocked': [0.5,0.5,1.7],
   'StandMixer_01': [0.248,0.371,0.36],
   'Toaster_01': [0.28,0.181,0.193],
   'Towel_Stack_01': [0.408,0.292,0.156],
@@ -484,6 +482,12 @@ AREAS.mware = area(RK, market(RK, {
   tail: mwareT
 }));
 
+// the room sets' helpers start on the open front edge, clear of the large pieces and their rugs
+[['sofa', RS], ['bed', RB], ['nurs', RN], ['desk', RO], ['dine', RD]].forEach(function (e) {
+  AREAS[e[0]].hx = (e[1][0] + e[1][1]) / 2;
+  AREAS[e[0]].hz = e[1][3] - 0.3;
+});
+
 // ---- self-serve warehouse: three double columns of pallet racking running north and south, numbered aisles between them, and the
 // trolleys and pallets of what customers load for themselves
 var RW = RM.wh;
@@ -545,12 +549,12 @@ function arrow(x, z, dx, dz) {
   return { patch: p, finish: 0xf4e6cf };
 }
 var PATHS = cat(
-  [band(-3.0, -6.6, -18.35, -6.6), band(-18.35, -6.6, -18.35, -14.0), band(-18.35, -14.0, 18.3, -14.0), band(18.3, -14.0, 18.3, -5.0)],
+  [band(-3.0, -6.6, -18.35, -6.6), band(-18.35, -6.6, -18.35, -14.0), band(-18.35, -14.0, 18.3, -14.0), band(18.3, -14.0, 18.3, -6.8)],
   // arrows every few units along the way
   [-6, -10, -14].map(function (x) { return arrow(x, -6.6, -1, 0); }),
   [-9, -12].map(function (z) { return arrow(-18.35, z, 0, -1); }),
   [-12, -6, 0, 6, 12].map(function (x) { return arrow(x, -14.0, 1, 0); }),
-  [-12, -9, -7].map(function (z) { return arrow(18.3, z, 0, 1); }),
+  [-12, -9].map(function (z) { return arrow(18.3, z, 0, 1); }),
   // the marked shortcut: dashes along the second aisle and down the passage to the first
   [-16, -12, -8, -4, 0].map(function (x) { return det(x - 0.6, x + 0.6, -13.55, -13.25, 0.03, 0.045, PATH); }),
   [-12, -10, -8].map(function (z) { return det(1.9, 2.2, z - 0.5, z + 0.5, 0.03, 0.045, PATH); }));
@@ -621,10 +625,10 @@ var LOBBYRUNS = cat(
 // facing the checkouts, open at the cross aisle where guests walk in
 var RESTWALL = cat(
   wall(7.4, 15.4, -5.76, -5.6, 2.0),
-  wall(7.3, 7.42, -5.6, -4.5, 0.55), wall(7.3, 7.42, -3.2, 0.7, 0.55),
+  wall(7.3, 7.42, -5.6, -4.5, 0.55), wall(7.3, 7.42, -3.2, 0.7, 0.55), wall(15.38, 15.5, -5.6, 0.7, 0.55),
   [pw('Planter_Tall_01', 7.1, -4.7, 's', { spots: 0 }), pw('Planter_Tall_01', 7.1, -3.0, 's', { spots: 0 })]);
 DECOR.front = cat(WALLS, FILL, PATHS, PLAY, COLLECT, LOBBY, WHFILL, LOBBYRUNS, RESTWALL, BARGAIN, WHCOL, NORTHBINS, FEATURE,
-  [{ staff: [10.6, -5.1, 's'] }, { staff: [-12.3, -1.1, 's'] }]);
+  [{ staff: [-12.3, -1.1, 's'] }]);
 
 // ---- the restaurant, along the front east of the checkouts: the kitchen line on the back wall, a servery, booths on the glass and
 // four-tops, built a piece at a time. Its rect is inside the hall; shoppers do not visit it, families come for it
@@ -633,7 +637,7 @@ var REST = {
   rect: RR,
   visit: [],
   ups: [
-    pack(nm('A kitchen line'), pw('SM_Range_Com_6Burner_10', 9.0, -5.15, 's', { spots: 0 }), pw('SM_Hood_Canopy_10', 9.0, -5.28, 's', { spots: 0, y: 0.95 }), pw('SM_Griddle_FlatTop_10', 10.0, -5.15, 's', { spots: 0 })),
+    pack(nm('A kitchen line'), pw('SM_Range_Com_6Burner_10', 9.0, -5.15, 's', { spots: 0 }), pw('SM_Hood_Canopy_10', 9.0, -5.3, 's', { spots: 0, y: 0.95 }), pw('SM_Griddle_FlatTop_10', 10.0, -5.15, 's', { spots: 0 }), { staff: [10.6, -5.1, 's'] }),
     pack(nm('A servery counter'), pw('SM_SteamTable_15', 11.7, -4.9, 's', { spots: 0 }), pw('SM_PassShelf_HeatLamp_15', 11.7, -5.3, 's', { spots: 0, y: 1.0 })),
     pack(nm('Four-tops by the aisle'), pw('DiningTable_Rect_01', 9.2, -2.4, 's', { spots: 0 }), pw('DiningChair_Padded_01', 8.8, -2.0, 's', { spots: 0 }), pw('DiningChair_Padded_01', 9.6, -2.0, 's', { spots: 0 }),
       pw('DiningChair_Padded_01', 8.8, -2.8, 'n', { spots: 0 }), pw('DiningChair_Padded_01', 9.6, -2.8, 'n', { spots: 0 })),
@@ -684,7 +688,7 @@ var FRONT = [
   [2, 'pw/Basket_Stack_01', -7.4, FZ, 0], [2, 'pw/Basket_Stack_01', -8.1, FZ, 0], [2, 'pw/FlatCart_15', -9.4, FZ - 0.1, Math.PI / 2],
   [4, 'pw/Planter_Tall_01', 5.6, FZ, 0], [4, 'pw/Planter_Tall_01', 6.3, FZ, 0], [4, 'pw/ShoppingCart_Nested_3_01', 4.4, FZ, 0],
   [7, 'pw/SM_Bar_Section_20', 5.6, FZ - 0.35, Math.PI], [7, 'pw/SM_BarStool_Swivel_01', 5.1, FZ - 1.0, 0], [7, 'pw/SM_BarStool_Swivel_01', 5.7, FZ - 1.0, 0], [7, 'pw/SM_BarStool_Swivel_01', 6.3, FZ - 1.0, 0],
-  [8, 'pw/SpinnerRack_01_Stocked', 6.9, -1.0, Math.PI], [8, 'pw/SpinnerRack_01_Stocked', 6.9, -1.6, Math.PI], [8, 'pw/VendingMachine_Drink_01', 6.9, -2.4, Math.PI],
+  [8, 'pw/SpinnerRack_01', 6.9, -1.0, Math.PI], [8, 'pw/SpinnerRack_01', 6.9, -1.6, Math.PI], [8, 'pw/VendingMachine_Drink_01', 6.9, -2.4, Math.PI],
   [10, 'pw/DiningBench_01', -10.4, FZ, Math.PI]
 ];
 
@@ -740,7 +744,7 @@ var SHELL_HOME = {
     // desk and the restrooms' door
     walls: [[-19.6, -18.4, BK - 0.4, 1.5], [18.4, 19.6, BK - 0.4, 1.5], [AE - 0.6, AE + 0.6, SBK, BK], [-AE - 0.6, -AE + 0.6, SBK, BK], [-19.3, -11.9, SBK - 0.3, SBK + 0.3],
       // the restaurant's back wall, and its west rail with the way in at the cross aisle
-      [7.3, 15.5, -5.95, -5.45], [7.2, 7.5, -5.6, -4.5], [7.2, 7.5, -3.2, 0.7]],
+      [7.3, 15.5, -5.95, -5.45], [7.2, 7.5, -5.6, -4.5], [7.2, 7.5, -3.2, 0.7], [15.3, 15.6, -5.6, 0.7]],
     back: [-19.6, 19.0, 99], front: [-19.6, 19.0, 19.0],
     gaps: [[18.3, 19.7, -3.4, -1.6], [18.3, 19.7, -18.7, -17.1]]
   },
@@ -750,7 +754,7 @@ var SHELL_HOME = {
   tags: { hall: [-3, 1.3, -1.5], lot: [-4, 0.8, 6.4], taxi: [0, 1.2, 10.2], dock: [0, 1.0, SBK + 0.7] },
   // customer loading on the east side: the canopy with three numbered bays, the collection desk's door in the east wall, where a
   // visitor stops: at each bay
-  garden: { rect: [19.6, 29.6, -9.0, 1.0], gate: 24.6, till: [20.8, 1.55], lane: 26.0, desk: 'pw/Kiosk_Cash_01',
+  garden: { cash: -0.75, rect: [19.6, 29.6, -9.0, 1.0], gate: 24.6, till: [20.8, 1.55], lane: 26.0, desk: 'pw/Kiosk_Cash_01',
     stops: [[21.8, -3.2, Math.PI], [24.6, -3.2, Math.PI], [27.4, -3.2, Math.PI]] },
   wingDoor: { out: [17.7, -17.9], in: [19.6, -17.9], bar: false, wc: WC.door },
   bounds: [-36, 36, -46, 14], zoom: [8, 150], fit: 52, turn: Math.PI / 4,
@@ -796,8 +800,8 @@ export var HOME = Object.assign({}, HARDWARE, {
     ['pw/KitTop_10', -0.15, -0.85, -Math.PI / 2, 0.44], ['pw/KitTop_10', -0.15, -0.35, -Math.PI / 2, 0.44], ['pw/KitTop_10', -0.15, 0.15, -Math.PI / 2, 0.44], ['pw/Register_Classic_01', -0.15, 0.2, -Math.PI / 2, 0.48]],
   wingBoard: 'board.restrooms',
   bankFloor: 0xd8c8a8,
-  carry: { bag: ['pw/SM_Tote_Lidded_01*0.9', 0.03], basket: ['pw/Basket_Hand_Full_01*1.2', 0.07], plant: ['furn/cardboardBoxClosed*1.2', 0] },
-  models: ['pw/KitCab_Base_Door_10', 'pw/KitTop_10', 'pw/Register_Classic_01', 'pw/Basket_Hand_Full_01', 'pw/SM_Tote_Lidded_01', 'pw/Planter_Tall_01', 'pw/Kiosk_Cash_01',
+  carry: { bag: ['pw/SM_Tote_Lidded_01*0.9', 0.03], basket: ['furn/cardboardBoxOpen*1.2', 0.05], plant: ['furn/cardboardBoxClosed*1.2', 0] },
+  models: ['pw/KitCab_Base_Door_10', 'pw/KitTop_10', 'pw/Register_Classic_01', 'pw/SM_Tote_Lidded_01', 'pw/Planter_Tall_01', 'pw/Kiosk_Cash_01',
     'car/sedan', 'car/suv', 'car/van', 'car/delivery', 'roads/construction-cone', 'furn/pottedPlant', 'pw/CartCorral_Outdoor_30*1.5', 'pw/ShoppingCart_Nested_3_01*1.5', 'furn/bench',
     'pw/SM_Sack_Stack_01', 'furn/cardboardBoxClosed*1.2', 'roads/light-square', 'car/truck-flat', 'furn/cardboardBoxOpen*1.2', 'flora/sn-stylised-tree-8*0.25']
 });
