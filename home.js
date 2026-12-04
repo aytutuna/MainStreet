@@ -482,9 +482,10 @@ AREAS.mware = area(RK, market(RK, {
   tail: mwareT
 }));
 
-// the room sets' helpers start on the open front edge, clear of the large pieces and their rugs
+// the room sets' helpers start on the open front edge, clear of the large pieces and their rugs,
+// and off centre so they miss the planters at the room fronts
 [['sofa', RS], ['bed', RB], ['nurs', RN], ['desk', RO], ['dine', RD]].forEach(function (e) {
-  AREAS[e[0]].hx = (e[1][0] + e[1][1]) / 2;
+  AREAS[e[0]].hx = (e[1][0] + e[1][1]) / 2 + 0.8;
   AREAS[e[0]].hz = e[1][3] - 0.3;
 });
 
