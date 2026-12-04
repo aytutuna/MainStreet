@@ -4484,42 +4484,524 @@ function svcMove(c, dt) {
   }
 }
 
-// Stand-in for the home warehouse's building until its own shell is written: the ground, the lot's asphalt and plain walls round
-// the hall and the receiving strip, with a low sill along the front. Nothing here is the store's final look.
-function buildHomeBox() {
+// The home warehouse's building and its site: a one-level box of cream panels with a green band, glass between piers across the front
+// and a taller glass entrance with a timber canopy, the receiving strip behind it, the lot, the customer loading canopy on the east side
+// and the delivery yard. The roof is left off like the other stores', so the floor shows.
+var HM = { cream: 0xe9e2cd, band: 0x2f6a45, cap: 0xf5f0e2, base: 0xa9a698, sheet: 0xd9dde0, rib: 0xb5bcc7, timber: 0xc08a52, dark: 0x8a5a30, green: 0x3f7a52, yel: 0xe8b923 };
+var homeGlass = [];
+
+function glassBox(x0, x1, y0, y1, z0, z1) {
+  var g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
+  g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  homeGlass.push(g);
+}
+
+function flushGlass() {
+  if (!homeGlass.length) return;
+  var m = new THREE.Mesh(mergeGeometries(homeGlass, false), glass);
+  m.renderOrder = 1;
+  root.add(m);
+  homeGlass = [];
+}
+
+// a wall along x at z, or along z at x, from a to c with gaps [middle, width]: panels on a low base under a green band and a cap, with a
+// row of windows between piers when win is set, ribbed sheet for the receiving strip when sheet is set
+function homeWall(b, along, at, a, c, H, gaps, opt) {
+  opt = opt || {};
+  function rc(lo, hi, th, y0, y1, col) {
+    if (along === 'x') b.block(flat(col), lo, hi, at - th, at + th, y0, y1);
+    else b.block(flat(col), at - th, at + th, lo, hi, y0, y1);
+  }
+  function pane(lo, hi, y0, y1) {
+    if (along === 'x') glassBox(lo, hi, y0, y1, at - 0.02, at + 0.02);
+    else glassBox(at - 0.02, at + 0.02, y0, y1, lo, hi);
+  }
+  var wall = opt.sheet ? HM.sheet : HM.cream;
+  whCuts(a, c, gaps).forEach(function (s) {
+    rc(s[0] - 0.02, s[1] + 0.02, 0.14, 0, 0.25, HM.base);
+    if (opt.win && s[1] - s[0] > 2.5) {
+      var y0 = 0.42;
+      var y1 = H - 0.34;
+      rc(s[0], s[1], 0.12, 0.25, y0, wall);
+      var n = Math.max(1, Math.round((s[1] - s[0]) / 2.6));
+      var st = (s[1] - s[0]) / n;
+      for (var i = 0; i <= n; i++) {
+        var px = s[0] + i * st;
+        var p0 = Math.max(s[0], px - 0.14);
+        var p1 = Math.min(s[1], px + 0.14);
+        rc(p0, p1, 0.12, y0, y1, wall);
+        if (i < n) pane(p1, px + st - 0.14, y0, y1);
+      }
+      rc(s[0], s[1], 0.12, y1, H - 0.32, wall);
+    } else {
+      rc(s[0], s[1], 0.12, 0.25, H - 0.32, wall);
+    }
+    if (opt.sheet) {
+      for (var t = Math.ceil(s[0] / 0.5) * 0.5; t < s[1]; t += 0.5) {
+        if (along === 'x') {
+          b.block(flat(HM.rib), t - 0.03, t + 0.03, at - 0.135, at - 0.12, 0.25, H - 0.32);
+          b.block(flat(HM.rib), t - 0.03, t + 0.03, at + 0.12, at + 0.135, 0.25, H - 0.32);
+        } else {
+          b.block(flat(HM.rib), at - 0.135, at - 0.12, t - 0.03, t + 0.03, 0.25, H - 0.32);
+          b.block(flat(HM.rib), at + 0.12, at + 0.135, t - 0.03, t + 0.03, 0.25, H - 0.32);
+        }
+      }
+    }
+    rc(s[0] - 0.01, s[1] + 0.01, 0.13, H - 0.32, H - 0.1, HM.band);
+    rc(s[0] - 0.03, s[1] + 0.03, 0.15, H - 0.1, H, HM.cap);
+  });
+}
+
+// the storefront: a low sill under glass between cream piers every three units, a green header band, and the sill itself never moves
+function homeFront(b, x0, x1, z, gaps) {
+  whCuts(x0, x1, gaps).forEach(function (s) {
+    b.block(flat(HM.base), s[0] - 0.02, s[1] + 0.02, z - 0.16, z + 0.16, 0, 0.1);
+    b.block(flat(HM.cream), s[0], s[1], z - 0.13, z + 0.13, 0.1, 0.4);
+    b.block(flat(HM.cap), s[0] - 0.02, s[1] + 0.02, z - 0.15, z + 0.15, 0.4, 0.46);
+    b.block(flat(HM.band), s[0], s[1], z - 0.14, z + 0.14, 1.0, 1.26);
+    b.block(flat(HM.cap), s[0] - 0.03, s[1] + 0.03, z - 0.16, z + 0.16, 1.26, 1.36);
+    var n = Math.max(1, Math.round((s[1] - s[0]) / 3));
+    var st = (s[1] - s[0]) / n;
+    for (var i = 0; i <= n; i++) {
+      var px = s[0] + i * st;
+      b.block(flat(HM.cream), px - (i ? 0.15 : 0), px + (i < n ? 0.15 : 0), z - 0.13, z + 0.13, 0.46, 1.0);
+      if (i < n) glassBox(px + (i ? 0.15 : 0.02), px + st - (i + 1 < n ? 0.15 : 0.02), 0.46, 1.0, z - 0.02, z + 0.02);
+    }
+  });
+}
+
+// the entrance: glass cheeks either side of the doors reaching out under a slatted timber canopy on four posts, and a green header
+// carrying the name. The doors' own rail and panes come from buildDoors
+function homeEntrance(x, hw) {
+  var F = SH.front;
+  var b = new Batch();
+  var x0 = x - hw - 0.12;
+  var x1 = x + hw + 0.12;
+  var zo = F + 1.9;
+  [x0, x1].forEach(function (px) {
+    b.block(flat(HM.cream), px - 0.1, px + 0.1, F - 0.14, F + 0.3, 0, 1.9);
+    b.block(flat(HM.timber), px - 0.08, px + 0.08, zo - 0.08, zo + 0.08, 0, 1.95);
+    b.block(flat(HM.dark), px - 0.11, px + 0.11, zo - 0.11, zo + 0.11, 0, 0.1);
+    glassBox(px - 0.02, px + 0.02, 0.1, 1.5, F + 0.3, zo - 0.08);
+    b.block(flat(HM.cream), px - 0.05, px + 0.05, F + 0.3, zo - 0.08, 0, 0.1);
+    b.block(flat(HM.cap), px - 0.07, px + 0.07, F + 0.3, zo - 0.08, 1.5, 1.56);
+  });
+  b.block(flat(HM.band), x0 - 0.1, x1 + 0.1, F - 0.14, F + 0.34, 1.36, 1.9);
+  b.block(flat(HM.cap), x0 - 0.14, x1 + 0.14, F - 0.17, F + 0.38, 1.9, 2.0);
+  b.block(flat(HM.dark), x0 - 0.2, x1 + 0.2, zo - 0.1, zo + 0.1, 1.95, 2.1);
+  b.block(flat(HM.dark), x0 - 0.2, x1 + 0.2, F + 0.2, F + 0.4, 1.95, 2.1);
+  for (var sx = x0 - 0.1; sx < x1 + 0.1; sx += 0.55) b.block(flat(HM.timber), sx, sx + 0.1, F + 0.4, zo - 0.1, 2.0, 2.06);
+  root.add(b.group());
+  // the name on the header's face, with a green disc and a house on it
+  var c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 200;
+  var g = c.getContext('2d');
+  g.fillStyle = '#2f6a45';
+  g.fillRect(0, 0, 1024, 200);
+  rr(g, 8, 8, 1008, 184, 20);
+  g.lineWidth = 6;
+  g.strokeStyle = '#f5f0e2';
+  g.stroke();
+  g.fillStyle = '#f5f0e2';
+  g.beginPath();
+  g.arc(110, 100, 66, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#2f6a45';
+  g.beginPath();
+  g.moveTo(54, 104);
+  g.lineTo(110, 54);
+  g.lineTo(166, 104);
+  g.closePath();
+  g.fill();
+  g.fillRect(70, 100, 80, 50);
+  g.fillStyle = '#f5f0e2';
+  g.fillRect(100, 114, 20, 36);
+  dir(g);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  var t1 = tl('sign.w_home_big');
+  fitFont(g, [t1], 760, 112);
+  g.fillStyle = '#f5f0e2';
+  g.fillText(t1, 600, 106, 760);
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  var w = x1 - x0 + 0.1;
+  var bh = 0.5;
+  var glow = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000 });
+  glowMats.push(glow);
+  var edge = flat(HM.band);
+  var board = new THREE.Mesh(new THREE.BoxGeometry(w, bh, 0.06), [edge, edge, edge, edge, glow, edge]);
+  board.position.set(x, 1.63, F + 0.37);
+  board.castShadow = true;
+  root.add(board);
+}
+
+function homeDigit(b, n, cx, z, w, h, col) {
+  var t = 0.07;
+  var seg = {
+    a: [-w / 2, w / 2, h / 2 - t, h / 2], b: [w / 2 - t, w / 2, 0, h / 2], c: [w / 2 - t, w / 2, -h / 2, 0], d: [-w / 2, w / 2, -h / 2, -h / 2 + t],
+    e: [-w / 2, -w / 2 + t, -h / 2, 0], f: [-w / 2, -w / 2 + t, 0, h / 2], g: [-w / 2, w / 2, -t / 2, t / 2]
+  };
+  var on = ['', 'bc', 'abged', 'abgcd'][n];
+  on.split('').forEach(function (k) {
+    var s = seg[k];
+    b.slab(flat(col), cx + s[0], cx + s[1], z - s[3], z - s[2], 0.024, 0.008);
+  });
+}
+
+// ---- the site: the ground, the forecourt, the building, the court behind, then the lot, the pylon and the doors
+function buildHome() {
+  homeGlass = [];
   var e = SH.edge;
   var F = SH.front;
   var bk = SH.back;
   var sb = SH.sb;
   var ae = SH.annex;
   var b = new Batch();
-  var wall = flat(0xe8e0cc);
-  b.slab(flat(0xd6dbe0), SH.site[0][0] + 0.5, SH.site[0][1] - 0.5, SH.site[0][2] + 0.5, SH.site[0][3] - 0.2, 0, 0.02);
-  b.slab(flat(0x464a54), SH.lotX[0], SH.lotX[1], SH.lot[0], SH.lot[1] + 0.9, 0.008, 0.02);
-  b.block(wall, -e, e, bk - 0.1, bk + 0.1, 0, 1.0);
-  b.block(wall, -e, -e + 0.2, bk, F, 0, 1.0);
-  b.block(wall, e - 0.2, e, bk, F, 0, 1.0);
-  b.block(wall, -e, e, F - 0.1, F + 0.1, 0, 0.4);
-  b.block(wall, -ae, -ae + 0.2, sb, bk, 0, 1.0);
-  b.block(wall, ae - 0.2, ae, sb, bk, 0, 1.0);
-  b.block(wall, -ae, ae, sb - 0.1, sb + 0.1, 0, 1.0);
+  var pave = flat(PAVE);
+  var asph = flat(ASPHALT);
+  var L0 = SH.lot[0];
+  // the pavement across the front from the west end to the loading yard, the drive in and the way out, the service road down the east edge
+  b.slab(pave, -e - 0.6, SH.garden.rect[1], F, L0, 0, 0.02);
+  b.slab(asph, SH.drive - 0.9, SH.drive + 0.9, 3.9, 10.5, 0.008, 0.02);
+  b.slab(asph, SH.exit - 0.9, SH.exit + 0.9, 3.9, 10.5, 0.008, 0.02);
+  b.slab(asph, SH.road - 1.0, SH.road + 1.0, SH.yard - 1.2, 10.5, 0.008, 0.02);
+  homeCourt(b);
+  // a lawn strip with a hedge along the west wall, and one between the restrooms and the loading yard
+  var soil = flat(0x6b5a45);
+  b.slab(soil, -e - 0.7, -e - 0.2, -27.0, F, 0.1, 0.1);
+  for (var wz = -26.6; wz < F - 0.2; wz += 0.8) b.add('nature/plant_bush', -e - 0.45, wz, wz * 1.7);
+  b.slab(soil, e + 0.5, e + 1.0, -15.9, -9.6, 0.1, 0.1);
+  for (var ez = -15.5; ez < -9.8; ez += 0.8) b.add('nature/plant_bush', e + 0.75, ez, ez * 1.7);
+  decor(SH.decor.out);
   root.add(b.group());
+  var grounds = scatterNature(SH.nature.zones, SH.nature.clear, null, NATURE_SEED);
+  plantNature(grounds, root);
+  siteTrees = grounds.trees;
   wash = new THREE.Mesh(new THREE.PlaneGeometry(2 * e, F - sb).rotateX(-Math.PI / 2), washMat);
   wash.position.set(0, 0.08, (F + sb) / 2);
   wash.renderOrder = 2;
   root.add(wash);
-  boxPylon();
-  PLAN.doors.forEach(function (d) { stockDoor(d); });
+  // the walls: panels round the hall with windows on the sides, ribbed sheet round the receiving strip, the break room inside the corner
+  var wb = new Batch();
+  var gaps = PLAN.doors.map(function (d) { return [d, 1.0]; });
+  var BR = SH.breakRoom;
+  homeWall(wb, 'z', -e, bk, F, 1.0, [], { win: true });
+  homeWall(wb, 'z', e, bk, F, 1.0, [[-2.5, 1.8], [-17.9, 1.6]], { win: true });
+  homeWall(wb, 'x', bk, -e, e, 1.3, gaps, { win: true });
+  homeWall(wb, 'z', -ae - 0.15, sb, bk, 1.45, [[-24.2, 1.0]], { sheet: true });
+  homeWall(wb, 'z', ae, sb, bk, 1.45, [], { sheet: true });
+  homeWall(wb, 'x', sb, -ae - 0.15, ae, 1.7, PLAN.docks.map(function (d) { return [d, 2.4]; }), { sheet: true });
+  homeWall(wb, 'z', BR[0] + 0.2, BR[2], bk, 1.3, [], { sheet: true });
+  homeWall(wb, 'x', BR[2] + 0.2, BR[0] + 0.2, -ae - 0.15, 1.3, [], { sheet: true });
+  [[-e, F], [e, F], [-e, bk], [e, bk]].forEach(function (c) { wb.block(flat(HM.band), c[0] - 0.17, c[0] + 0.17, c[1] - 0.17, c[1] + 0.17, 0, c[1] === F ? 1.1 : 1.4); });
+  [[-ae - 0.15, sb], [ae, sb], [ae, bk], [BR[0] + 0.2, BR[2] + 0.2]].forEach(function (c) { wb.block(flat(HM.base), c[0] - 0.15, c[0] + 0.15, c[1] - 0.15, c[1] + 0.15, 0, 1.7); });
+  PLAN.docks.forEach(function (d) {
+    wb.block(flat(0xd5dae0), d - 1.2, d + 1.2, sb - 0.06, sb + 0.06, 1.45, 1.7);
+    [-1, 1].forEach(function (s) { wb.block(flat(HM.yel), d + s * 1.25 - 0.06, d + s * 1.25 + 0.06, sb - 0.12, sb + 0.12, 0, 1.7); });
+  });
+  // the break room's own door in the wall toward the receiving strip: a frame and a header, nothing on the sales floor side
+  wb.block(flat(HM.dark), -ae - 0.3, -ae, -24.85, -24.7, 0, 1.2);
+  wb.block(flat(HM.dark), -ae - 0.3, -ae, -23.7, -23.55, 0, 1.2);
+  wb.block(flat(HM.dark), -ae - 0.3, -ae, -24.85, -23.55, 1.1, 1.2);
+  root.add(wb.group());
+  var fb = new Batch();
+  homeFront(fb, -e, e, F, PLAN.entrances.map(function (en) { return [en.x, en.w]; }));
+  PLAN.entrances.forEach(function (en) {
+    [-1, 1].forEach(function (sd) {
+      var px = en.x + sd * (en.w / 2 + 0.05);
+      fb.block(flat(HM.band), px - 0.08, px + 0.08, F - 0.12, F + 0.12, 0, 1.36);
+    });
+  });
+  root.add(fb.group());
+  PLAN.entrances.forEach(function (en) { homeEntrance(en.x, en.w / 2 + 0.05); });
+  var hb = new Batch();
+  hb.slab(flat(HM.yel), -e, e, bk - 0.08, bk + 0.08, 0.03, 0.01);
+  PLAN.docks.forEach(function (d) { hb.slab(flat(0xd9c9a8), d - 0.5, d + 0.5, sb - 0.2, sb + 0.2, 0.034, 0.008); });
+  PLAN.doors.forEach(function (d) { hb.slab(flat(0xd9c9a8), d - 0.5, d + 0.5, bk - 0.2, bk + 0.2, 0.034, 0.008); });
+  root.add(hb.group());
+  PLAN.doors.forEach(function (d) {
+    stockDoor(d);
+    sdoors[sdoors.length - 1].leaf.visible = false;
+  });
+  flushGlass();
+  buildHomeLot();
+  whDock();
+  buildHomePylon();
+  buildDoors();
 }
 
-// the customer loading canopy and the delivery yard come with the shell
+// the stock-door hazard strip, the court behind the receiving strip: asphalt fenced all round with a gap on the east for the truck lane
+// to the service road. The lane runs along the yard line; trucks back into the docks from it, so the apron between is kept clear
+function homeCourt(b) {
+  var sb = SH.sb;
+  var cz0 = sb - 9.5;
+  var cz1 = sb - 0.1;
+  var cx0 = -14;
+  var cx1 = 20.4;
+  var asph = flat(ASPHALT);
+  var paint = flat(PAINT);
+  var yel = flat(HM.yel);
+  b.slab(asph, cx0, cx1, cz0, cz1, 0.008, 0.02);
+  b.slab(asph, cx1, SH.road + 1.0, SH.yard - 1.2, SH.yard + 1.2, 0.008, 0.02);
+  for (var dx = cx1 + 0.5; dx < SH.road - 0.8; dx += 1.2) b.slab(paint, dx, dx + 0.6, SH.yard - 0.03, SH.yard + 0.03, 0.02, 0.008);
+  PLAN.docks.forEach(function (d) {
+    b.slab(paint, d - 1.35, d - 1.29, sb - 3.4, sb - 0.6, 0.014, 0.006);
+    b.slab(paint, d + 1.29, d + 1.35, sb - 3.4, sb - 0.6, 0.014, 0.006);
+    b.slab(flat(0x8b8f99), d - 1.2, d + 1.2, sb - 0.6, sb - 0.3, 0.12, 0.12);
+    for (var h = 0; h < 6; h++) b.slab(h % 2 ? flat(0x24262c) : yel, d - 1.2 + h * 0.4, d - 0.8 + h * 0.4, sb - 0.72, sb - 0.6, 0.125, 0.006);
+    b.block(flat(0x1f2229), d - 1.0, d - 0.7, sb - 0.32, sb - 0.1, 0.12, 0.5);
+    b.block(flat(0x1f2229), d + 0.7, d + 1.0, sb - 0.32, sb - 0.1, 0.12, 0.5);
+    [-1.6, 1.6].forEach(function (o) { b.block(yel, d + o - 0.07, d + o + 0.07, sb - 0.55, sb - 0.41, 0, 0.45); });
+  });
+  for (var tx = cx0 + 2; tx < cx1 - 0.2; tx += 1.4) b.slab(paint, tx, tx + 0.7, SH.yard - 0.03, SH.yard + 0.03, 0.02, 0.008);
+  var gate = [SH.yard - 1.4, SH.yard + 1.4];
+  whFence(b, cx0, cz0, cx1, cz0);
+  whFence(b, cx0, cz0, cx0, cz1);
+  whFence(b, cx0, cz1, -SH.annex - 0.3, cz1);
+  whFence(b, cx1, cz0, cx1, cz1, [gate]);
+  whFence(b, SH.annex + 0.12, cz1, cx1, cz1);
+  // staff parking along the back fence
+  var staff = ['car/sedan', 'car/suv', 'car/van', 'car/hatchback-sports'];
+  for (var ex = -13.4; ex < -6.3; ex += 1.0) b.slab(paint, ex - 0.03, ex + 0.03, cz0 + 0.1, cz0 + 1.4, 0.02, 0.008);
+  [[-12.9, 0], [-11.9, 1], [-9.9, 2], [-8.9, 3], [-6.9, 0]].forEach(function (c) { b.add(staff[c[1]], c[0], cz0 + 0.75, Math.PI); });
+  // the pallet store behind the lane: two rows of loaded pallets, roll cages, trolleys and a forklift
+  [[-4.6, 4.6, cz0 + 0.35, cz0 + 0.4], [-4.6, 4.6, cz0 + 3.0, cz0 + 3.05], [-4.6, -4.55, cz0 + 0.35, cz0 + 3.05], [4.55, 4.6, cz0 + 0.35, cz0 + 3.05]].forEach(function (r) { b.slab(yel, r[0], r[1], r[2], r[3], 0.02, 0.008); });
+  var pn = 0;
+  for (var px = -4.0; px < 4.4; px += 0.9) {
+    [cz0 + 0.95, cz0 + 2.15].forEach(function (pz, i) {
+      pn++;
+      if (i && pn % 5 === 0) return;
+      b.add('pw/Pallet_01', px, pz, 0);
+      var kind = (pn * 7 + i) % 3;
+      if (kind === 2) for (var cr = 0; cr < 3; cr++) b.add('pw/SM_Crate_Plastic_01', px + (cr - 1) * 0.1, pz, cr, 0.06 + cr * 0.17);
+      else b.add(kind ? 'pw/PalletLoad_Water_01' : 'pw/PalletLoad_Cases_01', px, pz, 0);
+    });
+  }
+  [5.6, 6.2, 6.8].forEach(function (rx) { b.add('pw/RollCage_Loaded_01', rx, cz0 + 0.9, 0); });
+  [7.7, 8.4].forEach(function (rx) { b.add('pw/DeliveryBoxes_Dolly_01', rx, cz0 + 0.8, 0); });
+  forklift(b, 9.9, cz0 + 1.3);
+  // the bin pen at the east end: a baler with the dumpsters and bales of the plan's outside pieces beside it
+  b.block(flat(0x2f56a8), 15.4, 17.0, cz0 + 0.3, cz0 + 1.3, 0.02, 0.95);
+  b.block(flat(0x1f2229), 15.6, 16.8, cz0 + 1.25, cz0 + 1.35, 0.2, 0.5);
+  b.block(yel, 15.4, 17.0, cz0 + 0.3, cz0 + 0.4, 0.95, 1.05);
+  [[-13.2, -28.4], [cx1 - 0.6, sb - 1.4]].forEach(function (c) { b.add('roads/construction-cone', c[0], c[1], 0); });
+  for (var hx = cx0 + 0.6; hx < cx1; hx += 1.2) b.add('nature/plant_bush', hx, cz0 - 0.5, hx * 1.7);
+  for (var hz = cz0 + 0.6; hz < sb - 1; hz += 1.2) b.add('nature/plant_bush', cx0 - 0.5, hz, hz * 1.7);
+  [[-7.9, cz0 + 0.3], [2.0, cz0 + 0.3], [12.0, cz0 + 0.3]].forEach(function (p) { lamp(b, 'roads/light-square', p[0], p[1], 0); });
+}
+
+var HOME_ISLES = [-21, -12, 9, 17];
+
+// the lot in front: bare gravel with cones, then asphalt with a row of stalls against the apron and a double row across the first aisle,
+// the second aisle along the street, kerbed islands with trees, cart corrals and lamps, the bay for the disabled and a hedge bed along
+// the street, one level at a time
+function buildHomeLot() {
+  var lv = levels(4);
+  var X0 = SH.lotX[0];
+  var X1 = SH.lotX[1];
+  var z0 = SH.lot[0];
+  var z1 = SH.lot[1];
+  var paint = flat(PAINT);
+  var lane = SH.garden.lane;
+  lv[0].slab(flat(GRAVEL), X0, X1, z0, z1, 0.006, 0.02);
+  [[X0 + 1.5, z0 + 1.4], [X1 - 1.5, z0 + 1.4], [X0 + 2.5, z1 - 1.2], [X1 - 3, z1 - 1.2], [-8, z0 + 2.7], [4, z0 + 2.7], [14, 6.3], [-24, 6]].forEach(function (c) { lv[0].add('roads/construction-cone', c[0], c[1], 0); });
+  for (var l = 1; l <= 4; l++) lv[l].slab(flat(ASPHALT), X0, X1, z0, z1, 0.008, 0.02);
+  var lines = {};
+  for (var bx = X0 + 2.5; bx < X1 - 2.2; bx++) {
+    if (SH.walks.some(function (w) { return Math.abs(bx - w) < 2; }) || Math.abs(bx - lane) < 1.8) continue;
+    for (var r = 0; r < 3; r++) {
+      var row = LOT_ROWS[r];
+      if (r && HOME_ISLES.some(function (xi) { return Math.abs(bx - xi) < 1.9; })) continue;
+      var unlock = Math.min(4, (Math.abs(bx) < 9 ? 1 : Math.abs(bx) < 19 ? 2 : 3) + (r ? 1 : 0));
+      bays.push({ x: bx, z: (row[0] + row[1]) / 2, nose: row[2], lv: unlock, car: null, aisle: row[3] });
+      var zf = row[2] < 0 ? row[0] : row[1];
+      for (var u = unlock; u <= 4; u++) lv[u].slab(paint, bx - 0.5, bx + 0.5, zf - 0.03, zf + 0.03, 0.02, 0.008);
+      [bx - 0.5, bx + 0.5].forEach(function (px) {
+        var key = px + ':' + r;
+        if (lines[key]) return;
+        lines[key] = 1;
+        for (var u2 = unlock; u2 <= 4; u2++) lv[u2].slab(paint, px - 0.03, px + 0.03, row[0] + 0.03, row[1] - 0.03, 0.02, 0.008);
+      });
+    }
+  }
+  for (var hu = 1; hu <= 4; hu++) {
+    lv[hu].slab(flat(0x3c63a8), -1.2, -0.4, z0 + 0.12, z0 + 1.13, 0.018, 0.008);
+    lv[hu].slab(paint, -0.9, -0.7, z0 + 0.4, z0 + 0.8, 0.026, 0.008);
+  }
+  // the walkway across the lot and the footpath to the loading yard, with zebra crossings over both aisles
+  [[SH.walks[0], 1.2], [lane, 1.0]].forEach(function (p) {
+    for (var wl = 0; wl <= 4; wl++) lv[wl].slab(flat(PAVE), p[0] - p[1], p[0] + p[1], z0, z1 + 0.6, 0.012, 0.02);
+    [LOT_ROWS[0][3], LOT_ROWS[2][3]].forEach(function (ai) {
+      for (var cl = 1; cl <= 4; cl++) for (var zs = -p[1] + 0.2; zs < p[1]; zs += 0.4) lv[cl].slab(paint, p[0] + zs - 0.12, p[0] + zs + 0.12, ai - 0.6, ai + 0.6, 0.024, 0.008);
+    });
+  });
+  // the islands between the aisles, level 2: a kerb and grass, a cart corral with nested carts on two; level 3: trees and bushes; level 4: a lamp
+  HOME_ISLES.forEach(function (xi, ii) {
+    for (var il = 2; il <= 4; il++) {
+      lv[il].block(flat(0xcfc9bd), xi - 1.4, xi + 1.4, 5.6, 8.4, 0, 0.1);
+      lv[il].slab(flat(0x6fae4a), xi - 1.3, xi + 1.3, 5.7, 8.3, 0.11, 0.02);
+    }
+    if (ii % 2 === 0) {
+      for (var cl2 = 2; cl2 <= 4; cl2++) {
+        lv[cl2].add('pw/CartCorral_Outdoor_30*1.5', xi, 6.4, 0, 0.1);
+        lv[cl2].add('pw/ShoppingCart_Nested_3_01*1.5', xi, 6.4, Math.PI / 2, 0.1);
+      }
+    } else {
+      for (var fl = 2; fl <= 4; fl++) {
+        lv[fl].add('nature/flower_redA', xi - 0.8, 6.3, 0, 0.1);
+        lv[fl].add('nature/flower_yellowA', xi + 0.2, 6.3, 1, 0.1);
+        lv[fl].add('nature/flower_purpleA', xi + 0.9, 6.5, 2, 0.1);
+      }
+    }
+    for (var tl3 = 3; tl3 <= 4; tl3++) {
+      lv[tl3].add('flora/sn-stylised-tree-8*0.25', xi - 0.3, 7.6, xi, 0.1);
+      lv[tl3].add('nature/plant_bush', xi + 0.9, 7.8, xi * 1.7, 0.1);
+      lv[tl3].add('nature/plant_bush', xi - 1.0, 7.3, xi * 0.7, 0.1);
+    }
+    lamp(lv[4], 'roads/light-square', xi + 0.9, 7.0, Math.PI);
+  });
+  // the narrow beds at both ends of the double row
+  [[X1 - 2.2, X1 - 0.9, 5.6, 8.4], [X0 + 0.7, X0 + 2.0, 5.6, 8.4]].forEach(function (r) {
+    for (var el = 2; el <= 4; el++) {
+      lv[el].block(flat(0xcfc9bd), r[0], r[1], r[2], r[3], 0, 0.1);
+      lv[el].slab(flat(0x6fae4a), r[0] + 0.1, r[1] - 0.1, r[2] + 0.1, r[3] - 0.1, 0.11, 0.02);
+    }
+    for (var bl = 3; bl <= 4; bl++) for (var bz = r[2] + 0.5; bz < r[3]; bz += 0.8) lv[bl].add('nature/plant_bush', (r[0] + r[1]) / 2, bz, bz * 1.7, 0.1);
+  });
+  // lamps along the apron edge and at the lot's corners
+  [[1, -8.8, z0 + 0.1], [1, 8.8, z0 + 0.1], [2, -16, z0 + 0.1], [2, 16, z0 + 0.1], [3, -24, z0 + 0.1], [3, 22, z0 + 0.1], [4, -28, z0 + 0.1], [4, 28.4, z0 + 0.1]].forEach(function (p) {
+    for (var ul = p[0]; ul <= 4; ul++) lamp(lv[ul], 'roads/light-square', p[1], p[2], Math.PI);
+  });
+  // a hedge bed along the street, open at the walkway, the footpath and the drives
+  [[X0 + 0.6, -1.5], [1.5, lane - 1.2], [lane + 1.2, X1 - 0.8]].forEach(function (c) {
+    lv[4].slab(flat(0x6b5a45), c[0], c[1], z1 + 0.15, z1 + 0.6, 0.1, 0.1);
+    for (var hx = c[0] + 0.4; hx < c[1] - 0.2; hx += 0.9) {
+      var atPost = SH.pylon && [-1.1, 1.1].some(function (o) { return Math.abs(hx - SH.pylon[0] - o) < 0.4; });
+      if (!atPost) lv[4].add('nature/plant_bush', hx, z1 + 0.38, hx * 1.7);
+    }
+  });
+  var pl = finishPlace('lot', lv);
+  pl.pick = addPick('lot', (X0 + X1) / 2, (z0 + z1) / 2, X1 - X0, z1 - z0);
+}
+
+// the pylon by the street: the name on a green board between two timber posts
+function buildHomePylon() {
+  var g = new THREE.Group();
+  var posts = [];
+  [-1, 1].forEach(function (sd) {
+    var post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.4, 0.2), flat(HM.timber));
+    post.position.set(sd * 1.1, 1.7, -0.16);
+    post.castShadow = true;
+    g.add(post);
+    posts.push(post);
+  });
+  var c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  var cx = c.getContext('2d');
+  cx.fillStyle = '#f5f0e2';
+  cx.fillRect(0, 0, 512, 256);
+  rr(cx, 14, 14, 484, 228, 26);
+  cx.fillStyle = '#2f6a45';
+  cx.fill();
+  cx.lineWidth = 6;
+  cx.strokeStyle = '#f5f0e2';
+  cx.stroke();
+  cx.fillStyle = '#f5f0e2';
+  cx.beginPath();
+  cx.moveTo(206, 100);
+  cx.lineTo(256, 50);
+  cx.lineTo(306, 100);
+  cx.closePath();
+  cx.fill();
+  cx.fillRect(220, 96, 72, 36);
+  cx.fillStyle = '#2f6a45';
+  cx.fillRect(248, 106, 16, 26);
+  dir(cx);
+  cx.textAlign = 'center';
+  cx.textBaseline = 'middle';
+  var t1 = tl('sign.w_home');
+  fitFont(cx, [t1], 440, 78);
+  cx.fillStyle = '#f5f0e2';
+  cx.fillText(t1, 256, 180, 440);
+  var tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  var mat = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000 });
+  var edge = flat(HM.band);
+  var board = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 0.16), [edge, edge, edge, edge, mat, edge]);
+  board.position.y = 2.7;
+  board.castShadow = true;
+  g.add(board);
+  g.position.set(SH.pylon[0], 0, SH.pylon[1]);
+  root.add(g);
+  pylon = { c: c, tex: tex, mat: mat, big: null, posts: posts, board: board, own: true };
+}
+
+// the customer loading yard on the east side: bare gravel with cones and a bench until the first level lays the paving, paints the three
+// bays and puts the collection desk and the first bay of the cantilevered timber canopy up; each level adds a bay with its numbers, a
+// vehicle being loaded and its stacks of boxes; the last adds trolleys, lamps, planters and a hedge
 function buildLoadingYard() {
   var lv = levels(4);
-  lv[0].slab(flat(PAVE), SH.garden.rect[0], SH.garden.rect[1], SH.garden.rect[2], SH.garden.rect[3], 0.006, 0.02);
+  var R = SH.garden.rect;
+  var x0 = R[0];
+  var x1 = R[1];
+  var z0 = R[2];
+  var z1 = R[3];
+  var paint = flat(PAINT);
+  var wood = flat(HM.timber);
+  var wood2 = flat(HM.dark);
+  var bw = 2.8;
+  var bx = x0 + 0.8;
+  var zb = -7.0;
+  var zf = -1.0;
+  lv[0].slab(flat(GRAVEL), x0, x1, z0, z1, 0.006, 0.02);
+  [[x0 + 0.6, z0 + 0.6], [x1 - 0.6, z0 + 0.6], [x0 + 0.6, z1 - 0.5], [x1 - 0.6, z1 - 0.5]].forEach(function (c) { lv[0].add('roads/construction-cone', c[0], c[1], 0); });
+  lv[0].add('furn/bench', x0 + 1.5, z0 + 1.6, 0);
+  lv[0].add('furn/bench', x1 - 1.5, z0 + 1.6, 0);
+  lv[1].slab(flat(PAVE), x0, x1, z0, z1, 0.006, 0.02);
+  lv[1].slab(flat(0xb9b4a8), x0, x1, z1 - 0.12, z1, 0.012, 0.01);
+  var cars = ['car/suv', 'car/van', 'car/sedan'];
+  var boxes = ['furn/cardboardBoxClosed*1.2', 'furn/cardboardBoxOpen*1.2'];
+  [0, 1, 2].forEach(function (i) {
+    var l = i + 1;
+    var xa = bx + i * bw;
+    var xc = xa + bw / 2;
+    // the bay: lines each side, a stop line, a big number on the ground
+    lv[l].slab(paint, xa - 0.03, xa + 0.03, zf - 5.6, zf - 0.4, 0.02, 0.008);
+    lv[l].slab(paint, xa + bw - 0.03, xa + bw + 0.03, zf - 5.6, zf - 0.4, 0.02, 0.008);
+    lv[l].slab(paint, xa, xa + bw, zf - 0.43, zf - 0.37, 0.02, 0.008);
+    homeDigit(lv[l], i + 1, xc, zf - 1.1, 0.5, 0.9, 0xf2c230);
+    // the canopy: a back beam on posts, slats cantilevered forward under a deep green fascia
+    lv[l].block(wood2, xa - 0.07, xa + 0.07, zb - 0.07, zb + 0.07, 0, 2.25);
+    lv[l].block(wood2, xa - 0.1, xa + bw + 0.1, zb - 0.1, zb + 0.1, 2.15, 2.3);
+    if (i === 2) lv[l].block(wood2, xa + bw - 0.07, xa + bw + 0.07, zb - 0.07, zb + 0.07, 0, 2.25);
+    lv[l].block(flat(HM.band), xa, xa + bw, zf - 0.06, zf + 0.06, 2.0, 2.36);
+    lv[l].block(flat(HM.cap), xa - 0.02, xa + bw + 0.02, zf - 0.08, zf + 0.08, 2.36, 2.42);
+    for (var sx = xa + 0.2; sx < xa + bw - 0.1; sx += 0.8) lv[l].block(wood, sx, sx + 0.08, zb, zf, 2.3, 2.35);
+    [zb + 2.0, zb + 4.0].forEach(function (cz) { lv[l].block(wood2, xa, xa + bw, cz - 0.05, cz + 0.05, 2.3, 2.37); });
+    lv[l].block(flat(HM.dark), xa + 0.1, xa + bw - 0.1, zb + 0.06, zb + 0.16, 0, 0.9);
+    // a vehicle with its nose to the back screen and boxes stacked behind it
+    lv[l].add(cars[i], xc, zb + 1.6, Math.PI);
+    lv[l].add(boxes[0], xc - 0.45, zf - 3.1, 0.2, 0.0);
+    lv[l].add(boxes[1], xc + 0.4, zf - 3.2, -0.3, 0.0);
+    lv[l].add(boxes[0], xc + 0.5, zf - 3.5, 0.6, 0.28);
+    lv[l].add('pw/SM_HandTruck_01', xc - 1.0, zf - 2.9, 0.3);
+  });
+  // level 4: lamps, planters, a hedge along the back and trolleys at the end
+  [[x0 + 0.35, z1 - 0.9], [x1 - 0.35, z1 - 0.9]].forEach(function (p, i) { lamp(lv[4], 'roads/light-square', p[0], p[1], i ? -Math.PI / 2 : Math.PI / 2); });
+  lv[4].slab(flat(0x6b5a45), x0 + 0.2, x1 - 0.2, z0 + 0.1, z0 + 0.6, 0.1, 0.1);
+  for (var hx = x0 + 0.5; hx < x1 - 0.4; hx += 0.9) lv[4].add('nature/plant_bush', hx, z0 + 0.35, hx * 1.7, 0.1);
+  lv[4].add('pw/ShoppingCart_Nested_3_01*1.5', x0 + 0.7, zf + 0.1, Math.PI / 2);
+  lv[4].add('pw/FlatCart_15', x1 - 0.9, zf - 0.4, Math.PI / 2);
+  lv[4].add('nature/plant_bush', x0 + 0.5, z1 - 0.3, 0.5);
+  lv[4].add('nature/plant_bush', x1 - 0.5, z1 - 0.3, 1.5);
   return finishYard(lv);
 }
 
-var SHELLS = { box: buildBox, warehouse: buildWarehouse, diner: buildDiner, autoblock: buildAutoBlock, petcottage: buildPetCottage, toybarn: buildToyBarn, lodge: buildLodge, cabin: buildAlpine, homebox: buildHomeBox };
+var SHELLS = { box: buildBox, warehouse: buildWarehouse, diner: buildDiner, autoblock: buildAutoBlock, petcottage: buildPetCottage, toybarn: buildToyBarn, lodge: buildLodge, cabin: buildAlpine, homebox: buildHome };
 
 // Trees, bushes, grass and flowers scattered over zones on a jittered grid; a zone is a rectangle with how many of each
 // kind to scatter per 100 square units, and spots in clear are left bare. The scatter is the same every time for the same
