@@ -69,6 +69,8 @@ targets:
         buildPhase: resources
       - path: ../holiday.js
         buildPhase: resources
+      - path: ../home.js
+        buildPhase: resources
       - path: ../land.js
         buildPhase: resources
       - path: ../walls.js

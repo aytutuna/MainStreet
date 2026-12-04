@@ -10,6 +10,7 @@ import { PET } from './pet.js';
 import { TOYS } from './toys.js';
 import { SPORTS } from './sports.js';
 import { HOLIDAY } from './holiday.js';
+import { HOME } from './home.js';
 import * as LAND from './land.js';
 import { buildWalls } from './walls.js';
 import { buildDinerWalls } from './dinerwalls.js';
@@ -28,7 +29,7 @@ var STREET = 75;
 // the type on screen: its plan, and the shell round its interior
 var PLAN = SUPER;
 var SH = SUPER.shell;
-var PLANS = { super: SUPER, diner: DINER, hardware: HARDWARE, auto: AUTO, pet: PET, toy: TOYS, sports: SPORTS, holiday: HOLIDAY };
+var PLANS = { super: SUPER, diner: DINER, hardware: HARDWARE, auto: AUTO, pet: PET, toy: TOYS, sports: SPORTS, holiday: HOLIDAY, home: HOME };
 // the kits are drawn at different sizes; these bring them to the shop kit's people
 var SCALE = { car: 0.47, roads: 3, nature: 1.4, furn: 0.9, food: 0.5, sub: 3.2, toy: 1.1, forest: 0.9, golf: 0.45, pets: 0.08, tool: 0.03, pw: PW, pizza: 0.5 };
 
@@ -2014,7 +2015,8 @@ var DEPT = { produce: '#3f9e47', bakery: '#d98a3d', dairy: '#4a8fd6', meat: '#c8
   petfood: '#2f9e44', ptoys: '#e84a8a', fish: '#1d6fa5', small: '#7c5cff', cats: '#f08a24', dogs: '#b8643c', beds: '#c8372d', groom: '#1ea896',
   plush: '#e8855a', bricks: '#d93a30', figures: '#7c5cff', games: '#2f56a8', cars: '#e8b923', trains: '#3f8f4a', marble: '#2f9e8a', party: '#e84a8a',
   camp: '#2f8f5a', angler: '#1d6fa5', golf: '#4fae45', skate: '#d9482e', trail: '#8a5a2e', paddle: '#2f6fd0', cooler: '#e8a21c', winter: '#6fb5d9',
-  orn: '#c8372d', lamp: '#e8a21c', candle: '#9b5fc4', candy: '#e84a8a', tree: '#2f7a4a', gift: '#d9382e', xtoy: '#2f6fd0', xwear: '#4aa6c8' };
+  orn: '#c8372d', lamp: '#e8a21c', candle: '#9b5fc4', candy: '#e84a8a', tree: '#2f7a4a', gift: '#d9382e', xtoy: '#2f6fd0', xwear: '#4aa6c8',
+  sofa: '#3d7a8a', bed: '#8a6fb5', dine: '#c8803a', desk: '#4a6a9a', nurs: '#e8855a', mtex: '#c95a8a', mware: '#c8a02a', wh: '#5a8a3a' };
 var signIcons = {};
 
 function star(g, x, y, r) {
@@ -4482,7 +4484,42 @@ function svcMove(c, dt) {
   }
 }
 
-var SHELLS = { box: buildBox, warehouse: buildWarehouse, diner: buildDiner, autoblock: buildAutoBlock, petcottage: buildPetCottage, toybarn: buildToyBarn, lodge: buildLodge, cabin: buildAlpine };
+// Stand-in for the home warehouse's building until its own shell is written: the ground, the lot's asphalt and plain walls round
+// the hall and the receiving strip, with a low sill along the front. Nothing here is the store's final look.
+function buildHomeBox() {
+  var e = SH.edge;
+  var F = SH.front;
+  var bk = SH.back;
+  var sb = SH.sb;
+  var ae = SH.annex;
+  var b = new Batch();
+  var wall = flat(0xe8e0cc);
+  b.slab(flat(0xd6dbe0), SH.site[0][0] + 0.5, SH.site[0][1] - 0.5, SH.site[0][2] + 0.5, SH.site[0][3] - 0.2, 0, 0.02);
+  b.slab(flat(0x464a54), SH.lotX[0], SH.lotX[1], SH.lot[0], SH.lot[1] + 0.9, 0.008, 0.02);
+  b.block(wall, -e, e, bk - 0.1, bk + 0.1, 0, 1.0);
+  b.block(wall, -e, -e + 0.2, bk, F, 0, 1.0);
+  b.block(wall, e - 0.2, e, bk, F, 0, 1.0);
+  b.block(wall, -e, e, F - 0.1, F + 0.1, 0, 0.4);
+  b.block(wall, -ae, -ae + 0.2, sb, bk, 0, 1.0);
+  b.block(wall, ae - 0.2, ae, sb, bk, 0, 1.0);
+  b.block(wall, -ae, ae, sb - 0.1, sb + 0.1, 0, 1.0);
+  root.add(b.group());
+  wash = new THREE.Mesh(new THREE.PlaneGeometry(2 * e, F - sb).rotateX(-Math.PI / 2), washMat);
+  wash.position.set(0, 0.08, (F + sb) / 2);
+  wash.renderOrder = 2;
+  root.add(wash);
+  boxPylon();
+  PLAN.doors.forEach(function (d) { stockDoor(d); });
+}
+
+// the customer loading canopy and the delivery yard come with the shell
+function buildLoadingYard() {
+  var lv = levels(4);
+  lv[0].slab(flat(PAVE), SH.garden.rect[0], SH.garden.rect[1], SH.garden.rect[2], SH.garden.rect[3], 0.006, 0.02);
+  return finishYard(lv);
+}
+
+var SHELLS = { box: buildBox, warehouse: buildWarehouse, diner: buildDiner, autoblock: buildAutoBlock, petcottage: buildPetCottage, toybarn: buildToyBarn, lodge: buildLodge, cabin: buildAlpine, homebox: buildHomeBox };
 
 // Trees, bushes, grass and flowers scattered over zones on a jittered grid; a zone is a rectangle with how many of each
 // kind to scatter per 100 square units, and spots in clear are left bare. The scatter is the same every time for the same
@@ -7588,7 +7625,7 @@ function gardenRoute(c) {
   var ex = sd * (16 + Math.random() * 4) - 2;
   var lane = SH.garden.lane;
   // the tent yard's visitors walk on to a tent, a campfire or the pond's edge instead of stopping on the grass by the gate
-  var stops = (PLAN.camp || PLAN.porch) && SH.garden.stops;
+  var stops = (PLAN.camp || PLAN.porch || PLAN.loading) && SH.garden.stops;
   var stop = stops && stops[Math.floor(Math.random() * Math.min(stops.length, Math.max(1, S.pl.garden)))];
   var pts = [{ x: ex, z: WALK_N }, { x: lane, z: WALK_N }, { x: lane, z: SH.lot[0] + 0.3 }, { x: gx, z: SH.lot[0] - 0.1 }, { x: gx, z: z + 0.7 },
     stop ? { x: stop[0], z: stop[1], wait: 1.8, act: 'pick-up', face: stop[2], plant: false }
@@ -11885,7 +11922,8 @@ function buildType(key) {
   try {
     SHELLS[SH.kind]();
     buildAreas();
-    if (PLAN.porch) buildPorchYard();
+    if (PLAN.loading) buildLoadingYard();
+    else if (PLAN.porch) buildPorchYard();
     else if (PLAN.camp) buildCampYard();
     else if (PLAN.play) buildPlayYard();
     else if (PLAN.run) buildDogRun();
@@ -11897,7 +11935,7 @@ function buildType(key) {
     buildFront();
     buildWing();
     // the toy barn's name is on its tower, a second board over the doors would overlap it: only its OPEN card goes by the doors
-    PLAN.entrances.forEach((PLAN.play || PLAN.porch) ? openCard : doorSign);
+    PLAN.entrances.forEach((PLAN.play || PLAN.porch || PLAN.loading) ? openCard : doorSign);
     decor(PLAN.decor.side || []);
     root.add(still.b.group(), still.x);
     // the lot's, the taxi stand's and the dock's tags first, so they draw under the areas'
