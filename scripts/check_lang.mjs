@@ -120,6 +120,9 @@ const SAME_WORD = {
   'sign.s_lodge': '*',
   'sign.s_lodge_big': '*',
   'item.skate.1': 'sl',
+  // the home warehouse: words that read the same
+  'piece.hn_sofa': 'da de hr id ms no pl vi', 'piece.hn_sideboard': 'de', 'item.sofa.1': 'de',
+  'wplace.rest': 'ca da de fr-FR fr-CA nl no ro',
   'place.taxi.it.0': '*', 'ach.tier.bronze': '*', 'ach.tier.gold': '*', 'ach.tier.silver': '*',
   'piece.monitor': '*', 'piece.monster_truck': '*', 'piece.sofa': '*', 'piece.blender': '*', 'piece.sideboard': '*',
   'piece.toaster': '*', 'piece.batteries': '*', 'piece.home_theater': '*', 'piece.recycling': '*',
