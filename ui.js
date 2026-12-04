@@ -2271,7 +2271,7 @@ function paintSell() {
     stars += '<polygon transform="translate(' + q[0] + ' ' + q[1] + ')" points="0,-7 2,-2.4 6.7,-2.2 3.2,1 4.1,5.7 0,3.2 -4.1,5.7 -3.2,1 -6.7,-2.2 -2,-2.4" fill="#f0c040"/>';
   });
   if (!moreTypes()) {
-    $('sell-txt').innerHTML = '<div class="srows"><span>' + tl('sell.soon') + '</span></div>';
+    $('sell-txt').innerHTML = '<div class="srows"><span>' + tl('sell.done') + '</span></div>';
     $('sell-rep').hidden = $('sell-keep').hidden = $('sell-ok').hidden = $('sell-art').hidden = true;
     return;
   }

@@ -138,7 +138,7 @@ const SAME_WORD = {
 };
 // Texts still in English in these languages, to be translated (key: language codes).
 const PENDING = {
-  'intro.ok': '*', 'sell.soon': '*',
+  'intro.ok': '*', 'sell.done': '*',
   'intro.stars.title': '*',
   'intro.stars': '*',
   'intro.gifts.title': '*',
