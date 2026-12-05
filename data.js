@@ -350,9 +350,9 @@ var FX = {
 // typeTexts in sim.js): the levels and prices of a place are the same in every type. The last entry is a stand-in that
 // builds like the supercenter, for the checks that need two stores with the same departments
 var TYPES = [
-  { id: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 7 },
+  { id: 'super', st: 1.8, depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 5.77 },
   {
-    id: 'diner', mul: 10, cost: 100, staff: 'waiter', voc: 'diner', seated: true, sign: ['sign.diner', 'sign.diner_big'],
+    id: 'diner', mul: 10, cost: 82, sn: 6.5, st: 3.75, staff: 'waiter', voc: 'diner', seated: true, sign: ['sign.diner', 'sign.diner_big'],
     depts: ['grill', 'fry', 'soda', 'pizza', 'coffee', 'salad', 'takeout', 'dining'],
     // a guest orders a main, a side and a drink, and one in two something to go
     trip: [{ of: ['grill', 'pizza'], p: 1 }, { of: ['fry', 'salad'], p: 1 }, { of: ['soda', 'coffee'], p: 1 }, { of: ['takeout'], p: 0.5 }],
@@ -361,7 +361,7 @@ var TYPES = [
       // waiter 2, tray stands, stools, tray return, waiter 3, stools, pickup station, drink coolers and menu board, stools, bench
       hall: { tot: { s: 1, tl: 0.349, ts: 0.484 }, at: [{ tl: 1 }, { tl: 1 }, { ts: 1 }, { tl: 1 }, { tl: 1 }, { ts: 1 }, { tl: 1, s: 0.5 }, { s: 6 }, { ts: 1 }, { s: 1 }] },
       // the walk-in cooler holds stock instead of raising what a guest spends
-      rest: { tot: { k: 30 }, at: [{ k: 2 }, { k: 0.5 }, { k: 2 }, { k: 1.5 }, { k: 1 }, { k: 2 }, { k: 1 }, { k: 1 }] },
+      rest: { tot: { k: 30, p: 0.8 }, at: [{ k: 2, p: 2 }, { k: 0.5, p: 0.5 }, { k: 2, p: 2 }, { k: 1.5, p: 1.5 }, { k: 1, p: 1 }, { k: 2, p: 2 }, { k: 1, p: 1 }, { k: 1, p: 1 }] },
       // locker, time clock, notice board, table, chairs, a cook on break, second table, fridge and coffee, a server on break, coffee bar
       lounge: { tot: { p: 0.665 }, at: [{ p: 2 }, { p: 1.5 }, { p: 1 }, { p: 3 }, { p: 2 }, { p: 0.5 }, { p: 2 }, { p: 3 }, { p: 0.5 }, { p: 2 }] }
     },
@@ -375,7 +375,7 @@ var TYPES = [
     }
   },
   {
-    id: 'hardware', mul: 30, cost: 900, voc: 'hw', sign: ['sign.hardware', 'sign.hardware_big'],
+    id: 'hardware', mul: 30, cost: 642, voc: 'hw', sign: ['sign.hardware', 'sign.hardware_big'],
     depts: ['hand', 'paint', 'plumb', 'elec', 'lawn', 'power', 'kbath', 'storage'],
     places: ['lot', 'hall', 'dock', 'garden', 'rest', 'lounge'],
     fx: {
@@ -396,7 +396,7 @@ var TYPES = [
     }
   },
   {
-    id: 'auto', mul: 90, cost: 8100, voc: 'auto', sign: ['sign.a_auto', 'sign.a_auto_big'],
+    id: 'auto', mul: 90, cost: 5992, voc: 'auto', sign: ['sign.a_auto', 'sign.a_auto_big'],
     depts: ['oil', 'batt', 'care', 'tires', 'parts', 'acc', 'gear', 'bays'],
     // a customer buys one thing from each of one to three kinds of department: fluids, batteries or tires and parts on the way
     // in, then care or accessories, then tools, and one in three leaves a car at the service bays
@@ -419,7 +419,7 @@ var TYPES = [
     }
   },
   {
-    id: 'pet', mul: 270, cost: 72900, voc: 'pet', sign: ['sign.p_pet', 'sign.p_pet_big'],
+    id: 'pet', mul: 270, cost: 60062, voc: 'pet', sign: ['sign.p_pet', 'sign.p_pet_big'],
     depts: ['petfood', 'ptoys', 'fish', 'small', 'cats', 'dogs', 'beds', 'groom'],
     // an owner buys food and then an extra: toys, a bed, something for the tank or the cage; one in three books the groomer, and one in
     // three goes on to look at the cats and dogs. The groups with two or more departments come first or last in the list, since the
@@ -445,7 +445,7 @@ var TYPES = [
     }
   },
   {
-    id: 'toy', mul: 810, cost: 874800, voc: 'toys', sign: ['sign.t_toy', 'sign.t_toy_big'],
+    id: 'toy', mul: 810, cost: 720748, voc: 'toys', sign: ['sign.t_toy', 'sign.t_toy_big'],
     depts: ['plush', 'bricks', 'figures', 'games', 'cars', 'trains', 'marble', 'party'],
     // a parent takes a gift off the front shelves, one family in two goes on to the cars, trains or marble runs, and one in three
     // stops at the party aisle on the way out
@@ -470,7 +470,7 @@ var TYPES = [
     }
   },
   {
-    id: 'sports', mul: 2430, cost: 5248800, voc: 'sports', sign: ['sign.s_lodge', 'sign.s_lodge_big'],
+    id: 'sports', mul: 2430, cost: 4324286, voc: 'sports', sign: ['sign.s_lodge', 'sign.s_lodge_big'],
     depts: ['camp', 'angler', 'golf', 'skate', 'trail', 'paddle', 'cooler', 'winter'],
     // a shopper takes the gear for the trip off the front shelves, one in two goes on to the trail, paddle or kitchen departments, and one in
     // three stops at the winter shop on the way out
@@ -495,7 +495,7 @@ var TYPES = [
     }
   },
   {
-    id: 'holiday', mul: 7290, cost: 31492800, voc: 'holiday', sign: ['sign.h_lodge', 'sign.h_lodge_big'],
+    id: 'holiday', mul: 7290, cost: 25946118, voc: 'holiday', sign: ['sign.h_lodge', 'sign.h_lodge_big'],
     depts: ['orn', 'lamp', 'candle', 'candy', 'tree', 'gift', 'xtoy', 'xwear'],
     // a shopper takes the decorations and the sweets off the front shelves, one in two goes on to the trees, the gifts or the toys, and one in
     // three tries on something from the winter wear
@@ -521,7 +521,7 @@ var TYPES = [
     }
   },
   {
-    id: 'home', mul: 21870, cost: 188956800, voc: 'home', sign: ['sign.w_home', 'sign.w_home_big'],
+    id: 'home', mul: 21870, cost: 155680840, voc: 'home', sign: ['sign.w_home', 'sign.w_home_big'],
     depts: ['sofa', 'bed', 'dine', 'desk', 'nurs', 'mtex', 'mware', 'wh'],
     // a shopper walks the showroom first and sits in one of the room sets, three in five go on through the market hall, and half of
     // those end in the warehouse for the flat packs of what they chose
@@ -547,7 +547,7 @@ var TYPES = [
       lounge: { name: tl('hplace.lounge'), after: 'wh', next: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tl('hplace.lounge.next.' + n); }), it: [0, 1, 2, 3].map(function (n) { return tl('hplace.lounge.it.' + n); }) }
     }
   },
-  { id: 'test', test: true, plan: 'super', depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 1 }
+  { id: 'test', test: true, plan: 'super', st: 1.8, depts: BIZ.slice(0, 10).map(function (b) { return b.id; }), places: PLACES.map(function (p) { return p.id; }).filter(function (id) { return id !== 'patio'; }), mul: 1, cost: 1 }
 ];
 var TY = {};
 TYPES.forEach(function (t) { TY[t.id] = t; });

@@ -48,6 +48,12 @@ var SHELVE = 4;
 var BOX = 8;
 // each Staff level cuts the stockers' work in its department to this share
 var STAFF = 0.7;
+// From its second star a department is fuller and puts more in each basket: every star after the first makes its goods leave the shelves STAR_NEED times faster, and the
+// till takes a store's shoppers (1 + STAR_TILL times the average stars past the first of its departments) times as long. Without these the
+// stockers, trucks and tills of a full store would have four times the work they need, and the last levels of the stockroom, the
+// break room and the checkouts would add nothing. A type can set its own with sn and st
+var STAR_NEED = 3.7;
+var STAR_TILL = 2.55;
 
 // a game day lasts CLOCK real seconds. The store shuts from SHUT[0] to SHUT[1] o'clock, six game hours that are six minutes
 // of play, and the clock starts at START_H, so a new game meets its first night after 18 minutes
@@ -357,7 +363,7 @@ function maxAway() {
 
 // what the break room does to the time a till or a stocker takes
 function pace() {
-  return fxMul('lounge', 'p') * pv('pace');
+  return fxMul('lounge', 'p') * fxMul('rest', 'p') * pv('pace');
 }
 
 // what each sales level adds to a shopper's basket: a full department sells what UPS levels of sales used to, however
@@ -457,11 +463,30 @@ function inRate() {
   return f.walk + f.car + f.taxi;
 }
 
+// how much longer a till takes with the fuller baskets of departments that have stars
+function basketT() {
+  var s = 0;
+  var w = 0;
+  BIZ.forEach(function (b) {
+    var e = S.b[b.id];
+    var v = e ? spendAt(b.id) / Math.pow(STAR_MUL, deptStars(b.id)) : 0;
+    if (!v) return;
+    w += v;
+    s += v * Math.max(0, starsAt(e.l) - 1);
+  });
+  return 1 + (kind().st || STAR_TILL) * (w ? s / w : 0);
+}
+
+// how many times faster a department's goods leave the shelves than those of a department with no star
+function needK(id) {
+  return Math.pow(kind().sn || STAR_NEED, Math.max(0, deptStars(id) - 1));
+}
+
 // seconds to serve one at a till of kind k; i is the till's number in TILLS, and a trained cashier is faster
 function svc(k, i) {
   var so = i === undefined ? -1 : staffOf(i);
   var tr = so >= 0 ? Math.pow(TRAIN.cut, staffLv(so) - 1) : 1;
-  return (k === 'lane' ? LANE_T * fxMul('hall', 'tl') * tr : k === 'self' ? SELF_T * fxMul('hall', 'ts') * tr : PLANT_T) * pace();
+  return (k === 'lane' ? LANE_T * fxMul('hall', 'tl') * tr * basketT() : k === 'self' ? SELF_T * fxMul('hall', 'ts') * tr * basketT() : PLANT_T) * pace();
 }
 
 // the number of the till whose staff serve at till i, or -1 when nobody there can be trained: a cashier at a lane, and in the
@@ -631,7 +656,7 @@ function trip(id) {
 
 // stocker seconds a second it takes to keep a department full for n shoppers a second
 function need(id, n) {
-  return spendAt(id) ? n * trip(id) / dolly() * Math.pow(STAFF, statLv(id, 'staff')) : 0;
+  return spendAt(id) ? n * trip(id) / dolly() * Math.pow(STAFF, statLv(id, 'staff')) * needK(id) : 0;
 }
 
 // what a load is worth on the shelves once the department's clerks have put it out
@@ -646,8 +671,8 @@ function stockCap() {
   var d = dolly();
   BIZ.forEach(function (b) {
     if (!spendAt(b.id)) return;
-    t += trip(b.id) / d * Math.pow(STAFF, statLv(b.id, 'staff'));
-    l += 1 / (d * lift(b.id));
+    t += trip(b.id) / d * Math.pow(STAFF, statLv(b.id, 'staff')) * needK(b.id);
+    l += needK(b.id) / (d * lift(b.id));
   });
   return Math.min(crewAt()[0] / t, l > 0 ? supplyEff() / l : Infinity);
 }
@@ -673,7 +698,7 @@ function sold() {
   ranked().forEach(function (b) {
     var t = need(b.id, n);
     if (!t) return;
-    var ln = n / (d * lift(b.id));
+    var ln = n * needK(b.id) / (d * lift(b.id));
     var f = Math.min(1, left / t, loads / ln);
     v += n * spendAt(b.id) * f;
     left = Math.max(0, left - t * f);
@@ -923,7 +948,7 @@ function supplyEff() {
 // loads a second the stockers take out for n shoppers a second
 function loadsNeed(n) {
   var v = 0;
-  BIZ.forEach(function (b) { if (spendAt(b.id) > 0) v += n / (dolly() * lift(b.id)); });
+  BIZ.forEach(function (b) { if (spendAt(b.id) > 0) v += n * needK(b.id) / (dolly() * lift(b.id)); });
   return v;
 }
 
@@ -1223,7 +1248,7 @@ function pickDept(r) {
     var id = r[i].id;
     var on = 0;
     crew.forEach(function (w) { if (w.id === id) on++; });
-    if (fill[id] + (on + 1) * lift(id) / SHELF <= 1) return id;
+    if (fill[id] + (on + 1) * lift(id) / needK(id) / SHELF <= 1) return id;
   }
   return null;
 }
@@ -1254,7 +1279,7 @@ function stockStep(dt) {
       w.t += d;
       left -= d;
       var b = Math.min(w.t, w.out + shelveT());
-      if (b > a) fill[w.id] = Math.min(1, fill[w.id] + (b - a) / shelveT() / SHELF * lift(w.id));
+      if (b > a) fill[w.id] = Math.min(1, fill[w.id] + (b - a) / shelveT() / SHELF * lift(w.id) / needK(w.id));
       if (w.t >= w.T) w.id = null;
     }
   });
@@ -2483,6 +2508,7 @@ function validate(o) {
     // the type's own factors, so a change to them reaches saves of stores that are already open
     r.m = t.mul;
     r.c = t.cost;
+    r.c0 = num(e && e.c, t.cost);
     // loads in the stockroom when it was saved; a save from before it was kept starts with a full one
     r.sk = e && num(e.sk, -1) >= 0 ? +e.sk : -1;
     // trained cashiers, by the number of their till in TILLS; a save from before training has none
@@ -2587,8 +2613,14 @@ function validate(o) {
   }
   // a chain save from before each store kept its own looks and achievements was signed another way: over the game as it
   // was in memory, with the chain's looks and achievements
+  // a store signed with the price it was opened at is not edited because its type's price has changed since
+  var saved = Object.assign({}, s, { cs: s.cs.map(function (r) { return Object.assign({}, r, { c: r.c0 }); }) });
+  var asSaved = cloudSig(saved);
+  s.cs.forEach(function (r) { delete r.c0; });
+  if (s.cl.sig && asSaved === s.cl.sig) s.cl.sig = cloudSig(s);
+  if (s.cl.fly && asSaved === s.cl.fly.sig) s.cl.fly.sig = cloudSig(s);
   if (!split) {
-    var was = cloudSigBefore(Object.assign({}, s, { lk: o.lk, ac: o.ac }));
+    var was = cloudSigBefore(Object.assign({}, saved, { lk: o.lk, ac: o.ac }));
     if (s.cl.sig && was === s.cl.sig) s.cl.sig = cloudSig(s);
     if (s.cl.fly && was === s.cl.fly.sig) s.cl.fly.sig = cloudSig(s);
   }
