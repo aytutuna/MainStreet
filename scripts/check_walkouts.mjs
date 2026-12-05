@@ -36,6 +36,8 @@ for (const f of ['i18n.js', 'lang/en.js', 'data.js', 'sim.js']) {
 vm.runInContext('clock = function () { return __now(); };', Object.assign(ctx, { __now: () => now }));
 const run = code => vm.runInContext(code, ctx);
 // the shoppers and regulars are random; a fixed sequence keeps the comparison with the model the same on every run
+// a shopper who finds nothing on the shelves is lost too; the walk-out model counts only the tills, so those are counted apart
+run('var __empty = 0; var __lose0 = lose; lose = function (c) { if (c.empty && !rush && calmT <= 0) __empty++; return __lose0(c); }');
 run('var seed = 7; Math.random = function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }');
 
 
@@ -54,14 +56,15 @@ function once(setup, keep) {
   run('clearRun()');
   run(keep ? 'S.cash = 0; S.x2 = 0; perkOff()' : 'S.cash = 0; clearShoppers(); S.x2 = 0');
   const m = run('[inRate(), capacity(), served(), baseRate() * bmul(), lostShare(), S.pl.hall]');
-  run('S.st.lost = 0; S.st.srv = 0; offServedN = 0; var __c0 = S.cash');
+  run('S.st.lost = 0; S.st.srv = 0; offServedN = 0; __empty = 0; var __c0 = S.cash');
   // a store that turns most of its shoppers away serves few of them, and what they spend varies with the trips: four times as long then
   const secs = m[0] / m[1] > 1.5 ? 4 * SECS : SECS;
   for (let t = 0; t < secs; t += 0.5) run('S.clk = CLOCK / 2; hold = false; S.x2 = 0; tick(0.5)');
   const cash = run('S.cash - __c0');
   const srv = run('S.st.srv - offServedN');
   const lost = run('S.st.lost');
-  return { in: m[0], cap: m[1], served: m[2], rate: m[3], model: m[4], hall: m[5], lost: lost / Math.max(1, lost + srv), ratio: cash / secs / Math.max(1e-9, m[3]) };
+  const empty = run('__empty');
+  return { in: m[0], cap: m[1], served: m[2], rate: m[3], model: m[4], hall: m[5], lost: lost / Math.max(1, lost + srv), lostTills: (lost - empty) / Math.max(1, lost + srv), ratio: cash / secs / Math.max(1e-9, m[3]) };
 }
 
 // a row that falls outside the band on the first sequence is played twice more from other sequences and judged on the mean of the three,
@@ -77,15 +80,15 @@ function live(setup, keep) {
   }
   seedNow = 7;
   const mean = f => all.reduce((n, r) => n + r[f], 0) / all.length;
-  return Object.assign({}, a, { lost: mean('lost'), ratio: mean('ratio') });
+  return Object.assign({}, a, { lost: mean('lost'), lostTills: mean('lostTills'), ratio: mean('ratio') });
 }
 
 // a store with bare shelves also loses the shoppers whose whole trip was bare, which the walk-out model does not count (shelves)
 function row(name, r, shelves) {
   if (r.served > r.cap * 1.0001) { console.error('FAIL: ' + name + ': served ' + r.served + ' is more than the capacity ' + r.cap); failed = true; }
-  if (!shelves && Math.abs(100 * r.model - 100 * r.lost) > TOL) { console.error('FAIL: ' + name + ': model walk-outs ' + (100 * r.model).toFixed(1) + '% against ' + (100 * r.lost).toFixed(1) + '% of the shoppers'); failed = true; }
+  if (!shelves && Math.abs(100 * r.model - 100 * r.lostTills) > TOL) { console.error('FAIL: ' + name + ': model walk-outs ' + (100 * r.model).toFixed(1) + '% against ' + (100 * r.lost).toFixed(1) + '% of the shoppers'); failed = true; }
   if (r.ratio < RATIO[0] || r.ratio > RATIO[1]) { console.error('FAIL: ' + name + ': the store earned ' + r.ratio.toFixed(2) + ' times what the HUD shows'); failed = true; }
-  rows.push([name, 'hall ' + r.hall, 'load ' + (r.in / r.cap).toFixed(2), 'model ' + (100 * r.model).toFixed(1) + '%', 'shoppers ' + (100 * r.lost).toFixed(1) + '%', 'earned/shown ' + r.ratio.toFixed(2)]);
+  rows.push([name, 'hall ' + r.hall, 'load ' + (r.in / r.cap).toFixed(2), 'model ' + (100 * r.model).toFixed(1) + '%', 'shoppers ' + (100 * r.lostTills).toFixed(1) + '%' + (r.lost - r.lostTills > 0.0005 ? ' (+' + (100 * (r.lost - r.lostTills)).toFixed(1) + '% found bare shelves)' : ''), 'earned/shown ' + r.ratio.toFixed(2)]);
 }
 
 // a store with the first levels of the Checkouts and everything else full
