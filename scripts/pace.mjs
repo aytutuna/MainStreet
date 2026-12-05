@@ -335,7 +335,7 @@ function simulate(name, cfg) {
     // the ninth store is finished when nothing is left to buy in it
     if (flag('debug') && P.list && !P.list.length && !P.dbg) { P.dbg = 1; console.log('empty list at', (P.t / 86400).toFixed(2), 'days', JSON.stringify(X.options().slice(0, 3)), X.here() === X.S.cs[X.nStores() - 1]); }
     if (P.finish === null && P.list && !P.list.length && X.here() === X.S.cs[X.nStores() - 1] && !X.options().length) P.finish = P.t;
-    if (cfg.fluid && !REAL && !NOEND) return P.finish !== null;
+    if (cfg.fluid && !NOEND) return P.finish !== null;
     if (P.fullPlay === undefined) P.fullPlay = P.play;
     return P.play - P.fullPlay >= (LONG ? 1800 : 0);
   }
